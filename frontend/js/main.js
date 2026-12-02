@@ -1,15 +1,16 @@
-import { createWorld } from './world.js';
+import { createWorld } from './world3d.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
 
-// Where the camera dives on each illustration (0..1 across, 0..1 down) and the sky behind it.
+// Each stop shows one real image turned into a 3D scene (assets/photos3d). `subject` is the point of the image
+// the camera keeps in view (0..1 across, 0..1 down); `card` is the side of the screen the text card sits on.
 const SCENE = {
-  camerino: { focus: [0.45, 0.45], zoom: 0.8, sky: ['#A9D3F0', '#FBE7C6'] },
-  vigilia:  { focus: [0.5, 0.56],  sky: ['#34306A', '#F0976A'] },
-  corteo:   { focus: [0.5, 0.58],  sky: ['#F6CF93', '#FDF0D8'] },
-  corsa:    { focus: [0.5, 0.56],  sky: ['#7FC3EF', '#E9F5FB'] },
-  spada:    { focus: [0.5, 0.42],  sky: ['#F2A65A', '#FCE3BC'] },
-  archivio: { focus: [0.5, 0.55],  sky: ['#D9C7A3', '#FBF2DF'] },
+  camerino: { subject: [0.5, 0.6],   card: 'left',  credit: { en: 'Frame from the organizers’ film of the 2025 festival', it: 'Fotogramma dal film degli organizzatori sulla festa 2025' } },
+  vigilia:  { subject: [0.53, 0.32], card: 'left',  credit: { en: 'Photograph: the bonfire, 2026', it: 'Fotografia: il falò, 2026' } },
+  corteo:   { subject: [0.48, 0.4],  card: 'left',  credit: { en: 'Photograph: the Lords of Camerino, 2026', it: 'Fotografia: i Signori di Camerino, 2026' } },
+  corsa:    { subject: [0.5, 0.55],  card: 'left',  credit: { en: 'Frame from the organizers’ film of the 2025 race', it: 'Fotogramma dal film degli organizzatori sulla corsa 2025' } },
+  spada:    { subject: [0.33, 0.42], card: 'right', credit: { en: 'Photograph: the winner, 24 May 2026', it: 'Fotografia: il vincitore, 24 maggio 2026' } },
+  archivio: { subject: [0.5, 0.45],  card: 'right', credit: { en: 'Photograph: inside the Basilica di San Venanzio', it: 'Fotografia: interno della Basilica di San Venanzio' } },
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -26,19 +27,19 @@ const t = (o) => (o && (o[lang] ?? o.en)) || '';
 
 // ---------------------------------------------------------------- world
 const scenes = SECTIONS.map((s) => ({
-  small: `assets/scenes/${s.id}-m.webp`, large: `assets/scenes/${s.id}.webp`, depth: `assets/scenes/${s.id}-depth.png`,
+  id: s.id, file: `assets/photos3d/${s.id}.sog`, photo: `assets/photos3d/${s.id}.jpg`, list: 'assets/photos3d/scenes.json',
   ...SCENE[s.id],
 }));
 let world = null;
 try {
-  world = createWorld($('#world'), scenes, { reducedMotion: reduced, small });
+  world = createWorld($('#world'), scenes, { reducedMotion: reduced, small, backdrop: $('.sky') });
 } catch (err) {
   console.warn('3D view unavailable, showing still pictures instead.', err);
   document.body.classList.add('no-gl');
-  $('.stills').innerHTML = SECTIONS.map((s) => `<img src="assets/scenes/${s.id}-m.webp" alt="" data-i="${SECTIONS.indexOf(s)}">`).join('');
+  $('.stills').innerHTML = SECTIONS.map((s) => `<img src="assets/photos3d/${s.id}.jpg" alt="" data-i="${SECTIONS.indexOf(s)}">`).join('');
 }
 
-// timeline in viewport-heights of scroll (mirrors world.js so the page still works without WebGL)
+// timeline in viewport-heights of scroll (mirrors world3d.js so the page still works without WebGL)
 const PH = world ? world.phases : { DIVE: 1, HOLD: 0.9, HOP: 1.15 };
 const marks = world ? world.marks : SECTIONS.map((_, i) => { const d = i * (PH.DIVE + PH.HOLD + PH.HOP); return { dive: d, hold: d + PH.DIVE, hop: d + PH.DIVE + PH.HOLD, end: d + PH.DIVE + PH.HOLD + (i < N - 1 ? PH.HOP : 0) }; });
 const length = marks[N - 1].hop;
@@ -57,7 +58,7 @@ function render() {
   $('.skip').textContent = t(UI.skipToContent);
   $('.brand-name').textContent = t(UI.brand);
   $('.rail').setAttribute('aria-label', t(UI.navAriaLabel));
-  $('.note').textContent = t(UI.illustrationNote);
+  $('.note').textContent = `${t(SCENE[SECTIONS[0].id].credit)}. ${t(UI.depthNote)}`;
   $('.hint span').textContent = t(UI.scrollHint);
   $('.loader span').textContent = t(UI.loading);
   $('.next-label').textContent = lang === 'it' ? 'Avanti' : 'Next';
@@ -87,7 +88,7 @@ function render() {
         <div class="qs">${TOOL.examples.map((e, k) => `<button type="button" class="q" data-q="${k}">${esc(t(e.q))}</button>`).join('')}</div>
       </div>`;
     return `
-    <section class="panel ${i % 2 === 0 ? 'at-left' : 'at-right'}${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
+    <section class="panel ${SCENE[s.id].card === 'left' ? 'at-left' : 'at-right'}${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
       <div class="card">
         <p class="eyebrow">${esc(t(s.eyebrow))}</p>
         <${H} class="title" id="t-${s.id}">${esc(t(s.title))}</${H}>
@@ -214,11 +215,6 @@ function paint(u, force) {
   // which section, and how far through the hop to the next one
   let i = 0; while (i < N - 1 && u >= marks[i].end) i++;
   const hop = i < N - 1 ? smooth(clamp01((u - marks[i].hop) / PH.HOP)) : 0;
-  const a = SCENE[SECTIONS[i].id].sky, b = SCENE[SECTIONS[Math.min(N - 1, i + 1)].id].sky;
-  const top = mixHex(a[0], b[0], hop), bot = mixHex(a[1], b[1], hop);
-  const sky = $('.sky');
-  sky.style.setProperty('--sky-top', top); sky.style.setProperty('--sky-bot', bot);
-  world?.setSky(mixHex(top, bot, 0.55));
   world?.setProgress(u);
 
   let active = -1;
@@ -240,7 +236,7 @@ function paint(u, force) {
     $$('.rail button').forEach((b, k) => { b.classList.toggle('is-on', k === near); b.setAttribute('aria-current', k === near ? 'step' : 'false'); });
     document.documentElement.style.setProperty('--accent', SECTIONS[near].accent);
     document.body.dataset.section = SECTIONS[near].id;
-    $('.note').textContent = t(near === N - 1 ? UI.footer : UI.illustrationNote);
+    $('.note').textContent = `${t(SCENE[SECTIONS[near].id].credit)}. ${t(UI.depthNote)}${near === N - 1 ? ' ' + t(UI.footer) : ''}`;
     $('.pager .prev').disabled = near === 0;
     $('.pager .next').hidden = near === N - 1;
   }

@@ -535,8 +535,12 @@ export const UI = {
   navAriaLabel: { en: 'Stops on the journey', it: 'Tappe del percorso' },
   loading: { en: 'Building Camerino…', it: 'Costruiamo Camerino…' },
   illustrationNote: {
-    en: 'Scenes are AI-generated illustrations, not historical reconstructions. Photos are real, from the organizers.',
-    it: 'Le scene sono illustrazioni generate con l’AI, non ricostruzioni storiche. Le foto sono reali e vengono dagli organizzatori.',
+    en: 'Scenes are real photographs and film frames from the organizers. Their 3D depth is computed by AI from each single image, so the view can only shift slightly; nothing is added to the picture.',
+    it: 'Le scene sono fotografie e fotogrammi reali degli organizzatori. La profondità 3D è calcolata dall’AI da ogni singola immagine, quindi la vista può spostarsi solo di poco; nulla viene aggiunto all’immagine.',
+  },
+  depthNote: {
+    en: '3D depth computed by AI from this single image.',
+    it: 'Profondità 3D calcolata dall’AI da questa singola immagine.',
   },
   photoCredit: {
     en: 'Photos: Associazione Corsa alla Spada e Palio',

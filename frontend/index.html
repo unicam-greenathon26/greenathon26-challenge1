@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Corsa alla Spada e Palio · Camerino</title>
 <meta name="description" content="Fly through Camerino and its May festival, the Corsa alla Spada e Palio, then ask the archive: an AI guide that answers only from official sources.">
-<meta name="theme-color" content="#FFF7EA">
+<meta name="theme-color" content="#14110F">
 <link rel="preload" href="vendor/bricolage-grotesque-vf-latest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/scenes/camerino-m.webp" as="image">
+<link rel="preload" href="assets/photos3d/camerino.jpg" as="image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFF7EA'/%3E%3Crect x='7' y='7' width='5' height='18' rx='1.5' fill='%23C8372D'/%3E%3Crect x='13.5' y='7' width='5' height='18' rx='1.5' fill='%232F7FC1'/%3E%3Crect x='20' y='7' width='5' height='18' rx='1.5' fill='%232F8F5B'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#story" data-ui="skipToContent">Skip to the story</a>
 
-<div class="sky" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><img class="on" src="assets/photos3d/camerino.jpg" alt=""><img src="assets/photos3d/camerino.jpg" alt=""></div>
 <canvas id="world" aria-hidden="true"></canvas>
 <div class="stills" aria-hidden="true"></div>
 
@@ -51,6 +51,9 @@
 
 <div class="loader" role="status"><span></span></div>
 <noscript><p class="noscript">This page needs JavaScript to fly the camera through Camerino.</p></noscript>
+<script type="importmap">
+{ "imports": { "three": "./vendor/splat/three.module.min.js", "three/addons/": "./vendor/splat/addons/", "@sparkjsdev/spark": "./vendor/splat/spark.module.js" } }
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
