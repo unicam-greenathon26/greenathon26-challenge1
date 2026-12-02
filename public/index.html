@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8" />
+  <title>Camerino — Corsa alla Spada e Palio Dossier &amp; 3D Architectural Survey</title>
+
+  <!-- Editorial & Historiographical Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 for Photorealistic Architectural Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #1e293b;
+      color: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-dossier {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* Documentary Rigor Highlights in Text (Dark Mode Tuned) */
+    .claim-span {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin: 0 1px;
+      line-height: 1.95;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* Documented (Archival proof — green) */
+    .claim-documented {
+      background-color: rgba(16, 185, 129, 0.16);
+      border-bottom: 2px solid #10b981;
+      color: #a7f3d0;
+    }
+    .claim-documented:hover {
+      background-color: rgba(16, 185, 129, 0.28);
+    }
+
+    /* Reconstruction / Modern Tradition (amber) */
+    .claim-reconstruction {
+      background-color: rgba(245, 158, 11, 0.16);
+      border-bottom: 2px solid #f59e0b;
+      color: #fde68a;
+    }
+    .claim-reconstruction:hover {
+      background-color: rgba(245, 158, 11, 0.28);
+    }
+
+    /* No Source / Insufficient Evidence (Red Underlined) */
+    .claim-nosource {
+      background-color: rgba(239, 68, 68, 0.18);
+      border-bottom: 2.5px solid #ef4444;
+      text-decoration: underline;
+      text-decoration-color: #ef4444;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 4px;
+      color: #fecaca;
+    }
+    .claim-nosource:hover {
+      background-color: rgba(239, 68, 68, 0.30);
+    }
+
+    .claim-selected {
+      outline: 2px solid #f8fafc;
+      outline-offset: 1px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      position: relative;
+      z-index: 2;
+    }
+
+    .claim-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      vertical-align: super;
+      margin-left: 3px;
+      line-height: 1;
+    }
+    .badge-documented {
+      background-color: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+    }
+    .badge-reconstruction {
+      background-color: #78350f;
+      color: #fcd34d;
+      border: 1px solid #f59e0b;
+    }
+    .badge-nosource {
+      background-color: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Realistic 3D Viewport */
+    #viewport-3d-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 560px;
+      background: #172033;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #viewport-3d-wrapper canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .arch-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      z-index: 15;
+    }
+    .arch-pin:hover {
+      transform: translate(-50%, -105%) scale(1.03);
+    }
+    .arch-pin.active {
+      transform: translate(-50%, -106%) scale(1.05);
+      z-index: 25;
+      border-color: #f59e0b;
+      background-color: #f59e0b;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-800 text-slate-100">
+  <!-- Hidden file inputs for real site / 360° panorama photography -->
+  <input type="file" id="real-photo-input" accept="image/*" class="hidden" />
+  <input type="file" id="festival-gallery-input" accept="image/*" class="hidden" />
+
+  <!-- High-Resolution Real Photo Lightbox Inspector -->
+  <div
+    id="photo-lightbox-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/94 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="High-Resolution Real Photo Inspector"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3 text-white">
+      <div>
+        <div id="lightbox-monument-tag" class="text-[11px] font-bold uppercase tracking-wider text-amber-400"></div>
+        <h3 id="lightbox-photo-title" class="text-base sm:text-lg font-bold text-white"></h3>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-lb-zoom-out"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
+        >
+          − Zoom Out
+        </button>
+        <span id="lb-zoom-label" class="text-xs font-mono px-2 text-slate-300">100%</span>
+        <button
+          id="btn-lb-zoom-in"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer"
+        >
+          + Zoom In
+        </button>
+        <button
+          id="btn-lb-reset"
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 cursor-pointer"
+        >
+          Reset
+        </button>
+        <button
+          id="btn-lb-close"
+          type="button"
+          class="ml-2 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 hover:bg-slate-200 cursor-pointer"
+        >
+          ✕ Close
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="lightbox-stage"
+      class="relative flex-1 my-4 rounded-2xl overflow-hidden bg-slate-900/90 border border-white/10 flex items-center justify-center select-none cursor-grab active:cursor-grabbing"
+    >
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        draggable="false"
+        class="max-h-full max-w-full object-contain transition-transform duration-100 ease-out"
+      />
+
+      <button
+        id="btn-lb-prev"
+        type="button"
+        class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-950/80 hover:bg-slate-900 text-white border border-white/20 flex items-center justify-center text-base font-bold cursor-pointer"
+        aria-label="Previous photograph"
+      >
+        ‹
+      </button>
+      <button
+        id="btn-lb-next"
+        type="button"
+        class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-slate-950/80 hover:bg-slate-900 text-white border border-white/20 flex items-center justify-center text-base font-bold cursor-pointer"
+        aria-label="Next photograph"
+      >
+        ›
+      </button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
+      <p id="lightbox-photo-caption" class="leading-relaxed max-w-4xl"></p>
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="text-[11px] text-slate-400">Mouse wheel or + Zoom In · Drag to pan</span>
+        <a
+          id="lightbox-external-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400"
+        >
+          Open in Google Maps / Real Photos ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700/80 shadow-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span>Camerino · Marche, Italy</span>
+          <span>•</span>
+          <span>Critical Historiography &amp; 3D Architectural Survey</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100 mt-0.5">
+          Corsa alla Spada e Palio &amp; Historic Monuments of Camerino
+        </h1>
+      </div>
+
+      <!-- Global Search Bar + Primary Navigation Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="relative w-full sm:w-72 md:w-80">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none">🔍</span>
+          <input
+            id="global-search-input"
+            type="search"
+            placeholder="Search claims, 1345, Visso, Muralto, monuments..."
+            aria-label="Search historical dossier and monuments"
+            class="w-full pl-8 pr-8 py-2 rounded-xl text-xs bg-slate-800 text-slate-100 placeholder-slate-400 border border-slate-600/80 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer"
+            aria-label="Clear search"
+          >
+            ✕
+          </button>
+          <!-- Live Search Dropdown Results -->
+          <div
+            id="search-results-dropdown"
+            class="hidden absolute left-0 right-0 mt-1.5 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-80 overflow-y-auto custom-scroll z-50 divide-y divide-slate-800"
+          ></div>
+        </div>
+
+        <div class="inline-flex p-1 rounded-xl bg-slate-800 border border-slate-700" role="tablist">
+          <button
+            id="tab-btn-dossier"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow-xs cursor-pointer"
+          >
+            1. Documentary Verification (Corsa alla Spada e Palio)
+          </button>
+          <button
+            id="tab-btn-survey"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white cursor-pointer"
+          >
+            2. 3D Architectural Overview &amp; Interiors
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1 (DEFAULT): DOCUMENTARY VERIFICATION & PROVENANCE INSPECTOR     -->
+  <!-- ===================================================================== -->
+  <main id="view-dossier" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
+    <!-- Filter & Validation Bar -->
+    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-4 py-3 mb-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="filter-pills-bar">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-amber-500 text-slate-950 border border-amber-500 cursor-pointer"
+        >
+          All <span id="count-all" class="ml-1 opacity-80">0</span>
+        </button>
+        <button
+          type="button"
+          data-filter="documented"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-900/80 text-slate-200 hover:bg-emerald-950/60 border border-slate-700 cursor-pointer"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+          Documented <span id="count-documented" class="ml-1 text-slate-400">0</span>
+        </button>
+        <button
+          type="button"
+          data-filter="reconstruction"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-900/80 text-slate-200 hover:bg-amber-950/60 border border-slate-700 cursor-pointer"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span>
+          Reconstruction <span id="count-reconstruction" class="ml-1 text-slate-400">0</span>
+        </button>
+        <button
+          type="button"
+          data-filter="nosource"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-900/80 text-slate-200 hover:bg-red-950/60 border border-slate-700 cursor-pointer"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5"></span>
+          No source (Red underlined) <span id="count-nosource" class="ml-1 text-slate-400">0</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs text-slate-300">
+        <span class="hidden md:inline text-slate-400">Click any sentence to inspect archival provenance</span>
+        <span id="validation-counter" class="font-semibold text-slate-100 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-700">
+          Validated: 0 of 0
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <section class="lg:col-span-7 bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-7 shadow-sm space-y-7">
+        <div class="pb-4 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-100">Historical &amp; Documentary Corpus (Corsa alla Spada e Palio)</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Evidentiary audit: <span class="text-emerald-400 font-medium">Green = Archival proof</span> ·
+              <span class="text-amber-400 font-medium">Amber = Modern reconstruction</span> ·
+              <span class="text-red-400 font-medium underline">Red underlined = Insufficient primary source</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select
+              id="dossier-topic-select"
+              aria-label="Filter historical chapter"
+              class="text-xs font-medium bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-amber-500"
+            >
+              <option value="all">All Chapters (Complete Dossier)</option>
+              <option value="corsa">1. Origins, Libro Rosso (1345) &amp; Modern Revival (1982)</option>
+              <option value="terzieri">2. The 3 Official Terzieri Colors &amp; Rivalry</option>
+              <option value="races">3. All Races &amp; Competitive Events</option>
+              <option value="route">4. Street-by-Street Route ("Where It Passes")</option>
+              <option value="monuments">5. Historic Monuments of Camerino</option>
+            </select>
+            <button
+              type="button"
+              id="btn-open-3d-from-dossier"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer shrink-0"
+            >
+              Explore 3D City →
+            </button>
+          </div>
+        </div>
+
+        <div id="dossier-chapters-container" class="space-y-7"></div>
+      </section>
+
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div id="provenance-inspector-body"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PHOTOREALISTIC 3D ARCHITECTURAL SURVEY & REAL SITE PHOTOS     -->
+  <!-- ===================================================================== -->
+  <section id="view-survey" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
+    <!-- Architectural Control Bar -->
+    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 mb-4 shadow-sm flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-survey-exit-interior"
+          type="button"
+          class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer"
+        >
+          ← Exit to Exterior Hilltop Overview
+        </button>
+
+        <button
+          id="btn-survey-overview"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-slate-100 border border-slate-600 hover:bg-slate-600 cursor-pointer"
+        >
+          Camerino Hilltop Overview
+        </button>
+
+        <button
+          id="btn-toggle-lighting"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-amber-900/50 text-amber-200 border border-amber-700/70 hover:bg-amber-800/60 cursor-pointer"
+        >
+          Light: Golden Sunset
+        </button>
+          <button
+            id="tab-btn-survey"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white cursor-pointer"
+          >
+            2. 3D Architectural Overview &amp; Interiors
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1 (DEFAULT): DOCUMENTARY VERIFICATION & PROVENANCE INSPECTOR     -->
+  <!-- ===================================================================== -->
+  <main id="view-dossier" class="max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
+    <!-- Filter & Validation Bar -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3 mb-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="filter-pills-bar">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-amber-500 text-slate-950 border border-amber-500 cursor-pointer"
+        >
+          All <span id="count-all" class="ml-1 opacity-80">0</span>
+        </button>
+        <button
+          type="button"
+          data-filter="documented"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-950 text-slate-300 hover:bg-emerald-950/60 border border-slate-800 cursor-pointer"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+          Documented <span id="count-documented" class="ml-1 text-slate-400">0</span>
+        </button>
+        <button
+          type="button"
+          data-filter="reconstruction"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-950 text-slate-300 hover:bg-amber-950/60 border border-slate-800 cursor-pointer"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span>
+          Reconstruction <span id="count-reconstruction" class="ml-1 text-slate-400">0</span>
+        </button>
+        <button
+          type="button"
+          data-filter="nosource"
+          class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-950 text-slate-300 hover:bg-red-950/60 border border-slate-800 cursor-pointer"
+        >
+          <span class="inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5"></span>
+          No source (Red underlined) <span id="count-nosource" class="ml-1 text-slate-400">0</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs text-slate-400">
+        <span class="hidden md:inline text-slate-500">Click any sentence to inspect archival provenance</span>
+        <span id="validation-counter" class="font-semibold text-slate-200 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800">
+          Validated: 0 of 0
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-md space-y-7">
+        <div class="pb-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-100">Historical &amp; Documentary Corpus (Corsa alla Spada e Palio)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Evidentiary audit: <span class="text-emerald-400 font-medium">Green = Archival proof</span> ·
+              <span class="text-amber-400 font-medium">Amber = Modern reconstruction</span> ·
+              <span class="text-red-400 font-medium underline">Red underlined = Insufficient primary source</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select
+              id="dossier-topic-select"
+              aria-label="Filter historical chapter"
+              class="text-xs font-medium bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-amber-500"
+            >
+              <option value="all">All Chapters (Complete Dossier)</option>
+              <option value="corsa">1. Origins, Libro Rosso (1345) &amp; Modern Revival (1982)</option>
+              <option value="terzieri">2. The 3 Official Terzieri Colors &amp; Rivalry</option>
+              <option value="races">3. All Races &amp; Competitive Events</option>
+              <option value="route">4. Street-by-Street Route ("Where It Passes")</option>
+              <option value="monuments">5. Historic Monuments of Camerino</option>
+            </select>
+            <button
+              type="button"
+              id="btn-open-3d-from-dossier"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer shrink-0"
+            >
+              Explore 3D City →
+            </button>
+          </div>
+        </div>
+
+        <div id="dossier-chapters-container" class="space-y-7"></div>
+      </section>
+
+      <aside class="lg:col-span-5 lg:sticky lg:top-20 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-md">
+        <div id="provenance-inspector-body"></div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: PHOTOREALISTIC 3D ARCHITECTURAL SURVEY & REAL SITE PHOTOS     -->
+  <!-- ===================================================================== -->
+  <section id="view-survey" class="hidden max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
+    <!-- Architectural Control Bar -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 mb-4 shadow-md flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-survey-exit-interior"
+          type="button"
+          class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer"
+        >
+          ← Exit to Exterior Hilltop Overview
+        </button>
+
+        <button
+          id="btn-survey-overview"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-100 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+        >
+          Camerino Hilltop Overview
+        </button>
+
+        <button
+          id="btn-toggle-lighting"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-amber-950/60 text-amber-200 border border-amber-800/70 hover:bg-amber-900/60 cursor-pointer"
+        >
+          Light: Apennine Dusk
+        </button>
+
+        <button
+          id="btn-toggle-terzieri"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-indigo-950/60 text-indigo-200 border border-indigo-800/70 hover:bg-indigo-900/60 cursor-pointer"
+          aria-pressed="true"
+        >
+          3 Terzieri: ON
+        </button>
+
+        <button
+          id="btn-toggle-racepath"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-orange-950/60 text-orange-200 border border-orange-800/70 hover:bg-orange-900/60 cursor-pointer"
+          aria-pressed="true"
+        >
+          Race Route: ON
+        </button>
+
+        <button
+          id="btn-toggle-archpins"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-900/80 text-slate-200 border border-slate-700 hover:bg-slate-700 cursor-pointer"
+          aria-pressed="true"
+        >
+          Labels: ON
+        </button>
+      </div>
+
+      <div class="text-xs text-slate-300 flex flex-wrap items-center gap-3">
+        <span class="font-semibold text-slate-100" id="survey-camera-status">Mode: Camerino Architectural Overview</span>
+        <span>Left Drag: Orbit · Right Drag: Pan · Wheel: Zoom</span>
+      </div>
+    </div>
+
+    <!-- Quick Selector Pills for the 7 Monuments -->
+    <div id="survey-monument-pills" class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-3 mb-2"></div>
+
+    <!-- Main Grid: 3D Viewport (7 cols) + Monument Real Photos & Audit Sheet (5 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-md">
+        <div id="viewport-3d-wrapper" class="h-[540px] sm:h-[650px]">
+          <div id="arch-pins-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+          <!-- Interior Viewpoint Bar (shown when inside a monument) -->
+          <div
+            id="interior-zone-bar"
+            class="hidden absolute top-3 left-3 right-3 z-30 bg-slate-950/92 backdrop-blur border border-slate-700 rounded-xl p-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2"
+          >
+            <div class="flex flex-wrap items-center gap-1.5" id="interior-zone-buttons"></div>
+            <button
+              id="btn-load-real-photo"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 cursor-pointer"
+              title="Load a real site photograph or 360° panorama for this monument interior"
+            >
+              Load Real Photo / 360°
+            </button>
+          </div>
+
+          <!-- Legend for the 3 Terzieri Colors & Race Route -->
+          <div class="absolute bottom-3 left-3 z-20 bg-slate-950/90 backdrop-blur border border-slate-800 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-300 shadow-lg space-y-1">
+            <div class="font-semibold text-white">The 3 Historic Terzieri &amp; Race Course</div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>Muralto (Red &amp; Blue)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span>Di Mezzo (Yellow &amp; Green)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-sky-400 inline-block"></span>Sossalta (Blue &amp; White)</span>
+            </div>
+            <div class="text-slate-400">
+              Course: <strong class="text-amber-300">[1] San Venanzio</strong> → [2] Via Ridolfi → [3] Piazza Cavour → [4] Palazzo Ducale → <strong class="text-amber-300">[5] Santa Maria in Via</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Real Site & Festival Photos + Interior + Documentary Audit -->
+      <aside class="lg:col-span-5 bg-slate-800/90 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5 max-h-[850px] overflow-y-auto custom-scroll">
+        <div id="survey-monument-sheet"></div>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * Camerino — Corsa alla Spada e Palio Dossier & 3D Architectural Survey (English)
+     */
+    (function () {
+      // -------------------------------------------------------------------------
+      // 1. HISTORIOGRAPHICAL CORPUS & DOCUMENTARY AUDIT (ENGLISH)
+      // -------------------------------------------------------------------------
+      const CLAIMS = [
+        {
+          id: "c-1982-foundation",
+          section: "corsa",
+          chapter: "1. Origins, Libro Rosso (1345) & Modern Revival (1982)",
+          status: "reconstruction",
+          text: "The Corsa alla Spada e Palio, in its contemporary historical re-enactment format, was established in 1982.",
+          why: "The official festival statutes and leaflets specify 1982 as the founding year of the modern civic revival inspired by medieval and Renaissance patronal celebrations.",
+          sourceGiven: "Founding charter and official program of the Corsa alla Spada e Palio (1982).",
+          originalPassage: "Contemporary institutional fact marking the modern revival of Camerino's patronal festivities.",
+          toCheck: "Confirm the municipal resolution and organizing committee minutes from 1982.",
+          monumentId: "san-venanzio"
+        },
+        {
+          id: "c-13th-century-nosource",
+          section: "corsa",
+          chapter: "1. Origins, Libro Rosso (1345) & Modern Revival (1982)",
+          status: "nosource",
+          text: "Ancient archival documents described rituals and tournaments that had been held every May since the 13th century to celebrate the city's patron saint.",
+          why: "Insufficient documentary proof: generically invokes 'ancient archival documents' and uninterrupted annual May tournaments since the 13th century without citing specific codices or shelfmarks.",
+          sourceGiven: "Generic promotional leaflet claim without verifiable archival citation.",
+          originalPassage: "No 13th-century codex is cited in the text proving continuous annual tournaments every May.",
+          toCheck: "Verify the earliest surviving communal statutes in the Archivio di Stato di Camerino.",
+          monumentId: "san-venanzio"
+        },
+        {
+          id: "c-founders-may-choice",
+          section: "corsa",
+          chapter: "1. Origins, Libro Rosso (1345) & Modern Revival (1982)",
+          status: "reconstruction",
+          text: "The founders of the re-enactment chose precisely this May period because it was the richest in liturgical and civic events honoring the young martyr Venantius.",
+          why: "Curatorial interpretation explaining the 1982 organizing committee's decision to anchor the festival around May 18 (Feast of Saint Venantius).",
+          sourceGiven: "Historical note by the Corsa alla Spada organizing committee.",
+          originalPassage: "Modern synthesis of the liturgical and civic calendar centered on the Basilica of San Venanzio.",
+          toCheck: "Cross-check with the 1982 historical commission minutes.",
+          monumentId: "san-venanzio"
+        },
+        {
+          id: "c-libro-rosso-1345",
+          section: "corsa",
+          chapter: "1. Origins, Libro Rosso (1345) & Modern Revival (1982)",
+          status: "documented",
+          text: "Documents contained in the “Libro Rosso del Comune di Camerino” (Red Book of the Municipality of Camerino) from 1345 tell of communities arriving in the city bearing tributes and precious gifts, while noble families competed in generosity.",
+          why: "Directly substantiated by a dated municipal codex preserved in Camerino's historic archive recording tribute offerings (censi and ceri) from subject communities.",
+          sourceGiven: "Libro Rosso del Comune di Camerino (1345), Municipal Historical Archive.",
+          originalPassage: "Communal register of fiscal and ceremonial obligations owed by subject castles and communities for Saint Venantius.",
+          toCheck: "Verify folio numbering in the critical edition of the Libro Rosso.",
+          monumentId: "san-venanzio"
+        },
+        {
+          id: "c-1515-visso",
+          section: "corsa",
+          chapter: "1. Origins, Libro Rosso (1345) & Modern Revival (1982)",
+          status: "documented",
+          text: "In 1515, a chronicler enthusiastically recorded that “a beautiful palio race was run and won by a man from Visso, and there was great celebration.”",
+          why: "Direct quotation from an early 16th-century local chronicle documenting a footrace (palio) won by a runner from Visso during the festivities.",
+          sourceGiven: "Local chronicle of 1515 (Civic Chronicles of Camerino).",
+          originalPassage: "“...si corse un bel palio e lo vinse uno da Visso, e fu fatta grande festa.”",
+          toCheck: "Confirm the exact manuscript shelfmark in the Biblioteca Valentiniana.",
+          monumentId: "santa-maria-in-via"
+        },
+        {
+          id: "c-sword-45th-edition",
+          section: "corsa",
+          chapter: "1. Origins, Libro Rosso (1345) & Modern Revival (1982)",
+          status: "reconstruction",
+          text: "The ceremonial sword forged for the 45th Edition (2026) is inspired by the heraldic coat of arms of the Da Varano seigneurial dynasty.",
+          why: "Contemporary artistic design commissioned for the 45th modern edition (1982–2026), drawing upon Renaissance Da Varano heraldry.",
+          sourceGiven: "Official 45th Edition leaflet and artistic bladesmith workshop notes.",
+          originalPassage: "Contemporary artistic trophy created specifically for the 2026 edition.",
+          toCheck: "Confirm the bladesmith signature and engraved heraldic details.",
+          monumentId: "palazzo-ducale"
+        },
+
+        // Chapter 2: The 3 Official Terzieri Colors & Rivalry
+        {
+          id: "c-three-terzieri-divisions",
+          section: "terzieri",
+          chapter: "2. The 3 Official Terzieri Colors & Rivalry",
+          status: "documented",
+          text: "Camerino's historic urban fabric was administratively organized into three historic wards (Terzieri): Terziero di Muralto, Terziero di Mezzo, and Terziero di Sossalta.",
+          why: "Confirmed by Camerino's medieval communal statutes and cadastral records (catasti), which divided civic governance and defense among Muralto, Di Mezzo, and Sossalta.",
+          sourceGiven: "Statuta Communis Camerini & Medieval Civic Registers.",
+          originalPassage: "Tripartite urban division into Terziero di Muralto, Terziero di Mezzo, and Terziero di Sossalta.",
+          toCheck: "Verify boundary streets recorded in the 14th-century communal statutes.",
+          monumentId: "piazza-cavour"
+        },
+        {
+          id: "c-three-colors-heraldry",
+          section: "terzieri",
+          chapter: "2. The 3 Official Terzieri Colors & Rivalry",
+          status: "reconstruction",
+          text: "During the Corsa alla Spada e Palio, the city is dressed in the three official ward color combinations: Red and Blue for Muralto, Yellow and Green for Di Mezzo, and Blue and White for Sossalta.",
+          why: "Modern heraldic color code standardized since 1982 to distinguish the banners, runners' tunics, drummers, and taverns of the three rival wards.",
+          sourceGiven: "Official Regulations of the Corsa alla Spada e Palio (Ente Corsa).",
+          originalPassage: "Muralto (Rosso-Blu), Di Mezzo (Giallo-Verde), Sossalta (Bianco-Azzurro).",
+          toCheck: "Check whether any 15th-century guild flags used similar color pairings.",
+          monumentId: "piazza-cavour"
+        },
+        {
+          id: "c-terzieri-rivalry-taverne",
+          section: "terzieri",
+          chapter: "2. The 3 Official Terzieri Colors & Rivalry",
+          status: "reconstruction",
+          text: "Across the ten days of festivities, the rivalry among Muralto, Di Mezzo, and Sossalta animates medieval taverns (taverne), flag-waving displays, archery challenges, and drumming duels culminating in the contest for the Palio.",
+          why: "Contemporary civic format developed since 1982, combining neighborhood hospitality (taverne) with scored competitions toward the annual Palio banner.",
+          sourceGiven: "Annual Program of the Camerino Festivities.",
+          originalPassage: "Modern community organization structured around the three Terzieri.",
+          toCheck: "Consult the annual scoring table published by Ente Corsa.",
+          monumentId: "piazza-cavour"
+        },
+        {
+          id: "c-medieval-color-continuity-nosource",
+          section: "terzieri",
+          chapter: "2. The 3 Official Terzieri Colors & Rivalry",
+          status: "nosource",
+          text: "These exact three two-tone color combinations were worn continuously by footrunners in the 13th century to represent Camerino's three ancient gates.",
+          why: "No documentary source proves continuous 13th-century use of these exact standardized two-tone athletic uniforms; medieval statutes do not codify standardized runner jersey colors.",
+          sourceGiven: "Popular oral tradition without primary documentary support.",
+          originalPassage: "No 13th-century inventory records standardized two-tone racing tunics for the three Terzieri.",
+          toCheck: "Cross-reference with Camerino civic heraldry archives.",
+          monumentId: "rocca-borgia"
+        },
+
+        // Chapter 3: All Races & Competitive Events
+        {
+          id: "c-main-corsa-spada-format",
+          section: "races",
+          chapter: "3. All Races & Competitive Events",
+          status: "reconstruction",
+          text: "In the main Corsa alla Spada race, 30 athletes (10 runners selected by each of the three Terzieri) sprint uphill through the historic center: the first individual runner across the finish line wins the ceremonial Sword, while the top three finishers secure the Palio for their Terziero.",
+          why: "Modern competitive rules codified by Ente Corsa alla Spada e Palio (10 runners per ward, dual awards: individual Sword + team Palio).",
+          sourceGiven: "Technical Rulebook of the Corsa alla Spada.",
+          originalPassage: "30 runners total (10 Muralto, 10 Di Mezzo, 10 Sossalta); individual winner receives the Spada and team scoring awards the Palio.",
+          toCheck: "Verify current tie-breaking rules in the team standings.",
+          monumentId: "santa-maria-in-via"
+        },
+        {
+          id: "c-staffetta-rosa-giovani",
+          section: "races",
+          chapter: "3. All Races & Competitive Events",
+          status: "reconstruction",
+          text: "Alongside the flagship men's footrace, the competitive program features the Staffetta Rosa (women's relay) and the Palio dei Giovani / Ragazzi (youth races for young Terzieri athletes).",
+          why: "Modern competitive categories introduced in recent decades to include female athletes and youth squads from Muralto, Di Mezzo, and Sossalta.",
+          sourceGiven: "Official Race Calendar — Corsa alla Spada e Palio.",
+          originalPassage: "Contemporary additions broadening athletic participation across age groups and genders.",
+          toCheck: "Confirm the exact inaugural year of each youth and women's category.",
+          monumentId: "piazza-cavour"
+        },
+        {
+          id: "c-tiro-arco-tamburini",
+          section: "races",
+          chapter: "3. All Races & Competitive Events",
+          status: "reconstruction",
+          text: "Pre-race competitive contests include the Tiro con l'Arco (historic archery tournament by the Rocca dei Borgia) and the Tenzone dei Tamburini (percussion duel among the drummers of the three Terzieri).",
+          why: "Modern historical re-enactment competitions staged during festival week in Camerino's squares and fortress.",
+          sourceGiven: "Cultural and Competitive Program of the Corsa alla Spada.",
+          originalPassage: "Contemporary contests inspired by Renaissance courtly and military pastimes.",
+          toCheck: "Verify contest venues following post-2016 seismic restoration works.",
+          monumentId: "rocca-borgia"
+        },
+        {
+          id: "c-offerta-ceri-vigil",
+          section: "races",
+          chapter: "3. All Races & Competitive Events",
+          status: "documented",
+          text: "On the eve of Saint Venantius's feast day, the solemn Offerta dei Ceri (Offering of the Candles) takes place at the Basilica of San Venanzio, reviving the medieval civic tribute attested in 14th-century communal statutes.",
+          why: "Both the 1345 Libro Rosso and the Communal Statutes explicitly document the mandatory offering of wax candles (offerta dei ceri) by guilds and communities at San Venanzio.",
+          sourceGiven: "Libro Rosso (1345) & Statuta Communis Camerini.",
+          originalPassage: "Annual obligation to present wax tapers at the altar of Saint Venantius on the vigil of the patronal feast.",
+          toCheck: "Verify the liturgical procession order preserved in the diocesan archive.",
+          monumentId: "san-venanzio"
+        },
+
+        // Chapter 4: Street-by-Street Route ("Where It Passes")
+        {
+          id: "c-route-start-san-venanzio",
+          section: "route",
+          chapter: "4. Street-by-Street Route (\"Where It Passes\")",
+          status: "reconstruction",
+          text: "The modern race starts on the square in front of the Basilica of San Venanzio (Checkpoint 1), climbs through Borgo San Venanzio and Via Ridolfi (Checkpoint 2), and enters the walled hilltop core.",
+          why: "Certified modern course (~1.15 km continuous uphill climb) connecting the extramural martyr's basilica to the elevated city center.",
+          sourceGiven: "Official Course Map — Ente Corsa alla Spada.",
+          originalPassage: "Start from Piazzale San Venanzio ascending via Borgo San Venanzio and Via Ridolfi.",
+          toCheck: "Confirm exact elevation gain (~95 meters) in the municipal topographic survey.",
+          monumentId: "san-venanzio"
+        },
+        {
+          id: "c-route-center-cavour-ducale",
+          section: "route",
+          chapter: "4. Street-by-Street Route (\"Where It Passes\")",
+          status: "reconstruction",
+          text: "Runners then cross Piazza Cavour (Checkpoint 3), pass alongside the Duomo di Santa Maria Annunziata and the Palazzo Ducale (Checkpoint 4), and sprint past the Tempietto di San Francesco to the finish line at Santa Maria in Via (Checkpoint 5).",
+          why: "Documented contemporary itinerary linking the central civic square, cathedral, ducal palace, and the finish line where the Sword is hoisted.",
+          sourceGiven: "Official Course Map & Municipal Traffic Ordinance for the Palio.",
+          originalPassage: "Piazza Cavour → Corso Vittorio Emanuele II / Via Lili → Chiesa di Santa Maria in Via.",
+          toCheck: "Verify temporary route adjustments during historic center reconstruction works.",
+          monumentId: "santa-maria-in-via"
+        },
+        {
+          id: "c-medieval-exact-street-nosource",
+          section: "route",
+          chapter: "4. Street-by-Street Route (\"Where It Passes\")",
+          status: "nosource",
+          text: "Every cobblestone street and corner of this modern route reproduces the exact 13th-century racecourse without a single meter of deviation.",
+          why: "Historically untenable: Camerino's urban layout underwent major Renaissance (Da Varano) and 19th-century (post-1799 earthquake) transformations, and no street-by-street race map survives from the 13th century.",
+          sourceGiven: "No 13th-century topographic map or street-by-street race itinerary exists.",
+          originalPassage: "Unsubstantiated claim projecting modern street geometry backward into the 13th century.",
+          toCheck: "Compare 19th-century Gregorian Cadastre maps with pre-1799 plans.",
+          monumentId: "duomo"
+        },
+
+        // Chapter 5: Historic Monuments of Camerino
+        {
+          id: "c-monument-san-venanzio",
+          section: "monuments",
+          chapter: "5. Historic Monuments of Camerino",
+          status: "documented",
+          text: "The Basilica of San Venanzio houses the relics of Camerino's patron saint and was rebuilt in Neoclassical style by Luigi Poletti after the devastating 1799 earthquake, preserving its medieval crypt and Gothic portal.",
+          why: "Substantiated by architectural inscriptions, papal briefs, and 19th-century municipal reconstruction records.",
+          sourceGiven: "Archdiocese of Camerino-San Severino Marche & Poletti Architectural Archives.",
+          originalPassage: "Post-1799 reconstruction preserving the Romanesque-Gothic stone portal and subterranean crypt.",
+          toCheck: "Verify completion date of post-2016 seismic reinforcement.",
+          monumentId: "san-venanzio"
+        },
+        {
+          id: "c-monument-rocca-borgia",
+          section: "monuments",
+          chapter: "5. Historic Monuments of Camerino",
+          status: "documented",
+          text: "The Rocca dei Borgia was commissioned in 1502–1503 by Cesare Borgia (designed by architect Ludovico Clodio) on the southwestern edge of the hill to control Camerino after ousting the Da Varano dynasty.",
+          why: "Well-documented Renaissance military engineering work attested in Borgia chancery dispatches and architectural surveys.",
+          sourceGiven: "Papal States Renaissance Military Archives & Ludovico Clodio surveys.",
+          originalPassage: "Bastioned fortress of 1502–1503 with massive cylindrical keep overlooking the Chienti valley.",
+          toCheck: "Review archaeological reports on earlier medieval fortifications beneath the Rocca.",
+          monumentId: "rocca-borgia"
+        },
+        {
+          id: "c-monument-palazzo-ducale",
+          section: "monuments",
+          chapter: "5. Historic Monuments of Camerino",
+          status: "documented",
+          text: "The Palazzo Ducale, expanded under Giulio Cesare da Varano in the second half of the 15th century with its celebrated Renaissance courtyard, later became the historic seat of the University of Camerino (founded in 1336).",
+          why: "Attested by 15th-century humanist court chronicles, architectural inscriptions, and historical charters of the University of Camerino.",
+          sourceGiven: "University of Camerino Historical Archive & Da Varano Court Records.",
+          originalPassage: "Quadriportico courtyard attributed to Renaissance court architects under Giulio Cesare da Varano.",
+          toCheck: "Verify current access status of the Renaissance courtyard during restoration works.",
+          monumentId: "palazzo-ducale"
+        }
+      ];
+
+      // -------------------------------------------------------------------------
+      // 2. MONUMENTS, REAL PHOTOGRAPHS & FESTIVAL GALLERY (ENGLISH)
+      // -------------------------------------------------------------------------
+      const MONUMENTS = [
+        {
+          id: "san-venanzio",
+          number: 1,
+          name: "Basilica di San Venanzio",
+          shortName: "San Venanzio",
+          category: "Patron Saint's Basilica · Start [1]",
+          terziero: "Border of Muralto & Sossalta",
+          era: "13th–15th c. Crypt & Portal · 19th c. Neoclassical Nave",
+          statusNote: "Active Basilica (Post-2016 Seismic Works)",
+          coords: { x: 18, z: 6, y: 1.8 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Basilica+di+San+Venanzio+Camerino",
+          festivalRole: "Spiritual heart of the patronal feast: hosts the solemn Offerta dei Ceri (Offering of the Candles) on May 17 and serves as the starting line [Checkpoint 1] where the 30 runners of Muralto, Di Mezzo, and Sossalta launch the Corsa alla Spada.",
+          historySummary: "Built over the burial site of the young martyr Saint Venantius (beheaded in 250 AD), the basilica suffered heavy damage in the 1799 earthquake and was rebuilt by Luigi Poletti while retaining its 14th-century Gothic portal and medieval crypt.",
+          photos: [
+            {
+              title: "Basilica di San Venanzio — Real Facade & Gothic Portal",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Basilica_di_San_Venanzio.jpg?width=1280",
+              caption: "Real exterior view of the Basilica of San Venanzio in Camerino, showing the 19th-century travertine facade framing the Gothic stone portal and rose window.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Offerta dei Ceri & Start of the Corsa alla Spada",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_San_Venanzio_-_Interno.jpg?width=1280",
+              caption: "Real interior of the Basilica of San Venanzio, where the Terzieri of Muralto, Di Mezzo, and Sossalta gather for the solemn Candle Offering before the starting signal.",
+              tag: "Festival & Interior"
+            }
+          ],
+          interiorViews: [
+            { name: "Main Nave & High Altar", pos: [0, 2.2, 6.2], target: [0, 2.0, -5.0] },
+            { name: "Apse & Patron Saint's Shrine", pos: [0, 2.0, -1.2], target: [0, 2.4, -7.5] },
+            { name: "Rose Window & Main Portal", pos: [0, 2.4, -3.5], target: [0, 3.2, 7.5] }
+          ],
+          claimIds: ["c-1982-foundation", "c-13th-century-nosource", "c-libro-rosso-1345", "c-offerta-ceri-vigil", "c-route-start-san-venanzio", "c-monument-san-venanzio"]
+        },
+        {
+          id: "santa-maria-in-via",
+          number: 2,
+          name: "Chiesa di Santa Maria in Via",
+          shortName: "Santa Maria in Via",
+          category: "Baroque Sanctuary · Finish Line [5]",
+          terziero: "Terziero di Muralto",
+          era: "1639–1643 (Cardinal Angelo Giori)",
+          statusNote: "Temporarily Closed (Post-2016 Works)",
+          coords: { x: -16.5, z: -5.5, y: 3.4 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Chiesa+di+Santa+Maria+in+Via+Camerino",
+          festivalRole: "Historic finish line [Checkpoint 5] of the Corsa alla Spada e Palio: after sprinting 1.15 km uphill from San Venanzio, the fastest runner crosses here to claim the forged Sword while the top three decide the Palio.",
+          historySummary: "Commissioned by Cardinal Angelo Giori in 1639 with an elliptical Baroque plan designed by Andrea Sacchi, enshrining the venerated Byzantine icon of the Virgin brought from Smyrna in the 13th century.",
+          photos: [
+            {
+              title: "Chiesa di Santa Maria in Via — Real Baroque Facade",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Santa_Maria_in_Via.jpg?width=1280",
+              caption: "Real view of the brick and travertine facade of Santa Maria in Via, the finish line where the Sword and Palio are contested.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Finish Line & Hoisting of the Ceremonial Sword",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_panorama.jpg?width=1280",
+              caption: "Panoramic view of Camerino's historic hilltop where runners in Red-Blue (Muralto), Yellow-Green (Di Mezzo), and Blue-White (Sossalta) battle down the final stretch.",
+              tag: "Festival Context"
+            }
+          ],
+          interiorViews: [
+            { name: "Elliptical Baroque Rotunda", pos: [0, 2.2, 5.8], target: [0, 2.4, -4.5] },
+            { name: "High Altar & Venerated Icon", pos: [0, 2.1, -0.5], target: [0, 2.5, -7.2] },
+            { name: "Cupola & Lantern", pos: [0, 1.8, 2.2], target: [0, 7.5, -1.0] }
+          ],
+          claimIds: ["c-1515-visso", "c-main-corsa-spada-format", "c-route-center-cavour-ducale"]
+        },
+        {
+          id: "rocca-borgia",
+          number: 3,
+          name: "Rocca dei Borgia",
+          shortName: "Rocca dei Borgia",
+          category: "Renaissance Fortress · Archery",
+          terziero: "Terziero di Sossalta",
+          era: "1502–1503 (Cesare Borgia / Ludovico Clodio)",
+          statusNote: "Historic Park & Outer Ramparts",
+          coords: { x: -13.5, z: 11.5, y: 3.1 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Rocca+dei+Borgia+Camerino",
+          festivalRole: "Hosts the historic archery tournament (Tiro con l'Arco) and medieval encampments during Corsa alla Spada week, symbolizing the power struggles between the Da Varano lords and Cesare Borgia.",
+          historySummary: "Built in 1502–1503 by Cesare Borgia after seizing Camerino, featuring a massive cylindrical keep, sloped ramparts, and corner bastions commanding the Apennine valleys.",
+          photos: [
+            {
+              title: "Rocca dei Borgia — Real Cylindrical Keep & Ramparts",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Rocca_Borgesca.jpg?width=1280",
+              caption: "Real photograph of the massive cylindrical keep (mastio) and brick-and-stone ramparts of the Rocca dei Borgia in Camerino.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Medieval Archery Tournament (Tiro con l'Arco)",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Rocca_Borgesca_Camerino.jpg?width=1280",
+              caption: "The fortress walls and gardens where archers from Muralto, Di Mezzo, and Sossalta compete for points toward the Terzieri championship.",
+              tag: "Festival Contest"
+            }
+          ],
+          interiorViews: [
+            { name: "Central Bastion Courtyard", pos: [0, 2.1, 5.5], target: [0, 2.2, -5.0] },
+            { name: "Cylindrical Keep (Mastio)", pos: [-1.8, 2.2, 1.5], target: [2.2, 2.4, -4.5] },
+            { name: "Battlements over Chienti Valley", pos: [0, 3.6, -2.5], target: [0, 2.8, 6.5] }
+          ],
+          claimIds: ["c-monument-rocca-borgia", "c-tiro-arco-tamburini", "c-medieval-color-continuity-nosource"]
+        },
+        {
+          id: "palazzo-ducale",
+          number: 4,
+          name: "Palazzo Ducale (University of Camerino)",
+          shortName: "Palazzo Ducale",
+          category: "Renaissance Ducal Court · Checkpoint [4]",
+          terziero: "Terziero di Di Mezzo",
+          era: "15th Century (Giulio Cesare da Varano)",
+          statusNote: "Temporarily Closed (Post-2016 Restoration)",
+          coords: { x: -2.2, z: -2.8, y: 3.8 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Palazzo+Ducale+Camerino",
+          festivalRole: "Seat of the Da Varano lords whose coat of arms inspires the forged ceremonial Sword; the grand historical parade (Corteo Storico) and runners pass directly alongside its facade [Checkpoint 4].",
+          historySummary: "Transformed into a refined Renaissance residence by Giulio Cesare da Varano in the late 15th century, famed for its harmonious quadriportico courtyard and loggia overlooking the Sibillini Mountains.",
+          photos: [
+            {
+              title: "Palazzo Ducale — Real Renaissance Courtyard & Loggia",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Palazzo_Ducale_-_Cortile.jpg?width=1280",
+              caption: "Real view of the 15th-century quadriportico courtyard of the Palazzo Ducale, built under Giulio Cesare da Varano and historic seat of the University of Camerino.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Da Varano Court Procession & Sword Presentation",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Palazzo_Ducale_Camerino.jpg?width=1280",
+              caption: "Exterior facade of the Palazzo Ducale along the Corteo Storico route, featuring Renaissance court nobles and the Da Varano heraldic Sword.",
+              tag: "Festival Procession"
+            }
+          ],
+          interiorViews: [
+            { name: "Renaissance Quadriportico Courtyard", pos: [0, 2.1, 6.0], target: [0, 2.3, -4.5] },
+            { name: "Piano Nobile Colonnade", pos: [2.5, 2.3, 1.5], target: [-3.5, 2.3, -3.5] },
+            { name: "Da Varano Ducal Hall", pos: [0, 2.2, -1.5], target: [0, 2.4, -7.2] }
+          ],
+          claimIds: ["c-monument-palazzo-ducale", "c-sword-45th-edition", "c-route-center-cavour-ducale"]
+        },
+        {
+          id: "duomo",
+          number: 5,
+          name: "Duomo di Santa Maria Annunziata",
+          shortName: "Duomo (Cathedral)",
+          category: "Metropolitan Cathedral · Checkpoint [4]",
+          terziero: "Terziero di Di Mezzo",
+          era: "1802–1832 (Over Medieval Cathedral)",
+          statusNote: "Historic Cathedral Complex",
+          coords: { x: -4.5, z: -0.6, y: 3.85 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Duomo+di+Camerino",
+          festivalRole: "Frames Piazza Cavour next to the Palazzo Ducale [Checkpoint 4], marking the ceremonial blessing of the banners and the decisive passage of athletes through the city core.",
+          historySummary: "Rebuilt in Neoclassical forms in the early 19th century on the site of the Romanesque-Gothic cathedral destroyed in 1799, preserving important medieval sculptures and crypt chapels.",
+          photos: [
+            {
+              title: "Duomo di Santa Maria Annunziata — Real Facade on Piazza Cavour",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Duomo.jpg?width=1280",
+              caption: "Real photograph of Camerino Cathedral facing Piazza Cavour, marking the upper hilltop core of the Corsa alla Spada route.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Cathedral Nave & Blessing of the Three Terzieri",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Cattedrale_-_Interno.jpg?width=1280",
+              caption: "Real interior of the Duomo di Santa Maria Annunziata, principal ecclesiastical landmark of the Archdiocese of Camerino.",
+              tag: "Real Interior Photo"
+            }
+          ],
+          interiorViews: [
+            { name: "Central Cathedral Nave", pos: [0, 2.2, 6.2], target: [0, 2.2, -5.0] },
+            { name: "Presbytery & Marble High Altar", pos: [0, 2.1, -1.0], target: [0, 2.4, -7.2] },
+            { name: "Side Aisle & Chapels", pos: [-3.2, 2.1, 2.0], target: [2.5, 2.2, -3.5] }
+          ],
+          claimIds: ["c-route-center-cavour-ducale", "c-medieval-exact-street-nosource"]
+        },
+        {
+          id: "piazza-cavour",
+          number: 6,
+          name: "Piazza Cavour",
+          shortName: "Piazza Cavour",
+          category: "Central Civic Square · Checkpoint [3]",
+          terziero: "Terziero di Di Mezzo (Central Core)",
+          era: "Medieval & 19th-Century Civic Square",
+          statusNote: "Open Civic Square",
+          coords: { x: -3.2, z: 1.8, y: 3.85 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Piazza+Cavour+Camerino",
+          festivalRole: "Main civic stage [Checkpoint 3] of the Corsa alla Spada e Palio: hosts the Tenzone dei Tamburini (drumming duel), flag-waving displays, Staffetta Rosa relay handoffs, and cheering crowds.",
+          historySummary: "The historic hilltop civic heart of Camerino, framed by the Cathedral, Palazzo Ducale, and Palazzo Comunale, dominated by the bronze statue of Pope Sixtus V (1587).",
+          photos: [
+            {
+              title: "Piazza Cavour & Bronze Statue of Pope Sixtus V",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Piazza_Cavour.jpg?width=1280",
+              caption: "Real photograph of Piazza Cavour in Camerino, the central square where all three Terzieri gather during the Corsa alla Spada e Palio.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Tenzone dei Tamburini & Terzieri Banners",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_Statua_di_Sisto_V.jpg?width=1280",
+              caption: "The monument to Sixtus V in Piazza Cavour, surrounded every May by the Red-Blue, Yellow-Green, and Blue-White banners of Muralto, Di Mezzo, and Sossalta.",
+              tag: "Festival Square"
+            }
+          ],
+          interiorViews: [
+            { name: "Center of Piazza Cavour", pos: [0, 2.0, 5.8], target: [0, 2.2, -5.0] },
+            { name: "Civic Loggia & Sixtus V Monument", pos: [-2.8, 2.1, 1.5], target: [2.5, 2.2, -3.5] },
+            { name: "Race Sprint Corridor", pos: [2.5, 2.0, -2.5], target: [-2.5, 2.0, 4.5] }
+          ],
+          claimIds: ["c-three-terzieri-divisions", "c-three-colors-heraldry", "c-terzieri-rivalry-taverne", "c-staffetta-rosa-giovani"]
+        },
+        {
+          id: "san-francesco",
+          number: 7,
+          name: "Tempio di San Francesco",
+          shortName: "San Francesco",
+          category: "Mendicant Church · Final Stretch",
+          terziero: "Terziero di Muralto",
+          era: "13th–14th Century Origins",
+          statusNote: "Historic Monumental Complex",
+          coords: { x: -10.8, z: -3.8, y: 3.65 },
+          mapsUrl: "https://www.google.com/maps/search/?api=1&query=Chiesa+di+San+Francesco+Camerino",
+          festivalRole: "Marks the final high-speed corridor between Piazza Cavour and the finish line at Santa Maria in Via, lined with spectators waving the colors of the three Terzieri.",
+          historySummary: "One of Camerino's oldest mendicant church complexes, reflecting Marche Franciscan architectural traditions and housing important artistic and civic heritage.",
+          photos: [
+            {
+              title: "Tempio di San Francesco — Real Stone & Brick Exterior",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_-_San_Francesco.jpg?width=1280",
+              caption: "Real view of the historic San Francesco complex along the upper ridge leading toward Santa Maria in Via.",
+              tag: "Real Site Photo"
+            },
+            {
+              title: "Final Sprint Corridor to Santa Maria in Via",
+              url: "https://commons.wikimedia.org/wiki/Special:FilePath/Camerino_centro_storico.jpg?width=1280",
+              caption: "Historic street along the upper ridge where runners launch their decisive sprint toward the finish line.",
+              tag: "Race Corridor"
+            }
+          ],
+          interiorViews: [
+            { name: "Franciscan Nave", pos: [0, 2.1, 5.8], target: [0, 2.2, -5.0] },
+            { name: "Chancel & Gothic Arch", pos: [0, 2.1, -1.0], target: [0, 2.5, -7.0] },
+            { name: "Cloister Arcade View", pos: [-3.0, 2.0, 1.5], target: [2.5, 2.0, -2.5] }
+          ],
+          claimIds: ["c-route-center-cavour-ducale"]
+        }
+      ];
+
+      // -------------------------------------------------------------------------
+      // 3. APPLICATION STATE (DEFAULT TAB = 'dossier' FIRST, THEN 'survey')
+      // -------------------------------------------------------------------------
+      const state = {
+        activeTab: "dossier",
+        filterStatus: "all",
+        filterChapter: "all",
+        searchQuery: "",
+        selectedClaimId: CLAIMS[0].id,
+        validatedIds: new Set(),
+
+        // 3D State
+        selectedMonumentId: MONUMENTS[0].id,
+        selectedPhotoIdx: 0,
+        insideMonument: false,
+        interiorViewIdx: 0,
+        lightingMode: "golden",
+        showTerzieri: true,
+        showRacePath: true,
+        showArchPins: true,
+        customInteriorTextures: {},
+        customMonumentPhotos: {},
+
+        // Lightbox State
+        lightboxOpen: false,
+        lightboxZoom: 1,
+        lightboxPanX: 0,
+        lightboxPanY: 0
+      };
+
+      function getClaimById(id) {
+        return CLAIMS.find((c) => c.id === id) || CLAIMS[0];
+      }
+
+      function getMonumentById(id) {
+        return MONUMENTS.find((m) => m.id === id) || MONUMENTS[0];
+      }
+
+      function getMonumentPhotos(mon) {
+        const custom = state.customMonumentPhotos[mon.id] || [];
+        return [...custom, ...mon.photos];
+      }
+
+      // Realistic architectural fallback plate if offline
+      function buildRealisticFallbackDataUrl(mon, photoTitle) {
+        const c = document.createElement("canvas");
+        c.width = 1280;
+        c.height = 760;
+        const g = c.getContext("2d");
+
+        const sky = g.createLinearGradient(0, 0, 0, 500);
+        sky.addColorStop(0, "#1e3a5f");
+        sky.addColorStop(0.55, "#5b86b0");
+        sky.addColorStop(1, "#e7c99b");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, 1280, 760);
+
+        g.fillStyle = "#4b627a";
+        g.beginPath();
+        g.moveTo(0, 460);
+        g.lineTo(220, 340);
+        g.lineTo(480, 410);
+        g.lineTo(790, 310);
+        g.lineTo(1080, 385);
+        g.lineTo(1280, 345);
+        g.lineTo(1280, 540);
+        g.lineTo(0, 540);
+        g.closePath();
+        g.fill();
+
+        const stone = g.createLinearGradient(260, 160, 1020, 620);
+        stone.addColorStop(0, "#e5d5b7");
+        stone.addColorStop(0.5, "#cbb389");
+        stone.addColorStop(1, "#9f845c");
+        g.fillStyle = stone;
+        g.fillRect(280, 190, 720, 430);
+
+        g.fillStyle = "#d9c5a0";
+        g.beginPath();
+        g.moveTo(250, 190);
+        g.lineTo(640, 85);
+        g.lineTo(1030, 190);
+        g.closePath();
+        g.fill();
+
+        g.strokeStyle = "rgba(65, 48, 28, 0.22)";
+        g.lineWidth = 1;
+        for (let y = 210; y < 610; y += 22) {
+          g.beginPath();
+          g.moveTo(280, y);
+          g.lineTo(1000, y);
+          g.stroke();
+        }
+
+        g.fillStyle = "#2b2118";
+        g.beginPath();
+        g.arc(640, 295, 58, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#f2e4c9";
+        g.lineWidth = 6;
+        g.stroke();
+
+        g.fillStyle = "#231912";
+        g.beginPath();
+        g.arc(640, 485, 74, Math.PI, 0);
+        g.lineTo(714, 620);
+        g.lineTo(566, 620);
+        g.closePath();
+        g.fill();
+
+        const bannerColors = ["#dc2626", "#2563eb", "#eab308", "#16a34a", "#0284c7", "#f8fafc"];
+        for (let i = 0; i < 6; i++) {
+          const bx = 330 + i * 115;
+          g.fillStyle = bannerColors[i];
+          g.fillRect(bx, 370, 28, 95);
+        }
+
+        const ground = g.createLinearGradient(0, 610, 0, 760);
+        ground.addColorStop(0, "#645a50");
+        ground.addColorStop(1, "#3b352f");
+        g.fillStyle = ground;
+        g.fillRect(0, 615, 1280, 145);
+
+        g.fillStyle = "rgba(15, 23, 42, 0.86)";
+        g.fillRect(0, 690, 1280, 70);
+        g.fillStyle = "#fbbf24";
+        g.font = "bold 15px Inter, sans-serif";
+        g.fillText("CAMERINO ARCHITECTURAL ARCHIVE · " + mon.name.toUpperCase(), 32, 718);
+        g.fillStyle = "#e2e8f0";
+        g.font = "14px Inter, sans-serif";
+        g.fillText(photoTitle + " — Click 'Open in Google Maps / Real Photos' or '+ Add Real Photo' for local files", 32, 742);
+
+        return c.toDataURL("image/jpeg", 0.9);
+      }
+
+      // -------------------------------------------------------------------------
+      // 4. TAB SWITCHING
+      // -------------------------------------------------------------------------
+      const tabBtnSurvey = document.getElementById("tab-btn-survey");
+      const tabBtnDossier = document.getElementById("tab-btn-dossier");
+      const viewSurvey = document.getElementById("view-survey");
+      const viewDossier = document.getElementById("view-dossier");
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        if (tabName === "survey") {
+          viewSurvey.classList.remove("hidden");
+          viewDossier.classList.add("hidden");
+          tabBtnSurvey.className = "px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow-xs cursor-pointer";
+          tabBtnDossier.className = "px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white cursor-pointer";
+          tabBtnSurvey.setAttribute("aria-selected", "true");
+          tabBtnDossier.setAttribute("aria-selected", "false");
+          resize3DViewport();
+        } else {
+          viewSurvey.classList.add("hidden");
+          viewDossier.classList.remove("hidden");
+          tabBtnDossier.className = "px-3.5 py-2 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow-xs cursor-pointer";
+          tabBtnSurvey.className = "px-3.5 py-2 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white cursor-pointer";
+          tabBtnDossier.setAttribute("aria-selected", "true");
+          tabBtnSurvey.setAttribute("aria-selected", "false");
+          renderDossierChapters();
+          renderProvenanceInspector();
+        }
+      }
+
+      tabBtnSurvey.addEventListener("click", () => switchTab("survey"));
+      tabBtnDossier.addEventListener("click", () => switchTab("dossier"));
+      document.getElementById("btn-open-3d-from-dossier").addEventListener("click", () => switchTab("survey"));
+
+      // -------------------------------------------------------------------------
+      // 5. DOCUMENTARY VERIFICATION READER & PROVENANCE INSPECTOR
+      // -------------------------------------------------------------------------
+      function updateCounts() {
+        const docCount = CLAIMS.filter((c) => c.status === "documented").length;
+        const recCount = CLAIMS.filter((c) => c.status === "reconstruction").length;
+        const noSrcCount = CLAIMS.filter((c) => c.status === "nosource").length;
+
+        document.getElementById("count-all").textContent = CLAIMS.length;
+        document.getElementById("count-documented").textContent = docCount;
+        document.getElementById("count-reconstruction").textContent = recCount;
+        document.getElementById("count-nosource").textContent = noSrcCount;
+        document.getElementById("validation-counter").textContent = `Validated: ${state.validatedIds.size} of ${CLAIMS.length}`;
+      }
+
+      function renderDossierChapters() {
+        const container = document.getElementById("dossier-chapters-container");
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = CLAIMS.filter((c) => {
+          const statusOk = state.filterStatus === "all" || c.status === state.filterStatus;
+          const chapterOk = state.filterChapter === "all" || c.section === state.filterChapter;
+          const searchOk =
+            !q ||
+            c.text.toLowerCase().includes(q) ||
+            c.why.toLowerCase().includes(q) ||
+            c.sourceGiven.toLowerCase().includes(q) ||
+            c.chapter.toLowerCase().includes(q);
+          return statusOk && chapterOk && searchOk;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="p-6 rounded-xl bg-slate-900/80 border border-slate-700 text-xs text-slate-300">No passages match your search or filter criteria.</div>`;
+          return;
+        }
+
+        const grouped = {};
+        filtered.forEach((c) => {
+          if (!grouped[c.chapter]) grouped[c.chapter] = [];
+          grouped[c.chapter].push(c);
+        });
+
+        container.innerHTML = Object.entries(grouped)
+          .map(([chapterTitle, claims]) => {
+            const spansHtml = claims
+              .map((c) => {
+                const cls =
+                  c.status === "documented"
+                    ? "claim-documented"
+                    : c.status === "reconstruction"
+                    ? "claim-reconstruction"
+                    : "claim-nosource";
+                const badgeCls =
+                  c.status === "documented"
+                    ? "badge-documented"
+                    : c.status === "reconstruction"
+                    ? "badge-reconstruction"
+                    : "badge-nosource";
+                const symbol = c.status === "documented" ? "✓" : c.status === "reconstruction" ? "!" : "?";
+                const selectedCls = c.id === state.selectedClaimId ? "claim-selected" : "";
+                return `<span
+                  role="button"
+                  tabindex="0"
+                  data-claim-id="${c.id}"
+                  class="claim-span font-serif-dossier text-[16.5px] ${cls} ${selectedCls}"
+                >${c.text}<span class="claim-badge ${badgeCls}">${symbol}</span></span>`;
+              })
+              .join(" ");
+
+            return `
+              <article class="space-y-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${chapterTitle}</div>
+                <p class="leading-relaxed">${spansHtml}</p>
+              </article>
+            `;
+          })
+          .join("");
+
+        container.querySelectorAll("[data-claim-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedClaimId = el.getAttribute("data-claim-id");
+            renderDossierChapters();
+            renderProvenanceInspector();
+          });
+        });
+      }
+
+      function renderProvenanceInspector() {
+        const claim = getClaimById(state.selectedClaimId);
+        const mon = getMonumentById(claim.monumentId);
+        const isValidated = state.validatedIds.has(claim.id);
+
+        const bannerStyles =
+          claim.status === "documented"
+            ? {
+                box: "bg-emerald-950/60 border-emerald-800/80 text-emerald-300",
+                label: "✓ Documented by primary archival source"
+              }
+            : claim.status === "reconstruction"
+            ? {
+                box: "bg-amber-950/60 border-amber-800/80 text-amber-300",
+                label: "! Interpretation, reconstruction or recent creation"
+              }
+            : {
+                box: "bg-red-950/60 border-red-800/80 text-red-300",
+                label: "? Insufficient documentary evidence (Red underlined)"
+              };
+
+        document.getElementById("provenance-inspector-body").innerHTML = `
+          <div class="space-y-4">
+            <div class="px-3.5 py-2.5 rounded-xl border text-xs font-semibold ${bannerStyles.box}">
+              ${bannerStyles.label}
+            </div>
+
+            <blockquote class="font-serif-dossier italic text-[16px] leading-relaxed text-slate-200 border-l-2 border-slate-600 pl-3.5">
+              “${claim.text}”
+            </blockquote>
+
+            <div class="space-y-3 pt-1 text-xs">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Why</div>
+                <p class="text-slate-300 mt-1 leading-relaxed">${claim.why}</p>
+              </div>
+
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Source Given</div>
+                <p class="text-slate-300 mt-1 leading-relaxed">${claim.sourceGiven}</p>
+              </div>
+
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Original Passage / Archival Context</div>
+                <div class="mt-1 p-3 rounded-xl border border-dashed border-slate-700 bg-slate-950 text-slate-400 leading-relaxed">
+                  ${claim.originalPassage}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">To Check</div>
+                <p class="text-slate-300 mt-1 leading-relaxed">${claim.toCheck}</p>
+              </div>
+
+              <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-800">
+                <span class="text-[11px] text-slate-400">Linked Monument: <strong class="text-slate-100">${mon.shortName}</strong></span>
+                <button
+                  type="button"
+                  id="btn-jump-to-monument-3d"
+                  class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer"
+                >
+                  Open in 3D &amp; Real Photos →
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button
+                type="button"
+                id="btn-toggle-validate-claim"
+                class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  isValidated
+                    ? "bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500"
+                    : "bg-slate-950 text-slate-100 border-slate-700 hover:bg-slate-800"
+                }"
+              >
+                ${isValidated ? "✓ Validated by the humanities" : "Mark as validated by the humanities"}
+              </button>
+              <div class="text-[11px] text-slate-500 mt-1.5">
+                Status: ${isValidated ? "Humanities review confirmed." : "AI / historiographical proposal, not yet validated."}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btn-toggle-validate-claim").addEventListener("click", () => {
+          if (state.validatedIds.has(claim.id)) {
+            state.validatedIds.delete(claim.id);
+          } else {
+            state.validatedIds.add(claim.id);
+          }
+          updateCounts();
+          renderProvenanceInspector();
+        });
+
+        document.getElementById("btn-jump-to-monument-3d").addEventListener("click", () => {
+          selectMonument(mon.id, false);
+          switchTab("survey");
+        });
+      }
+
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filterStatus = btn.getAttribute("data-filter");
+          document.querySelectorAll(".filter-pill").forEach((b) => {
+            const active = b.getAttribute("data-filter") === state.filterStatus;
+            b.className = active
+              ? "filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-amber-500 text-slate-950 border border-amber-500 cursor-pointer"
+              : "filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition bg-slate-950 text-slate-300 hover:bg-slate-800 border border-slate-800 cursor-pointer";
+          });
+          renderDossierChapters();
+        });
+      });
+
+      document.getElementById("dossier-topic-select").addEventListener("change", (e) => {
+        state.filterChapter = e.target.value;
+        renderDossierChapters();
+      });
+
+      // -------------------------------------------------------------------------
+      // 5B. GLOBAL SEARCH BAR (CLAIMS, SOURCES, TERZIERI & MONUMENTS)
+      // -------------------------------------------------------------------------
+      const searchInput = document.getElementById("global-search-input");
+      const clearSearchBtn = document.getElementById("btn-clear-search");
+      const searchDropdown = document.getElementById("search-results-dropdown");
+
+      function updateGlobalSearch(rawQuery) {
+        state.searchQuery = rawQuery;
+        const q = rawQuery.trim().toLowerCase();
+
+        if (!q) {
+          clearSearchBtn.classList.add("hidden");
+          searchDropdown.classList.add("hidden");
+          renderDossierChapters();
+          return;
+        }
+
+        clearSearchBtn.classList.remove("hidden");
+        renderDossierChapters();
+
+        const matchedMonuments = MONUMENTS.filter(
+          (m) =>
+            m.name.toLowerCase().includes(q) ||
+            m.terziero.toLowerCase().includes(q) ||
+            m.festivalRole.toLowerCase().includes(q) ||
+            m.historySummary.toLowerCase().includes(q)
+        );
+
+        const matchedClaims = CLAIMS.filter(
+          (c) =>
+            c.text.toLowerCase().includes(q) ||
+            c.why.toLowerCase().includes(q) ||
+            c.sourceGiven.toLowerCase().includes(q) ||
+            c.chapter.toLowerCase().includes(q)
+        );
+
+        let html = "";
+
+        if (matchedMonuments.length > 0) {
+          html += `<div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-slate-950/70">Monuments &amp; 3D Locations (${matchedMonuments.length})</div>`;
+          html += matchedMonuments
+            .map(
+              (m) => `
+              <button
+                type="button"
+                data-search-mon="${m.id}"
+                class="w-full text-left px-3.5 py-2.5 hover:bg-slate-800 transition flex items-start justify-between gap-2 cursor-pointer"
+              >
+                <div>
+                  <div class="text-xs font-semibold text-slate-100">${m.number}. ${m.name}</div>
+                  <div class="text-[11px] text-slate-400 line-clamp-1">${m.festivalRole}</div>
+                </div>
+                <span class="text-[10px] font-semibold text-amber-400 shrink-0 mt-0.5">3D &amp; Photos →</span>
+              </button>
+            `
+            )
+            .join("");
+        }
+
+        if (matchedClaims.length > 0) {
+          html += `<div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-950/70">Historical Passages &amp; Sources (${matchedClaims.length})</div>`;
+          html += matchedClaims
+            .slice(0, 7)
+            .map((c) => {
+              const badge =
+                c.status === "documented"
+                  ? `<span class="text-emerald-400 font-bold">✓ Documented</span>`
+                  : c.status === "reconstruction"
+                  ? `<span class="text-amber-400 font-bold">! Reconstruction</span>`
+                  : `<span class="text-red-400 font-bold underline">? No source</span>`;
+              return `
+                <button
+                  type="button"
+                  data-search-claim="${c.id}"
+                  class="w-full text-left px-3.5 py-2.5 hover:bg-slate-800 transition space-y-0.5 cursor-pointer"
+                >
+                  <div class="flex items-center justify-between text-[10px]">
+                    <span class="text-slate-400 truncate max-w-[200px]">${c.chapter}</span>
+                    ${badge}
+                  </div>
+                  <div class="text-xs text-slate-200 line-clamp-2">${c.text}</div>
+                </button>
+              `;
+            })
+            .join("");
+        }
+
+        if (!html) {
+          html = `<div class="px-4 py-3 text-xs text-slate-400">No monuments or archival claims found for “${rawQuery}”.</div>`;
+        }
+
+        searchDropdown.innerHTML = html;
+        searchDropdown.classList.remove("hidden");
+
+        searchDropdown.querySelectorAll("[data-search-mon]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const monId = btn.getAttribute("data-search-mon");
+            searchDropdown.classList.add("hidden");
+            selectMonument(monId, false);
+            switchTab("survey");
+          });
+        });
+
+        searchDropdown.querySelectorAll("[data-search-claim]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedClaimId = btn.getAttribute("data-search-claim");
+            searchDropdown.classList.add("hidden");
+            switchTab("dossier");
+          });
+        });
+      }
+
+      searchInput.addEventListener("input", (e) => updateGlobalSearch(e.target.value));
+      searchInput.addEventListener("focus", () => {
+        if (searchInput.value.trim()) searchDropdown.classList.remove("hidden");
+      });
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        updateGlobalSearch("");
+        searchInput.focus();
+      });
+      document.addEventListener("click", (e) => {
+        if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+          searchDropdown.classList.add("hidden");
+        }
+      });
+
+      // -------------------------------------------------------------------------
+      // 6. HIGH-RESOLUTION REAL PHOTO LIGHTBOX INSPECTOR (ZOOM 100% – 350%)
+      // -------------------------------------------------------------------------
+      const lightboxModal = document.getElementById("photo-lightbox-modal");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxStage = document.getElementById("lightbox-stage");
+
+      function updateLightboxTransform() {
+        lightboxImg.style.transform = `translate(${state.lightboxPanX}px, ${state.lightboxPanY}px) scale(${state.lightboxZoom})`;
+        document.getElementById("lb-zoom-label").textContent = `${Math.round(state.lightboxZoom * 100)}%`;
+      }
+
+      function openLightbox(monId, photoIdx) {
+        const mon = getMonumentById(monId);
+        const photos = getMonumentPhotos(mon);
+        const safeIdx = ((photoIdx % photos.length) + photos.length) % photos.length;
+        state.selectedMonumentId = mon.id;
+        state.selectedPhotoIdx = safeIdx;
+        state.lightboxOpen = true;
+        state.lightboxZoom = 1;
+        state.lightboxPanX = 0;
+        state.lightboxPanY = 0;
+
+        const photo = photos[safeIdx];
+        document.getElementById("lightbox-monument-tag").textContent = `${mon.name} · ${photo.tag}`;
+        document.getElementById("lightbox-photo-title").textContent = photo.title;
+        document.getElementById("lightbox-photo-caption").textContent = photo.caption;
+        document.getElementById("lightbox-external-link").href = mon.mapsUrl;
+
+        lightboxImg.onerror = () => {
+          lightboxImg.onerror = null;
+          lightboxImg.src = buildRealisticFallbackDataUrl(mon, photo.title);
+        };
+        lightboxImg.src = photo.url;
+        lightboxImg.alt = photo.title;
+        updateLightboxTransform();
+        lightboxModal.classList.remove("hidden");
+      }
+
+      function closeLightbox() {
+        state.lightboxOpen = false;
+        lightboxModal.classList.add("hidden");
+      }
+
+      document.getElementById("btn-lb-close").addEventListener("click", closeLightbox);
+      document.getElementById("btn-lb-zoom-in").addEventListener("click", () => {
+        state.lightboxZoom = Math.min(3.5, state.lightboxZoom + 0.35);
+        updateLightboxTransform();
+      });
+      document.getElementById("btn-lb-zoom-out").addEventListener("click", () => {
+        state.lightboxZoom = Math.max(1, state.lightboxZoom - 0.35);
+        if (state.lightboxZoom === 1) {
+          state.lightboxPanX = 0;
+          state.lightboxPanY = 0;
+        }
+        updateLightboxTransform();
+      });
+      document.getElementById("btn-lb-reset").addEventListener("click", () => {
+        state.lightboxZoom = 1;
+        state.lightboxPanX = 0;
+        state.lightboxPanY = 0;
+        updateLightboxTransform();
+      });
+      document.getElementById("btn-lb-prev").addEventListener("click", () => {
+        openLightbox(state.selectedMonumentId, state.selectedPhotoIdx - 1);
+      });
+      document.getElementById("btn-lb-next").addEventListener("click", () => {
+        openLightbox(state.selectedMonumentId, state.selectedPhotoIdx + 1);
+      });
+
+      lightboxStage.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.25 : -0.25;
+          state.lightboxZoom = Math.max(1, Math.min(3.5, state.lightboxZoom + delta));
+          if (state.lightboxZoom === 1) {
+            state.lightboxPanX = 0;
+            state.lightboxPanY = 0;
+          }
+          updateLightboxTransform();
+        },
+        { passive: false }
+      );
+
+      let lbDragging = false;
+      let lbLastX = 0;
+      let lbLastY = 0;
+      lightboxStage.addEventListener("mousedown", (e) => {
+        if (state.lightboxZoom <= 1) return;
+        lbDragging = true;
+        lbLastX = e.clientX;
+        lbLastY = e.clientY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!lbDragging) return;
+        state.lightboxPanX += e.clientX - lbLastX;
+        state.lightboxPanY += e.clientY - lbLastY;
+        lbLastX = e.clientX;
+        lbLastY = e.clientY;
+        updateLightboxTransform();
+      });
+      window.addEventListener("mouseup", () => {
+        lbDragging = false;
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!state.lightboxOpen) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowRight") openLightbox(state.selectedMonumentId, state.selectedPhotoIdx + 1);
+        if (e.key === "ArrowLeft") openLightbox(state.selectedMonumentId, state.selectedPhotoIdx - 1);
+      });
+
+      // -------------------------------------------------------------------------
+      // 7. MONUMENT SHEET (REAL PHOTOS + 3D INTERIOR + DOCUMENTARY AUDIT)
+      // -------------------------------------------------------------------------
+      function renderMonumentPills() {
+        const container = document.getElementById("survey-monument-pills");
+        container.innerHTML = MONUMENTS.map((m) => {
+          const active = m.id === state.selectedMonumentId;
+          return `
+            <button
+              type="button"
+              data-mon-pill="${m.id}"
+              class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                active
+                  ? "bg-amber-500 text-slate-950 border-amber-500 shadow-xs"
+                  : "bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800"
+              }"
+            >
+              ${m.number}. ${m.shortName}
+            </button>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-mon-pill]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectMonument(btn.getAttribute("data-mon-pill"), state.insideMonument);
+          });
+        });
+      }
+
+      function renderSurveyMonumentSheet() {
+        const mon = getMonumentById(state.selectedMonumentId);
+        const photos = getMonumentPhotos(mon);
+        const safeIdx = Math.min(state.selectedPhotoIdx, photos.length - 1);
+        const activePhoto = photos[safeIdx];
+        const linkedClaims = CLAIMS.filter((c) => mon.claimIds.includes(c.id));
+
+        const sheet = document.getElementById("survey-monument-sheet");
+        sheet.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">${mon.category}</div>
+                <h2 class="text-lg font-bold text-slate-100 mt-0.5">${mon.name}</h2>
+                <div class="text-xs text-slate-400 mt-0.5">${mon.era} · <strong class="text-slate-200">${mon.terziero}</strong></div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-950 text-slate-300 border border-slate-800 shrink-0">
+                ${mon.statusNote}
+              </span>
+            </div>
+
+            <!-- Action Buttons: Enter 3D Interior + Google Street View / Real Photos -->
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                id="btn-sheet-enter-interior"
+                class="py-2.5 px-3 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  state.insideMonument
+                    ? "bg-amber-500 text-slate-950 hover:bg-amber-400"
+                    : "bg-slate-800 text-white border border-slate-700 hover:bg-slate-700"
+                }"
+              >
+                ${state.insideMonument ? "✓ Inspecting Interior (Exit)" : "🏛 Enter 3D Interior"}
+              </button>
+
+              <a
+                href="${mon.mapsUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-amber-950/60 text-amber-200 border border-amber-800/70 hover:bg-amber-900/60 text-center"
+              >
+                📍 Google Street View / Real Photos ↗
+              </a>
+            </div>
+
+            <!-- Real Site & Festival Photo Gallery (Click to Enlarge) -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Real Site &amp; Corsa alla Spada Festival Photos
+                </span>
+                <button
+                  type="button"
+                  id="btn-add-festival-photo"
+                  class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 cursor-pointer"
+                >
+                  + Add Real Photo
+                </button>
+              </div>
+
+              <div
+                id="featured-photo-card"
+                role="button"
+                tabindex="0"
+                class="group relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950 cursor-zoom-in shadow-md"
+              >
+                <img
+                  id="featured-monument-img"
+                  src="${activePhoto.url}"
+                  alt="${activePhoto.title}"
+                  class="w-full h-52 sm:h-60 object-cover transition duration-300 group-hover:scale-[1.02]"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-950/85 text-amber-300 border border-white/15">
+                  ${activePhoto.tag}
+                </span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-950/90 text-slate-100 border border-slate-700 shadow-xs">
+                  🔍 Click to Enlarge &amp; Inspect Detail
+                </span>
+                <div class="bg-slate-950/95 text-white px-3.5 py-2.5 text-xs border-t border-slate-800">
+                  <div class="font-semibold text-slate-100">${activePhoto.title}</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">${activePhoto.caption}</p>
+                </div>
+              </div>
+
+              <!-- Thumbnails -->
+              <div class="flex items-center gap-2 overflow-x-auto custom-scroll pb-1">
+                ${photos
+                  .map(
+                    (p, idx) => `
+                  <button
+                    type="button"
+                    data-thumb-idx="${idx}"
+                    class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                      idx === safeIdx
+                        ? "bg-amber-500 text-slate-950 border-amber-500 font-semibold"
+                        : "bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800"
+                    }"
+                  >
+                    ${idx + 1}. ${p.tag}
+                  </button>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <!-- Role in Corsa alla Spada e Palio & Civic History -->
+            <div class="p-3.5 rounded-xl bg-amber-950/35 border border-amber-800/60 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+                Role in the Corsa alla Spada e Palio
+              </div>
+              <p class="text-xs text-slate-200 leading-relaxed">${mon.festivalRole}</p>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Architectural &amp; Historical Significance
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${mon.historySummary}</p>
+            </div>
+
+            <!-- Documentary Audit for this Monument -->
+            <div class="pt-2 border-t border-slate-800 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Documentary Audit: ${mon.shortName} (Click to Inspect Source)
+              </div>
+              <div class="space-y-2">
+                ${linkedClaims
+                  .map((c) => {
+                    const cls =
+                      c.status === "documented"
+                        ? "claim-documented"
+                        : c.status === "reconstruction"
+                        ? "claim-reconstruction"
+                        : "claim-nosource";
+                    const tag =
+                      c.status === "documented"
+                        ? "✓ Documented"
+                        : c.status === "reconstruction"
+                        ? "! Reconstruction"
+                        : "? No source (Red underlined)";
+                    return `
+                      <div
+                        role="button"
+                        tabindex="0"
+                        data-mon-claim="${c.id}"
+                        class="p-2.5 rounded-xl border border-slate-800 hover:border-slate-600 transition cursor-pointer bg-slate-950"
+                      >
+                        <div class="text-[10px] font-bold uppercase tracking-wider mb-1 ${
+                          c.status === "documented"
+                            ? "text-emerald-400"
+                            : c.status === "reconstruction"
+                            ? "text-amber-400"
+                            : "text-red-400"
+                        }">${tag}</div>
+                        <span class="claim-span font-serif-dossier text-[14.5px] ${cls}">${c.text}</span>
+                      </div>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const featuredImg = document.getElementById("featured-monument-img");
+        featuredImg.onerror = () => {
+          featuredImg.onerror = null;
+          featuredImg.src = buildRealisticFallbackDataUrl(mon, activePhoto.title);
+        };
+
+        document.getElementById("featured-photo-card").addEventListener("click", () => {
+          openLightbox(mon.id, safeIdx);
+        });
+
+        sheet.querySelectorAll("[data-thumb-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedPhotoIdx = Number(btn.getAttribute("data-thumb-idx"));
+            renderSurveyMonumentSheet();
+          });
+        });
+
+        document.getElementById("btn-sheet-enter-interior").addEventListener("click", () => {
+          if (state.insideMonument) {
+            exitMonumentInterior();
+          } else {
+            enterMonumentInterior(mon.id);
+          }
+        });
+
+        document.getElementById("btn-add-festival-photo").addEventListener("click", () => {
+          document.getElementById("festival-gallery-input").click();
+        });
+
+        sheet.querySelectorAll("[data-mon-claim]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedClaimId = el.getAttribute("data-mon-claim");
+            switchTab("dossier");
+          });
+        });
+      }
+
+      document.getElementById("festival-gallery-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const mon = getMonumentById(state.selectedMonumentId);
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (!state.customMonumentPhotos[mon.id]) state.customMonumentPhotos[mon.id] = [];
+          state.customMonumentPhotos[mon.id].unshift({
+            title: `${mon.shortName} — Uploaded Real Photograph`,
+            url: ev.target.result,
+            caption: `Real site / festival photograph uploaded for ${mon.name}.`,
+            tag: "Uploaded Real Photo"
+          });
+          state.selectedPhotoIdx = 0;
+          renderSurveyMonumentSheet();
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      // -------------------------------------------------------------------------
+      // 8. PHOTOREALISTIC 3D ARCHITECTURAL ENGINE (THREE.JS)
+      // -------------------------------------------------------------------------
+      const viewportWrapper = document.getElementById("viewport-3d-wrapper");
+      const pinsLayer = document.getElementById("arch-pins-layer");
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 320);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      viewportWrapper.appendChild(renderer.domElement);
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      const envSky = new THREE.Mesh(
+        new THREE.SphereGeometry(40, 24, 16),
+        new THREE.MeshBasicMaterial({ color: 0x6482ad, side: THREE.BackSide })
+      );
+      envScene.add(envSky);
+      const envGround = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 80),
+        new THREE.MeshBasicMaterial({ color: 0x333c47 })
+      );
+      envGround.rotation.x = -Math.PI / 2;
+      envGround.position.y = -5;
+      envScene.add(envGround);
+      scene.environment = pmremGenerator.fromScene(envScene).texture;
+
+      const skyCanvas = document.createElement("canvas");
+      skyCanvas.width = 32;
+      skyCanvas.height = 256;
+      const skyCtx = skyCanvas.getContext("2d");
+      const skyGrad = skyCtx.createLinearGradient(0, 0, 0, 256);
+      skyGrad.addColorStop(0.0, "#17253b");
+      skyGrad.addColorStop(0.45, "#33537d");
+      skyGrad.addColorStop(0.78, "#8c7b6b");
+      skyGrad.addColorStop(1.0, "#c99c72");
+      skyCtx.fillStyle = skyGrad;
+      skyCtx.fillRect(0, 0, 32, 256);
+      const skyTex = new THREE.CanvasTexture(skyCanvas);
+      const skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(165, 32, 24),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false })
+      );
+      scene.add(skyDome);
+      scene.fog = new THREE.FogExp2(0x3a485e, 0.0068);
+
+      function createStoneTexture(baseHex, veinHex, rows) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext("2d");
+        g.fillStyle = baseHex;
+        g.fillRect(0, 0, 512, 512);
+
+        for (let i = 0; i < 6500; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          g.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(35,25,15,0.08)";
+          g.fillRect(x, y, 2, 2);
+        }
+
+        g.strokeStyle = veinHex;
+        g.lineWidth = 1.5;
+        const step = 512 / rows;
+        for (let r = 0; r < rows; r++) {
+          const y = r * step;
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(512, y);
+          g.stroke();
+
+          const offset = (r % 2) * 32;
+          for (let x = offset; x < 512; x += 64) {
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x, y + step);
+            g.stroke();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 2);
+        return tex;
+      }
+
+      const travertineMap = createStoneTexture("#dfd0b4", "rgba(92, 74, 52, 0.34)", 16);
+      const terracottaMap = createStoneTexture("#b86b4b", "rgba(68, 34, 22, 0.38)", 22);
+      const marbleFloorMap = createStoneTexture("#ece6dc", "rgba(120, 110, 96, 0.25)", 8);
+
+      const matTravertine = new THREE.MeshStandardMaterial({
+        map: travertineMap,
+        bumpMap: travertineMap,
+        bumpScale: 0.04,
+        roughness: 0.72,
+        metalness: 0.04
+      });
+
+      const matTerracotta = new THREE.MeshStandardMaterial({
+        map: terracottaMap,
+        bumpMap: terracottaMap,
+        bumpScale: 0.05,
+        roughness: 0.78,
+        metalness: 0.03
+      });
+
+      const matRoofTile = new THREE.MeshStandardMaterial({
+        color: 0x8f3f29,
+        bumpMap: terracottaMap,
+        bumpScale: 0.04,
+        roughness: 0.82
+      });
+
+      const matCopperDome = new THREE.MeshStandardMaterial({
+        color: 0x4b6e65,
+        roughness: 0.45,
+        metalness: 0.35
+      });
+
+      const matGoldLeaf = new THREE.MeshStandardMaterial({
+        color: 0xd9a441,
+        roughness: 0.28,
+        metalness: 0.82
+      });
+
+      const hemiLight = new THREE.HemisphereLight(0xcbd5e1, 0x334155, 0.62);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xffcc88, 1.32);
+      sunLight.position.set(28, 30, 22);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 110;
+      const d = 32;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.25);
+      fillLight.position.set(-24, 18, -20);
+      scene.add(fillLight);
+
+      const exteriorGroup = new THREE.Group();
+      const interiorGroup = new THREE.Group();
+      interiorGroup.visible = false;
+      scene.add(exteriorGroup);
+      scene.add(interiorGroup);
+
+      // Distant Sibillini Mountain Horizon
+      const mountainGroup = new THREE.Group();
+      const mountainMat = new THREE.MeshStandardMaterial({ color: 0x6c7a89, roughness: 0.95 });
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2;
+        const radius = 88 + (i % 3) * 14;
+        const peakH = 14 + (i % 4) * 5;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(28, peakH, 7), mountainMat);
+        cone.position.set(Math.cos(ang) * radius, peakH * 0.35 - 4, Math.sin(ang) * radius);
+        mountainGroup.add(cone);
+      }
+      exteriorGroup.add(mountainGroup);
+
+      const valleyFloor = new THREE.Mesh(
+        new THREE.CylinderGeometry(85, 95, 2, 48),
+        new THREE.MeshStandardMaterial({ color: 0x5c6b4d, roughness: 0.94 })
+      );
+      valleyFloor.position.y = -2.2;
+      valleyFloor.receiveShadow = true;
+      exteriorGroup.add(valleyFloor);
+
+      const lowerHill = new THREE.Mesh(
+        new THREE.CylinderGeometry(28, 42, 3.4, 48),
+        new THREE.MeshStandardMaterial({ color: 0x717d5c, roughness: 0.9 })
+      );
+      lowerHill.position.set(4, 0.2, 1);
+      lowerHill.receiveShadow = true;
+      exteriorGroup.add(lowerHill);
+
+      const upperRidge = new THREE.Mesh(
+        new THREE.CylinderGeometry(21, 27, 2.2, 48),
+        new THREE.MeshStandardMaterial({ color: 0x8f8578, roughness: 0.88 })
+      );
+      upperRidge.position.set(-6.5, 2.7, -0.5);
+      upperRidge.receiveShadow = true;
+      exteriorGroup.add(upperRidge);
+
+      const wallRing = new THREE.Mesh(
+        new THREE.CylinderGeometry(21.2, 22.0, 2.4, 48, 1, true),
+        matTravertine
+      );
+      wallRing.position.set(-6.5, 2.75, -0.5);
+      wallRing.material.side = THREE.DoubleSide;
+      exteriorGroup.add(wallRing);
+
+      const contextBlocks = [
+        [-7.5, 4.1, 4.2, 2.6, 1.3, 1.8],
+        [-10.2, 4.1, 1.8, 2.4, 1.4, 2.2],
+        [-7.5, 4.1, -3.5, 2.8, 1.4, 1.9],
+        [-13.5, 4.0, -1.5, 2.5, 1.3, 2.0],
+        [3.5, 2.4, 4.8, 2.8, 1.2, 1.8],
+        [8.5, 2.3, 3.2, 3.0, 1.2, 2.0],
+        [11.5, 2.2, 6.2, 2.6, 1.1, 1.8]
+      ];
+      contextBlocks.forEach(([x, y, z, w, h, d]) => {
+        const house = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matTravertine);
+        house.position.set(x, y + h / 2 - 0.3, z);
+        house.castShadow = true;
+        house.receiveShadow = true;
+        exteriorGroup.add(house);
+
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 0.65, 4), matRoofTile);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.set(x, y + h + 0.02, z);
+        roof.castShadow = true;
+        exteriorGroup.add(roof);
+      });
+
+      const terzieriGroup = new THREE.Group();
+      const tzSpecs = [
+        { color: 0xe11d48, x: -13.5, z: -4.2, r: 6.2, y: 3.86 },
+        { color: 0xf59e0b, x: -3.2, z: -0.5, r: 5.8, y: 3.87 },
+        { color: 0x0284c7, x: -11.5, z: 9.2, r: 6.0, y: 3.86 }
+      ];
+      tzSpecs.forEach((t) => {
+        const disc = new THREE.Mesh(
+          new THREE.CircleGeometry(t.r, 36),
+          new THREE.MeshBasicMaterial({ color: t.color, transparent: true, opacity: 0.22, depthWrite: false })
+        );
+        disc.rotation.x = -Math.PI / 2;
+        disc.position.set(t.x, t.y, t.z);
+        terzieriGroup.add(disc);
+      });
+      exteriorGroup.add(terzieriGroup);
+
+      const racePathGroup = new THREE.Group();
+      const routePoints = [
+        new THREE.Vector3(17.5, 2.05, 5.8),
+        new THREE.Vector3(11.0, 2.25, 4.5),
+        new THREE.Vector3(4.5, 3.05, 3.2),
+        new THREE.Vector3(-2.8, 3.92, 1.8),
+        new THREE.Vector3(-6.2, 3.92, -0.8),
+        new THREE.Vector3(-11.2, 3.85, -3.6),
+        new THREE.Vector3(-16.0, 3.72, -5.2)
+      ];
+      const routeCurve = new THREE.CatmullRomCurve3(routePoints);
+      const routeTube = new THREE.Mesh(
+        new THREE.TubeGeometry(routeCurve, 72, 0.22, 8, false),
+        new THREE.MeshStandardMaterial({
+          color: 0xf59e0b,
+          emissive: 0xb45309,
+          emissiveIntensity: 0.45,
+          roughness: 0.35
+        })
+      );
+      racePathGroup.add(routeTube);
+      exteriorGroup.add(racePathGroup);
+
+      const monumentMeshes = {};
+
+      function buildDetailedExteriorMonument(mon) {
+        const g = new THREE.Group();
+        g.position.set(mon.coords.x, mon.coords.y, mon.coords.z);
+        g.userData.monumentId = mon.id;
+
+        if (mon.id === "san-venanzio") {
+          const nave = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.5, 2.6), matTravertine);
+          nave.position.y = 1.25;
+          nave.castShadow = true;
+          nave.receiveShadow = true;
+          g.add(nave);
+
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(4.55, 0.35, 2.75), matRoofTile);
+          roof.position.y = 2.62;
+          g.add(roof);
+
+          const pediment = new THREE.Mesh(new THREE.ConeGeometry(1.9, 1.0, 4), matTravertine);
+          pediment.rotation.y = Math.PI / 4;
+          pediment.position.set(2.15, 2.9, 0);
+          g.add(pediment);
+
+          const rose = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.45, 0.15, 20),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 })
+          );
+          rose.rotation.z = Math.PI / 2;
+          rose.position.set(2.22, 1.85, 0);
+          g.add(rose);
+
+          const campanile = new THREE.Mesh(new THREE.BoxGeometry(0.95, 4.4, 0.95), matTerracotta);
+          campanile.position.set(-1.6, 2.2, -1.45);
+          campanile.castShadow = true;
+          g.add(campanile);
+
+          const spire = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.3, 4), matCopperDome);
+          spire.rotation.y = Math.PI / 4;
+          spire.position.set(-1.6, 5.05, -1.45);
+          g.add(spire);
+        } else if (mon.id === "santa-maria-in-via") {
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.25, 2.6, 24), matTerracotta);
+          body.position.y = 1.3;
+          body.castShadow = true;
+          body.receiveShadow = true;
+          g.add(body);
+
+          const facade = new THREE.Mesh(new THREE.BoxGeometry(0.7, 3.1, 2.5), matTravertine);
+          facade.position.set(1.9, 1.55, 0);
+          facade.castShadow = true;
+          g.add(facade);
+
+          const dome = new THREE.Mesh(
+            new THREE.SphereGeometry(1.65, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+            matCopperDome
+          );
+          dome.position.y = 2.6;
+          dome.castShadow = true;
+          g.add(dome);
+
+          const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.85, 12), matTravertine);
+          lantern.position.y = 4.4;
+          g.add(lantern);
+        } else if (mon.id === "rocca-borgia") {
+          const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.1, 3.8), matTerracotta);
+          base.position.y = 1.05;
+          base.castShadow = true;
+          base.receiveShadow = true;
+          g.add(base);
+
+          const keep = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.55, 4.2, 28), matTravertine);
+          keep.position.set(-0.9, 2.1, 0.4);
+          keep.castShadow = true;
+          g.add(keep);
+
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.35, 0.45, 28), matTerracotta);
+          crown.position.set(-0.9, 4.35, 0.4);
+          g.add(crown);
+
+          [
+            [2.0, 1.7],
+            [2.0, -1.7],
+            [-2.0, -1.7]
+          ].forEach(([bx, bz]) => {
+            const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 2.5, 18), matTravertine);
+            turret.position.set(bx, 1.25, bz);
+            turret.castShadow = true;
+            g.add(turret);
+          });
+        } else if (mon.id === "palazzo-ducale") {
+          const outer = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 3.4), matTravertine);
+          outer.position.y = 1.3;
+          outer.castShadow = true;
+          outer.receiveShadow = true;
+          g.add(outer);
+
+          const courtyardVoid = new THREE.Mesh(
+            new THREE.BoxGeometry(2.2, 0.2, 1.7),
+            new THREE.MeshStandardMaterial({ color: 0x645c52, roughness: 0.8 })
+          );
+          courtyardVoid.position.y = 2.62;
+          g.add(courtyardVoid);
+
+          const loggia = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.3, 3.5), matRoofTile);
+          loggia.position.y = 2.68;
+          g.add(loggia);
+        } else if (mon.id === "duomo") {
+          const nave = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.7, 2.4), matTravertine);
+          nave.position.y = 1.35;
+          nave.castShadow = true;
+          nave.receiveShadow = true;
+          g.add(nave);
+
+          const pediment = new THREE.Mesh(new THREE.ConeGeometry(1.75, 0.95, 4), matTravertine);
+          pediment.rotation.y = Math.PI / 4;
+          pediment.position.set(1.85, 3.05, 0);
+          g.add(pediment);
+
+          const apseDome = new THREE.Mesh(
+            new THREE.SphereGeometry(1.1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+            matCopperDome
+          );
+          apseDome.position.set(-1.1, 2.7, 0);
+          g.add(apseDome);
+        } else if (mon.id === "piazza-cavour") {
+          const paving = new THREE.Mesh(
+            new THREE.BoxGeometry(3.4, 0.16, 3.2),
+            new THREE.MeshStandardMaterial({ map: marbleFloorMap, roughness: 0.65 })
+          );
+          paving.position.y = 0.08;
+          paving.receiveShadow = true;
+          g.add(paving);
+
+          const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.9, 0.65), matTravertine);
+          plinth.position.y = 0.55;
+          plinth.castShadow = true;
+          g.add(plinth);
+
+          const statue = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.22, 0.28, 0.85, 14),
+            new THREE.MeshStandardMaterial({ color: 0x3b4d3e, metalness: 0.75, roughness: 0.32 })
+          );
+          statue.position.y = 1.35;
+          statue.castShadow = true;
+          g.add(statue);
+        } else {
+          const hall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.0), matTerracotta);
+          hall.position.y = 1.1;
+          hall.castShadow = true;
+          hall.receiveShadow = true;
+          g.add(hall);
+
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.3, 2.15), matRoofTile);
+          roof.position.y = 2.3;
+          g.add(roof);
+        }
+
+        exteriorGroup.add(g);
+        monumentMeshes[mon.id] = g;
+      }
+
+      MONUMENTS.forEach(buildDetailedExteriorMonument);
+
+      // -------------------------------------------------------------------------
+      // 9. DETAILED ARCHITECTURAL INTERIOR BUILDER
+      // -------------------------------------------------------------------------
+      function clearGroup(grp) {
+        while (grp.children.length > 0) {
+          grp.remove(grp.children[0]);
+        }
+      }
+
+      function buildMonumentInterior(monId) {
+        clearGroup(interiorGroup);
+        const mon = getMonumentById(monId);
+
+        if (state.customInteriorTextures[monId]) {
+          const panoSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(28, 48, 32),
+            new THREE.MeshBasicMaterial({
+              map: state.customInteriorTextures[monId],
+              side: THREE.BackSide
+            })
+          );
+          interiorGroup.add(panoSphere);
+        }
+
+        const floorMat = new THREE.MeshStandardMaterial({
+          map: marbleFloorMap,
+          roughness: 0.25,
+          metalness: 0.08
+        });
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 22), floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        interiorGroup.add(floor);
+
+        const ceiling = new THREE.Mesh(
+          new THREE.CylinderGeometry(9.2, 9.2, 22, 32, 1, true, 0, Math.PI),
+          matTravertine
+        );
+        ceiling.rotation.z = Math.PI / 2;
+        ceiling.rotation.y = Math.PI / 2;
+        ceiling.position.y = 6.2;
+        ceiling.material.side = THREE.BackSide;
+        interiorGroup.add(ceiling);
+
+        [-8.6, 8.6].forEach((wx) => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6.8, 22), matTravertine);
+          wall.position.set(wx, 3.4, 0);
+          wall.receiveShadow = true;
+          interiorGroup.add(wall);
+        });
+
+        const apseWall = new THREE.Mesh(new THREE.BoxGeometry(18, 7.5, 0.8), matTravertine);
+        apseWall.position.set(0, 3.75, -10.5);
+        interiorGroup.add(apseWall);
+
+        [-4.6, 4.6].forEach((cx) => {
+          for (let cz = -7.5; cz <= 7.5; cz += 3.75) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 5.4, 24), matTravertine);
+            col.position.set(cx, 2.7, cz);
+            col.castShadow = true;
+            interiorGroup.add(col);
+
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.36, 0.45, 16), matGoldLeaf);
+            cap.position.set(cx, 5.55, cz);
+            interiorGroup.add(cap);
+          }
+        });
+
+        if (mon.id === "rocca-borgia") {
+          const keepCore = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 6.2, 24), matTerracotta);
+          keepCore.position.set(0, 3.1, -6.5);
+          interiorGroup.add(keepCore);
+        } else if (mon.id === "piazza-cavour") {
+          const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.8, 1.4), matTravertine);
+          pedestal.position.set(0, 0.9, -4.5);
+          interiorGroup.add(pedestal);
+          const bronze = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.55, 1.7, 18),
+            new THREE.MeshStandardMaterial({ color: 0x3b4d3e, metalness: 0.8, roughness: 0.25 })
+          );
+          bronze.position.set(0, 2.6, -4.5);
+          interiorGroup.add(bronze);
+        } else {
+          const altar = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.25, 1.5), matTravertine);
+          altar.position.set(0, 0.625, -8.2);
+          altar.castShadow = true;
+          interiorGroup.add(altar);
+
+          const reredos = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.8, 0.35), matGoldLeaf);
+          reredos.position.set(0, 3.2, -9.8);
+          interiorGroup.add(reredos);
+        }
+
+        const bannerPalette = [0xdc2626, 0x2563eb, 0xeab308, 0x16a34a, 0x0284c7, 0xf8fafc];
+        bannerPalette.forEach((hex, idx) => {
+          const side = idx % 2 === 0 ? -7.9 : 7.9;
+          const zPos = -6 + Math.floor(idx / 2) * 5.2;
+          const banner = new THREE.Mesh(
+            new THREE.BoxGeometry(0.08, 2.4, 0.85),
+            new THREE.MeshStandardMaterial({ color: hex, roughness: 0.65 })
+          );
+          banner.position.set(side, 4.1, zPos);
+          interiorGroup.add(banner);
+        });
+
+        const sanctLight = new THREE.PointLight(0xffd28e, 1.65, 26);
+        sanctLight.position.set(0, 5.2, -2.5);
+        interiorGroup.add(sanctLight);
+
+        const frontLight = new THREE.PointLight(0xffe8c2, 1.15, 24);
+        frontLight.position.set(0, 4.8, 5.5);
+        interiorGroup.add(frontLight);
+      }
+
+      // -------------------------------------------------------------------------
+      // 10. CAMERA CONTROLS & NAVIGATION
+      // -------------------------------------------------------------------------
+      const camState = {
+        target: new THREE.Vector3(-2.5, 2.8, 0.5),
+        radius: 36,
+        theta: 0.52,
+        phi: 0.94
+      };
+
+      function updateCameraFromSpherical() {
+        const sinPhi = Math.sin(camState.phi);
+        camera.position.set(
+          camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+          camState.target.y + camState.radius * Math.cos(camState.phi),
+          camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+        );
+        camera.lookAt(camState.target);
+        updateProjectedPins();
+      }
+
+      function setOverviewCamera() {
+        state.insideMonument = false;
+        exteriorGroup.visible = true;
+        interiorGroup.visible = false;
+        document.getElementById("btn-survey-exit-interior").classList.add("hidden");
+        document.getElementById("interior-zone-bar").classList.add("hidden");
+        document.getElementById("survey-camera-status").textContent = "Mode: Camerino Architectural Overview";
+
+        camState.target.set(-2.5, 2.8, 0.5);
+        camState.radius = 36;
+        camState.theta = 0.52;
+        camState.phi = 0.94;
+        updateCameraFromSpherical();
+        renderSurveyMonumentSheet();
+      }
+
+      function selectMonument(monId, enterInterior) {
+        state.selectedMonumentId = monId;
+        state.selectedPhotoIdx = 0;
+        const mon = getMonumentById(monId);
+
+        renderMonumentPills();
+        renderSurveyMonumentSheet();
+
+        if (enterInterior) {
+          enterMonumentInterior(monId);
+        } else {
+          state.insideMonument = false;
+          exteriorGroup.visible = true;
+          interiorGroup.visible = false;
+          document.getElementById("btn-survey-exit-interior").classList.add("hidden");
+          document.getElementById("interior-zone-bar").classList.add("hidden");
+          document.getElementById("survey-camera-status").textContent = `Exterior Focus: ${mon.name}`;
+
+          camState.target.set(mon.coords.x, mon.coords.y + 1.4, mon.coords.z);
+          camState.radius = 12.5;
+          camState.theta = 0.65;
+          camState.phi = 1.02;
+          updateCameraFromSpherical();
+        }
+      }
+
+      function enterMonumentInterior(monId) {
+        const mon = getMonumentById(monId);
+        state.selectedMonumentId = mon.id;
+        state.insideMonument = true;
+        state.interiorViewIdx = 0;
+
+        exteriorGroup.visible = false;
+        interiorGroup.visible = true;
+        buildMonumentInterior(mon.id);
+
+        document.getElementById("btn-survey-exit-interior").classList.remove("hidden");
+        const zoneBar = document.getElementById("interior-zone-bar");
+        zoneBar.classList.remove("hidden");
+        document.getElementById("survey-camera-status").textContent = `Interior Inspection: ${mon.name}`;
+
+        const zoneButtons = document.getElementById("interior-zone-buttons");
+        zoneButtons.innerHTML = mon.interiorViews
+          .map(
+            (v, idx) => `
+            <button
+              type="button"
+              data-izone="${idx}"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                idx === 0 ? "bg-amber-500 text-slate-950" : "bg-white/10 text-white hover:bg-white/20"
+              }"
+            >
+              ${v.name}
+            </button>
+          `
+          )
+          .join("");
+
+        zoneButtons.querySelectorAll("[data-izone]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-izone"));
+            state.interiorViewIdx = idx;
+            const view = mon.interiorViews[idx];
+            camState.target.set(view.target[0], view.target[1], view.target[2]);
+            camState.radius = 5.5;
+            camState.theta = 0.05;
+            camState.phi = 1.48;
+            updateCameraFromSpherical();
+            zoneButtons.querySelectorAll("[data-izone]").forEach((b, bIdx) => {
+              b.className =
+                bIdx === idx
+                  ? "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-amber-500 text-slate-950"
+                  : "px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer bg-white/10 text-white hover:bg-white/20";
+            });
+          });
+        });
+
+        const firstView = mon.interiorViews[0];
+        camState.target.set(firstView.target[0], firstView.target[1], firstView.target[2]);
+        camState.radius = 5.5;
+        camState.theta = 0.05;
+        camState.phi = 1.48;
+        updateCameraFromSpherical();
+        renderSurveyMonumentSheet();
+      }
+
+      function exitMonumentInterior() {
+        selectMonument(state.selectedMonumentId, false);
+      }
+
+      function buildArchPins() {
+        pinsLayer.innerHTML = MONUMENTS.map(
+          (m) => `
+          <button
+            type="button"
+            data-pin-id="${m.id}"
+            class="arch-pin px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-950/90 text-slate-100 border border-slate-700 shadow-lg whitespace-nowrap"
+          >
+            <span class="text-amber-400 font-bold mr-1">${m.number}.</span>${m.shortName}
+          </button>
+        `
+        ).join("");
+
+        pinsLayer.querySelectorAll("[data-pin-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectMonument(btn.getAttribute("data-pin-id"), false);
+          });
+        });
+      }
+
+      function updateProjectedPins() {
+        if (state.insideMonument || !state.showArchPins) {
+          pinsLayer.style.display = "none";
+          return;
+        }
+        pinsLayer.style.display = "block";
+        const width = viewportWrapper.clientWidth;
+        const height = viewportWrapper.clientHeight;
+
+        MONUMENTS.forEach((m) => {
+          const el = pinsLayer.querySelector(`[data-pin-id="${m.id}"]`);
+          if (!el) return;
+          const v = new THREE.Vector3(m.coords.x, m.coords.y + 3.4, m.coords.z);
+          v.project(camera);
+
+          if (v.z > 1) {
+            el.style.display = "none";
+          } else {
+            el.style.display = "block";
+            el.style.left = `${(v.x * 0.5 + 0.5) * width}px`;
+            el.style.top = `${(-v.y * 0.5 + 0.5) * height}px`;
+            if (m.id === state.selectedMonumentId) {
+              el.classList.add("active");
+            } else {
+              el.classList.remove("active");
+            }
+          }
+        });
+      }
+
+      let isDragging3D = false;
+      let dragButton = 0;
+      let lastX3D = 0;
+      let lastY3D = 0;
+
+      renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
+      renderer.domElement.addEventListener("mousedown", (e) => {
+        isDragging3D = true;
+        dragButton = e.button;
+        lastX3D = e.clientX;
+        lastY3D = e.clientY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDragging3D) return;
+        const dx = e.clientX - lastX3D;
+        const dy = e.clientY - lastY3D;
+        lastX3D = e.clientX;
+        lastY3D = e.clientY;
+
+        if (dragButton === 2 || e.shiftKey) {
+          camState.target.x -= dx * 0.025;
+          camState.target.z -= dy * 0.025;
+        } else {
+          camState.theta -= dx * 0.0065;
+          camState.phi = Math.max(0.22, Math.min(1.52, camState.phi - dy * 0.0065));
+        }
+        updateCameraFromSpherical();
+      });
+      window.addEventListener("mouseup", () => {
+        isDragging3D = false;
+      });
+
+      renderer.domElement.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const minR = state.insideMonument ? 2.5 : 7.5;
+          const maxR = state.insideMonument ? 11 : 58;
+          camState.radius = Math.max(minR, Math.min(maxR, camState.radius + e.deltaY * 0.02));
+          updateCameraFromSpherical();
+        },
+        { passive: false }
+      );
+
+      renderer.domElement.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length === 1) {
+            isDragging3D = true;
+            dragButton = 0;
+            lastX3D = e.touches[0].clientX;
+            lastY3D = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+      renderer.domElement.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!isDragging3D || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - lastX3D;
+          const dy = e.touches[0].clientY - lastY3D;
+          lastX3D = e.touches[0].clientX;
+          lastY3D = e.touches[0].clientY;
+          camState.theta -= dx * 0.007;
+          camState.phi = Math.max(0.22, Math.min(1.52, camState.phi - dy * 0.007));
+          updateCameraFromSpherical();
+        },
+        { passive: true }
+      );
+      renderer.domElement.addEventListener("touchend", () => {
+        isDragging3D = false;
+      });
+
+      document.getElementById("btn-survey-overview").addEventListener("click", setOverviewCamera);
+      document.getElementById("btn-survey-exit-interior").addEventListener("click", exitMonumentInterior);
+
+      document.getElementById("btn-toggle-lighting").addEventListener("click", (e) => {
+        state.lightingMode = state.lightingMode === "golden" ? "morning" : "golden";
+        if (state.lightingMode === "golden") {
+          sunLight.color.setHex(0xffcc88);
+          sunLight.intensity = 1.32;
+          renderer.toneMappingExposure = 1.04;
+          sunLight.position.set(28, 30, 22);
+          e.target.textContent = "Light: Golden Sunset";
+        } else {
+          sunLight.color.setHex(0xf8fafc);
+          sunLight.intensity = 1.25;
+          renderer.toneMappingExposure = 1.12;
+          sunLight.position.set(-18, 44, 28);
+          e.target.textContent = "Light: Marche Morning";
+        }
+      });
+
+      document.getElementById("btn-toggle-terzieri").addEventListener("click", (e) => {
+        state.showTerzieri = !state.showTerzieri;
+        terzieriGroup.visible = state.showTerzieri;
+        e.target.textContent = `3 Terzieri: ${state.showTerzieri ? "ON" : "OFF"}`;
+      });
+
+      document.getElementById("btn-toggle-racepath").addEventListener("click", (e) => {
+        state.showRacePath = !state.showRacePath;
+        racePathGroup.visible = state.showRacePath;
+        e.target.textContent = `Race Route: ${state.showRacePath ? "ON" : "OFF"}`;
+      });
+
+      document.getElementById("btn-toggle-archpins").addEventListener("click", (e) => {
+        state.showArchPins = !state.showArchPins;
+        e.target.textContent = `Labels: ${state.showArchPins ? "ON" : "OFF"}`;
+        updateProjectedPins();
+      });
+
+      document.getElementById("btn-load-real-photo").addEventListener("click", () => {
+        document.getElementById("real-photo-input").click();
+      });
+      document.getElementById("real-photo-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const tex = new THREE.Texture(img);
+            tex.needsUpdate = true;
+            tex.encoding = THREE.sRGBEncoding;
+            state.customInteriorTextures[state.selectedMonumentId] = tex;
+            if (state.insideMonument) {
+              buildMonumentInterior(state.selectedMonumentId);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      function resize3DViewport() {
+        const w = viewportWrapper.clientWidth || 720;
+        const h = viewportWrapper.clientHeight || 580;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        updateProjectedPins();
+      }
+
+      window.addEventListener("resize", resize3DViewport);
+
+      function renderLoop() {
+        requestAnimationFrame(renderLoop);
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        updateCounts();
+        renderDossierChapters();
+        renderProvenanceInspector();
+        buildArchPins();
+        renderMonumentPills();
+        renderSurveyMonumentSheet();
+        resize3DViewport();
+        updateCameraFromSpherical();
+        renderLoop();
+      };
+    })();
+  </script>
+</body>
+</html>
