@@ -1,0 +1,99 @@
+[
+  {
+    "section": {
+      "id": "561ccf19-caa4-4684-a6c1-92aa150979fd",
+      "question": "Cos'è la Corsa alla Spada?",
+      "image": {
+        "id": 197,
+        "url": "/demo/134e94303d02d6d24a07211262815894f8ff9119.jpg",
+        "alt": "",
+        "source_page_url": "https://www.corsaallaspada.it/portfolio-category/corsa-alla-spada-2007/"
+      },
+      "cards": [
+        {
+          "position": "left",
+          "kind": "storia",
+          "title": "Cos'è la Corsa alla Spada",
+          "body": "È una sfida a piedi tra i tre terzieri di Camerino (Sossanta, Mezzo e Muralto) per conquistare la spada appesa in piazza. Le origini risalgono al Medioevo, già nel 1200 i documenti comunali raccontano di corse a piedi e a cavallo. Oggi fa parte della rievocazione del Palio di San Venanzio.",
+          "source_ids": [
+            295,
+            76,
+            77
+          ]
+        },
+        {
+          "position": "right_top",
+          "kind": "curiosita",
+          "title": "Come si svolgeva storicamente",
+          "body": "Il sindaco riceveva le iscrizioni nella chiesa di San Venanzio, poi metteva i concorrenti in fila alla partenza. A uno squillo di tromba partivano di corsa fino a Santa Maria in Via. Il primo che arrivava dove era issata la spada la riceveva in premio.",
+          "source_ids": [
+            76
+          ]
+        }
+      ],
+      "suggested_questions": [
+        "Quali sono i tre terzieri di Camerino?",
+        "Quando si tiene la Corsa alla Spada?",
+        "Cosa significa il Palio per Camerino?"
+      ],
+      "sources": [
+        {
+          "id": 295,
+          "title": "Corsa alla Spada e Palio - Camerino Turismo",
+          "url": "https://turismo.comune.camerino.mc.it/manifestazione/corsa-alla-spada-e-palio/"
+        },
+        {
+          "id": 76,
+          "title": "Cenni Storici - Corsa alla Spada e Palio",
+          "url": "https://www.corsaallaspada.it/presentazione/cenni-storici/"
+        },
+        {
+          "id": 77,
+          "title": "Cenni Storici - Corsa alla Spada e Palio",
+          "url": "https://www.corsaallaspada.it/presentazione/cenni-storici/"
+        }
+      ]
+    }
+  },
+  {
+    "section": {
+      "id": "b9e04464-a0de-4be1-ac4a-509055181af4",
+      "question": "Chi erano i da Varano?",
+      "image": {
+        "id": 91,
+        "url": "/demo/e43c75e2232290730e30c35b352af5a1d37fd4db.jpg",
+        "alt": "Rocca Varano",
+        "source_page_url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-varano/"
+      },
+      "cards": [
+        {
+          "position": "left",
+          "kind": "storia",
+          "title": "I da Varano, signori di Camerino",
+          "body": "I da Varano furono i signori di Camerino. Dopo il sacco svevo del 1259 consolidarono il potere, diventando signori indiscussi. Imposero pedaggi a chi attraversava l'Appennino da Roma all'Adriatico. La Rocca Varano, eretta nel XII secolo, fu la loro residenza fortificata e una delle più importanti fortificazioni dello Stato camerte.",
+          "source_ids": [
+            354,
+            50
+          ]
+        }
+      ],
+      "suggested_questions": [
+        "Quali lavori fece Giovanni di Berardo Varano nel 1384?",
+        "Cosa successe alla Rocca Varano dopo l'introduzione della polvere da sparo?",
+        "Chi completò la Rocca Borgesca e cosa fece?"
+      ],
+      "sources": [
+        {
+          "id": 354,
+          "title": "Rocca Varano – Camerino Turismo",
+          "url": "https://turismo.comune.camerino.mc.it/luogo/rocca-varano-3/"
+        },
+        {
+          "id": 50,
+          "title": "Rocca Varano – Comune di Camerino",
+          "url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-varano/"
+        }
+      ]
+    }
+  }
+]
