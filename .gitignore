@@ -15,3 +15,6 @@ backups/
 
 # festival-server: dati raccolti a runtime
 festival-server/field_telemetry.json
+
+# demo.sh: log dei processi
+.demo/

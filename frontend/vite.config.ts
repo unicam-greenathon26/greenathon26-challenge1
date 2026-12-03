@@ -1,6 +1,6 @@
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
 
 export default defineConfig(({ mode }) => {
   // Gli indirizzi si possono dare dalla shell oppure in un file .env di Vite (es. .env.development.local):
@@ -14,22 +14,45 @@ export default defineConfig(({ mode }) => {
   // es. backend sulla 8001 e `VITE_API_TARGET=http://localhost:8001 npm run dev`.
   const RAG = process.env.RAG_URL ?? env.RAG_URL ?? 'http://localhost:8000'
 
-  // Il gioco e la pagina del festival chiedono a /rag.json dov'è l'interfaccia dell'archivio ("Open the full tool").
-  // Come nel loro serve.py: l'indirizzo si dà solo a chi apre la pagina da questo computer.
-  const ragJson: Plugin = {
-    name: 'rag-json',
-    configureServer(server) {
-      server.middlewares.use('/rag.json', (req, res) => {
-        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify({ base: local ? RAG : null }))
-      })
-    },
+  // Un solo controllo davanti a tutto, in dev e in preview.
+  // - /rag.json: il gioco e la pagina del festival chiedono qui dov'è l'interfaccia dell'archivio ("Open the full
+  //   tool"); come nel loro serve.py, l'indirizzo si dà solo a chi apre la pagina da questo computer.
+  // - Dietro un tunnel pubblico (ngrok ecc.) le richieste arrivano da questo computer ma con X-Forwarded-For:
+  //   sono visitatori esterni. A loro niente admin (non ha password) e poche domande alla volta
+  //   (ogni risposta è una chiamata a pagamento all'LLM).
+  const LOCAL = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
+  const MAX_ASKING = 6
+  let asking = 0
+  const gate: Connect.NextHandleFunction = (req, res, next) => {
+    const url = req.url ?? ''
+    const outside = !!req.headers['x-forwarded-for'] || !LOCAL.includes(req.socket.remoteAddress ?? '')
+    const json = (status: number, body: unknown) => {
+      res.statusCode = status
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify(body))
+    }
+    if (url.split('?')[0] === '/rag.json') return json(200, { base: outside ? null : RAG })
+    if (outside && /^\/(api\/)?admin(\/|\?|$)/.test(url)) return json(404, { detail: 'Not Found' })
+    if (outside && req.method === 'POST' && url.startsWith('/api/')) {
+      if (asking >= MAX_ASKING) {
+        return json(429, { error: 'busy', detail: 'Many people are asking right now. Try again in a few seconds.' })
+      }
+      asking++
+      res.once('close', () => asking--)
+    }
+    next()
+  }
+  const gatePlugin: Plugin = {
+    name: 'camerino-gate',
+    configureServer: (server) => void server.middlewares.use(gate),
+    configurePreviewServer: (server) => void server.middlewares.use(gate),
   }
 
   return {
-    plugins: [vue(), tailwindcss(), ragJson],
+    plugins: [vue(), tailwindcss(), gatePlugin],
     server: {
+      // indirizzi dei tunnel pubblici da cui il sito può essere aperto (vale anche per `vite preview`)
+      allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.app', '.ngrok.dev', '.trycloudflare.com', '.lhr.life'],
       proxy: {
         // le regole dell'archivio prima di '/api': vince la prima che combacia
         '/api/ask': RAG,
