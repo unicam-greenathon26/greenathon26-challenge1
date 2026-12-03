@@ -33,8 +33,18 @@ function openFestival(on: boolean) {
 
 const TRY = computed(() =>
   kids.value
-    ? ['Who lived in the Rocca Borgesca?', 'What is the Corsa alla Spada?', 'Who were the da Varano?', 'What’s the oldest thing in Camerino?']
-    : ['What is the Corsa alla Spada?', 'Who were the da Varano?', 'When was the Rocca Borgesca built?', 'Which churches can I visit in Camerino?'],
+    ? [
+        { icon: 'castle', q: 'Who lived in the Rocca Borgesca?' },
+        { icon: 'flag', q: 'What is the Corsa alla Spada?' },
+        { icon: 'crown', q: 'Who were the da Varano?' },
+        { icon: 'star', q: 'What’s the oldest thing in Camerino?' },
+      ]
+    : [
+        { icon: 'flag', q: 'What is the Corsa alla Spada?' },
+        { icon: 'crown', q: 'Who were the da Varano?' },
+        { icon: 'castle', q: 'When was the Rocca Borgesca built?' },
+        { icon: 'church', q: 'Which churches can I visit in Camerino?' },
+      ],
 )
 
 // Il browser dà la posizione solo su https o localhost (non su http://192.168.x.x)
@@ -115,11 +125,11 @@ async function aroundMe() {
     <main class="grid flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 pb-10 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:pb-16">
       <section class="mx-auto w-full max-w-[540px] lg:mx-0">
         <h1 class="text-[clamp(2.25rem,7vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
-          {{ kids ? 'What do you want to discover?' : 'Ask about Camerino' }}
+          {{ kids ? 'What do you want to discover?' : 'Ask anything about Camerino' }}
         </h1>
         <p class="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 text-pretty">
           <template v-if="kids">Ask a question, hear the story, complete a mission and collect a stamp.</template>
-          <template v-else>Its history, its places, the Corsa alla Spada. Answers are written only from verified local pages and show which ones. If the pages don’t cover it, we say so.</template>
+          <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
         </p>
 
         <form class="mt-8" role="search" @submit.prevent="submit()">
@@ -164,9 +174,13 @@ async function aroundMe() {
           {{ locating === 'toggle' ? 'Finding you…' : coords ? 'Answers use your location' : 'Use my location for better answers' }}
         </button>
 
+        <div class="mt-7 flex items-center gap-3 text-[13px] font-medium text-ink-3" aria-hidden="true">
+          <span class="h-px flex-1 bg-line" />or<span class="h-px flex-1 bg-line" />
+        </div>
+
         <button
           type="button"
-          class="mt-6 flex w-full items-center gap-3.5 rounded-2xl bg-brand-soft p-3.5 text-left transition-colors hover:bg-[#d6ede2] disabled:opacity-60"
+          class="mt-7 flex w-full items-center gap-3.5 rounded-2xl bg-brand-soft p-3.5 text-left transition-colors hover:bg-[#d6ede2] disabled:opacity-60"
           :disabled="busy"
           @click="aroundMe"
         >
@@ -184,19 +198,26 @@ async function aroundMe() {
 
         <h2 class="mt-10 px-2 text-[13px] font-semibold text-ink-3">Try asking</h2>
         <ul class="mt-2 divide-y divide-line">
-          <li v-for="q in TRY" :key="q">
+          <li v-for="t in TRY" :key="t.q">
             <button
               type="button"
-              class="flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left transition-colors hover:bg-well disabled:opacity-60"
+              class="flex w-full items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-well disabled:opacity-60"
               :disabled="busy"
-              @click="submit(q)"
+              @click="submit(t.q)"
             >
-              <span class="min-w-0 flex-1 truncate text-[16px] font-medium">{{ q }}</span>
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-well text-ink-2">
+                <Icon :name="t.icon" :size="20" />
+              </span>
+              <span class="min-w-0 flex-1 truncate text-[16px] font-semibold">{{ t.q }}</span>
               <Icon name="arrow-right" :size="18" class="text-ink-3" />
             </button>
           </li>
         </ul>
 
+        <p class="mt-8 flex gap-2.5 px-2 text-[14px] leading-snug text-ink-3">
+          <Icon name="verified" :size="18" class="mt-px text-brand" />
+          <span>Every answer comes only from verified pages about Camerino and shows its sources. When we don’t know something, we say so.</span>
+        </p>
       </section>
 
       <figure class="relative hidden overflow-hidden rounded-[28px] bg-well lg:block lg:aspect-[4/5] lg:max-h-[calc(100dvh-140px)]">
