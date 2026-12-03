@@ -17,7 +17,7 @@ const busy = computed(() => store.starting || locating.value !== null)
 // Il gioco per bambini è un sito statico a parte, in public/game (in dev /game/ non basta: serve index.html)
 const GAME_URL = '/game/index.html'
 
-// Accendere Kids apre il gioco; al ritorno Kids resta acceso e la card "Play the game" lo riapre
+// Accendere Kids apre il gioco; al ritorno Kids resta acceso, spegnerlo riporta alla pagina normale
 function toggleKids(on: boolean) {
   setMode(on ? 'kids' : 'adult')
   if (on) location.assign(GAME_URL)
@@ -122,21 +122,6 @@ async function aroundMe() {
           <template v-if="kids">Ask a question, hear the story, complete a mission and collect a stamp.</template>
           <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
         </p>
-
-        <a
-          v-if="kids"
-          :href="GAME_URL"
-          class="mt-6 flex w-full items-center gap-3.5 rounded-2xl bg-sun-soft p-3.5 no-underline transition-colors hover:bg-[#fbe9b5]"
-        >
-          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sun text-ink">
-            <Icon name="walk" :size="20" />
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-[16px] font-semibold text-sun-ink">Play the game</span>
-            <span class="block text-[14px] leading-snug text-ink-2">Walk the streets of Camerino and step inside its buildings</span>
-          </span>
-          <Icon name="chevron-right" :size="18" class="text-sun-ink" />
-        </a>
 
         <form class="mt-8" role="search" @submit.prevent="submit()">
           <label for="question" class="sr-only">Your question about Camerino</label>
