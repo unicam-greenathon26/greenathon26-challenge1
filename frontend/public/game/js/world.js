@@ -28,7 +28,21 @@ export function createWorld(canvas, scenes, { reducedMotion = false, small = fal
   const loader = new THREE.TextureLoader();
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const prepTex = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
-  const loadTex = (url) => new Promise((res, rej) => loader.load(url, (t) => res(prepTex(t)), undefined, rej));
+  const loadTexOnMain = (url) => new Promise((res, rej) => loader.load(url, (t) => res(prepTex(t)), undefined, rej));
+  // Pictures are decoded off the main thread (a 2880 px scene costs a few hundred ms to decode, which froze the flight),
+  // then sent to the graphics card in an idle moment, before the island starts using them.
+  // A decoded bitmap cannot be flipped at upload, so it is flipped while decoding instead.
+  const bitmaps = typeof createImageBitmap === 'function'
+    ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' }) : null;
+  const whenIdle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 0));
+  const loadTex = (url) => {
+    if (!bitmaps) return loadTexOnMain(url);
+    return new Promise((res, rej) => bitmaps.load(url, res, undefined, rej)).then((bmp) => {
+      const t = prepTex(new THREE.Texture(bmp));
+      t.flipY = false; t.needsUpdate = true;
+      return new Promise((res) => whenIdle(() => { try { renderer.initTexture(t); } catch { /* uploaded on first use instead */ } res(t); }));
+    }, () => loadTexOnMain(url));
+  };
   const loadImage = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
 
   const islands = scenes.map((s, i) => {
@@ -62,7 +76,7 @@ export function createWorld(canvas, scenes, { reducedMotion = false, small = fal
     it.geo.computeBoundingSphere();
     it.sample = sample;
     const old = it.mat.map;
-    it.mat.map = tex; it.mat.needsUpdate = true; it.mat.visible = true;
+    it.mat.map = tex; if (!old) it.mat.needsUpdate = true; it.mat.visible = true;
     old && old !== tex && old.dispose();
   }
   const upgrade = (i) => upgradeIt(islands[i]);
@@ -72,7 +86,7 @@ export function createWorld(canvas, scenes, { reducedMotion = false, small = fal
     const want = it.scene;
     loadTex(want.large).then((t) => {
       if (it.scene !== want) return t.dispose();          // the room changed while this was loading
-      const old = it.mat.map; it.mat.map = t; it.mat.needsUpdate = true; old && old.dispose(); it.hi = true;
+      const old = it.mat.map; it.mat.map = t; old && old.dispose(); it.hi = true;
     }).catch(() => {});
   }
   const ready = loadIsland(0).then(() => { for (let i = 1; i < N; i++) loadIsland(i).catch(() => {}); });
