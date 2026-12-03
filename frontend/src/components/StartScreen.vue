@@ -9,7 +9,7 @@ type Coords = { lat: number; lon: number }
 
 const question = ref('')
 const coords = ref<Coords | null>(null) // posizione condivisa per contestualizzare la domanda
-const locating = ref<'toggle' | 'here' | null>(null)
+const locating = ref<'here' | null>(null)
 const geoMsg = ref('')
 const kids = computed(() => store.mode === 'kids')
 
@@ -97,33 +97,16 @@ function submit(q = question.value) {
   start({ question: t, ...(coords.value ?? {}) })
 }
 
-// Modalità 1: la domanda, eventualmente con la posizione per una risposta più mirata
-async function toggleLocation() {
-  if (busy.value) return
-  geoMsg.value = ''
-  if (coords.value) {
-    coords.value = null
-    return
-  }
-  locating.value = 'toggle'
-  try {
-    coords.value = await locate()
-  } catch (e) {
-    geoMsg.value = `${e} You can still ask without it.`
-  } finally {
-    locating.value = null
-  }
-}
-
-// Modalità 2: "cosa posso fare qui?" -> storia del posto in cui sei, cosa vedere e cosa fare
+// "Cosa posso fare qui?": l'unico comando di posizione. Storia del posto in cui sei, cosa vedere e cosa fare;
+// la posizione trovata resta e accompagna anche le domande scritte dopo.
 async function aroundMe() {
   if (busy.value) return
   geoMsg.value = ''
   locating.value = 'here'
   try {
-    const c = coords.value ?? (await locate())
+    coords.value ??= await locate()
     locating.value = null
-    start(c)
+    start(coords.value)
   } catch (e) {
     locating.value = null
     geoMsg.value = `${e} Ask a question instead.`
@@ -181,65 +164,48 @@ async function aroundMe() {
             <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
           </p>
 
-          <form class="rise mt-7 w-full max-w-[640px]" style="animation-delay: 180ms" role="search" @submit.prevent="submit()">
-            <label for="question" class="sr-only">Your question about Camerino</label>
-            <div
-              class="flex h-14 items-center gap-2 rounded-2xl bg-paper pl-4 pr-2 shadow-[0_8px_28px_-10px_rgb(0_0_0/0.55)] ring-2 ring-transparent transition-shadow duration-200 focus-within:ring-brand"
-            >
-              <input
-                id="question"
-                v-model="question"
-                type="text"
-                autocomplete="off"
-                enterkeyhint="go"
-                :placeholder="kids ? 'Who lived in the castle?' : 'Who were the da Varano?'"
-                class="h-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
-                :disabled="store.starting"
-              />
-              <button
-                type="submit"
-                class="flex h-10 shrink-0 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition-[background-color,opacity] hover:bg-brand-strong disabled:opacity-45 disabled:hover:bg-brand"
-                :disabled="!question.trim() || busy"
+          <div class="rise mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center" style="animation-delay: 180ms">
+            <form class="w-full sm:max-w-[560px]" role="search" @submit.prevent="submit()">
+              <label for="question" class="sr-only">Your question about Camerino</label>
+              <div
+                class="flex h-14 items-center gap-2 rounded-2xl bg-paper pl-4 pr-2 shadow-[0_8px_28px_-10px_rgb(0_0_0/0.55)] ring-2 ring-transparent transition-shadow duration-200 focus-within:ring-brand"
               >
-                Ask
-              </button>
-            </div>
-          </form>
-          <button
-            type="button"
-            role="switch"
-            :aria-checked="!!coords"
-            class="rise mt-3 flex items-center gap-2 self-start rounded-full py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium text-white transition-colors disabled:opacity-60"
-            style="animation-delay: 240ms"
-            :class="coords ? 'bg-white/20' : 'hover:bg-white/15'"
-            :disabled="busy && locating !== 'toggle'"
-            @click="toggleLocation"
-          >
-            <span class="flex h-6 w-6 items-center justify-center rounded-full" :class="coords ? 'bg-brand text-white' : 'bg-white/20 text-white'">
-              <span v-if="locating === 'toggle'" class="h-3 w-3 animate-spin rounded-full border-2 border-current/30 border-t-current" />
-              <Icon v-else :name="coords ? 'check' : 'locate'" :size="14" :stroke="2.2" />
-            </span>
-            {{ locating === 'toggle' ? 'Finding you…' : coords ? 'Answers use your location' : 'Use my location for better answers' }}
-          </button>
+                <input
+                  id="question"
+                  v-model="question"
+                  type="text"
+                  autocomplete="off"
+                  enterkeyhint="go"
+                  :placeholder="kids ? 'Who lived in the castle?' : 'Who were the da Varano?'"
+                  class="h-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
+                  :disabled="store.starting"
+                />
+                <button
+                  type="submit"
+                  class="flex h-10 shrink-0 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition-[background-color,opacity] hover:bg-brand-strong disabled:opacity-45 disabled:hover:bg-brand"
+                  :disabled="!question.trim() || busy"
+                >
+                  Ask
+                </button>
+              </div>
+            </form>
+            <!-- l'altra via d'ingresso, accanto alla domanda: parti da dove sei -->
+            <button
+              type="button"
+              class="flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-white/15 px-5 text-[16px] font-semibold text-white ring-1 ring-white/35 backdrop-blur-md transition-colors hover:bg-white/25 disabled:opacity-60"
+              :disabled="busy"
+              title="The story of where you’re standing, what to see and what to do"
+              @click="aroundMe"
+            >
+              <span v-if="locating === 'here'" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+              <Icon v-else name="locate" :size="18" />
+              {{ locating === 'here' ? 'Finding you…' : 'What can I do here?' }}
+            </button>
+          </div>
         </div>
       </section>
 
-      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button
-          type="button"
-          class="flex h-11 items-center gap-2.5 rounded-full bg-well pl-1.5 pr-4 text-[15px] font-semibold transition-colors hover:bg-well-2 disabled:opacity-60"
-          :disabled="busy"
-          @click="aroundMe"
-        >
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white">
-            <span v-if="locating === 'here'" class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            <Icon v-else name="locate" :size="16" />
-          </span>
-          {{ locating === 'here' ? 'Finding you…' : 'What can I do here?' }}
-        </button>
-        <p class="text-[14px] leading-snug text-ink-2">The story of where you’re standing, what to see and what to do</p>
-      </div>
-      <p v-if="geoMsg" role="status" class="mt-2 text-[14px] text-danger">{{ geoMsg }}</p>
+      <p v-if="geoMsg" role="status" class="mt-3 text-[14px] text-danger">{{ geoMsg }}</p>
 
       <section class="mt-12" aria-labelledby="places-title">
         <h2 id="places-title" class="text-[22px] font-semibold tracking-[-0.015em]">
