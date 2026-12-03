@@ -12,6 +12,15 @@ const coords = ref<Coords | null>(null) // posizione condivisa per contestualizz
 const locating = ref<'toggle' | 'here' | null>(null)
 const geoMsg = ref('')
 const kids = computed(() => store.mode === 'kids')
+
+// La foto della città si sposta appena col mouse (solo puntatori precisi, e mai con "riduci movimento")
+const shift = ref({ x: 0, y: 0 })
+const canShift = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches
+function onHeroMove(e: PointerEvent) {
+  if (!canShift) return
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  shift.value = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }
+}
 const busy = computed(() => store.starting || locating.value !== null)
 
 // Due sezioni sono siti statici a parte in public/ (in dev /game/ non basta: serve index.html):
@@ -138,13 +147,22 @@ async function aroundMe() {
 
     <main class="flex-1 pb-12">
       <!-- La città prima di tutto: una foto vera di Camerino, e sopra la sola cosa da fare -->
-      <section class="relative isolate overflow-hidden rounded-[24px] bg-ink sm:rounded-[28px]">
-        <img
-          src="/festival/assets/photos3d/camerino.jpg"
-          alt="Camerino from the air: the walled town on its ridge, with fields and hills all around"
-          class="absolute inset-0 -z-10 h-full w-full object-cover"
-        />
-        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/30 to-black/5" />
+      <section
+        class="relative isolate overflow-hidden rounded-[24px] bg-ink sm:rounded-[28px]"
+        @pointermove="onHeroMove"
+        @pointerleave="shift = { x: 0, y: 0 }"
+      >
+        <!-- all'apertura la foto arretra piano fino a fermarsi; poi segue appena il mouse -->
+        <div class="hero-in absolute inset-0 -z-10">
+          <img
+            src="/festival/assets/photos3d/camerino.jpg"
+            alt="Camerino from the air: the walled town on its ridge, with fields and hills all around"
+            class="h-full w-full scale-[1.06] object-cover contrast-[1.06] saturate-[1.18] transition-transform duration-700 ease-[var(--ease-out-quart)]"
+            :style="{ translate: `${shift.x * -18}px ${shift.y * -12}px` }"
+          />
+        </div>
+        <!-- scuro solo dove sta il testo: in basso su telefono, in basso a sinistra da tablet in su -->
+        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 via-45% to-transparent to-75% sm:bg-gradient-to-tr" />
         <a
           href="https://www.corsaallaspada.it/"
           target="_blank"
@@ -154,16 +172,16 @@ async function aroundMe() {
           Photo: Corsa alla Spada e Palio
         </a>
 
-        <div class="flex min-h-[480px] flex-col justify-end p-5 sm:min-h-[520px] sm:p-10 lg:min-h-[560px]">
-          <h1 class="max-w-[16ch] text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.02] tracking-[-0.035em] text-white text-balance">
+        <div class="flex min-h-[520px] flex-col justify-end p-5 sm:min-h-[min(76dvh,680px)] sm:p-10 lg:p-12">
+          <h1 class="rise max-w-[13ch] text-[clamp(2.5rem,6.4vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.035em] text-white text-balance">
             {{ kids ? 'What do you want to discover?' : 'Ask anything about Camerino' }}
           </h1>
-          <p class="mt-3 max-w-[46ch] text-[17px] leading-relaxed text-white/85 text-pretty">
+          <p class="rise mt-4 max-w-[44ch] text-[17px] leading-relaxed text-white/85 text-pretty" style="animation-delay: 90ms">
             <template v-if="kids">Ask a question, hear the story, complete a mission and collect a stamp.</template>
             <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
           </p>
 
-          <form class="mt-6 w-full max-w-[640px]" role="search" @submit.prevent="submit()">
+          <form class="rise mt-7 w-full max-w-[640px]" style="animation-delay: 180ms" role="search" @submit.prevent="submit()">
             <label for="question" class="sr-only">Your question about Camerino</label>
             <div
               class="flex h-14 items-center gap-2 rounded-2xl bg-paper pl-4 pr-2 shadow-[0_8px_28px_-10px_rgb(0_0_0/0.55)] ring-2 ring-transparent transition-shadow duration-200 focus-within:ring-brand"
@@ -180,7 +198,7 @@ async function aroundMe() {
               />
               <button
                 type="submit"
-                class="flex h-10 shrink-0 items-center rounded-xl bg-brand px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-strong disabled:bg-well-2 disabled:text-ink-3"
+                class="flex h-10 shrink-0 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition-[background-color,opacity] hover:bg-brand-strong disabled:opacity-45 disabled:hover:bg-brand"
                 :disabled="!question.trim() || busy"
               >
                 Ask
@@ -191,7 +209,8 @@ async function aroundMe() {
             type="button"
             role="switch"
             :aria-checked="!!coords"
-            class="mt-3 flex items-center gap-2 self-start rounded-full py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium text-white transition-colors disabled:opacity-60"
+            class="rise mt-3 flex items-center gap-2 self-start rounded-full py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium text-white transition-colors disabled:opacity-60"
+            style="animation-delay: 240ms"
             :class="coords ? 'bg-white/20' : 'hover:bg-white/15'"
             :disabled="busy && locating !== 'toggle'"
             @click="toggleLocation"
@@ -257,3 +276,16 @@ async function aroundMe() {
     </main>
   </div>
 </template>
+
+<style scoped>
+/* l'unico movimento della pagina: la città che arretra e si ferma, una volta sola */
+.hero-in {
+  animation: hero-in 2.2s var(--ease-out-expo) both;
+}
+@keyframes hero-in {
+  from {
+    transform: scale(1.12);
+    filter: blur(6px);
+  }
+}
+</style>
