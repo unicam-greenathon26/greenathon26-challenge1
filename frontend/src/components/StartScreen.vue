@@ -194,12 +194,12 @@ async function aroundMe() {
               type="button"
               class="flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-white/15 px-5 text-[16px] font-semibold text-white ring-1 ring-white/35 backdrop-blur-md transition-colors hover:bg-white/25 disabled:opacity-60"
               :disabled="busy"
-              title="The story of where you’re standing, what to see and what to do"
+              title="Uses your location to tell the story of where you’re standing, what to see and what to do"
               @click="aroundMe"
             >
               <span v-if="locating === 'here'" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
               <Icon v-else name="locate" :size="18" />
-              {{ locating === 'here' ? 'Finding you…' : 'What can I do here?' }}
+              {{ locating === 'here' ? 'Finding you…' : 'Start from my location' }}
             </button>
           </div>
         </div>
