@@ -534,10 +534,6 @@ export const UI = {
   languageSwitch: { en: 'Language', it: 'Lingua' },
   navAriaLabel: { en: 'Stops on the journey', it: 'Tappe del percorso' },
   loading: { en: 'Building Camerino…', it: 'Costruiamo Camerino…' },
-  depthNote: {
-    en: '3D depth computed by AI from this single image.',
-    it: 'Profondità 3D calcolata dall’AI da questa singola immagine.',
-  },
   photoCredit: {
     en: 'Photos: Associazione Corsa alla Spada e Palio',
     it: 'Foto: Associazione Corsa alla Spada e Palio',

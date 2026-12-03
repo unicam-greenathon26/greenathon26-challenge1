@@ -58,7 +58,7 @@ function render() {
   $('.skip').textContent = t(UI.skipToContent);
   $('.brand-name').textContent = t(UI.brand);
   $('.rail').setAttribute('aria-label', t(UI.navAriaLabel));
-  $('.note').textContent = `${t(SCENE[SECTIONS[0].id].credit)}. ${t(UI.depthNote)}`;
+  $('.note').hidden = true;                       // the corner box only carries the footer, on the last stop (see paint)
   $('.hint span').textContent = t(UI.scrollHint);
   $('.loader span').textContent = t(UI.loading);
   $('.next-label').textContent = lang === 'it' ? 'Avanti' : 'Next';
@@ -236,7 +236,8 @@ function paint(u, force) {
     $$('.rail button').forEach((b, k) => { b.classList.toggle('is-on', k === near); b.setAttribute('aria-current', k === near ? 'step' : 'false'); });
     document.documentElement.style.setProperty('--accent', SECTIONS[near].accent);
     document.body.dataset.section = SECTIONS[near].id;
-    $('.note').textContent = `${t(SCENE[SECTIONS[near].id].credit)}. ${t(UI.depthNote)}${near === N - 1 ? ' ' + t(UI.footer) : ''}`;
+    $('.note').hidden = near !== N - 1;
+    $('.note').textContent = near === N - 1 ? t(UI.footer) : '';
     $('.pager .prev').disabled = near === 0;
     $('.pager .next').hidden = near === N - 1;
   }
