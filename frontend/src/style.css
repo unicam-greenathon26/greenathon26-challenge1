@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* il gioco in public/game è un sito a parte con il suo CSS: Tailwind non deve leggerne i file */
+@source not "../public/game";
 
 @theme {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
