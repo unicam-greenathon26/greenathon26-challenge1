@@ -238,7 +238,7 @@ A near-monochrome stone palette with one committed green; sun yellow exists only
 
 Phone-first single column with a 20px gutter (32px from 640px). Content caps at a 1200px container.
 
-- **Home:** one column up to 540px wide; from 1024px a two-column grid of equal halves with a 64px gap, the right half a 4:5 hero photo (28px radius) capped at the viewport height minus 140px.
+- **Home:** photo first. A full-width aerial photo of Camerino (24px radius, 28px from 640px, at least 480px tall) carries the headline, the question field and the location toggle in white on a dark bottom scrim. Below it: the "What can I do here?" pill, then "Start with a place", a grid of real places as 4:5 photo cards (2 columns on phones, 4 from 1024px), each with its name and the question it asks; one photo-credit line under the grid.
 - **Story:** on mobile the place card, then nearby, then the answer thread. From 1024px a 400px sticky left column (place card + nearby, pinned 76px from the top) beside a fluid answer column, 56px gap.
 - **Rhythm:** answer sections are 64px apart and separated by a hairline with 48px top padding; answer blocks inside a section are 28px apart; supporting groups (sources rail, mission, Ask next) sit 32–36px below the blocks.
 - **Bleed:** the first place photo bleeds edge to edge on mobile and becomes a rounded 24px frame from 640px.
@@ -285,7 +285,7 @@ Soft and rounded, never sharp. Small controls and tiles at 12px; fields, action 
 - **Internal Padding:** 12–16px (14px on source cards and trust notes).
 
 ### Inputs / Fields
-- **Search field (home):** 56px tall, 16px radius, Stone Well fill with a leading search icon and an inline green Start button. On focus it turns Paper with a 2px green ring and a soft green glow.
+- **Search field (home):** 56px tall, 16px radius, Paper fill on the hero photo with the composer float shadow and an inline green Ask button. On focus it gains a 2px green ring.
 - **Composer (story):** 56px full pill, Paper fill, 1px hairline, floating shadow, a 40px round green send button with an up arrow. On focus the border turns green and the shadow tints green. While a question is pending the send button shows a spinner.
 - **Error:** inline 14px Signal Red text below the control; transient errors go to the dark toast with a "Try again" action.
 

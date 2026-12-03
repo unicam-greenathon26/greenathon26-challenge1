@@ -31,21 +31,35 @@ function openFestival(on: boolean) {
   if (on) location.assign(FESTIVAL_URL)
 }
 
-const TRY = computed(() =>
-  kids.value
-    ? [
-        { icon: 'castle', q: 'Who lived in the Rocca Borgesca?' },
-        { icon: 'flag', q: 'What is the Corsa alla Spada?' },
-        { icon: 'crown', q: 'Who were the da Varano?' },
-        { icon: 'star', q: 'What’s the oldest thing in Camerino?' },
-      ]
-    : [
-        { icon: 'flag', q: 'What is the Corsa alla Spada?' },
-        { icon: 'crown', q: 'Who were the da Varano?' },
-        { icon: 'castle', q: 'When was the Rocca Borgesca built?' },
-        { icon: 'church', q: 'Which churches can I visit in Camerino?' },
-      ],
-)
+// Punti di partenza: un luogo vero, la sua foto e la domanda che fa partire la storia
+// (sono le stesse domande d'esempio di prima: l'archivio sa rispondere).
+const PLACES = computed(() => [
+  {
+    name: 'Rocca Borgesca',
+    img: '/demo/678383f111457f272ae6caceb79fb6da4759c7a8.jpg',
+    alt: 'Fountain under the trees in the gardens of the Rocca Borgesca',
+    q: kids.value ? 'Who lived in the Rocca Borgesca?' : 'When was the Rocca Borgesca built?',
+  },
+  {
+    name: 'Rocca Varano',
+    img: '/demo/e43c75e2232290730e30c35b352af5a1d37fd4db.jpg',
+    alt: 'The stone tower and walkway of the Rocca Varano',
+    q: 'Who were the da Varano?',
+  },
+  {
+    name: 'Corsa alla Spada',
+    img: '/demo/1188e77d2b6ec4b6e04a85c6b1ad31dd3d5e4456.jpg',
+    alt: 'Two runners in the colours of their Terzieri racing up a street of Camerino',
+    q: 'What is the Corsa alla Spada?',
+  },
+  {
+    name: 'Basilica of San Venanzio',
+    img: '/game/assets/photos/basilica-san-venanzio.jpg',
+    alt: 'The columned portico and bell tower of the Basilica of San Venanzio, with a crowd in costume',
+    pos: 'object-[56%_50%]',
+    q: 'Which churches can I visit in Camerino?',
+  },
+])
 
 // Il browser dà la posizione solo su https o localhost (non su http://192.168.x.x)
 function locate(): Promise<Coords> {
@@ -122,125 +136,124 @@ async function aroundMe() {
       </div>
     </header>
 
-    <main class="grid flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 pb-10 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:pb-16">
-      <section class="mx-auto w-full max-w-[540px] lg:mx-0">
-        <h1 class="text-[clamp(2.25rem,7vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
-          {{ kids ? 'What do you want to discover?' : 'Ask anything about Camerino' }}
-        </h1>
-        <p class="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 text-pretty">
-          <template v-if="kids">Ask a question, hear the story, complete a mission and collect a stamp.</template>
-          <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
-        </p>
-
-        <form class="mt-8" role="search" @submit.prevent="submit()">
-          <label for="question" class="sr-only">Your question about Camerino</label>
-          <div
-            class="group flex h-14 items-center gap-3 rounded-2xl bg-well pl-4 pr-2 ring-1 ring-transparent transition-[box-shadow,background-color] duration-200 focus-within:bg-paper focus-within:ring-2 focus-within:ring-brand focus-within:shadow-[0_6px_20px_-8px_rgb(14_122_85/0.35)]"
-          >
-            <Icon name="chat" :size="20" class="text-ink-3" />
-            <input
-              id="question"
-              v-model="question"
-              type="text"
-              autocomplete="off"
-              enterkeyhint="go"
-              :placeholder="kids ? 'Who lived in the castle?' : 'e.g. Who were the da Varano?'"
-              class="h-full min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-ink-3"
-              :disabled="store.starting"
-            />
-            <button
-              type="submit"
-              class="flex h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-strong disabled:bg-well-2 disabled:text-ink-3"
-              :disabled="!question.trim() || busy"
-            >
-              Ask
-            </button>
-          </div>
-        </form>
-
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="!!coords"
-          class="mt-3 flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-[14px] font-medium transition-colors disabled:opacity-60"
-          :class="coords ? 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-well'"
-          :disabled="busy && locating !== 'toggle'"
-          @click="toggleLocation"
+    <main class="flex-1 pb-12">
+      <!-- La città prima di tutto: una foto vera di Camerino, e sopra la sola cosa da fare -->
+      <section class="relative isolate overflow-hidden rounded-[24px] bg-ink sm:rounded-[28px]">
+        <img
+          src="/festival/assets/photos3d/camerino.jpg"
+          alt="Camerino from the air: the walled town on its ridge, with fields and hills all around"
+          class="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/30 to-black/5" />
+        <a
+          href="https://www.corsaallaspada.it/"
+          target="_blank"
+          rel="noopener"
+          class="absolute right-3 top-3 rounded-full bg-black/35 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md hover:bg-black/50 sm:right-4 sm:top-4"
         >
-          <span class="flex h-6 w-6 items-center justify-center rounded-full" :class="coords ? 'bg-brand text-white' : 'bg-well-2 text-ink-2'">
-            <span v-if="locating === 'toggle'" class="h-3 w-3 animate-spin rounded-full border-2 border-current/30 border-t-current" />
-            <Icon v-else :name="coords ? 'check' : 'locate'" :size="14" :stroke="2.2" />
-          </span>
-          {{ locating === 'toggle' ? 'Finding you…' : coords ? 'Answers use your location' : 'Use my location for better answers' }}
-        </button>
+          Photo: Corsa alla Spada e Palio
+        </a>
 
-        <div class="mt-7 flex items-center gap-3 text-[13px] font-medium text-ink-3" aria-hidden="true">
-          <span class="h-px flex-1 bg-line" />or<span class="h-px flex-1 bg-line" />
+        <div class="flex min-h-[480px] flex-col justify-end p-5 sm:min-h-[520px] sm:p-10 lg:min-h-[560px]">
+          <h1 class="max-w-[16ch] text-[clamp(2.25rem,6vw,4rem)] font-bold leading-[1.02] tracking-[-0.035em] text-white text-balance">
+            {{ kids ? 'What do you want to discover?' : 'Ask anything about Camerino' }}
+          </h1>
+          <p class="mt-3 max-w-[46ch] text-[17px] leading-relaxed text-white/85 text-pretty">
+            <template v-if="kids">Ask a question, hear the story, complete a mission and collect a stamp.</template>
+            <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
+          </p>
+
+          <form class="mt-6 w-full max-w-[640px]" role="search" @submit.prevent="submit()">
+            <label for="question" class="sr-only">Your question about Camerino</label>
+            <div
+              class="flex h-14 items-center gap-2 rounded-2xl bg-paper pl-4 pr-2 shadow-[0_8px_28px_-10px_rgb(0_0_0/0.55)] ring-2 ring-transparent transition-shadow duration-200 focus-within:ring-brand"
+            >
+              <input
+                id="question"
+                v-model="question"
+                type="text"
+                autocomplete="off"
+                enterkeyhint="go"
+                :placeholder="kids ? 'Who lived in the castle?' : 'Who were the da Varano?'"
+                class="h-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
+                :disabled="store.starting"
+              />
+              <button
+                type="submit"
+                class="flex h-10 shrink-0 items-center rounded-xl bg-brand px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-strong disabled:bg-well-2 disabled:text-ink-3"
+                :disabled="!question.trim() || busy"
+              >
+                Ask
+              </button>
+            </div>
+          </form>
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="!!coords"
+            class="mt-3 flex items-center gap-2 self-start rounded-full py-1.5 pl-1.5 pr-3.5 text-[14px] font-medium text-white transition-colors disabled:opacity-60"
+            :class="coords ? 'bg-white/20' : 'hover:bg-white/15'"
+            :disabled="busy && locating !== 'toggle'"
+            @click="toggleLocation"
+          >
+            <span class="flex h-6 w-6 items-center justify-center rounded-full" :class="coords ? 'bg-brand text-white' : 'bg-white/20 text-white'">
+              <span v-if="locating === 'toggle'" class="h-3 w-3 animate-spin rounded-full border-2 border-current/30 border-t-current" />
+              <Icon v-else :name="coords ? 'check' : 'locate'" :size="14" :stroke="2.2" />
+            </span>
+            {{ locating === 'toggle' ? 'Finding you…' : coords ? 'Answers use your location' : 'Use my location for better answers' }}
+          </button>
         </div>
+      </section>
 
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"
-          class="mt-7 flex w-full items-center gap-3.5 rounded-2xl bg-brand-soft p-3.5 text-left transition-colors hover:bg-[#d6ede2] disabled:opacity-60"
+          class="flex h-11 items-center gap-2.5 rounded-full bg-well pl-1.5 pr-4 text-[15px] font-semibold transition-colors hover:bg-well-2 disabled:opacity-60"
           :disabled="busy"
           @click="aroundMe"
         >
-          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-            <span v-if="locating === 'here'" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            <Icon v-else name="locate" :size="20" />
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white">
+            <span v-if="locating === 'here'" class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+            <Icon v-else name="locate" :size="16" />
           </span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-[16px] font-semibold text-brand-ink">{{ locating === 'here' ? 'Finding you…' : 'What can I do here?' }}</span>
-            <span class="block text-[14px] leading-snug text-ink-2">The story of where you’re standing, what to see and what to do</span>
-          </span>
-          <Icon name="chevron-right" :size="18" class="text-brand-ink" />
+          {{ locating === 'here' ? 'Finding you…' : 'What can I do here?' }}
         </button>
-        <p v-if="geoMsg" role="status" class="mt-2 px-2 text-[14px] text-danger">{{ geoMsg }}</p>
+        <p class="text-[14px] leading-snug text-ink-2">The story of where you’re standing, what to see and what to do</p>
+      </div>
+      <p v-if="geoMsg" role="status" class="mt-2 text-[14px] text-danger">{{ geoMsg }}</p>
 
-        <h2 class="mt-10 px-2 text-[13px] font-semibold text-ink-3">Try asking</h2>
-        <ul class="mt-2 divide-y divide-line">
-          <li v-for="t in TRY" :key="t.q">
-            <button
-              type="button"
-              class="flex w-full items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors hover:bg-well disabled:opacity-60"
-              :disabled="busy"
-              @click="submit(t.q)"
-            >
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-well text-ink-2">
-                <Icon :name="t.icon" :size="20" />
+      <section class="mt-12" aria-labelledby="places-title">
+        <h2 id="places-title" class="text-[22px] font-semibold tracking-[-0.015em]">
+          {{ kids ? 'Pick a place to start' : 'Start with a place' }}
+        </h2>
+        <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 lg:grid-cols-4">
+          <li v-for="p in PLACES" :key="p.name">
+            <button type="button" class="group block w-full text-left disabled:opacity-60" :disabled="busy" @click="submit(p.q)">
+              <span class="block aspect-[4/5] overflow-hidden rounded-2xl bg-well">
+                <img
+                  :src="p.img"
+                  :alt="p.alt"
+                  loading="lazy"
+                  class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+                  :class="p.pos"
+                />
               </span>
-              <span class="min-w-0 flex-1 truncate text-[16px] font-semibold">{{ t.q }}</span>
-              <Icon name="arrow-right" :size="18" class="text-ink-3" />
+              <span class="mt-2.5 block text-[16px] font-semibold leading-snug">{{ p.name }}</span>
+              <span class="mt-0.5 block text-[14px] leading-snug text-ink-2">{{ p.q }}</span>
             </button>
           </li>
         </ul>
-
-        <p class="mt-8 flex gap-2.5 px-2 text-[14px] leading-snug text-ink-3">
-          <Icon name="verified" :size="18" class="mt-px text-brand" />
-          <span>Every answer comes only from verified pages about Camerino and shows its sources. When we don’t know something, we say so.</span>
+        <p class="mt-5 text-[12px] text-ink-3">
+          Photos:
+          <a href="https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/" target="_blank" rel="noopener" class="underline hover:text-ink-2">comune.camerino.mc.it</a>,
+          <a href="https://www.corsaallaspada.it/di-corsa-a-camerino/" target="_blank" rel="noopener" class="underline hover:text-ink-2">corsaallaspada.it</a>,
+          <a href="https://www.corsaallaspada.it/" target="_blank" rel="noopener" class="underline hover:text-ink-2">Associazione Corsa alla Spada e Palio</a>
         </p>
       </section>
 
-      <figure class="relative hidden overflow-hidden rounded-[28px] bg-well lg:block lg:aspect-[4/5] lg:max-h-[calc(100dvh-140px)]">
-        <img
-          src="/demo/678383f111457f272ae6caceb79fb6da4759c7a8.jpg"
-          alt="Fountain in the gardens of the Rocca Borgesca, Camerino"
-          class="h-full w-full object-cover"
-        />
-        <figcaption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/55 to-transparent p-5 pt-16 text-white">
-          <span>
-            <span class="block text-[17px] font-semibold">Gardens of the Rocca Borgesca</span>
-            <span class="block text-[14px] text-white/80">Camerino</span>
-          </span>
-          <a
-            href="https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-borgesca/"
-            target="_blank"
-            rel="noopener"
-            class="rounded-full bg-black/35 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md hover:bg-black/50"
-          >
-            Photo: comune.camerino.mc.it
-          </a>
-        </figcaption>
-      </figure>
+      <p class="mt-10 max-w-[62ch] text-[14px] leading-relaxed text-ink-3">
+        Every answer comes only from verified pages about Camerino and shows its sources. When we don’t know something, we say so.
+      </p>
     </main>
   </div>
 </template>
