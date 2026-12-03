@@ -34,10 +34,57 @@ ANAPHORIC = re.compile(r"\b(su[oaie]|loro|esso|essa|ci|ne|lo|la|li|le|its|their|
 
 START_POSITIONS = ["left", "right_top", "right_bottom"]
 START_KINDS = ["storia", "da_vedere", "da_fare"]
-START_TITLES = ["The story", "What to see", "What to do"]
 ASK_KINDS = {"storia", "da_vedere", "da_fare", "curiosita", "info"}
-GENERIC_QUESTIONS = ["What is the history of Camerino?", "What can I visit in Camerino?",
-                     "What is the Corsa alla Spada?"]
+
+# ---------- lingua della risposta = lingua della domanda ----------
+# Italiano e inglese si riconoscono qui da parole che le altre lingue non hanno (servono anche per i testi fissi);
+# per le altre lingue, o se non si capisce, decide il modello leggendo il messaggio. Senza testo dell'utente (solo GPS) si risponde in inglese, la lingua dell'interfaccia.
+_IT_WORDS = set("""il gli di del dello della dei degli delle che chi cosa cos come dove dov quando perché perche quale
+qual quali quanto quanti è sono era erano può posso possiamo nel nella nei nelle sul sulla più anche qui qua vicino
+vedere fare mangiare visitare parlami dimmi raccontami chiesa chiese città oggi""".split())
+_EN_WORDS = set("""the of what who whom whose where when why how which is are am were can could do does did my you your
+this that these those there here and not about tell show see visit with from""".split())
+FIXED = {
+    "en": {
+        "unsure_title": "I'm not sure",
+        "unsure_body": "I couldn't find reliable information about this in my verified sources, and I'd rather not "
+                       "guess. Try asking in another way, or ask me something else about Camerino.",
+        "start_titles": ["The story", "What to see", "What to do"],
+        "questions": ["What is the history of Camerino?", "What can I visit in Camerino?",
+                      "What is the Corsa alla Spada?"],
+    },
+    "it": {
+        "unsure_title": "Non ne sono sicuro",
+        "unsure_body": "Non ho trovato informazioni affidabili su questo nelle mie fonti verificate e preferisco non "
+                       "tirare a indovinare. Prova a chiederlo in un altro modo, oppure chiedimi altro su Camerino.",
+        "start_titles": ["La storia", "Cosa vedere", "Cosa fare"],
+        "questions": ["Qual è la storia di Camerino?", "Cosa posso visitare a Camerino?",
+                      "Che cos'è la Corsa alla Spada?"],
+    },
+}
+
+
+def _lang(text: str | None) -> str | None:
+    """'it' o 'en' se il testo è chiaramente in una delle due, altrimenti None."""
+    words = re.findall(r"[a-zà-ÿ]+", (text or "").lower())
+    it = sum(w in _IT_WORDS for w in words)
+    en = sum(w in _EN_WORDS for w in words)
+    if it > en:
+        return "it"
+    if en > it:
+        return "en"
+    return None
+
+
+def _fixed(lang_hint: str | None) -> dict:
+    return FIXED["it" if _lang(lang_hint) == "it" else "en"]
+
+
+def _lang_rule(message: str) -> str:
+    which = {"it": "italiano", "en": "inglese"}.get(_lang(message)) \
+        or "la stessa lingua in cui è scritto il MESSAGGIO DELL'UTENTE (se non si capisce, inglese)"
+    return (f"\nLINGUA DELLA RISPOSTA: {which}. Scrivi title, body, mission e suggested_questions in questa lingua, "
+            "traducendo i fatti dai DOCUMENTI se serve (evidence resta copiata parola per parola dai documenti).")
 
 
 # ---------- helper LLM / retrieval (errori -> HTTP 502) ----------
@@ -81,9 +128,8 @@ def _ask_query(question: str, place: dict | None, sections: list[dict]) -> str:
 
 async def _chat(mode, task, schema, message, place, chunks, images, previous_titles=None, nearby=None) -> dict:
     _need_key()
-    # risposte sempre in inglese, qualunque sia la lingua della domanda (i documenti restano in italiano)
-    task += ("\nLINGUA DELLA RISPOSTA: inglese, sempre. Scrivi title, body, mission e suggested_questions in inglese "
-             "(evidence resta copiata in italiano dai documenti).")
+    # si risponde nella lingua della domanda (i documenti restano in italiano)
+    task += _lang_rule(message)
     user = prompts.build_user(task, message, place, chunks, images, previous_titles, nearby)
     try:
         return await llm.chat_json(prompts.system_for(mode), user, schema)
@@ -117,9 +163,8 @@ def _clean_cards(raw: dict, valid_ids: set[int], mode: str) -> list[dict]:
 
 
 def _unsure_card(position: str, kind: str, lang_hint: str | None = None, title: str | None = None) -> Card:
-    return Card(position=position, kind=kind, title=title or "I'm not sure",
-                body="I couldn't find reliable information about this in my verified sources, and I'd rather not "
-                     "guess. Try asking in another way, or ask me something else about Camerino.",
+    fixed = _fixed(lang_hint)
+    return Card(position=position, kind=kind, title=title or fixed["unsure_title"], body=fixed["unsure_body"],
                 source_ids=[])
 
 
@@ -147,14 +192,14 @@ def _cited_chunks(cards: list[dict], chunks: list[dict]) -> list[dict]:
     return [c for c in chunks if c["id"] in ids]
 
 
-def _clean_questions(raw: dict) -> list[str]:
+def _clean_questions(raw: dict, lang_hint: str | None = None) -> list[str]:
     qs = []
     for q in raw.get("suggested_questions") or []:
         q = str(q).strip()
         if q and q not in qs:
             qs.append(q)
     qs = qs[:3]
-    for g in GENERIC_QUESTIONS:
+    for g in _fixed(lang_hint)["questions"]:
         if len(qs) >= 2:
             break
         if g not in qs:
@@ -186,7 +231,8 @@ def _build_section(raw: dict, cards: list[dict], chunks: list[dict], images: lis
                 out.append(Card(position=START_POSITIONS[n], kind=START_KINDS[n], title=c["title"],
                                 body=c["body"], source_ids=c["source_ids"]))
             else:
-                out.append(_unsure_card(START_POSITIONS[n], START_KINDS[n], lang_hint, START_TITLES[n]))
+                out.append(_unsure_card(START_POSITIONS[n], START_KINDS[n], lang_hint,
+                                        _fixed(lang_hint)["start_titles"][n]))
     else:
         kept = [c for c in cards if c["verdict"] == "keep"]
         if any(c["source_ids"] or c["status"] == "nearby" for c in kept):
@@ -205,14 +251,14 @@ def _build_section(raw: dict, cards: list[dict], chunks: list[dict], images: lis
     images = images if has_facts else []
     mission = _cut(raw.get("mission"), MAX_MISSION_WORDS) if mode == "kids" and raw.get("mission") and has_facts else None
     return Section(id=str(uuid.uuid4()), question=question, image=images[0] if images else None, images=images,
-                   cards=out, suggested_questions=_clean_questions(raw), sources=_sources(out, chunks),
+                   cards=out, suggested_questions=_clean_questions(raw, lang_hint), sources=_sources(out, chunks),
                    mission=mission or None, answered=has_facts or nearby_used)
 
 
 def _empty_section(question: str | None, lang_hint: str | None = None) -> Section:
     """Nessuna fonte abbastanza pertinente: niente LLM, una sola card "non ne sono sicuro"."""
     return Section(id=str(uuid.uuid4()), question=question, image=None, cards=[_unsure_card("left", "info", lang_hint)],
-                   suggested_questions=GENERIC_QUESTIONS,
+                   suggested_questions=_fixed(lang_hint)["questions"],
                    sources=[], answered=False)
 
 
