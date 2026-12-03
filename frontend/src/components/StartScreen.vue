@@ -214,22 +214,22 @@ async function aroundMe() {
 
       <figure class="relative hidden overflow-hidden rounded-[28px] bg-well lg:block lg:aspect-[4/5] lg:max-h-[calc(100dvh-140px)]">
         <img
-          src="/demo/678383f111457f272ae6caceb79fb6da4759c7a8.jpg"
-          alt="Fountain in the gardens of the Rocca Borgesca, Camerino"
-          class="h-full w-full object-cover"
+          src="/demo/basilica-san-venanzio.jpg"
+          alt="The Basilica of San Venanzio in Camerino, with its columned portico and bell tower, and a crowd in costume in the square"
+          class="h-full w-full object-cover object-[56%_50%]"
         />
         <figcaption class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/55 to-transparent p-5 pt-16 text-white">
-          <span>
-            <span class="block text-[17px] font-semibold">Gardens of the Rocca Borgesca</span>
+          <span class="min-w-0">
+            <span class="block text-[17px] font-semibold">Basilica of San Venanzio</span>
             <span class="block text-[14px] text-white/80">Camerino</span>
           </span>
           <a
-            href="https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-borgesca/"
+            href="https://www.corsaallaspada.it/"
             target="_blank"
             rel="noopener"
-            class="rounded-full bg-black/35 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md hover:bg-black/50"
+            class="shrink-0 whitespace-nowrap rounded-full bg-black/35 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md hover:bg-black/50"
           >
-            Photo: comune.camerino.mc.it
+            Photo: Corsa alla Spada e Palio
           </a>
         </figcaption>
       </figure>
