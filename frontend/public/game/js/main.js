@@ -59,7 +59,6 @@ function render() {
   $('.skip').textContent = t(UI.skipToContent);
   $('.brand-name').textContent = t(UI.brand);
   $('.rail').setAttribute('aria-label', t(UI.navAriaLabel));
-  $('.note').textContent = t(UI.illustrationNote);
   $('.hint span').textContent = t(UI.scrollHint);
   $('.loader span').textContent = t(UI.loading);
   $('.next-label').textContent = lang === 'it' ? 'Avanti' : 'Next';
@@ -101,7 +100,6 @@ function render() {
           <button type="button" class="btn ghost" data-open="facts" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>${esc(t(UI.sources))} <b>${s.facts.length}</b></button>
           ${s.photos?.length ? `<button type="button" class="btn ghost" data-open="photos" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${esc(t(UI.realPhotos))} <b>${s.photos.length}</b></button>` : ''}
         </div>
-        ${i === 0 ? `<p class="fine">${esc(t(UI.illustrationNote))}</p>` : ''}
         ${last ? `<p class="fine foot">${esc(t(UI.footer))}</p>` : ''}
         ${reduced && i === 0 ? `<p class="fine">${esc(t(UI.reducedMotionNote))}</p>` : ''}
       </div>
@@ -192,7 +190,6 @@ function openSheet(kind, i) {
         <p class="src">${esc(f.source.label)}${f.source.locator ? ` · ${esc(f.source.locator)}` : ''}
           ${f.source.url ? `<a href="${esc(f.source.url)}" target="_blank" rel="noopener">${esc(t(UI.viewSource))}</a>` : `<em>${esc(t(UI.noLink))}</em>`}</p>
       </li>`).join('')}</ol>`;
-    html += `<p class="fine">${esc(t(UI.illustrationNote))}</p>`;
   } else {
     html += `<div class="photos">${s.photos.map((p) => `<figure><img src="${esc(p.src)}" alt="${esc(t(p.alt))}" loading="lazy"><figcaption>${esc(t(p.caption))}</figcaption></figure>`).join('')}</div>`;
     html += `<p class="fine">${esc(t(UI.photoCredit))}</p>`;
@@ -245,7 +242,7 @@ function paint(u, force) {
     $$('.rail button').forEach((b, k) => { b.classList.toggle('is-on', k === near); b.setAttribute('aria-current', k === near ? 'step' : 'false'); });
     document.documentElement.style.setProperty('--accent', SECTIONS[near].accent);
     document.body.dataset.section = SECTIONS[near].id;
-    $('.note').textContent = t(near === N - 1 ? UI.footer : UI.illustrationNote);
+    const note = $('.note'); note.hidden = near !== N - 1; note.textContent = note.hidden ? '' : t(UI.footer);   // the corner note only carries the footer, on the last stop
     $('.pager .prev').disabled = near === 0;
     $('.pager .next').hidden = near === N - 1;
   }
