@@ -1,42 +1,77 @@
-# Camerino — *Corsa alla Spada e Palio* Dossier & 3D Architectural Survey
+# Camerino — Corsa alla Spada e Palio
 
-An interactive digital humanities and architectural exploration platform dedicated to the historic hilltop city of **Camerino** (Marche, Italy) and its civic patronal festival, the ***Corsa alla Spada e Palio***.
+An interactive digital humanities experience about Camerino, Italy, its history, and the Corsa alla Spada e Palio. The merged application combines a bilingual 3D story page, a Gemini-powered archive Q&A service, and a standalone fieldwork tool with a quiz and live analytics.
 
----
+## Run the merged application on Windows
 
-## Project Overview
+You need Python 3.9 or later. No Python packages need to be installed; the servers use the standard library.
 
-This repository combines **critical archival historiography** with a **static, precision-lit 3D architectural survey** of Camerino's historic center. Rather than blending medieval history with modern re-enactment lore, every historical statement is audited and color-coded by evidentiary reliability.
+### 1. Configure Gemini (optional)
 
-### Core Files
+Live Gemini answers require a Google AI Studio API key. Without a key, the RAG server still starts and serves its local fallback answer.
 
-1. **`camerino-3d-overview.html`** *(Main Interactive Web Application)*
-   * **Tab 1 — Documentary Verification & Provenance Inspector:**
-     * **Evidentiary Color-Coding:** Separates claims into **Documented** (green highlight + `✓` for primary archival proof such as the 1345 *Libro Rosso* and 1515 *Visso Palio* chronicle), **Reconstruction** (amber highlight + `!` for post-1982 modern civic codifications), and **No Source** (**red underlined** + `?` for popular claims lacking primary documentary support).
-     * **Interactive Three Symbols Explorer:** Tap between **The Sword (*La Spada*)**, **The Palio Banner (*Il Palio*)**, and **The Wax Tapers (*I Ceri*)** to examine the verified history, modern rules, and historiographical gaps of each emblem.
-     * **Three Historic *Terzieri* Matrix:** Comparative breakdown of **Muralto** (*Red & Blue*), **Di Mezzo** (*Yellow & Green*), and **Sossalta** (*Blue & White*).
-     * **Archival Video Briefing & Provenance Inspector:** Synchronized primary-source briefing for green-verified records, global search bar, and humanities validation sign-off controls.
-   * **Tab 2 — 3D Architectural Overview, Interiors & Real Photography:**
-     * **Interactive Three.js Hilltop Survey:** Explores Camerino's Apennine ridge, defensive walls, the three *Terzieri* urban zones, and the ~1,150 m uphill *Corsa alla Spada* route across 7 landmarks (*Basilica di San Venanzio*, *Piazza Cavour*, *Duomo di Santa Maria Annunziata*, *Palazzo Ducale*, *Tempio di San Francesco*, *Chiesa di Santa Maria in Via*, and *Rocca dei Borgia*).
-     * **Enterable 3D Monument Interiors:** Switch any selected monument into an architectural interior view or upload custom 360° site photography.
-     * **High-Resolution Real Photo Lightbox:** Click any monument's photograph to open a full-screen zoomable (`100%–350%`) and pannable detail inspector.
+From the repository folder, create `.env` if you do not already have one:
 
-2. **`dossie_corsa_alla_spada_camerino.md`** *(Portuguese Historiographical Supplement)*
-   * A structured research dossier complementing the official *Corsa alla Spada e Palio* documentation with primary archives (*Libro Rosso* of 1345, *Statuta Populi Camerinensis*, 1515 chronicles) and secondary scholarship (Camillo Lilii, Pier Luigi Falaschi, Sandro Corradini, Giacomo Boccanera).
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
 
----
+Open `.env` and replace the example value with your key:
 
-## How to Run
+```text
+GEMINI_API_KEY=your_api_key
+```
 
-1. Open `camerino-3d-overview.html` directly in any modern desktop or mobile web browser (Chrome, Firefox, Edge, Safari).
-2. Ensure an internet connection is available on initial load to fetch **Tailwind CSS**, **Three.js (`r128`)**, **Google Fonts (`Inter` & `Newsreader`)**, and **Wikimedia Commons** architectural photographs.
-3. Use the top navigation bar or the **Explore 3D City →** button to switch seamlessly between the **Documentary Verification** corpus and the **3D Architectural Overview**.
+Keep the key private. `.env` is excluded from Git.
 
----
+### 2. Start the archive/RAG server
 
-## Key Historical & Archival References
+Open a PowerShell terminal in the repository folder and run:
 
-* ***Libro Rosso del Comune di Camerino* (1345):** Municipal tribute and tax register attesting May civic offerings (*ceri*) in honor of Saint Venantius.
-* ***Statuta Populi Camerinensis* (14th–15th c.):** Communal statutes defining the administrative quarters (*Muralto*, *Di Mezzo*, *Sossalta*) and judicial truces during the May fair.
-* **1515 *Palio* Chronicle:** Contemporary record attesting a footrace for a woven *palio* banner won by a runner from neighboring Visso.
-* **Camillo Lilii, *Dell'Historia di Camerino* (1652):** Foundational early modern transcription of medieval and Da Varano chancery records prior to the July 28, 1799 earthquake.
+```powershell
+python rag_server.py
+```
+
+This starts the RAG service at <http://127.0.0.1:8000>. Keep this terminal open. The standalone **Archive RAG & Youth Quiz** and **Fieldwork & Jury Analytics** tool is available at that address. Its telemetry is saved locally in `field_telemetry.json`; use **Download CSV for Presentation** to export interactions.
+
+### 3. Start the 3D story page
+
+Open a second PowerShell terminal in the repository folder and run:
+
+```powershell
+python frontend\serve.py
+```
+
+Open the address printed by the server, normally <http://127.0.0.1:7426>. This serves the bilingual story page and relays its archive questions to the RAG server on port 8000.
+
+Stop either server with **Ctrl+C** in its terminal.
+
+## What runs where
+
+| Address | Application |
+| --- | --- |
+| `http://127.0.0.1:7426` | Bilingual story page and 3D Camerino experience (`frontend/`) |
+| `http://127.0.0.1:8000` | Full archive/quiz/fieldwork tool and RAG API (`rag_server.py`) |
+
+Start the RAG server before asking archive questions from the story page. The full tool and its profile/analytics features are served directly from port 8000.
+
+The root `server.mjs` is a separate Express demo on port 3000; it is not required for the merged Python + frontend application. There is no `npm start` script for the merged application.
+
+## RAG and fieldwork endpoints
+
+The RAG server provides:
+
+* `GET /api/stats` and `POST /api/ask` for the story page's archive client.
+* `POST /api/telemetry` to record profile, question, and quiz events.
+* `GET /api/analytics` for aggregated fieldwork statistics and recent events.
+* `GET /api/export.csv` to download all recorded interactions.
+
+Gemini model discovery uses the models available to the configured API key and caches the selected supported Flash model in memory. The telemetry file is local field-testing data and should not be shared or committed unless intended.
+
+## Main project files
+
+* `frontend/index.html` — story page.
+* `frontend/js/` — story page behavior, including the archive client.
+* `frontend/serve.py` — static frontend server and API relay.
+* `rag_server.py` — Gemini RAG API, full tool UI, telemetry, analytics, and CSV export.
+* `public/` — assets for the separate Express demo.

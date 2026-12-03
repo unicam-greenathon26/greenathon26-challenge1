@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Serve the landing page and forward its questions to the Heritage RAG API.
 
-    python3 serve.py                 # this computer only: http://127.0.0.1:7426
-    HOST=0.0.0.0 python3 serve.py    # everyone on the same network: it prints the address to hand out
-    RAG_URL=http://127.0.0.1:9000 PORT=8700 python3 serve.py
+    python serve.py                  # this computer only: http://127.0.0.1:7426
 
-The RAG lives in ../heritage_rag and is started separately (../run.sh serve). This file never
-imports or edits it: it only relays /api/* and /media/* over HTTP, so the page keeps working
-(with its saved examples) when the RAG is stopped, rebuilt or changed.
+Start the repository's rag_server.py separately before using archive questions. This server
+serves the frontend and relays its allowed /api/* and /media/* requests to that RAG service.
 """
 import json
 import os
