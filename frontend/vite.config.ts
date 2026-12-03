@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
   // Un solo controllo davanti a tutto, in dev e in preview.
   // - /rag.json: il gioco e la pagina del festival chiedono qui dov'è l'interfaccia dell'archivio ("Open the full
   //   tool"); come nel loro serve.py, l'indirizzo si dà solo a chi apre la pagina da questo computer.
-  // - Dietro un tunnel pubblico (ngrok ecc.) le richieste arrivano da questo computer ma con X-Forwarded-For:
+  // - Dietro un tunnel pubblico (cloudflared, ngrok) le richieste arrivano da questo computer ma con X-Forwarded-For:
   //   sono visitatori esterni. A loro niente admin (non ha password) e poche domande alla volta
   //   (ogni risposta è una chiamata a pagamento all'LLM).
   const LOCAL = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
@@ -25,7 +25,8 @@ export default defineConfig(({ mode }) => {
   let asking = 0
   const gate: Connect.NextHandleFunction = (req, res, next) => {
     const url = req.url ?? ''
-    const outside = !!req.headers['x-forwarded-for'] || !LOCAL.includes(req.socket.remoteAddress ?? '')
+    const outside =
+      !!req.headers['x-forwarded-for'] || !!req.headers['cf-connecting-ip'] || !LOCAL.includes(req.socket.remoteAddress ?? '')
     const json = (status: number, body: unknown) => {
       res.statusCode = status
       res.setHeader('Content-Type', 'application/json')
