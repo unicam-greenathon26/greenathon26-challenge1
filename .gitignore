@@ -12,3 +12,6 @@ backups/
 
 !backup/*.dump
 .impeccable/
+
+# festival-server: dati raccolti a runtime
+festival-server/field_telemetry.json

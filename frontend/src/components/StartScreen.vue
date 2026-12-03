@@ -14,14 +14,21 @@ const geoMsg = ref('')
 const kids = computed(() => store.mode === 'kids')
 const busy = computed(() => store.starting || locating.value !== null)
 
-// Il gioco per bambini è un sito statico a parte, in public/game (in dev /game/ non basta: serve index.html)
+// Due sezioni sono siti statici a parte in public/ (in dev /game/ non basta: serve index.html):
+// il gioco per bambini e la pagina del festival, cioè l'ultima versione del repo del team (greenathon26-challenge1).
 const GAME_URL = '/game/index.html'
+const FESTIVAL_URL = '/festival/index.html'
 
 // Kids = il gioco: accenderlo lo apre; lì l'interruttore è acceso e spegnerlo riporta qui in modalità normale.
 // Spegnerlo qui serve solo se la pagina è già in modalità kids (?mode=kids o una storia kids riaperta).
 function toggleKids(on: boolean) {
   if (on) location.assign(GAME_URL)
   else setMode('adult')
+}
+
+// Festival funziona allo stesso modo: qui è sempre spento, accenderlo apre la pagina (che ha lo stesso interruttore per tornare)
+function openFestival(on: boolean) {
+  if (on) location.assign(FESTIVAL_URL)
 }
 
 const TRY = computed(() =>
@@ -106,15 +113,16 @@ async function aroundMe() {
     <header class="flex h-16 items-center justify-between gap-3 sm:h-20">
       <div class="flex items-center gap-2.5">
         <img src="/favicon.svg" alt="" class="h-8 w-8" />
-        <span class="text-[17px] font-semibold tracking-[-0.01em]">Camerino Story</span>
+        <span class="text-[17px] font-semibold tracking-[-0.01em] max-[480px]:sr-only">Camerino Story</span>
       </div>
       <div class="flex items-center gap-2">
         <StampsButton />
+        <KidsSwitch label="Festival" icon="flag" :model-value="false" @update:model-value="openFestival" />
         <KidsSwitch :model-value="kids" @update:model-value="toggleKids" />
       </div>
     </header>
 
-    <main class="grid flex-1 items-center gap-10 pb-10 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:pb-16">
+    <main class="grid flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 pb-10 pt-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16 lg:pb-16">
       <section class="mx-auto w-full max-w-[540px] lg:mx-0">
         <h1 class="text-[clamp(2.25rem,7vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
           {{ kids ? 'What do you want to discover?' : 'Ask anything about Camerino' }}
