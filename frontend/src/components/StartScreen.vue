@@ -17,10 +17,11 @@ const busy = computed(() => store.starting || locating.value !== null)
 // Il gioco per bambini è un sito statico a parte, in public/game (in dev /game/ non basta: serve index.html)
 const GAME_URL = '/game/index.html'
 
-// Accendere Kids apre il gioco; al ritorno Kids resta acceso, spegnerlo riporta alla pagina normale
+// Kids = il gioco: accenderlo lo apre; lì l'interruttore è acceso e spegnerlo riporta qui in modalità normale.
+// Spegnerlo qui serve solo se la pagina è già in modalità kids (?mode=kids o una storia kids riaperta).
 function toggleKids(on: boolean) {
-  setMode(on ? 'kids' : 'adult')
   if (on) location.assign(GAME_URL)
+  else setMode('adult')
 }
 
 const TRY = computed(() =>
