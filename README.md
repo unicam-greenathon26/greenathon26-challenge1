@@ -1,77 +1,53 @@
-# Camerino — Corsa alla Spada e Palio
+# Corsa alla Spada e Palio — AI Heritage Archive & Youth Discovery
 
-An interactive digital humanities experience about Camerino, Italy, its history, and the Corsa alla Spada e Palio. The merged application combines a bilingual 3D story page, a Gemini-powered archive Q&A service, and a standalone fieldwork tool with a quiz and live analytics.
+**Greenathon Twenty26 · University of Camerino (UNICAM) · KreativEU**  
+**Track:** Challenge 01 — *AI for Cultural Heritage Discovery and Archiving*
 
-## Run the merged application on Windows
+An evidence-grounded cultural heritage web platform built by a 6-person multidisciplinary team (Humanities, Linguistics, and Computer Engineering) to help young people, UNICAM students, and visitors discover, verify, and pass forward Camerino's **Corsa alla Spada e Palio** without blurring documented medieval history with post-1982 re-enactment or AI speculation.
 
-You need Python 3.9 or later. No Python packages need to be installed; the servers use the standard library.
+---
 
-### 1. Configure Gemini (optional)
+## Core Architecture & Features
 
-Live Gemini answers require a Google AI Studio API key. Without a key, the RAG server still starts and serves its local fallback answer.
+### 1. Real-Photo 3D Storytelling Landing Page (`http://127.0.0.1:7426`)
+* **Evidence-Faithful 3D Depth Scenes:** Built from real organizer photographs and 2025/2026 festival film frames rendered as `.sog` 3D Gaussian splats (`frontend/vendor/splat/spark.module.js` + Three.js). AI computes subtle parallax depth from each single image—**nothing invented is added to the picture**.
+* **Bilingual Experience (EN / IT):** Full English and Italian toggle across all narrative slides, photo galleries, and archival source drawers.
+* **Inline Source Verification:** Every slide exposes clickable **Facts and sources** and **Real photos** modals alongside an inline **Ask the Archive** Q&A widget relayed to the backend on port `8000`.
 
-From the repository folder, create `.env` if you do not already have one:
+### 2. Grounded Gemini RAG, AI Quiz Bank & Jury Dashboard (`http://127.0.0.1:8000`)
+* **Sentence-Verified RAG Engine (`POST /api/ask`):** Uses Google Gemini Flash (with automatic `v1beta/models` discovery so endpoints never 404) grounded strictly in Camerino's verified dossier, plus a keyword-aware local archive fallback so live demos remain functional offline.
+* **Three-Tier Epistemic Labeling:** Every AI claim is tagged explicitly:
+  * **Supported (Green):** Explicitly attested in primary or official institutional sources.
+  * **Uncertain (Orange):** Source gaps, partial evidence, or modern re-enactment distinctions (e.g., 2020 dashes in the *Albo d'oro*, or modern 1982 route vs. medieval layout).
+  * **Not established (Red):** Not present in the verified archive (without claiming it is false).
+* **Youth "Source or Spectacle?" AI Quiz Bank (`quiz_bank.json`):** Pre-seeded with verified archival questions and equipped with a **"Generate 3 New AI Questions"** button (`POST /api/quiz/generate`) that appends non-duplicate Gemini-generated questions to local storage.
+* **Non-Blocking Quick Profile & Authentic Points:** Optional 5-second anonymized profile (`Nickname`, `Local / Student / Visitor`, `Age Group`, and optional `Terziere`—automatically skipped for non-locals). All scoring (`+20` profile, `+10` unique question, `+50` unique correct quiz) is **deduplicated server-side** so duplicate points cannot be farmed.
+* **Fieldwork & Jury Analytics Dashboard (`GET /api/analytics`, `GET /api/export.csv`):** Tracks unique testers, segment breakdowns (`Local` vs. `Student` vs. `Visitor`), Terziere leaderboard, live question log, and one-click CSV export for statistical and educational evaluation.
 
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
+---
 
-Open `.env` and replace the example value with your key:
+## Verified Historical & Cultural Scope
+
+All content is validated by our Humanities and Linguistics team using official materials from the **Associazione Corsa alla Spada e Palio** and **Comune di Camerino**:
+* **Primary Sources:** *Libro Rosso del Comune di Camerino* (1345, tributes and wax candle offerings for San Venanzio on 18 May); 1515 civic chronicle (*"fu corso ad un bello palio e vinselo un Barbaro de Visse"*); 1527 suspension during the Sack of Rome; seated bronze statue of Pope Sixtus V (1587, Piazza Cavour); October 2016 earthquake survival and 2023 return to the historic center.
+* **Living Re-enactment (Founded 1982):** ~1,130 m footrace (Piazza San Venanzio → Santa Maria in Via); 30 runners across three official Terzieri—**Sossanta** (White/Red), **Muralto** (White/Light Blue), and **Di Mezzo** (Green/Black); inclusive races (*Il Palietto* for university students, *Giovani in corsa* for youth, *Palio di Santa Camilla / Staffetta Rosa* women's relay); 2026 XLV Edition results (**Mathias Zagaglia** of Di Mezzo won the 7.3 kg / 165 cm Sword forged by **Stefano Bellesi**; **Muralto** won the Palio).
+
+---
+
+## Project Structure
 
 ```text
-GEMINI_API_KEY=your_api_key
-```
-
-Keep the key private. `.env` is excluded from Git.
-
-### 2. Start the archive/RAG server
-
-Open a PowerShell terminal in the repository folder and run:
-
-```powershell
-python rag_server.py
-```
-
-This starts the RAG service at <http://127.0.0.1:8000>. Keep this terminal open. The standalone **Archive RAG & Youth Quiz** and **Fieldwork & Jury Analytics** tool is available at that address. Its telemetry is saved locally in `field_telemetry.json`; use **Download CSV for Presentation** to export interactions.
-
-### 3. Start the 3D story page
-
-Open a second PowerShell terminal in the repository folder and run:
-
-```powershell
-python frontend\serve.py
-```
-
-Open the address printed by the server, normally <http://127.0.0.1:7426>. This serves the bilingual story page and relays its archive questions to the RAG server on port 8000.
-
-Stop either server with **Ctrl+C** in its terminal.
-
-## What runs where
-
-| Address | Application |
-| --- | --- |
-| `http://127.0.0.1:7426` | Bilingual story page and 3D Camerino experience (`frontend/`) |
-| `http://127.0.0.1:8000` | Full archive/quiz/fieldwork tool and RAG API (`rag_server.py`) |
-
-Start the RAG server before asking archive questions from the story page. The full tool and its profile/analytics features are served directly from port 8000.
-
-The root `server.mjs` is a separate Express demo on port 3000; it is not required for the merged Python + frontend application. There is no `npm start` script for the merged application.
-
-## RAG and fieldwork endpoints
-
-The RAG server provides:
-
-* `GET /api/stats` and `POST /api/ask` for the story page's archive client.
-* `POST /api/telemetry` to record profile, question, and quiz events.
-* `GET /api/analytics` for aggregated fieldwork statistics and recent events.
-* `GET /api/export.csv` to download all recorded interactions.
-
-Gemini model discovery uses the models available to the configured API key and caches the selected supported Flash model in memory. The telemetry file is local field-testing data and should not be shared or committed unless intended.
-
-## Main project files
-
-* `frontend/index.html` — story page.
-* `frontend/js/` — story page behavior, including the archive client.
-* `frontend/serve.py` — static frontend server and API relay.
-* `rag_server.py` — Gemini RAG API, full tool UI, telemetry, analytics, and CSV export.
-* `public/` — assets for the separate Express demo.
+greenathon26-challenge1/
+├── start_demo.py          # One-command launcher & health check (Ports 7426 + 8000)
+├── rag_server.py          # Zero-dependency Python Gemini RAG, Quiz Bank & Telemetry Dashboard (Port 8000)
+├── quiz_bank.json         # Persistent verified + AI-generated quiz questions
+├── field_telemetry.json   # Local anonymized interaction telemetry (created automatically at runtime)
+├── .env.example           # Environment template (copy to .env with your GEMINI_API_KEY)
+└── frontend/
+    ├── serve.py           # Static server + HTTP proxy relaying /api/* to Port 8000 (Port 7426)
+    ├── index.html         # Main 3D story & archive UI
+    ├── css/style.css      # Styling
+    ├── js/                # content.js, main.js, rag.js, world3d.js
+    ├── assets/photos/     # 17 real compressed Camerino festival & archive photographs
+    ├── assets/photos3d/   # 6 single-image 3D depth scenes (.sog + preview JPEGs)
+    └── vendor/splat/      # Local Three.js + Spark.js Gaussian splat runtime
