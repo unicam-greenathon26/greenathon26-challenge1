@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camerino Heritage RAG — evidence you can check</title>
+<style>
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --ink:#1d2330; --muted:#4c5564; --line:#d3dae6; --accent:#27457a; --accent-soft:#e8eef8;
+  --green:#1b7a45; --green-bg:#e6f4ec; --orange:#8f4a00; --orange-bg:#fdf0dc; --red:#b3261e; --red-bg:#fbe9e7; --grey:#4c5564; --grey-bg:#eceef1;
+  --ai:#6a3fa0; --ai-bg:#f4eefb; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 28px 0;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{font-size:21px;margin:0;letter-spacing:.2px}
+.brand span{color:var(--muted);font-size:14px}
+nav{display:flex;gap:2px;margin-top:10px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:9px 15px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:22px 28px 80px}
+section{display:none}section.on{display:block}
+h2{font-size:19px;margin:0 0 6px}h3{font-size:16px;margin:18px 0 8px}
+p.lead{color:var(--muted);margin:0 0 14px;max-width:900px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],textarea,select{font:inherit;padding:10px 12px;border:1px solid #b6c0d0;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text]{flex:1;min-width:240px}textarea{width:100%;min-height:150px;resize:vertical}
+button.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.btn.ghost{background:#fff;color:var(--accent)}
+button.btn:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#faf9f6;border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.muted{color:var(--muted)}.small{font-size:13.5px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.status{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;padding:4px 11px;border-radius:999px;border:1.5px solid;white-space:nowrap}
+.status .shape{font-size:14px;line-height:1}
+.GREEN{color:var(--green);background:var(--green-bg);border-color:var(--green)}
+.ORANGE{color:var(--orange);background:var(--orange-bg);border-color:var(--orange)}
+.RED{color:var(--red);background:var(--red-bg);border-color:var(--red)}
+.GREY{color:var(--grey);background:var(--grey-bg);border-color:var(--grey)}
+.summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.summary .count{font-weight:700}
+.answer{font-size:17px;line-height:1.95}
+.claim{border:1px solid var(--line);border-left-width:6px;border-radius:var(--radius);background:var(--panel);margin-bottom:12px;padding:13px 16px}
+.claim.b-GREEN{border-left-color:var(--green)}.claim.b-ORANGE{border-left-color:var(--orange)}.claim.b-RED{border-left-color:var(--red)}.claim.b-GREY{border-left-color:#a7adb8}
+.claim-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.claim-text{flex:1;min-width:260px;font-size:16.5px;font-weight:600}
+.rule{font-size:12.5px;color:var(--muted);margin-top:3px}
+.reason{margin:9px 0 2px;padding-left:18px}.reason li{margin:3px 0}
+details{margin-top:9px}details>summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cols.one{grid-template-columns:1fr}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.col h4{margin:0 0 7px;font-size:13.5px;text-transform:uppercase;letter-spacing:.6px}
+.col.sup h4{color:var(--green)}.col.con h4{color:var(--red)}.col.par h4{color:var(--orange)}.col.rel h4{color:var(--muted)}
+.ev{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:9px;background:#fdfcfa}
+.ev.sup{border-color:#b9dcc7}.ev.con{border-color:#eab7b2}.ev.par{border-color:#ecd2a6}
+blockquote{margin:0 0 8px;padding:8px 12px;border-left:4px solid #c9c4b8;background:#f7f5f0;border-radius:0 6px 6px 0;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.ev.sup blockquote{border-left-color:var(--green)}.ev.con blockquote{border-left-color:var(--red)}.ev.par blockquote{border-left-color:var(--orange)}
+.prov{font-size:13.5px;line-height:1.45}.prov b{font-weight:600}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:1px 7px;margin:2px 4px 2px 0;background:#fff;color:var(--muted)}
+.tag.warn{border-color:#e0b77a;color:var(--orange);background:var(--orange-bg)}
+.tag.ok{border-color:#a9d3ba;color:var(--green);background:var(--green-bg)}
+.scores{margin-top:8px;border-top:1px dashed #cfcac0;padding-top:6px;font-size:12.5px;color:var(--muted)}
+.scores b{color:var(--ink);font-weight:600}
+.issue{border:1px solid #ecd2a6;background:var(--orange-bg);border-radius:8px;padding:9px 12px;margin-top:9px;font-size:14px}
+.hit{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px 15px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;height:210px;object-fit:cover;background:#ddd;display:block;cursor:zoom-in}
+.card .body{padding:11px 13px;font-size:14px}
+.blk{border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin-top:8px}
+.blk .t{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:3px}
+.blk.auth{border-color:#a9c1e6;background:var(--accent-soft)}.blk.auth .t{color:var(--accent)}
+.blk.ocr{background:#f7f5f0}.blk.ocr .t{color:var(--muted)}
+.blk.ai{border:2px dashed var(--ai);background:var(--ai-bg)}.blk.ai .t{color:var(--ai)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--panel)}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#efece5;position:sticky;top:96px;z-index:2}
+.tablewrap{overflow-x:auto;border-radius:var(--radius)}
+a{color:var(--accent)}
+.notice{border:1px solid #a9c1e6;background:var(--accent-soft);border-radius:8px;padding:9px 13px;font-size:14px;margin-bottom:12px}
+.err{border:1px solid #eab7b2;background:var(--red-bg);color:var(--red);border-radius:8px;padding:9px 13px;margin:10px 0}
+.spin{display:inline-block;width:15px;height:15px;border:2.5px solid #c5cbd6;border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#graphwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:14px}
+@media(max-width:1000px){#graphwrap{grid-template-columns:1fr}}
+#gsvg{width:100%;height:640px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);cursor:grab}
+#gside{max-height:640px;overflow:auto}
+.legend-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.kv div{background:#faf9f6;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.kv b{display:block;font-size:22px}
+#lightbox{display:none;position:fixed;inset:0;background:rgba(15,18,25,.86);z-index:50;align-items:center;justify-content:center;cursor:zoom-out}
+#lightbox img{max-width:94vw;max-height:94vh;border-radius:6px}
+.answer .s{padding:1px 3px;border-radius:4px;border-bottom:2px solid transparent;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.answer .s:hover{filter:brightness(.96)}
+.answer .s .mk{font-size:.72em;margin-right:4px;vertical-align:1px}
+.s.GREEN{background:var(--green-bg);border-color:var(--green)} .s.GREEN .mk{color:var(--green)}
+.s.ORANGE{background:var(--orange-bg);border-color:var(--orange)} .s.ORANGE .mk{color:var(--orange)}
+.s.RED{background:var(--red-bg);border-color:var(--red)} .s.RED .mk{color:var(--red)}
+.s.GREY{background:var(--grey-bg);border-color:#9aa3b0;color:var(--muted)}
+.plainsent{color:var(--ink)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.legend .lg{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.4;background:#fff}
+.legend .lg b{display:block;margin-bottom:2px}
+.lg.GREEN{border-left:5px solid var(--green)} .lg.ORANGE{border-left:5px solid var(--orange)} .lg.RED{border-left:5px solid var(--red)} .lg.GREY{border-left:5px solid #9aa3b0}
+@media (max-width:760px){.legend{grid-template-columns:1fr}}
+.lg .n{float:right;font-weight:700;color:var(--muted)}
+.plain{font-size:14.5px;margin-top:4px;color:var(--ink)}
+.sechead{font-size:15px;font-weight:700;margin:22px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+details.tech{margin-top:8px} details.tech summary{font-size:12.5px;color:var(--muted)}
+.claim.flash{outline:3px solid var(--accent);outline-offset:2px}
+.keyline{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:13.5px;color:var(--muted)}
+.keyitem .mk{margin-right:5px}.keyitem.GREEN .mk,.keyitem.GREEN b{color:var(--green)}.keyitem.ORANGE .mk,.keyitem.ORANGE b{color:var(--orange)}.keyitem.RED .mk,.keyitem.RED b{color:var(--red)}
+.hint{margin-top:10px;font-size:13.5px;color:var(--muted)}
+.answer .s.sel{outline:2px solid var(--accent);outline-offset:1px}
+.cards>.claim{margin:14px 0 0;box-shadow:none}
+.evs{margin:10px 0 0 0;padding:8px 12px;border-left:3px solid var(--line);background:#f7f9fc;border-radius:0 6px 6px 0}
+.evs .evl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+.evs blockquote{margin:2px 0 4px;padding:0;border:0;font-size:14.5px;line-height:1.5}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>Camerino Heritage RAG</h1><span>Corsa alla Spada e Palio · every claim checked against its source · <span id="ready" class="muted">connecting…</span></span></div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<section id="tab-ask">
+  <h2>Ask the archive</h2>
+  <p class="lead">The answer is split into individual claims. Each claim is tested against passages from the approved sources and labelled <b>green</b> (supported), <b>orange</b> (uncertain or conflicting) or <b>red</b> (no supporting evidence). Italian or English.</p>
+  <div class="panel">
+    <div class="row"><input type="text" id="q" placeholder="Ask about Camerino, its monuments or the Corsa alla Spada e Palio…"><select id="gen" title="Who writes the answer. Every answer is verified the same way."><option value="auto">Answer by: Claude (subscription)</option><option value="codex_cli">Answer by: Codex (subscription)</option><option value="anthropic">Answer by: Claude API key</option><option value="extractive">Answer by: quotes only (no LLM)</option></select><button class="btn" id="askbtn">Ask</button></div>
+    <div class="chips" id="examples"></div>
+  </div>
+  <div id="askout"></div>
+</section>
+
+<section id="tab-verify">
+  <h2>Verify any text</h2>
+  <p class="lead">Paste a paragraph from anywhere — another chatbot, a brochure, a draft caption. Nothing is trusted because it sounds confident: only passages in the corpus count.</p>
+  <div class="panel">
+    <textarea id="vtext" placeholder="Paste text to verify…"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="vbtn">Verify claims</button><button class="btn ghost" id="vsample">Load a mixed sample</button><button class="btn ghost" id="vsample2">Carica un esempio in italiano</button></div>
+  </div>
+  <div id="vout"></div>
+</section>
+
+<section id="tab-search">
+  <h2>Hybrid search</h2>
+  <p class="lead">BM25 keyword search and multilingual dense vectors, fused and reranked. Scores show <b>relevance to the query, not reliability</b>.</p>
+  <div class="panel"><div class="row">
+    <input type="text" id="sq" placeholder="Search passages…">
+    <select id="scol"><option value="knowledge">Heritage knowledge (default)</option><option value="hackathon">Hackathon instructions only</option><option value="ai">AI image descriptions only</option><option value="all">Everything</option></select>
+    <select id="slang"><option value="">Any language</option><option value="it">Italiano</option><option value="en">English</option></select>
+    <button class="btn" id="sbtn">Search</button></div></div>
+  <div id="sout"></div>
+</section>
+
+<section id="tab-images">
+  <h2>Images</h2>
+  <p class="lead">Photographs, the route map, a plan and video frames. For every image, the human caption, machine-read text and the AI description are kept apart.</p>
+  <div class="notice"><b>All photographs and the video show the modern re-enactment (2025 and 2026).</b> They document today's event; they are not evidence of medieval practice. File names are the only human-written captions.</div>
+  <div class="panel"><div class="row"><input type="text" id="iq" placeholder="Find images by what they show, e.g. bonfire at night, tamburini, spada…"><button class="btn" id="ibtn">Search images</button><button class="btn ghost" id="iall">Show all</button></div></div>
+  <div id="iout" class="grid"></div>
+</section>
+
+<section id="tab-conflicts">
+  <h2>Conflicts and evidence issues</h2>
+  <p class="lead">Disagreements between sources are preserved, not resolved. Automatically detected items are leads for a humanities reviewer, not verdicts.</p>
+  <div id="cout"></div>
+</section>
+
+<section id="tab-graph">
+  <h2>Knowledge graph</h2>
+  <p class="lead">People, places, groups, events and editions, linked only where a record or passage says so. Click a node to see its relations and the evidence behind each.</p>
+  <div class="panel"><div class="row">
+    <input type="text" id="gq" placeholder="Find a node…" style="max-width:260px">
+    <span id="gtypes" class="row small"></span>
+    <label class="small"><input type="checkbox" id="gco"> show co-mentions (not factual)</label>
+    <label class="small"><input type="checkbox" id="glabels" checked> labels</label>
+    <span class="small muted" id="gcount"></span>
+  </div></div>
+  <div id="graphwrap"><svg id="gsvg" viewBox="0 0 1000 640"></svg><div id="gside" class="panel"><span class="muted">Click a node.</span></div></div>
+</section>
+
+<section id="tab-sources">
+  <h2>Source registry</h2>
+  <p class="lead">Every source with its publisher, evidence class and independence group. Sources in one group, or linked by a dependency, count as a single witness.</p>
+  <div class="panel"><div class="row"><input type="text" id="srcq" placeholder="Filter sources…"><span class="small muted" id="srccount"></span></div></div>
+  <div class="tablewrap"><table id="srctable"></table></div>
+</section>
+
+<section id="tab-about">
+  <h2>How the labels are decided</h2>
+  <div class="panel">
+    <p><span class="status GREEN"><span class="shape">●</span>GREEN · Verified against sources</span> An explicit passage from a credible source states the claim, every date, figure and name in it is present in that passage, and nothing in the corpus disputes it. It means <i>supported by the cited source</i>, not <i>proven true</i>.</p>
+    <p><span class="status ORANGE"><span class="shape">▲</span>ORANGE · Uncertain or conflicting</span> Sources disagree, support is only partial, the source hedges (attribution, tradition, hypothesis), or the only witness is not authoritative for that kind of claim.</p>
+    <p><span class="status RED"><span class="shape">■</span>RED · No supporting evidence</span> Nothing in the approved corpus supports the claim, or the corpus says otherwise. It means <i>not established here</i>, not <i>false</i>.</p>
+    <p class="small muted">Never used as evidence: the generator's self-reported confidence, and retrieval similarity. Similarity only chooses which passages get tested.</p>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">Rules, in order</h3><ol id="rules" class="small" style="margin:0;padding-left:20px"></ol></div>
+  <div class="panel"><h3 style="margin-top:0">Historical safeguards</h3><ul class="small" style="margin:0;padding-left:20px">
+    <li><b>Re-enactment ≠ medieval history.</b> The festival association is authoritative for its event since 1982; its statements about the Middle Ages and Renaissance are a single secondary witness (orange).</li>
+    <li><b>Survey ≠ reconstruction.</b> Measured surveys, hypothetical reconstructions and design proposals carry different flags; a hypothesis cannot turn a claim green.</li>
+    <li><b>AI descriptions ≠ captions.</b> AI-generated image descriptions live in a separate collection, are used only to find images, and are never evidence.</li>
+    <li><b>Hackathon instructions are separate</b> from heritage knowledge and are not searched unless selected.</li>
+    <li><b>Copies are not corroboration.</b> Translations, duplicates and pages by the same publisher count as one witness.</li>
+    <li><b>Machine-read text is weak.</b> OCR, file names and transcripts cannot verify a claim on their own.</li>
+  </ul></div>
+  <div class="panel"><h3 style="margin-top:0">Build statistics</h3><div id="stats"></div></div>
+  <div class="panel"><h3 style="margin-top:0">Evaluation on labelled test claims</h3><div id="evalout" class="small muted">Not run yet.</div></div>
+</section>
+
+</main>
+<div id="lightbox"></div>
+
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SHAPE = {GREEN:"●", ORANGE:"▲", RED:"■", GREY:"○"};
+const WORD = {GREEN:"Supported", ORANGE:"Uncertain", RED:"Not supported", GREY:"Not a fact to check"};
+const MEANING = {
+  GREEN:"A source in the archive says this, and no source contradicts it. It means “supported by the cited source”, not “proven true”.",
+  ORANGE:"Treat with caution. Sources disagree, or the only support is partial, a tradition, an unverified text, or the festival association writing about the medieval past.",
+  RED:"No source in the archive supports this, or the sources say something different. It may still be true; it is not documented here.",
+  GREY:"Not a factual statement, for example “the sources do not say”. There is nothing to check."};
+const PLAIN = {
+  source_supported:"A source says this and nothing in the archive contradicts it.",
+  conflicting_sources:"Sources in the archive disagree about this. Both versions are shown below.",
+  documented_issue:"There is a known, unresolved problem with the evidence for this.",
+  partially_supported:"Sources cover this topic but do not state all of it.",
+  weak_evidence_only:"Only machine-read text or a file name supports this, which is not enough on its own.",
+  hypothetical_reconstruction:"The source describes a hypothetical reconstruction or a proposal, not a documented state.",
+  tradition_not_fact:"The source presents this as tradition or legend, not as established fact.",
+  qualified_in_source:"The source itself hedges this (for example “attributed to”); the statement drops that caution.",
+  undated_archaizing_text:"The only support is an undated text in old-style Italian read at the modern event.",
+  unattributed_source:"The only support is organizer material whose author and sources are not identified.",
+  premodern_claim_single_nonscholarly_witness:"Only the modern festival association says this about the pre-modern past; no catalogue or scholarly source in the archive confirms it.",
+  evidence_not_current:"The source describes an earlier date, so it cannot confirm the situation today.",
+  contradicted_by_sources:"No source says this, and the archive says something different.",
+  no_supporting_evidence:"No source in the archive says this.",
+  documented_as_missing:"The archive records that this information is not available.",
+  not_checkable:"Not a factual statement, so there is nothing to check."};
+const REPR = {verbatim_text:"verbatim text of the source", verbatim_text_reflowed:"verbatim text (programme, reflowed)", table_row_transcription:"table row transcribed from the PDF",
+  curated_paraphrase:"curated note, not verbatim", structured_record_rendering:"rendered from a structured record", curated_asset_note:"curated asset note",
+  curated_place_record:"curated place record", curated_issue_note:"documented evidence issue", authentic_caption:"authentic caption", filename_caption:"file name used as caption",
+  embedded_metadata:"embedded file metadata", ocr_text:"OCR (machine-read)", machine_transcript:"machine transcript", ai_description:"AI-generated description", hackathon_instruction:"hackathon instruction"};
+const CLASS = {institutional_catalogue:"institutional catalogue", scholarly_publication:"scholarly publication", municipal_heritage:"municipal heritage page", church_archive:"church archive",
+  government_document:"government document", festival_association:"festival association", organizer_material:"organizer-supplied material", hackathon_instruction:"hackathon instruction",
+  package_documentation:"dataset documentation"};
+const TABS = [["ask","Ask"],["verify","Verify text"],["search","Search"],["images","Images"],["conflicts","Conflicts"],["graph","Graph"],["sources","Sources"],["about","About"]];
+const EXAMPLES = ["Who won the Spada in 2026?","How many people take part in the historical procession?","Why was there no winner in 2020?",
+  "Quando è nata la Corsa alla Spada e Palio?","Who built the Rocca Borgesca?","Who made the monument to Sixtus V, and is he standing or seated?","Quanto pesa la spada del 2026?","Were races held in Camerino in the Middle Ages?"];
+const SAMPLE = "The Corsa alla Spada e Palio was established in 1982. Mathias Zagaglia won the Spada in 2026 for Di Mezzo. The historical procession has more than five hundred participants. Races in honour of San Venanzio were already held in Camerino in the 13th century. The Basilica of San Venanzio was designed by Luigi Poletti. The race was founded in 1975 by Leonardo da Vinci. The 2020 edition was cancelled because of the COVID-19 pandemic. The statue of Sixtus V shows the pope standing.";
+const SAMPLE_IT = "La Corsa alla Spada e Palio nasce nel 1982. Il corteo storico conta circa 400 personaggi. La spada del 2026 è stata realizzata dal maestro fabbro Stefano Bellesi. Camerino è divisa in quattro terzieri. La Rocca fu eretta da Cesare Borgia. La Corsa alla Spada è stata riconosciuta patrimonio UNESCO nel 2010.";
+const RULES = [["R0","Not a factual statement (a question, a framing sentence, or a statement that information is missing): shown without a colour and not checked."],
+  ["R1","No passage supports the claim and none contradicts it: RED, no supporting evidence."],
+  ["R1b","The corpus itself documents that this information is not available: RED, documented as missing."],
+  ["R2","No support, and a passage about the same subject says otherwise: RED, contradicted by sources."],
+  ["R3","Some passages support the claim while others give incompatible information: ORANGE, conflicting sources (both shown)."],
+  ["R4","A documented, unresolved evidence issue applies to the claim: ORANGE."],
+  ["R5","Passages are about the same subject but do not state the whole claim: ORANGE, partially supported."],
+  ["R6","The only support is OCR, a file name or a transcript: ORANGE, weak evidence only."],
+  ["R7","The source presents it as hypothesis, tradition, a qualified attribution, or an undated archaic-style text, and the claim states it flatly: ORANGE."],
+  ["R8","Claim about the pre-modern past supported only by the modern festival association: ORANGE, single non-scholarly witness."],
+  ["R9","Only support is organizer material with no identified author or sources: ORANGE."],
+  ["R10","Claim about the present, evidence describes an earlier date: ORANGE, evidence not current."],
+  ["R11","Explicit support, all dates/figures/names matched, no conflict: GREEN, with the number of independent witnesses."]];
+
+/* ---------------------------------------------------------------- plumbing */
+async function api(path, body){
+  const opt = body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {};
+  const r = await fetch(path, opt);
+  if(!r.ok){ let t = await r.text(); throw new Error(r.status + " " + t.slice(0,300)); }
+  return r.json();
+}
+function busy(el, msg){ el.innerHTML = `<div class="panel"><span class="spin"></span>${esc(msg)}</div>`; }
+function fail(el, e){ el.innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
+const loaded = {};
+function show(tab){
+  TABS.forEach(([id]) => { $("#tab-"+id).classList.toggle("on", id===tab); $("#nav-"+id).classList.toggle("on", id===tab); });
+  location.hash = tab;
+  if(!loaded[tab]){ loaded[tab] = true; ({images:loadGallery, conflicts:loadConflicts, graph:loadGraph, sources:loadSources, about:loadAbout}[tab] || (()=>{}))(); }
+}
+$("#nav").innerHTML = TABS.map(([id,l]) => `<button id="nav-${id}">${esc(l)}</button>`).join("");
+TABS.forEach(([id]) => $("#nav-"+id).onclick = () => show(id));
+$("#examples").innerHTML = EXAMPLES.map((e,i) => `<button data-i="${i}">${esc(e)}</button>`).join("");
+$("#examples").onclick = ev => { const b = ev.target.closest("button"); if(b){ $("#q").value = EXAMPLES[+b.dataset.i]; ask(); } };
+$("#rules").innerHTML = RULES.map(([r,t]) => `<li><b>${esc(r)}</b> — ${esc(t)}</li>`).join("");
+document.addEventListener("click", ev => { const im = ev.target.closest("img[data-full]"); if(im){ const big = document.createElement("img"); big.alt = im.alt || "enlarged image"; big.src = im.dataset.full; $("#lightbox").replaceChildren(big); $("#lightbox").style.display="flex"; } });
+$("#lightbox").onclick = () => $("#lightbox").style.display = "none";
+
+/* ------------------------------------------------------------- claim view */
+function statusChip(s){ return `<span class="status ${esc(s)}"><span class="shape">${SHAPE[s]||"○"}</span>${esc(WORD[s]||s)}</span>`; }
+function fmt(n){ return (n===null||n===undefined) ? "–" : (typeof n==="number" ? n.toFixed(3).replace(/0+$/,"").replace(/\.$/,"") : esc(n)); }
+function evidence(t, kind){
+  const tags = [];
+  tags.push(`<span class="tag">${esc(REPR[t.representation]||t.representation)}</span>`);
+  if(t.evidence_class) tags.push(`<span class="tag">${esc(CLASS[t.evidence_class]||t.evidence_class)}</span>`);
+  tags.push(`<span class="tag">${esc((t.lang||"").toUpperCase())}</span>`);
+  if(t.evidence_weight==="weak") tags.push(`<span class="tag warn">weak evidence</span>`);
+  if(t.translation_of) tags.push(`<span class="tag warn">translation (dependent)</span>`);
+  (t.epistemic||[]).filter(f => ["tradition_or_legend","hypothetical_or_proposal","hedged_attribution","reenactment","archaizing_text_undated","not_current_status","unattributed_author"].includes(f))
+     .forEach(f => tags.push(`<span class="tag warn">${esc(f.replace(/_/g," "))}</span>`));
+  if(t.contradiction_kind) tags.push(`<span class="tag warn">${esc(t.contradiction_kind.replace(/_/g," "))}</span>`);
+  if(t.via_conflict_registry) tags.push(`<span class="tag">linked by conflict ${esc(t.via_conflict_registry)}</span>`);
+  const ck = t.checks||{};
+  const checks = [];
+  if((ck.dates_and_figures_matched||[]).length) checks.push(`<span class="tag ok">matched: ${esc(ck.dates_and_figures_matched.join(", "))}</span>`);
+  if((ck.dates_and_figures_missing||[]).length) checks.push(`<span class="tag warn">not in passage: ${esc(ck.dates_and_figures_missing.join(", "))}</span>`);
+  if((ck.names_missing||[]).length) checks.push(`<span class="tag warn">names not in passage: ${esc(ck.names_missing.join(", "))}</span>`);
+  (ck.differing_values||[]).forEach(d => checks.push(`<span class="tag warn">claim ${esc(d.claim)} ≠ passage ${esc((d.passage||[]).join(", "))}</span>`));
+  const r = t.retrieval||{}, n = t.nli||{};
+  const also = (t.also_in||[]).filter(a => a && a.unit_id).map(a => `${esc(a.source_id)} (${esc(a.locator_text)})`).join("; ");
+  const url = t.url ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">source link</a>` : "";
+  const img = t.media && t.media.preview && /\/(previews|docx|video)\//.test(t.media.preview) ? `<img src="${esc(t.media.thumb||t.media.preview)}" data-full="${esc(t.media.preview)}" alt="image attached to this passage" style="max-height:90px;border-radius:5px;float:right;margin:0 0 6px 10px;cursor:zoom-in">` : "";
+  const page = t.media && t.media.preview && /\/pages\//.test(t.media.preview) ? ` · <a href="${esc(t.media.preview)}" target="_blank" rel="noopener">view page</a>` : "";
+  return `<div class="ev ${kind}">${img}
+    <blockquote>${esc(t.passage)}</blockquote>
+    <div class="prov"><b>${esc(t.source_title||t.source_id)}</b><br>
+      <span class="muted">${esc(t.publisher||"")}${t.section_author? " · signed "+esc(t.section_author):""}</span><br>
+      ${esc(t.locator_text||"")}${page}${url}
+      ${t.context? `<br><span class="muted">Context: ${esc(t.context)}</span>`:""}
+      ${t.time_scope? `<br><span class="muted">Time scope: ${esc(t.time_scope)}</span>`:""}
+      ${also? `<br><span class="muted">Same text also in: ${also} (one witness)</span>`:""}
+    </div>
+    <div>${tags.join("")}${checks.join("")}</div>
+    <details class="tech"><summary>Technical details</summary><div class="scores" style="border-top:0;margin-top:4px;padding-top:0">Passage id <span class="mono">${esc(t.unit_id)}</span><br>These numbers measure how closely the passage matches the statement. They are <b>not</b> a measure of reliability: entailment <b>${fmt(n.entailment)}</b> · contradiction <b>${fmt(n.contradiction)}</b> · rerank ${fmt(r.rerank)} · dense ${fmt(r.dense_cosine)} · BM25 ${fmt(r.bm25)}</div></details>
+  </div>`;
+}
+function column(title, cls, items){ return items.length ? `<div class="col ${cls}"><h4>${esc(title)} (${items.length})</h4>${items.map(t => evidence(t, cls)).join("")}</div>` : ""; }
+function clip(t, n){ t = (t||"").trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; }
+function evShort(t, label){
+  const url = t.url ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">open source</a>` : "";
+  const page = t.media && t.media.preview && /\/pages\//.test(t.media.preview) ? ` · <a href="${esc(t.media.preview)}" target="_blank" rel="noopener">view page</a>` : "";
+  return `<div class="evs"><div class="evl">${esc(label)}</div><blockquote>${esc(clip(t.passage, 300))}</blockquote>
+    <div class="small muted">${esc(clip(t.source_title||t.source_id, 90))} · ${esc(t.locator_text||"")}${page}${url}</div></div>`;
+}
+function claimCard(c, visible){
+  const sup = c.supporting||[], par = c.partially_supporting||[], con = c.contradicting||[], rel = c.related_passages||[];
+  const reasons = (c.reasoning||[]).map(r => `<li>${esc(r)}</li>`).join("");
+  const issues = (c.issues||[]).map(i => `<div class="issue"><b>${esc(i.issue_id||"issue")}</b> · ${esc((i.type||"").replace(/_/g," "))}${i.affects_label===false? " · <span class='muted'>note only, does not change the label</span>":""}<br>${esc(i.reason||"")}
+     ${(i.assertions||[]).length? "<br><span class='small'>"+i.assertions.map(a => esc((a.source_id||a.where||a.unit_id||"")+": "+(typeof a.value==="object"?JSON.stringify(a.value):a.value))).join(" &nbsp;|&nbsp; ")+"</span>":""}</div>`).join("");
+  const left = column("Supporting passages","sup",sup) + column("Partly supporting","par",par);
+  const right = column("Contradicting passages","con",con);
+  const cols = (left||right) ? `<div class="cols ${left&&right?"":"one"}">${left? `<div>${left}</div>`:""}${right? `<div>${right}</div>`:""}</div>` : "";
+  const related = rel.length ? `<div class="cols one">${column("Closest passages that do not support it","rel",rel)}</div>` : "";
+  // the one or two passages that matter, shown first; everything else is behind "More detail"
+  const first = sup[0] || par[0];
+  const key = (first ? evShort(first, con.length ? "One source says" : (sup.length ? "The source says" : "Closest source")) : "")
+            + (con[0] ? evShort(con[0], first ? "Another source says" : "The archive says instead") : "");
+  const n = sup.length + par.length + con.length + rel.length;
+  return `<div class="claim b-${esc(c.status)}" id="claim-${esc(c.claim_id||"")}"${visible? "" : " hidden"}>
+    <div class="claim-head">${statusChip(c.status)}<div class="claim-text">${esc(c.original||c.claim||c.text)}
+      <div class="plain">${esc(PLAIN[c.verdict]||c.label||"")}</div></div></div>
+    ${key}
+    <details class="tech"><summary>More detail${n? ` (${n} passage${n===1?"":"s"} checked)`:""}</summary>
+      <ul class="reason">${reasons}</ul>${issues}${cols}${related}
+      <div class="rule" style="margin-top:8px">Decision rule ${esc(c.rule||"")} · ${esc((c.verdict||"").replace(/_/g," "))}</div></details>
+  </div>`;
+}
+function colouredText(claims){
+  // rebuild the text from its statements, each one marked with its label; statements cut from one sentence are rejoined
+  const groups = [];
+  claims.forEach(c => { const g = groups[groups.length-1]; if(g && g.idx===c.sentence_index) g.items.push(c); else groups.push({idx:c.sentence_index, items:[c]}); });
+  return groups.map(g => g.items.map((c,k) => {
+    const txt = (c.original||c.text||"").trim() + (k < g.items.length-1 ? ";" : (/[.!?]$/.test((c.original||c.text||"").trim()) ? "" : "."));
+    if(c.status==="GREY") return `<span class="plainsent">${esc(txt)}</span>`;
+    return `<span class="s ${esc(c.status)}" data-claim="${esc(c.claim_id||"")}" title="${esc(WORD[c.status])}: ${esc(PLAIN[c.verdict]||"")}"><span class="mk">${SHAPE[c.status]}</span>${esc(txt)}</span>`;
+  }).join(" ")).join(" ");
+}
+const NO_DATA = "We don’t have data on this in the archive.";
+const SHORT = {GREEN:"a source says this", ORANGE:"a source says this, but it is not confirmed", RED:"no source supports this"};
+function verification(v, heading, withhold){
+  const all = v.claims||[];
+  if(!all.length) return `<div class="panel"><div class="answer">${NO_DATA}</div></div>`;
+  // Ask tab: a sentence the sources do not support is taken out of the answer instead of being shown in red
+  const removed = withhold ? all.filter(c => c.status==="RED") : [];
+  const claims = withhold ? all.filter(c => c.status!=="RED") : all;
+  const checked = claims.filter(c => c.status!=="GREY");
+  if(withhold && !checked.length && !removed.length)
+    return `<div class="panel"><div class="answer"><b>${claims.length ? colouredText(claims) : NO_DATA}</b></div></div>`;
+  // one short key line, only for the labels that actually appear
+  const present = ["GREEN","ORANGE","RED"].filter(k => checked.some(c => c.status===k));
+  const key = present.map(k => `<span class="keyitem ${k}"><span class="mk">${SHAPE[k]}</span><b>${esc(WORD[k])}</b>: ${esc(SHORT[k])}</span>`).join("");
+  const full = `<details class="tech"><summary>More about the labels</summary><ul class="small">${["GREEN","ORANGE","RED"].map(k => `<li><b>${esc(WORD[k])}</b>: ${esc(MEANING[k])}</li>`).join("")}</ul></details>`;
+  const removedBlock = removed.length ? `<details class="tech" style="margin-top:10px"><summary>${removed.length} sentence${removed.length===1?"":"s"} removed: drafted by the AI, not supported by any source</summary><div style="margin-top:10px">${removed.map(c => claimCard(c, true)).join("")}</div></details>` : "";
+  return `<div class="panel vblock">
+      <div class="answer">${checked.length || claims.length ? colouredText(claims) : `<b>${NO_DATA}</b>`}</div>
+      ${checked.length ? `<div class="keyline">${key}</div><div class="hint">Click a sentence to see where it comes from.</div>` : ""}
+      <div class="cards">${checked.map(c => claimCard(c, false)).join("")}</div>
+      ${checked.length ? full : ""}${removedBlock}
+    </div>`;
+}
+document.addEventListener("click", e => {
+  const sp = e.target.closest(".answer .s"); if(!sp) return;
+  const block = sp.closest(".vblock"); if(!block) return;
+  const card = block.querySelector("#claim-" + CSS.escape(sp.dataset.claim)); if(!card) return;
+  const wasOpen = !card.hidden;
+  block.querySelectorAll(".cards > .claim").forEach(c => c.hidden = true);
+  block.querySelectorAll(".answer .s").forEach(x => x.classList.remove("sel"));
+  const hint = block.querySelector(".hint");
+  if(!wasOpen){ card.hidden = false; sp.classList.add("sel"); if(hint) hint.hidden = true; card.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+  else if(hint) hint.hidden = false;
+});
+
+/* -------------------------------------------------------------------- ask */
+async function ask(){
+  const q = $("#q").value.trim(); if(!q) return;
+  const out = $("#askout"); busy(out, "Retrieving passages, composing an answer and verifying each claim…"); $("#askbtn").disabled = true;
+  try{
+    const r = await api("/api/ask", {question:q, mode:$("#gen").value});
+    const mode = r.mode==="extractive" ? "Answer built from sentences quoted directly from the sources (no language model)." : `Answer written by ${esc(r.model||r.mode)} from the retrieved passages. The labels come from checking each statement against the sources, not from the model.`;
+    const notes = (r.notes||[]).map(n => `<div class="small muted">${esc(n)}</div>`).join("");
+    const hits = (r.retrieved||[]).map(hitCard).join("");
+    out.innerHTML = `${verification(r.verification||{claims:[]}, "Answer", true)}
+      <details class="tech" style="margin:10px 2px"><summary>How this answer was made</summary>
+        <div class="small muted" style="margin:8px 0">${mode}</div>${notes}
+        <div class="small muted" style="margin:10px 0 6px">Passages retrieved for the question (${(r.retrieved||[]).length}):</div>${hits}</details>`;
+  }catch(e){ fail(out, e); }
+  $("#askbtn").disabled = false;
+}
+$("#askbtn").onclick = ask; $("#q").addEventListener("keydown", e => { if(e.key==="Enter") ask(); });
+
+/* ----------------------------------------------------------------- verify */
+async function verify(){
+  const t = $("#vtext").value.trim(); if(!t) return;
+  const out = $("#vout"); busy(out, "Splitting into claims and checking each against the sources…"); $("#vbtn").disabled = true;
+  try{ out.innerHTML = verification(await api("/api/verify", {text:t})); }catch(e){ fail(out, e); }
+  $("#vbtn").disabled = false;
+}
+$("#vbtn").onclick = verify;
+$("#vsample").onclick = () => { $("#vtext").value = SAMPLE; verify(); };
+$("#vsample2").onclick = () => { $("#vtext").value = SAMPLE_IT; verify(); };
+
+/* ----------------------------------------------------------------- search */
+function hitCard(h){
+  const s = h.scores||{};
+  const tags = [`<span class="tag">${esc(REPR[h.representation]||h.representation)}</span>`, `<span class="tag">${esc((h.lang||"").toUpperCase())}</span>`];
+  if(h.evidence_class) tags.push(`<span class="tag">${esc(CLASS[h.evidence_class]||h.evidence_class)}</span>`);
+  if(h.collection==="ai_generated") tags.push(`<span class="tag warn">AI-generated — not a source</span>`);
+  if(h.collection==="hackathon_instructions") tags.push(`<span class="tag warn">hackathon instruction — not heritage knowledge</span>`);
+  if(h.evidence_weight==="weak") tags.push(`<span class="tag warn">weak evidence</span>`);
+  if(h.translation_of) tags.push(`<span class="tag warn">translation (dependent)</span>`);
+  const also = (h.also_in||[]).filter(a => a && a.unit_id).map(a => `${esc(a.source_id)} (${esc(a.locator_text)})`).join("; ");
+  const page = h.media && h.media.preview ? ` · <a href="${esc(h.media.preview)}" target="_blank" rel="noopener">${/\/pages\//.test(h.media.preview)?"view page":"view image"}</a>` : "";
+  return `<div class="hit"><blockquote>${esc(h.text)}</blockquote>
+    <div class="prov"><b>${esc(h.source_title||h.source_id)}</b> <span class="muted">· ${esc(h.publisher||"")}</span><br>${esc(h.locator_text||"")}${page}${h.url? ` · <a href="${esc(h.url)}" target="_blank" rel="noopener">source link</a>`:""} · <span class="mono">${esc(h.unit_id)}</span>
+    ${h.context? `<br><span class="muted">Context: ${esc(h.context)}</span>`:""}${also? `<br><span class="muted">Same text also in: ${also}</span>`:""}</div>
+    <div>${tags.join("")}</div>
+    <div class="scores">Relevance, <b>not reliability</b>: rerank <b>${fmt(s.rerank)}</b> · dense cosine ${fmt(s.dense_cosine)} (rank ${fmt(s.dense_rank)}) · BM25 ${fmt(s.bm25)} (rank ${fmt(s.bm25_rank)}) · RRF ${fmt(s.rrf)}${(s.entity_match||[]).length? " · entity match: "+esc(s.entity_match.join(", ")):""}</div></div>`;
+}
+async function search(){
+  const q = $("#sq").value.trim(); if(!q) return;
+  const out = $("#sout"); busy(out, "Searching…");
+  try{
+    const r = await api(`/api/search?q=${encodeURIComponent(q)}&k=12&collection=${encodeURIComponent($("#scol").value)}&lang=${encodeURIComponent($("#slang").value)}`);
+    out.innerHTML = r.hits.length ? r.hits.map(hitCard).join("") : `<div class="panel muted">No passages found in this collection.</div>`;
+  }catch(e){ fail(out, e); }
+}
+$("#sbtn").onclick = search; $("#sq").addEventListener("keydown", e => { if(e.key==="Enter") search(); });
+
+/* ----------------------------------------------------------------- images */
+function assetCard(c){
+  const a = c.asset||{}, m = c.media||{};
+  const auth = (c.authentic||[]).map(x => `<div>${esc(x.text)}<div class="small muted">${esc(REPR[x.representation]||x.representation)} · ${esc(x.locator_text||"")}</div></div>`).join("") || `<span class="muted">none</span>`;
+  const ocr = (c.ocr||[]).map(x => `<div>${esc(x.text)}<div class="small muted">${esc((x.ocr||{}).engine||"OCR")}</div></div>`).join("");
+  const ai = (c.ai_generated||[]).filter(x => x.lang==="en").concat((c.ai_generated||[]).filter(x => x.lang!=="en")).slice(0,1)
+     .map(x => `<div>${esc(x.text)}${(x.ai||{}).uncertain && x.ai.uncertain.length? `<div class="small muted">Model was unsure: ${esc(x.ai.uncertain.join("; "))}</div>`:""}<div class="small muted">${esc((x.ai||{}).generator||"AI model")}</div></div>`).join("");
+  const meta = [a.kind? a.kind.replace(/_/g," "):null, a.capture_date? "EXIF date "+a.capture_date : (a.kind==="photograph"? "no EXIF date":null), a.photographer? "photo: "+a.photographer+" (EXIF)":null,
+                a.duration_s? Math.round(a.duration_s)+" s":null, c.image_similarity!==undefined? "image similarity "+c.image_similarity+" (relevance only)":null].filter(Boolean).join(" · ");
+  const img = m.thumb || m.preview;
+  const orig = c.original_url ? ` · <a href="${esc(c.original_url)}" target="_blank" rel="noopener">original file</a>` : "";
+  return `<div class="card">${img? `<img loading="lazy" src="${esc(img)}" data-full="${esc(m.preview||img)}" alt="${esc(((c.authentic||[])[0]||{}).text||"archive image")}">`:""}
+    <div class="body"><div class="small muted">${esc(meta)}${orig}</div>
+      <div class="blk auth"><div class="t">Authentic caption (organizer file name / document)</div>${auth}</div>
+      ${ocr? `<div class="blk ocr"><div class="t">Text read by OCR (machine-read, may be wrong)</div>${ocr}</div>`:""}
+      ${ai? `<div class="blk ai"><div class="t">AI-generated description — not a source</div>${ai}</div>`:""}
+      <div class="small muted" style="margin-top:6px">${esc(c.source_id||"")} · <span class="mono">${esc(c.asset_key)}</span></div></div></div>`;
+}
+async function loadGallery(){
+  const out = $("#iout"); out.innerHTML = `<div class="panel"><span class="spin"></span>Loading images…</div>`;
+  try{ const r = await api("/api/gallery"); out.innerHTML = r.assets.map(assetCard).join(""); }catch(e){ fail(out, e); }
+}
+async function imageSearch(){
+  const q = $("#iq").value.trim(); if(!q) return loadGallery();
+  const out = $("#iout"); out.innerHTML = `<div class="panel"><span class="spin"></span>Searching images…</div>`;
+  try{ const r = await api(`/api/images?q=${encodeURIComponent(q)}&k=12`); out.innerHTML = r.results.map(assetCard).join("") || `<div class="panel muted">No images.</div>`; }catch(e){ fail(out, e); }
+}
+$("#ibtn").onclick = imageSearch; $("#iall").onclick = () => { $("#iq").value=""; loadGallery(); };
+$("#iq").addEventListener("keydown", e => { if(e.key==="Enter") imageSearch(); });
+
+/* -------------------------------------------------------------- conflicts */
+const ORIGIN = {research_dataset:"Documented by the research team", ingestion:"Found while ingesting files", results_crosscheck:"Roll of honour cross-check",
+  quantity_scan:"Automatic scan: incompatible figures", graph_scan:"Knowledge-graph scan", observed:"Noted while reading the material (needs humanities review)"};
+async function loadConflicts(){
+  const out = $("#cout"); busy(out, "Loading…");
+  try{
+    const r = await api("/api/conflicts"), groups = {};
+    r.conflicts.forEach(c => (groups[c.origin||"other"] = groups[c.origin||"other"]||[]).push(c));
+    out.innerHTML = Object.entries(groups).map(([o, items]) => `<h3>${esc(ORIGIN[o]||o)} (${items.length})</h3>` + items.map(c => {
+      const asserts = (c.assertions||[]).map(a => `<li><b>${esc(a.source_id||a.where||a.unit_id||"value")}</b>: ${esc(typeof a.value==="object"? JSON.stringify(a.value) : a.value)}${a.author? " <span class='muted'>(signed "+esc(a.author)+")</span>":""}</li>`).join("");
+      const det = c.details ? `<div class="small">${Object.entries(c.details).filter(([,v]) => v && v.length).map(([k,v]) => `<span class="tag warn">${esc(k.replace(/_/g," "))}: ${esc(v.join(", "))}</span>`).join("")}</div>` : "";
+      const pas = (c.passages||[]).map(p => `<div class="ev par"><blockquote>${esc(p.text)}</blockquote><div class="prov"><span class="mono">${esc(p.unit_id||"")}</span> · ${esc(p.source_id||"")} · ${esc(p.locator_text||"")} ${p.lang? "· "+esc(p.lang.toUpperCase()):""}</div></div>`).join("");
+      return `<div class="claim b-ORANGE"><div class="claim-head"><span class="status ORANGE"><span class="shape">▲</span>${esc(c.issue_id||"")}</span>
+        <div class="claim-text">${esc((c.type||"").replace(/_/g," "))}${c.field? " — "+esc(c.field):""}<div class="rule">status: ${esc((c.status||"").replace(/_/g," "))} · sources: ${esc((c.source_ids||[]).join(", "))}${c.raw_value? " · raw value: «"+esc(c.raw_value)+"»":""}</div></div></div>
+        <ul class="reason"><li>${esc(c.reason||"")}</li></ul>${asserts? `<ul class="small">${asserts}</ul>`:""}${det}
+        ${pas? `<details><summary>Exact passages (${(c.passages||[]).length})</summary><div style="margin-top:9px">${pas}</div></details>`:""}</div>`;
+    }).join("")).join("");
+  }catch(e){ fail(out, e); }
+}
+
+/* ------------------------------------------------------------------ graph */
+const TCOL = {place:"#2f6fb3", person:"#b3541e", event:"#7a3fa0", district:"#1b7a45", group:"#0e8a8a", artwork:"#b03a6e", organization:"#6b6f2a", family:"#8a5a00",
+  document:"#555", asset:"#7c7c9c", edition:"#b8a13a", year:"#999", source:"#8aa0bd", entity:"#777"};
+let G = null, gSel = null, gHidden = new Set(["edition","year","source"]), gView = {x:0,y:0,k:1};
+async function loadGraph(){
+  try{
+    G = await api("/api/graph");
+    G.byId = Object.fromEntries(G.nodes.map(n => [n.id, n]));
+    const types = [...new Set(G.nodes.map(n => n.type))].sort();
+    $("#gtypes").innerHTML = types.map(t => `<label><input type="checkbox" data-t="${esc(t)}" ${gHidden.has(t)?"":"checked"}> <span class="legend-dot" style="background:${TCOL[t]||"#777"}"></span>${esc(t)}</label>`).join(" ");
+    $("#gtypes").onchange = ev => { const t = ev.target.dataset.t; if(t){ ev.target.checked ? gHidden.delete(t) : gHidden.add(t); drawGraph(); } };
+    $("#gco").onchange = drawGraph; $("#glabels").onchange = drawGraph; $("#gq").oninput = drawGraph;
+    const svg = $("#gsvg"); let drag = null;
+    svg.addEventListener("wheel", ev => { ev.preventDefault(); const f = ev.deltaY < 0 ? 1.15 : 0.87; gView.k = Math.max(.4, Math.min(8, gView.k*f)); drawGraph(); }, {passive:false});
+    svg.addEventListener("mousedown", ev => { drag = {x:ev.clientX, y:ev.clientY, vx:gView.x, vy:gView.y}; });
+    window.addEventListener("mousemove", ev => { if(drag){ gView.x = drag.vx + (ev.clientX-drag.x); gView.y = drag.vy + (ev.clientY-drag.y); drawGraph(); } });
+    window.addEventListener("mouseup", () => drag = null);
+    svg.addEventListener("click", ev => { const g = ev.target.closest("[data-id]"); if(g){ gSel = g.dataset.id; drawGraph(); nodePanel(gSel); } });
+    drawGraph();
+  }catch(e){ fail($("#gside"), e); }
+}
+function drawGraph(){
+  if(!G) return;
+  const co = $("#gco").checked, labels = $("#glabels").checked, q = $("#gq").value.trim().toLowerCase();
+  const edges = G.edges.filter(e => co || e.method !== "co_mention");
+  const used = new Set(); edges.forEach(e => { used.add(e.subject); used.add(e.object); });
+  const vis = G.nodes.filter(n => used.has(n.id) && !gHidden.has(n.type) && n.x !== null && n.x !== undefined);
+  const visId = new Set(vis.map(n => n.id));
+  const xs = vis.map(n => n.x), ys = vis.map(n => n.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const px = n => ((n.x-x0)/((x1-x0)||1)*920+40 - 500)*gView.k + 500 + gView.x;
+  const py = n => ((n.y-y0)/((y1-y0)||1)*560+40 - 320)*gView.k + 320 + gView.y;
+  const nb = new Set(); if(gSel){ edges.forEach(e => { if(e.subject===gSel) nb.add(e.object); if(e.object===gSel) nb.add(e.subject); }); }
+  let h = "";
+  edges.forEach(e => { if(!visId.has(e.subject) || !visId.has(e.object)) return; const a = G.byId[e.subject], b = G.byId[e.object];
+    const hot = gSel && (e.subject===gSel || e.object===gSel);
+    h += `<line x1="${px(a).toFixed(1)}" y1="${py(a).toFixed(1)}" x2="${px(b).toFixed(1)}" y2="${py(b).toFixed(1)}" stroke="${hot?"#27457a":(e.method==="co_mention"?"#e3ddd0":"#c9c4b8")}" stroke-width="${hot?2:1}" ${e.method==="co_mention"?'stroke-dasharray="3 3"':""}/>`; });
+  vis.forEach(n => { const r = Math.min(13, 4 + Math.sqrt(n.degree||1)*1.3), sel = n.id===gSel, hit = q && (n.label||"").toLowerCase().includes(q);
+    const dim = (gSel && !sel && !nb.has(n.id)) || (q && !hit);
+    const showLabel = labels && (sel || hit || nb.has(n.id) || (!gSel && !q && ((n.degree||0) >= 6 || gView.k > 2.2)));
+    h += `<g data-id="${esc(n.id)}" style="cursor:pointer" opacity="${dim?.25:1}"><circle cx="${px(n).toFixed(1)}" cy="${py(n).toFixed(1)}" r="${r.toFixed(1)}" fill="${TCOL[n.type]||"#777"}" stroke="${sel||hit?"#111":"#fff"}" stroke-width="${sel||hit?2.5:1}"><title>${esc(n.label)} (${esc(n.type)})</title></circle>`
+      + (showLabel ? `<text x="${(px(n)+r+3).toFixed(1)}" y="${(py(n)+4).toFixed(1)}" font-size="11.5" fill="#1d2330" paint-order="stroke" stroke="#fff" stroke-width="3">${esc((n.label||"").slice(0,42))}</text>` : "") + `</g>`; });
+  $("#gsvg").innerHTML = h;
+  $("#gcount").textContent = `${vis.length} nodes shown · scroll to zoom, drag to pan`;
+}
+function nodePanel(id){
+  const n = G.byId[id]; if(!n) return;
+  const co = $("#gco").checked;
+  const es = G.edges.filter(e => (e.subject===id || e.object===id) && (co || e.method!=="co_mention"));
+  const rows = es.slice(0,120).map(e => { const other = G.byId[e.subject===id? e.object : e.subject] || {label:"?"}; const ev = (e.evidence||[])[0] || {};
+    const dir = e.subject===id ? `<b>${esc(e.predicate.replace(/_/g," "))}</b> → <a href="#" data-go="${esc(other.id)}">${esc(other.label)}</a>` : `<a href="#" data-go="${esc(other.id)}">${esc(other.label)}</a> → <b>${esc(e.predicate.replace(/_/g," "))}</b>`;
+    return `<div class="ev"><div>${dir}${e.time_scope? ` <span class="tag">${esc(e.time_scope)}</span>`:""}</div>
+      <div><span class="tag ${e.method==="co_mention"||e.method==="text_pattern"?"warn":""}">${esc(e.method.replace(/_/g," "))}</span><span class="tag">${esc((e.source_ids||[]).join(", "))}</span>${(e.evidence||[]).length>1? `<span class="tag">${e.evidence.length} evidence items</span>`:""}</div>
+      ${ev.passage? `<blockquote style="margin-top:6px;font-size:13.5px">${esc(ev.passage)}</blockquote><div class="small muted">${esc(ev.locator_text||"")} · <span class="mono">${esc(ev.unit_id||"")}</span></div>`:""}${ev.note? `<div class="small muted">${esc(ev.note)}</div>`:""}</div>`; }).join("");
+  $("#gside").innerHTML = `<h3 style="margin-top:0"><span class="legend-dot" style="background:${TCOL[n.type]||"#777"}"></span>${esc(n.label)}</h3>
+    <div class="small muted">${esc(n.type)}${n.category? " · "+esc(n.category.replace(/_/g," ")):""}${n.address? " · "+esc(n.address):""}${n.not_in_corpus? " · cited by sources, not in this corpus":""}${n.url? ` · <a href="${esc(n.url)}" target="_blank" rel="noopener">link</a>`:""}</div>
+    <div class="small" style="margin:8px 0">${es.length} relation(s)${es.length>120?" (first 120 shown)":""}</div>${rows}`;
+  $("#gside").onclick = ev => { const a = ev.target.closest("a[data-go]"); if(a){ ev.preventDefault(); gSel = a.dataset.go; const t = (G.byId[gSel]||{}).type; if(gHidden.has(t)){ gHidden.delete(t); const cb = $(`#gtypes input[data-t="${t}"]`); if(cb) cb.checked = true; } drawGraph(); nodePanel(gSel); } };
+}
+
+/* ---------------------------------------------------------------- sources */
+let SRC = [];
+async function loadSources(){
+  try{ SRC = (await api("/api/sources")).sources; $("#srcq").oninput = drawSources; drawSources(); }catch(e){ $("#srctable").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+}
+function drawSources(){
+  const q = $("#srcq").value.trim().toLowerCase();
+  const rows = SRC.filter(s => !q || JSON.stringify(s).toLowerCase().includes(q));
+  $("#srccount").textContent = `${rows.length} of ${SRC.length} sources`;
+  $("#srctable").innerHTML = `<tr><th>ID</th><th>Title · authors</th><th>Publisher</th><th>Evidence class</th><th>Independence group</th><th>Collection</th><th>In corpus</th><th>Depends on</th><th>Licence</th></tr>` + rows.map(s => {
+    const deps = (s.depends_on||[]).map(d => `<div><b>${esc(d.relation||"")}</b> ${esc(d.depends_on||d.depends_on_group||"(external)")}<div class="muted">${esc(d.basis||"")}</div></div>`).join("");
+    const files = (s.local_files||[]).slice(0,3).map(f => f.url? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc((f.path||"").split("/").pop())}</a>` : esc((f.path||"").split("/").pop())).join(", ") + ((s.local_files||[]).length>3? ` … (${s.local_files.length} files)`:"");
+    const date = s.publication_date || s.year || s.document_created || (s.capture_date_range? s.capture_date_range.join(" – "):"");
+    return `<tr><td class="mono">${esc(s.source_id)}</td>
+      <td><b>${esc(s.title)}</b>${(s.authors||[]).length? `<div class="muted">${esc(s.authors.join(", "))}</div>`:""}${date? `<div class="muted">${esc(date)}${s.date_basis? " ("+esc(s.date_basis)+")":""}</div>`:""}
+        ${s.url? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\//,"").slice(0,60))}</a>`:""}${s.notes? `<div class="muted">${esc(s.notes)}</div>`:""}</td>
+      <td>${esc(s.publisher||"")}</td><td>${esc(CLASS[s.evidence_class]||s.evidence_class||"")}</td><td class="mono">${esc(s.independence_group||"")}</td>
+      <td>${esc((s.collection||"").replace(/_/g," "))}</td>
+      <td>${s.original_in_corpus? "<b>original</b>":"notes only"}<div class="muted">${esc(s.content_in_corpus||"")}</div>${files? `<div>${files}</div>`:""}<div class="muted">${s.unit_count||0} passages</div></td>
+      <td>${deps}</td><td class="muted">${esc(s.licence||"")}</td></tr>`; }).join("");
+}
+
+/* ------------------------------------------------------------------ about */
+async function loadAbout(){
+  try{
+    const r = await api("/api/stats"), s = r.stats||{}, tiles = [];
+    const t = (v, l) => tiles.push(`<div><b>${esc(v ?? "–")}</b>${esc(l)}</div>`);
+    t((s.files||{}).total, "files ingested"); t((s.sources||{}).total, "sources registered"); t((s.sources||{}).independence_groups, "independence groups");
+    t((s.units||{}).total, "evidence passages"); t(((s.units||{}).by_collection||{}).heritage_knowledge, "…of heritage knowledge"); t((s.entities||{}).total, "entities");
+    t((s.graph||{}).nodes, "graph nodes"); t((s.graph||{}).edges, "graph edges"); t((s.claims||{}).total, "structured claims"); t((s.conflicts||{}).total, "conflicts / issues");
+    t((s.index||{}).vectors, "text vectors"); t((s.index||{}).image_vectors, "image vectors");
+    const m = r.models||{};
+    $("#stats").innerHTML = `<div class="kv">${tiles.join("")}</div><p class="small muted" style="margin-bottom:0">Built ${esc(s.built_on||"")} in ${esc(s.build_seconds||"")} s · embeddings ${esc(m.embedding)} · reranker ${esc(m.reranker)} · entailment ${esc(m.nli)} · images ${esc(m.image)}. All models run locally.</p>`;
+  }catch(e){ fail($("#stats"), e); }
+  try{
+    const ev = await api("/api/eval");
+    if(ev.summary){ const s = ev.summary;
+      $("#evalout").innerHTML = `<p><b>${s.correct} of ${s.claims}</b> test claims labelled as expected. False GREEN (unsupported claim marked verified): <b>${(s.false_green||[]).length}</b>${(s.false_green||[]).length? " ("+esc(s.false_green.join(", "))+")":""}.</p>
+        <div>${Object.entries(s.by_category||{}).map(([k,v]) => `<span class="tag">${esc(k.replace(/_/g," "))}: ${esc(v)}</span>`).join("")}</div>
+        ${(s.failures||[]).length? `<details><summary>Claims not labelled as expected (${s.failures.length})</summary><ul>${s.failures.map(f => `<li>${esc(f.id)}: ${esc(f.claim)} — expected ${esc(f.expected.join("/"))}, got ${esc(f.got)}</li>`).join("")}</ul></details>`:""}`; }
+  }catch(e){}
+}
+
+/* ------------------------------------------------------------------- init */
+api("/api/stats").then(r => { $("#ready").textContent = r.ready ? "models loaded, running locally" : "models not loaded: " + (r.startup_error||"see server log"); }).catch(() => { $("#ready").textContent = "server not reachable"; });
+show(TABS.some(([id]) => id===location.hash.slice(1)) ? location.hash.slice(1) : "ask");
+</script>
+</body>
+</html>

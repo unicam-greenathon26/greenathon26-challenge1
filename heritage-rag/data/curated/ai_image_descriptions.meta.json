@@ -1,0 +1,9 @@
+{
+ "generator": "Claude Fable 5.2 (Anthropic) vision, run as a Claude Code session fork",
+ "generated_on": "2026-12-02",
+ "input": "anonymised JPEG previews (max 1400 px) listed in _image_description_worklist.json",
+ "instructions": "Describe only what is visible; no names of people, event, city or buildings unless legible in the image; say 'period-style', never 'medieval'.",
+ "independence_caveat": "The generating session had already seen the organizer file-name captions, so these descriptions cannot be claimed to be fully blind to them.",
+ "status": "AI-generated. Never used as evidence by the reliability engine. Not reviewed by a human.",
+ "use": "Discovery only (finding images by what they show)."
+}

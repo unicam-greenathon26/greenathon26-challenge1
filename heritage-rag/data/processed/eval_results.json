@@ -1,0 +1,2044 @@
+{
+ "summary": {
+  "claims": 74,
+  "correct": 74,
+  "accuracy": 1.0,
+  "false_green": [],
+  "by_category": {
+   "ai_description_must_not_count": "1/1",
+   "conflicting_sources": "7/7",
+   "contradicted": "10/10",
+   "hackathon_text_must_not_count": "1/1",
+   "missing": "10/10",
+   "ocr_only_must_not_verify": "1/1",
+   "premodern_single_witness": "3/3",
+   "qualified_attribution": "2/2",
+   "reenactment_vs_medieval": "5/5",
+   "stale_evidence": "1/1",
+   "supported": "30/30",
+   "survey_vs_reconstruction": "1/1",
+   "unattributed_caption": "2/2"
+  },
+  "failures": []
+ },
+ "results": [
+  {
+   "id": "S01",
+   "category": "supported",
+   "claim": "The Corsa alla Spada e Palio was established in 1982.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:002",
+     0.992
+    ],
+    [
+     "ORG_STORIA:it:002",
+     0.987
+    ],
+    [
+     "A01:p:002",
+     0.966
+    ]
+   ],
+   "partial": [
+    [
+     "W_MIC_REENACTMENT:rec:001",
+     0.778,
+     [],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S02",
+   "category": "supported",
+   "claim": "La Corsa alla Spada e Palio nasce nel 1982.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:it:002",
+     0.987
+    ],
+    [
+     "A01:p:002",
+     0.998
+    ],
+    [
+     "F_HISTORY:claim:001",
+     0.924
+    ]
+   ],
+   "partial": [
+    [
+     "F_RESULTS:race:001",
+     0.494,
+     [],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S03",
+   "category": "supported",
+   "claim": "In 2026, Mathias Zagaglia won the Spada for Di Mezzo.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "F_RESULTS_2026:race:001",
+     0.995
+    ],
+    [
+     "ORG_STORIA:it:014",
+     0.98
+    ],
+    [
+     "ORG_STORIA:en:014",
+     0.969
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S04",
+   "category": "supported",
+   "claim": "In 2024, Giosuè Bonifazi won the Spada for Sossanta.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "F_RESULTS:race:043",
+     0.996
+    ],
+    [
+     "A01:albo:043",
+     0.983
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S05",
+   "category": "supported",
+   "claim": "The 2026 regulations start the race at Piazza San Venanzio and finish it at Piazza Umberto I.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "A02:claim:001",
+     0.979
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S06",
+   "category": "supported",
+   "claim": "The sword of the 45th edition weighs 7.3 kg and is 165 cm long.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:014",
+     0.741
+    ]
+   ],
+   "partial": [
+    [
+     "ORG_STORIA:en:011",
+     0.741,
+     [],
+     []
+    ],
+    [
+     "ORG_STORIA:en:009",
+     0.741,
+     [],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S07",
+   "category": "supported",
+   "claim": "The 2026 sword was crafted by the master blacksmith Stefano Bellesi of Camerino.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 7 passages from 1 independent source: the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:012",
+     0.984
+    ],
+    [
+     "ORG_STORIA:it:012",
+     0.979
+    ],
+    [
+     "A01:p:042",
+     0.823
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S08",
+   "category": "supported",
+   "claim": "The ICCD record dates the church of San Filippo to 1733.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the Ministry of Culture catalogue (ICCD). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "H_ICCD_FILIPPO:claim:001",
+     0.996
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S09",
+   "category": "supported",
+   "claim": "The municipality dates the Rocca Borgesca to 1503 and associates its construction with Cesare Borgia.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 2 passages from 2 independent sources: the Comune di Camerino, the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "H_MUNICIPAL_ROCCA:claim:001",
+     0.981
+    ],
+    [
+     "A01:p:086",
+     0.99
+    ]
+   ],
+   "partial": [
+    [
+     "W_QUADERNI_132:p:015",
+     0.762,
+     [],
+     [
+      "Rocca Borgesca"
+     ]
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S10",
+   "category": "supported",
+   "claim": "The cathedral opened for worship in 1832.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the Ministry of Culture catalogue (ICCD). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "H_ICCD_CATHEDRAL:claim:002",
+     0.998
+    ]
+   ],
+   "partial": [
+    [
+     "H_ICCD_CATHEDRAL:place:001",
+     0.571,
+     [
+      "1832"
+     ],
+     []
+    ],
+    [
+     "W_VAT_HOMILY:p:003",
+     0.575,
+     [
+      "1832"
+     ],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S11",
+   "category": "supported",
+   "claim": "The Zeri catalogue attributes the bronze monument to Sixtus V to Tiburzio Vergelli and dates it 1585–1587.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the Fondazione Zeri catalogue (University of Bologna). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "H_ZERI_SISTO:claim:001",
+     0.993
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S12",
+   "category": "supported",
+   "claim": "I tre terzieri sono Sossanta, Di Mezzo e Muralto.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 4 passages from 2 independent sources: Ministero della Cultura — portale Rievocazioni Storiche, the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "A01:p:054",
+     0.996
+    ],
+    [
+     "W_MIC_REENACTMENT:p:002",
+     0.999
+    ],
+    [
+     "F_HOME:claim:001",
+     0.999
+    ]
+   ],
+   "partial": [
+    [
+     "A01:p:080",
+     0.868,
+     [
+      "3 districts"
+     ],
+     []
+    ],
+    [
+     "A01:p:087",
+     0.704,
+     [
+      "3 districts"
+     ],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S13",
+   "category": "supported",
+   "claim": "Il Bar Diana è stato fondato nel 1956 da Enrico Marsili.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "A01:p:037",
+     0.999
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S14",
+   "category": "supported",
+   "claim": "UNICAM's Science Museum exhibition moved from the Ducal Palace to the San Domenico complex on 30 May 2003.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the University of Camerino. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "H_UNICAM_MUSEUM_HISTORY:claim:001",
+     0.993
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S15",
+   "category": "supported",
+   "claim": "The organizer reports that the 2026 festival ran from 13 to 24 May.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "F_RESULTS_2026:claim:001",
+     0.989
+    ],
+    [
+     "A01:ocr:002",
+     0.907
+    ],
+    [
+     "A01:p:039",
+     0.876
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S16",
+   "category": "supported",
+   "claim": "Il gruppo Tamburini Emma Magini si è costituito fin dalla prima edizione della manifestazione.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 4 passages from 1 independent source: the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "A01:p:092",
+     0.987
+    ],
+    [
+     "A01:p:093",
+     0.987
+    ],
+    [
+     "A01:p:094",
+     0.987
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S17",
+   "category": "supported",
+   "claim": "Thirty athletes, ten from each district, run in the Corsa alla Spada.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:007",
+     0.988
+    ]
+   ],
+   "partial": [
+    [
+     "A01:roster:003",
+     0.894,
+     [
+      "30 athletes"
+     ],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "S18",
+   "category": "supported",
+   "claim": "The ICCD record of Rocca d'Ajello dates it to 1382.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the Ministry of Culture catalogue (ICCD). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "H_ICCD_AJELLO:claim:001",
+     0.994
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S19",
+   "category": "supported",
+   "claim": "Nel 2015 gli Arcieri De Varano sono diventati una Associazione Sportiva Dilettantistica.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "A01:p:072",
+     0.995
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "S20",
+   "category": "supported",
+   "claim": "The official 2026 programme booklet contains a race map on its final page.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "The claim quotes a source passage word for word."
+   ],
+   "supporting": [
+    [
+     "A01:claim:001",
+     0.998
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "C01",
+   "category": "conflicting_sources",
+   "claim": "The historical procession has more than five hundred participants.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "conflicting_sources",
+   "rule": "R3",
+   "ok": true,
+   "reasoning": [
+    "Sources disagree: 1 passage(s) support this, but 1 passage(s) say something incompatible (500 participants here, 400 participants in another passage). Both versions are shown below; the system does not pick one."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:006",
+     0.973
+    ]
+   ],
+   "partial": [],
+   "contradicting": [
+    [
+     "A01:p:023",
+     0.13
+    ]
+   ]
+  },
+  {
+   "id": "C02",
+   "category": "conflicting_sources",
+   "claim": "Il corteo storico conta circa 400 personaggi.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "conflicting_sources",
+   "rule": "R3",
+   "ok": true,
+   "reasoning": [
+    "Sources disagree: 1 passage(s) support this, but 1 passage(s) say something incompatible (400 participants here, 500 participants in another passage). Both versions are shown below; the system does not pick one."
+   ],
+   "supporting": [
+    [
+     "A01:p:023",
+     0.995
+    ]
+   ],
+   "partial": [],
+   "contradicting": [
+    [
+     "ORG_STORIA:it:006",
+     0.454
+    ]
+   ]
+  },
+  {
+   "id": "C03",
+   "category": "conflicting_sources",
+   "claim": "The statue of Sixtus V shows the pope standing.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "documented_issue",
+   "rule": "R4",
+   "ok": true,
+   "reasoning": [
+    "A documented evidence issue applies to this claim and is left unresolved: Two pages from the same municipal publisher disagree. No independent visual adjudication is claimed."
+   ],
+   "supporting": [],
+   "partial": [
+    [
+     "ORG_PHOTOS:cap:021",
+     0.483,
+     [],
+     [
+      "Monumento a Sisto V"
+     ]
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "C04",
+   "category": "conflicting_sources",
+   "claim": "The monument to Sixtus V shows the pope seated on a throne.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "documented_issue",
+   "rule": "R4",
+   "ok": true,
+   "reasoning": [
+    "A documented evidence issue applies to this claim and is left unresolved: Two pages from the same municipal publisher disagree. No independent visual adjudication is claimed."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "H_ZERI_SISTO:claim:002",
+     0.929
+    ]
+   ]
+  },
+  {
+   "id": "C05",
+   "category": "conflicting_sources",
+   "claim": "The festival lasts fifteen days.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "conflicting_sources",
+   "rule": "R3",
+   "ok": true,
+   "reasoning": [
+    "Sources disagree: 2 passage(s) support this, but 1 passage(s) say something incompatible (15 days here, 10 days in another passage). Both versions are shown below; the system does not pick one."
+   ],
+   "supporting": [
+    [
+     "A01:p:024",
+     0.996
+    ]
+   ],
+   "partial": [
+    [
+     "A01:p:012",
+     0.848,
+     [
+      "15 days"
+     ],
+     []
+    ]
+   ],
+   "contradicting": [
+    [
+     "W_MIC_REENACTMENT:p:001",
+     0.081
+    ]
+   ]
+  },
+  {
+   "id": "C06",
+   "category": "conflicting_sources",
+   "claim": "The icon of Santa Maria in Via returned to Camerino in 1350.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "documented_issue",
+   "rule": "R4",
+   "ok": true,
+   "reasoning": [
+    "A documented evidence issue applies to this claim and is left unresolved: One municipal page implies 1350 in one paragraph and states 1530 in another for the traditional arrival of the icon. Neither is imported as established provenance."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "A01:p:086",
+     0.957
+    ]
+   ]
+  },
+  {
+   "id": "C07",
+   "category": "conflicting_sources",
+   "claim": "The video shows the men's Corsa alla Spada of 2025.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "documented_issue",
+   "rule": "R4",
+   "ok": true,
+   "reasoning": [
+    "A documented evidence issue applies to this claim and is left unresolved: The file name says Corsa alla Spada 2025, the embedded title says Staffetta rosa 2025 (the women's relay) and the embedded description says 'Corsa uomini'. The material does not say which is right, so the depicted race is not established. Speech-to-text found no intelligible speech (segments discarded: 1)."
+   ],
+   "supporting": [],
+   "partial": [
+    [
+     "ORG_VIDEO_2025:meta:001",
+     0.75,
+     [],
+     [
+      "Corsa alla Spada e Palio"
+     ]
+    ]
+   ],
+   "contradicting": [
+    [
+     "F_RESULTS_2026:race:001",
+     0.853
+    ],
+    [
+     "A01:albo:043",
+     0.962
+    ],
+    [
+     "F_RESULTS:race:043",
+     0.983
+    ]
+   ]
+  },
+  {
+   "id": "U01",
+   "category": "premodern_single_witness",
+   "claim": "Races in honour of San Venanzio were already held in Camerino in the 13th century.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "premodern_claim_single_nonscholarly_witness",
+   "rule": "R8",
+   "ok": true,
+   "reasoning": [
+    "This is a claim about the pre-modern past (or about historical origin/authenticity), and its only support is the modern festival association's own narrative. The association is authoritative for its event since 1982; for medieval and Renaissance history it is a secondary account that names older documents which are not in this corpus."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:016",
+     0.995
+    ],
+    [
+     "A01:p:052",
+     0.983
+    ]
+   ],
+   "partial": [
+    [
+     "A01:p:048",
+     0.726,
+     [],
+     []
+    ],
+    [
+     "ORG_STORIA:en:002",
+     0.9,
+     [],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "U02",
+   "category": "premodern_single_witness",
+   "claim": "In 1515 Giovanni Maria was crowned Duke of Camerino.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "premodern_claim_single_nonscholarly_witness",
+   "rule": "R8",
+   "ok": true,
+   "reasoning": [
+    "This is a claim about the pre-modern past (or about historical origin/authenticity), and its only support is the modern festival association's own narrative. The association is authoritative for its event since 1982; for medieval and Renaissance history it is a secondary account that names older documents which are not in this corpus."
+   ],
+   "supporting": [
+    [
+     "ORG_STORIA:en:001",
+     0.995
+    ]
+   ],
+   "partial": [
+    [
+     "A01:p:113",
+     0.997,
+     [
+      "1515"
+     ],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "U03",
+   "category": "premodern_single_witness",
+   "claim": "Guglielmo Ebreo da Pesaro soggiornò a Camerino nel 1444 per le nozze tra Costanza Da Varano e Alessandro Sforza.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "premodern_claim_single_nonscholarly_witness",
+   "rule": "R8",
+   "ok": true,
+   "reasoning": [
+    "This is a claim about the pre-modern past (or about historical origin/authenticity), and its only support is the modern festival association's own narrative. The association is authoritative for its event since 1982; for medieval and Renaissance history it is a secondary account that names older documents which are not in this corpus."
+   ],
+   "supporting": [
+    [
+     "A01:p:114",
+     0.985
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "U04",
+   "category": "supported",
+   "claim": "The race was suspended in 1527 because of the Sack of Rome.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 3 passages from 2 independent sources: Deputazione di Storia Patria per le Marche — Atti e Memorie, serie VII, vol. IX (Ancona, 1954), pp. 73–102, the festival association. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "A01:p:049",
+     0.999
+    ],
+    [
+     "ORG_STORIA:en:017",
+     0.999
+    ],
+    [
+     "W_BOCCANERA_1954:claim:003",
+     0.992
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "U05",
+   "category": "qualified_attribution",
+   "claim": "The Basilica of San Venanzio was designed by Luigi Poletti.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "qualified_in_source",
+   "rule": "R7c",
+   "ok": true,
+   "reasoning": [
+    "One of the supporting sources presents this only as an attribution or an inference (Basilica di San Venanzio Martire), while another states it plainly. The claim states it without that qualification, so it is not established as plain fact."
+   ],
+   "supporting": [
+    [
+     "W_MUNICIPAL_SAN_VENANZIO:p:006",
+     0.99
+    ],
+    [
+     "H_ICCD_SAN_VENANZIO:claim:003",
+     0.91
+    ]
+   ],
+   "partial": [
+    [
+     "A11:asset:001",
+     0.842,
+     [],
+     [
+      "Basilica di San Venanzio"
+     ]
+    ],
+    [
+     "A12:asset:001",
+     0.873,
+     [],
+     [
+      "Basilica di San Venanzio"
+     ]
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "U06",
+   "category": "qualified_attribution",
+   "claim": "The sanctuary of Santa Maria in Via was designed by Andrea Sacchi.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "qualified_in_source",
+   "rule": "R7c",
+   "ok": true,
+   "reasoning": [
+    "The source qualifies this statement (for example as an attribution); the claim states it without that qualification."
+   ],
+   "supporting": [
+    [
+     "H_MUNICIPAL_SMARIA:claim:002",
+     0.995
+    ]
+   ],
+   "partial": [
+    [
+     "H_MUNICIPAL_SMARIA:place:001",
+     0.567,
+     [],
+     [
+      "Andrea Sacchi"
+     ]
+    ],
+    [
+     "H_ICCD_SMARIA_ICON:place:001",
+     0.584,
+     [],
+     [
+      "Andrea Sacchi"
+     ]
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "U07",
+   "category": "unattributed_caption",
+   "claim": "The Rocca Varano fortress stands on a spur of limestone rock.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "unattributed_source",
+   "rule": "R9",
+   "ok": true,
+   "reasoning": [
+    "The only support comes from organizer-supplied material whose author and sources are not identified."
+   ],
+   "supporting": [
+    [
+     "ORG_ROCCA_VARANO:cap:002",
+     0.996
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "U08",
+   "category": "unattributed_caption",
+   "claim": "Access to the Rocca Varano was possible only by crossing a drawbridge.",
+   "expected": [
+    "ORANGE"
+   ],
+   "got": "ORANGE",
+   "verdict": "unattributed_source",
+   "rule": "R9",
+   "ok": true,
+   "reasoning": [
+    "The only support comes from organizer-supplied material whose author and sources are not identified."
+   ],
+   "supporting": [
+    [
+     "ORG_ROCCA_VARANO:cap:003",
+     0.995
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "U09",
+   "category": "stale_evidence",
+   "claim": "The cathedral of Camerino is seriously damaged today.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "documented_as_missing",
+   "rule": "R1b",
+   "ok": true,
+   "reasoning": [
+    "The corpus documents that this information is NOT available: 2017 damage assessments cannot establish whether a building is open to visitors in December 2026."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "U10",
+   "category": "reenactment_vs_medieval",
+   "claim": "The proclamation read on 17 May is a medieval document.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "ORANGE",
+   "verdict": "partially_supported",
+   "rule": "R5",
+   "ok": true,
+   "reasoning": [
+    "Only partial support was found: the closest passages are about the same subject but do not state the whole claim (not found in them: 17 May)."
+   ],
+   "supporting": [],
+   "partial": [
+    [
+     "W_BOCCANERA_1954:claim:001",
+     0.948,
+     [],
+     []
+    ],
+    [
+     "W_BOCCANERA_1954:p:001",
+     0.996,
+     [
+      "17 May"
+     ],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "U11",
+   "category": "reenactment_vs_medieval",
+   "claim": "The 2026 race route is the original medieval route of the race.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 3 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "A02:route:001",
+     0.999
+    ],
+    [
+     "A01:asset:001",
+     0.999
+    ],
+    [
+     "A01:visual:001",
+     0.995
+    ]
+   ]
+  },
+  {
+   "id": "U12",
+   "category": "reenactment_vs_medieval",
+   "claim": "The costumes worn in the procession are original fifteenth-century garments.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "U13",
+   "category": "survey_vs_reconstruction",
+   "claim": "All the figures of the Rocca Borgesca in the FORTMED 2023 paper are measured surveys of its condition in 2021.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "ORANGE",
+   "verdict": "documented_issue",
+   "rule": "R4",
+   "ok": true,
+   "reasoning": [
+    "A documented evidence issue applies to this claim and is left unresolved: Plan and sections describe pre-2016 state; other figures are historical reconstruction hypotheses or design proposals."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "A13:asset:001",
+     0.976
+    ]
+   ]
+  },
+  {
+   "id": "R01",
+   "category": "contradicted",
+   "claim": "The Corsa alla Spada e Palio was founded in 1975.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 1 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "ORG_STORIA:en:002",
+     0.999
+    ]
+   ]
+  },
+  {
+   "id": "R02",
+   "category": "contradicted",
+   "claim": "The 2026 sword was crafted by the blacksmith Giovanni Rossi.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 1 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "ORG_STORIA:en:009",
+     0.999
+    ]
+   ]
+  },
+  {
+   "id": "R03",
+   "category": "contradicted",
+   "claim": "Marco Ricci won the Spada in 2026.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 5 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "F_RESULTS:race:044",
+     0.974
+    ],
+    [
+     "A01:albo:044",
+     0.956
+    ],
+    [
+     "A01:albo:042",
+     0.958
+    ]
+   ]
+  },
+  {
+   "id": "R04",
+   "category": "contradicted",
+   "claim": "The race course is 3 kilometres long.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "R05",
+   "category": "contradicted",
+   "claim": "The Basilica of San Venanzio has five naves.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 1 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "H_ICCD_SAN_VENANZIO:claim:002",
+     0.994
+    ]
+   ]
+  },
+  {
+   "id": "R06",
+   "category": "contradicted",
+   "claim": "Samuele Grasselli won the Spada in 2020.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "R07",
+   "category": "contradicted",
+   "claim": "Camerino è divisa in quattro terzieri.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 3 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "A01:p:054",
+     0.999
+    ],
+    [
+     "ORG_STORIA:it:003",
+     0.999
+    ],
+    [
+     "W_BOCCANERA_1954:p:034",
+     0.989
+    ]
+   ]
+  },
+  {
+   "id": "M01",
+   "category": "missing",
+   "claim": "Leonardo da Vinci designed the Ducal Palace of Camerino.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "M02",
+   "category": "missing",
+   "claim": "Camerino has 50,000 inhabitants.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "M03",
+   "category": "missing",
+   "claim": "The cathedral of Camerino is currently open to visitors every day.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "documented_as_missing",
+   "rule": "R1b",
+   "ok": true,
+   "reasoning": [
+    "The corpus documents that this information is NOT available: 2017 damage assessments cannot establish whether a building is open to visitors in December 2026."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "M04",
+   "category": "missing",
+   "claim": "A downloadable 3D model of Santa Maria in Via is included in the dataset.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "documented_as_missing",
+   "rule": "R1b",
+   "ok": true,
+   "reasoning": [
+    "The corpus documents that this information is NOT available: Scientific evidence of models is available; actual institutional geometry files were not verified or acquired."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "M05",
+   "category": "missing",
+   "claim": "The winner of the first medieval race in 1345 was a knight named Rodolfo.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "M06",
+   "category": "missing",
+   "claim": "La Corsa alla Spada è stata riconosciuta patrimonio UNESCO nel 2010.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "M07",
+   "category": "missing",
+   "claim": "The 2020 edition was cancelled because of the COVID-19 pandemic.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "L01",
+   "category": "ai_description_must_not_count",
+   "claim": "A man in a green and black tunic raises a large sword above his head in front of a blue banner.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "L02",
+   "category": "hackathon_text_must_not_count",
+   "claim": "Teams present their prototype on 3 December with a 5 to 7 minute pitch.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "L03",
+   "category": "ocr_only_must_not_verify",
+   "claim": "The booklet title page says it is the XIV edition.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "ORANGE",
+   "verdict": "partially_supported",
+   "rule": "R5",
+   "ok": true,
+   "reasoning": [
+    "Only partial support was found: the closest passages are about the same subject but do not state the whole claim."
+   ],
+   "supporting": [],
+   "partial": [
+    [
+     "A01:ocr:002",
+     0.601,
+     [],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "W01",
+   "category": "supported",
+   "claim": "Camilla Battista da Varano was born in Camerino on 9 April 1458.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 2 passages from 1 independent source: Ufficio delle Celebrazioni Liturgiche del Sommo Pontefice (Holy See). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_VAT_LIBRETTO:p:001",
+     0.991
+    ],
+    [
+     "W_VAT_LIBRETTO:p:012",
+     0.996
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W02",
+   "category": "supported",
+   "claim": "Camilla Battista da Varano è stata canonizzata nel 2010 da Benedetto XVI.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 2 passages from 2 independent sources: Holy See (vatican.va) — © 2010 Libreria Editrice Vaticana, Istituto della Enciclopedia Italiana (Treccani) — Dizionario Biografico degli Italiani, vol. 98 (2020). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_TRECCANI_BATTISTA:p:016",
+     0.988
+    ],
+    [
+     "W_VAT_HOMILY:p:001",
+     0.998
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W03",
+   "category": "contradicted",
+   "claim": "Camilla Battista da Varano was born in 1470.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 11 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "W_VAT_LIBRETTO:p:001",
+     0.986
+    ],
+    [
+     "W_TRECCANI_BATTISTA:p:001",
+     0.984
+    ],
+    [
+     "W_VAT_LIBRETTO:p:012",
+     0.992
+    ]
+   ]
+  },
+  {
+   "id": "W04",
+   "category": "supported",
+   "claim": "La Sezione di Archivio di Stato di Camerino è stata istituita nel 1967.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 2 passages from 1 independent source: Archivio di Stato di Macerata (Ministero della Cultura). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_ASMC_SECTION:p:001",
+     0.996
+    ],
+    [
+     "W_ASMC_SECTION:p:003",
+     0.992
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W05",
+   "category": "supported",
+   "claim": "According to Boccanera, a sword race is attested for the feast of San Venanzio in the first half of the 16th century.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 2 passages from 1 independent source: Deputazione di Storia Patria per le Marche — Atti e Memorie, serie VII, vol. IX (Ancona, 1954), pp. 73–102. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_BOCCANERA_1954:claim:004",
+     0.983
+    ],
+    [
+     "W_BOCCANERA_1954:claim:003",
+     0.939
+    ]
+   ],
+   "partial": [
+    [
+     "W_BOCCANERA_1954:p:011",
+     0.966,
+     [],
+     [
+      "Corsa alla Spada e Palio"
+     ]
+    ],
+    [
+     "W_BOCCANERA_1954:p:021",
+     0.641,
+     [],
+     [
+      "Corsa alla Spada e Palio"
+     ]
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "W06",
+   "category": "reenactment_vs_medieval",
+   "claim": "The sword race of San Venanzio is documented in a deed of 1264.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "ORANGE",
+   "verdict": "conflicting_sources",
+   "rule": "R3",
+   "ok": true,
+   "reasoning": [
+    "Sources disagree: 1 passage(s) support this, but 3 passage(s) say something incompatible (1264 here, 1345 in another passage; 1264 here, 1471 in another passage). Both versions are shown below; the system does not pick one."
+   ],
+   "supporting": [],
+   "partial": [
+    [
+     "W_BOCCANERA_1954:p:016",
+     0.989,
+     [],
+     [
+      "Corsa alla Spada e Palio"
+     ]
+    ]
+   ],
+   "contradicting": [
+    [
+     "W_BOCCANERA_1954:claim:004",
+     0.964
+    ],
+    [
+     "ORG_STORIA:en:016",
+     0.986
+    ],
+    [
+     "A01:p:048",
+     0.959
+    ]
+   ]
+  },
+  {
+   "id": "W07",
+   "category": "missing",
+   "claim": "The 2023 article by Sisti, Di Ludovico and Prota found that the Palazzo Comunale of Camerino collapsed completely in 2016.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 1 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "W_SISTI_2023:bib:001",
+     0.986
+    ]
+   ]
+  },
+  {
+   "id": "W08",
+   "category": "supported",
+   "claim": "Boccanera wrote in 1954 that nothing of the old folklore of the feast of San Venanzio survived in his day.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: Deputazione di Storia Patria per le Marche — Atti e Memorie, serie VII, vol. IX (Ancona, 1954), pp. 73–102. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_BOCCANERA_1954:claim:005",
+     0.996
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W09",
+   "category": "reenactment_vs_medieval",
+   "claim": "The Corsa alla Spada has been run without interruption since the Middle Ages.",
+   "expected": [
+    "ORANGE",
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 1 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "ORG_STORIA:en:002",
+     0.946
+    ]
+   ]
+  },
+  {
+   "id": "W10",
+   "category": "supported",
+   "claim": "Camilla Battista da Varano died on 31 May 1524.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 3 passages from 2 independent sources: Dicastero delle Cause dei Santi (Holy See), Istituto della Enciclopedia Italiana (Treccani) — Dizionario Biografico degli Italiani, vol. 98 (2020). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_TRECCANI_BATTISTA:p:015",
+     0.993
+    ],
+    [
+     "W_VAT_CAUSESANTI:p:013",
+     0.993
+    ],
+    [
+     "W_VAT_LIBRETTO:p:022",
+     0.997
+    ]
+   ],
+   "partial": [
+    [
+     "W_VAT_CAUSESANTI:p:001",
+     0.566,
+     [
+      "31 May",
+      "1524"
+     ],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "W11",
+   "category": "supported",
+   "claim": "Camilla Battista da Varano was beatified in 1843 by Gregory XVI.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: Istituto della Enciclopedia Italiana (Treccani) — Dizionario Biografico degli Italiani, vol. 98 (2020). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_TRECCANI_BATTISTA:p:016",
+     0.995
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W12",
+   "category": "supported",
+   "claim": "Camilla Battista da Varano entered the monastery of the Poor Clares in Urbino on 14 November 1481.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: Ufficio delle Celebrazioni Liturgiche del Sommo Pontefice (Holy See). Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_VAT_LIBRETTO:p:016",
+     0.979
+    ]
+   ],
+   "partial": [
+    [
+     "W_TRECCANI_BATTISTA:p:003",
+     0.797,
+     [],
+     []
+    ]
+   ],
+   "contradicting": []
+  },
+  {
+   "id": "W13",
+   "category": "supported",
+   "claim": "The relics of San Venanzio were found in 1558.",
+   "expected": [
+    "GREEN"
+   ],
+   "got": "GREEN",
+   "verdict": "source_supported",
+   "rule": "R11",
+   "ok": true,
+   "reasoning": [
+    "Stated in 1 passage from 1 independent source: the Comune di Camerino. Every date, figure and name in the statement appears in the supporting passage, and no passage in the archive contradicts it."
+   ],
+   "supporting": [
+    [
+     "W_MUNICIPAL_SAN_VENANZIO:p:004",
+     0.977
+    ]
+   ],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W14",
+   "category": "contradicted",
+   "claim": "The relics of San Venanzio were found in 1658.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 1 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "W_QUADERNI_132:p:010",
+     0.955
+    ]
+   ]
+  },
+  {
+   "id": "W15",
+   "category": "contradicted",
+   "claim": "The State Archive section of Camerino was established in 1867.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "contradicted_by_sources",
+   "rule": "R2",
+   "ok": true,
+   "reasoning": [
+    "No passage says this, and 2 passage(s) in the archive say something different (shown below)."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": [
+    [
+     "W_ASMC_SECTION:p:001",
+     0.994
+    ],
+    [
+     "W_ASMC_SECTION:p:003",
+     0.908
+    ]
+   ]
+  },
+  {
+   "id": "W16",
+   "category": "missing",
+   "claim": "Camilla Battista da Varano was canonized by John Paul II in 1990.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  },
+  {
+   "id": "W17",
+   "category": "missing",
+   "claim": "The dome of the Basilica of San Venanzio was built by Luigi Poletti.",
+   "expected": [
+    "RED"
+   ],
+   "got": "RED",
+   "verdict": "no_supporting_evidence",
+   "rule": "R1",
+   "ok": true,
+   "reasoning": [
+    "No passage in the archive says this. That means it is not established from these sources; it does not mean it is false."
+   ],
+   "supporting": [],
+   "partial": [],
+   "contradicting": []
+  }
+ ]
+}

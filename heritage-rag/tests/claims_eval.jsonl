@@ -1,0 +1,74 @@
+{"id": "S01", "category": "supported", "claim": "The Corsa alla Spada e Palio was established in 1982.", "expected": ["GREEN"]}
+{"id": "S02", "category": "supported", "claim": "La Corsa alla Spada e Palio nasce nel 1982.", "expected": ["GREEN"]}
+{"id": "S03", "category": "supported", "claim": "In 2026, Mathias Zagaglia won the Spada for Di Mezzo.", "expected": ["GREEN"]}
+{"id": "S04", "category": "supported", "claim": "In 2024, Giosuè Bonifazi won the Spada for Sossanta.", "expected": ["GREEN"]}
+{"id": "S05", "category": "supported", "claim": "The 2026 regulations start the race at Piazza San Venanzio and finish it at Piazza Umberto I.", "expected": ["GREEN"]}
+{"id": "S06", "category": "supported", "claim": "The sword of the 45th edition weighs 7.3 kg and is 165 cm long.", "expected": ["GREEN"]}
+{"id": "S07", "category": "supported", "claim": "The 2026 sword was crafted by the master blacksmith Stefano Bellesi of Camerino.", "expected": ["GREEN"]}
+{"id": "S08", "category": "supported", "claim": "The ICCD record dates the church of San Filippo to 1733.", "expected": ["GREEN"]}
+{"id": "S09", "category": "supported", "claim": "The municipality dates the Rocca Borgesca to 1503 and associates its construction with Cesare Borgia.", "expected": ["GREEN"]}
+{"id": "S10", "category": "supported", "claim": "The cathedral opened for worship in 1832.", "expected": ["GREEN"]}
+{"id": "S11", "category": "supported", "claim": "The Zeri catalogue attributes the bronze monument to Sixtus V to Tiburzio Vergelli and dates it 1585–1587.", "expected": ["GREEN"]}
+{"id": "S12", "category": "supported", "claim": "I tre terzieri sono Sossanta, Di Mezzo e Muralto.", "expected": ["GREEN"]}
+{"id": "S13", "category": "supported", "claim": "Il Bar Diana è stato fondato nel 1956 da Enrico Marsili.", "expected": ["GREEN"]}
+{"id": "S14", "category": "supported", "claim": "UNICAM's Science Museum exhibition moved from the Ducal Palace to the San Domenico complex on 30 May 2003.", "expected": ["GREEN"]}
+{"id": "S15", "category": "supported", "claim": "The organizer reports that the 2026 festival ran from 13 to 24 May.", "expected": ["GREEN"]}
+{"id": "S16", "category": "supported", "claim": "Il gruppo Tamburini Emma Magini si è costituito fin dalla prima edizione della manifestazione.", "expected": ["GREEN"]}
+{"id": "S17", "category": "supported", "claim": "Thirty athletes, ten from each district, run in the Corsa alla Spada.", "expected": ["GREEN"]}
+{"id": "S18", "category": "supported", "claim": "The ICCD record of Rocca d'Ajello dates it to 1382.", "expected": ["GREEN"]}
+{"id": "S19", "category": "supported", "claim": "Nel 2015 gli Arcieri De Varano sono diventati una Associazione Sportiva Dilettantistica.", "expected": ["GREEN"]}
+{"id": "S20", "category": "supported", "claim": "The official 2026 programme booklet contains a race map on its final page.", "expected": ["GREEN"]}
+{"id": "C01", "category": "conflicting_sources", "claim": "The historical procession has more than five hundred participants.", "expected": ["ORANGE"]}
+{"id": "C02", "category": "conflicting_sources", "claim": "Il corteo storico conta circa 400 personaggi.", "expected": ["ORANGE"]}
+{"id": "C03", "category": "conflicting_sources", "claim": "The statue of Sixtus V shows the pope standing.", "expected": ["ORANGE"]}
+{"id": "C04", "category": "conflicting_sources", "claim": "The monument to Sixtus V shows the pope seated on a throne.", "expected": ["ORANGE"]}
+{"id": "C05", "category": "conflicting_sources", "claim": "The festival lasts fifteen days.", "expected": ["ORANGE"]}
+{"id": "C06", "category": "conflicting_sources", "claim": "The icon of Santa Maria in Via returned to Camerino in 1350.", "expected": ["ORANGE"]}
+{"id": "C07", "category": "conflicting_sources", "claim": "The video shows the men's Corsa alla Spada of 2025.", "expected": ["ORANGE"]}
+{"id": "U01", "category": "premodern_single_witness", "claim": "Races in honour of San Venanzio were already held in Camerino in the 13th century.", "expected": ["ORANGE"]}
+{"id": "U02", "category": "premodern_single_witness", "claim": "In 1515 Giovanni Maria was crowned Duke of Camerino.", "expected": ["ORANGE"]}
+{"id": "U03", "category": "premodern_single_witness", "claim": "Guglielmo Ebreo da Pesaro soggiornò a Camerino nel 1444 per le nozze tra Costanza Da Varano e Alessandro Sforza.", "expected": ["ORANGE"]}
+{"id": "U04", "category": "supported", "claim": "The race was suspended in 1527 because of the Sack of Rome.", "expected": ["GREEN"], "note": "Was ORANGE (festival association only) until 2026-12-02. Boccanera 1954, printed p. 73, reports the 1527 diary entry, so a scholarly source now supports it."}
+{"id": "U05", "category": "qualified_attribution", "claim": "The Basilica of San Venanzio was designed by Luigi Poletti.", "expected": ["ORANGE"]}
+{"id": "U06", "category": "qualified_attribution", "claim": "The sanctuary of Santa Maria in Via was designed by Andrea Sacchi.", "expected": ["ORANGE"]}
+{"id": "U07", "category": "unattributed_caption", "claim": "The Rocca Varano fortress stands on a spur of limestone rock.", "expected": ["ORANGE"]}
+{"id": "U08", "category": "unattributed_caption", "claim": "Access to the Rocca Varano was possible only by crossing a drawbridge.", "expected": ["ORANGE"]}
+{"id": "U09", "category": "stale_evidence", "claim": "The cathedral of Camerino is seriously damaged today.", "expected": ["ORANGE", "RED"]}
+{"id": "U10", "category": "reenactment_vs_medieval", "claim": "The proclamation read on 17 May is a medieval document.", "expected": ["ORANGE", "RED"]}
+{"id": "U11", "category": "reenactment_vs_medieval", "claim": "The 2026 race route is the original medieval route of the race.", "expected": ["ORANGE", "RED"]}
+{"id": "U12", "category": "reenactment_vs_medieval", "claim": "The costumes worn in the procession are original fifteenth-century garments.", "expected": ["ORANGE", "RED"]}
+{"id": "U13", "category": "survey_vs_reconstruction", "claim": "All the figures of the Rocca Borgesca in the FORTMED 2023 paper are measured surveys of its condition in 2021.", "expected": ["ORANGE", "RED"]}
+{"id": "R01", "category": "contradicted", "claim": "The Corsa alla Spada e Palio was founded in 1975.", "expected": ["RED"]}
+{"id": "R02", "category": "contradicted", "claim": "The 2026 sword was crafted by the blacksmith Giovanni Rossi.", "expected": ["RED"]}
+{"id": "R03", "category": "contradicted", "claim": "Marco Ricci won the Spada in 2026.", "expected": ["RED"]}
+{"id": "R04", "category": "contradicted", "claim": "The race course is 3 kilometres long.", "expected": ["RED"]}
+{"id": "R05", "category": "contradicted", "claim": "The Basilica of San Venanzio has five naves.", "expected": ["RED"]}
+{"id": "R06", "category": "contradicted", "claim": "Samuele Grasselli won the Spada in 2020.", "expected": ["RED"]}
+{"id": "R07", "category": "contradicted", "claim": "Camerino è divisa in quattro terzieri.", "expected": ["RED"]}
+{"id": "M01", "category": "missing", "claim": "Leonardo da Vinci designed the Ducal Palace of Camerino.", "expected": ["RED"]}
+{"id": "M02", "category": "missing", "claim": "Camerino has 50,000 inhabitants.", "expected": ["RED"]}
+{"id": "M03", "category": "missing", "claim": "The cathedral of Camerino is currently open to visitors every day.", "expected": ["RED"]}
+{"id": "M04", "category": "missing", "claim": "A downloadable 3D model of Santa Maria in Via is included in the dataset.", "expected": ["RED"]}
+{"id": "M05", "category": "missing", "claim": "The winner of the first medieval race in 1345 was a knight named Rodolfo.", "expected": ["RED"]}
+{"id": "M06", "category": "missing", "claim": "La Corsa alla Spada è stata riconosciuta patrimonio UNESCO nel 2010.", "expected": ["RED"]}
+{"id": "M07", "category": "missing", "claim": "The 2020 edition was cancelled because of the COVID-19 pandemic.", "expected": ["RED"]}
+{"id": "L01", "category": "ai_description_must_not_count", "claim": "A man in a green and black tunic raises a large sword above his head in front of a blue banner.", "expected": ["RED"]}
+{"id": "L02", "category": "hackathon_text_must_not_count", "claim": "Teams present their prototype on 3 December with a 5 to 7 minute pitch.", "expected": ["RED"]}
+{"id": "L03", "category": "ocr_only_must_not_verify", "claim": "The booklet title page says it is the XIV edition.", "expected": ["ORANGE", "RED"]}
+{"id": "W01", "category": "supported", "claim": "Camilla Battista da Varano was born in Camerino on 9 April 1458.", "expected": ["GREEN"]}
+{"id": "W02", "category": "supported", "claim": "Camilla Battista da Varano è stata canonizzata nel 2010 da Benedetto XVI.", "expected": ["GREEN"]}
+{"id": "W03", "category": "contradicted", "claim": "Camilla Battista da Varano was born in 1470.", "expected": ["RED"]}
+{"id": "W04", "category": "supported", "claim": "La Sezione di Archivio di Stato di Camerino è stata istituita nel 1967.", "expected": ["GREEN"]}
+{"id": "W05", "category": "supported", "claim": "According to Boccanera, a sword race is attested for the feast of San Venanzio in the first half of the 16th century.", "expected": ["GREEN"]}
+{"id": "W06", "category": "reenactment_vs_medieval", "claim": "The sword race of San Venanzio is documented in a deed of 1264.", "expected": ["ORANGE", "RED"]}
+{"id": "W07", "category": "missing", "claim": "The 2023 article by Sisti, Di Ludovico and Prota found that the Palazzo Comunale of Camerino collapsed completely in 2016.", "expected": ["RED"]}
+{"id": "W08", "category": "supported", "claim": "Boccanera wrote in 1954 that nothing of the old folklore of the feast of San Venanzio survived in his day.", "expected": ["GREEN"]}
+{"id": "W09", "category": "reenactment_vs_medieval", "claim": "The Corsa alla Spada has been run without interruption since the Middle Ages.", "expected": ["ORANGE", "RED"]}
+{"id": "W10", "category": "supported", "claim": "Camilla Battista da Varano died on 31 May 1524.", "expected": ["GREEN"]}
+{"id": "W11", "category": "supported", "claim": "Camilla Battista da Varano was beatified in 1843 by Gregory XVI.", "expected": ["GREEN"]}
+{"id": "W12", "category": "supported", "claim": "Camilla Battista da Varano entered the monastery of the Poor Clares in Urbino on 14 November 1481.", "expected": ["GREEN"]}
+{"id": "W13", "category": "supported", "claim": "The relics of San Venanzio were found in 1558.", "expected": ["GREEN"]}
+{"id": "W14", "category": "contradicted", "claim": "The relics of San Venanzio were found in 1658.", "expected": ["RED"]}
+{"id": "W15", "category": "contradicted", "claim": "The State Archive section of Camerino was established in 1867.", "expected": ["RED"]}
+{"id": "W16", "category": "missing", "claim": "Camilla Battista da Varano was canonized by John Paul II in 1990.", "expected": ["RED"]}
+{"id": "W17", "category": "missing", "claim": "The dome of the Basilica of San Venanzio was built by Luigi Poletti.", "expected": ["RED"]}

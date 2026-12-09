@@ -1,0 +1,515 @@
+{
+ "_about": "Official and scientific web sources added on 2026-12-02 at the team's instruction, after each link was fetched and read. Only these twelve links were approved; the other links in the submitted list were rejected or set aside. Each entry records provenance and declares exactly which part of the original is ingested. Curated notes paraphrase the cited page and were checked against the page image; they add no facts of their own.",
+ "sources": [
+  {
+   "source_id": "W_BOCCANERA_1954",
+   "file": "W_BOCCANERA_1954.pdf",
+   "format": "pdf",
+   "title": "Antico folclore nella festa patronale di S. Venanzio a Camerino (sec. XIII–XVII)",
+   "authors": [
+    "Giacomo Boccanera"
+   ],
+   "authors_basis": "Signed 'Giacomo Boccanera' at the end of the article (printed p. 102, checked on the page image). The volume's printed table of contents lists the article under Francesco Annibale Ferretti, who signs the following article; see issue O06.",
+   "publisher": "Deputazione di Storia Patria per le Marche — Atti e Memorie, serie VII, vol. IX (Ancona, 1954), pp. 73–102",
+   "source_family": "Deputazione di Storia Patria per le Marche",
+   "source_type": "scholarly journal article (local history)",
+   "url": "https://www.deputazionemarche.it/ita/img/atti/1954%2C%20serie%20VII%2C%20vol.%20IX.pdf#page=83",
+   "publication_date": "1954",
+   "languages": [
+    "it",
+    "la",
+    "en"
+   ],
+   "licence": "No licence statement in the PDF. Published in 1954 and digitised by the Deputazione; reuse rights not established. Stored locally for verification only.",
+   "access": "whole volume fetched as PDF (207 pages); the article is PDF pages 83–112",
+   "notes": "The PDF text layer was produced by OCR (Acrobat ClearScan) and contains misreadings, including broken year numbers, so the page text counts as weak evidence. The main findings are also recorded as English curated notes, each checked against the page image.",
+   "content_in_corpus": "article text, printed pp. 73–87 (PDF pp. 83–97), from the publisher's OCR text layer (weak evidence) + curated English notes of the main findings with printed-page locators. The endnotes and the appendix of transcribed documents (PDF pp. 98–112) are not ingested.",
+   "context": "G. Boccanera, «Antico folclore nella festa patronale di S. Venanzio a Camerino» (Atti e Memorie della Deputazione di Storia Patria per le Marche)",
+   "lang": "it",
+   "text_layer": "ocr",
+   "text_layer_engine": "OCR text layer of the publisher's PDF (Adobe Acrobat Paper Capture, ClearScan)",
+   "time_scope": "study published 1954; about the 13th–17th centuries",
+   "epistemic": [
+    "scholarly_study"
+   ],
+   "segments": [
+    {
+     "pages": [
+      83,
+      97
+     ],
+     "start": "^La storiografia",
+     "no_headings": true,
+     "keep_footnotes": false,
+     "section": "article text"
+    }
+   ],
+   "curated_notes": [
+    {
+     "id": "B01",
+     "locator": "printed p. 73 (PDF p. 83)",
+     "time_scope": "1471",
+     "text": "Boccanera reports that the historian Camillo Lili, quoting the humanist Ludovico Lazzarelli, mentions a torchlight procession (fiaccolata) on the evening of 17 May and a fair and a Palio race on 18 May for the feast of San Venanzio, and that according to Lili these events already existed in 1471."
+    },
+    {
+     "id": "B02",
+     "locator": "printed p. 73 (PDF p. 83)",
+     "time_scope": "1515",
+     "text": "According to Boccanera, the manuscript diary of Pierantonio Lili, as reported by M. Santoni, records that on Monday 2 July 1515 a Palio was run in Camerino and won by a 'Barbaro de Visse'. This was on another occasion, not the feast of San Venanzio."
+    },
+    {
+     "id": "B03",
+     "locator": "printed p. 73 (PDF p. 83)",
+     "time_scope": "1527",
+     "text": "According to Boccanera, the diary of Bernardino Lili records that in 1527 the feast of San Venanzio was reduced to religious rites only: neither the Palio nor the Sword race was run and the quintain (inquintana) was not set up, by order of Duke Giovanni Maria Varano, in mourning for the Sack of Rome. Boccanera takes this as evidence that a sword race (corsa alla spada) and a quintain were among the events of the feast."
+    },
+    {
+     "id": "B04",
+     "locator": "printed p. 74 (PDF p. 84)",
+     "time_scope": "14th–17th centuries",
+     "text": "Boccanera's summary of what earlier historians report: jousts were held in Camerino in the second half of the 14th century; from at least 1471 the patronal feast included the torchlight procession on the eve and, on 18 May, the Palio race and the fair; Palii were also run on other feast days; in the first half of the 16th century a sword race (corsa alla spada) and the quintain joust are attested for the feast of San Venanzio; these customs were still practised around the middle of the 17th century."
+    },
+    {
+     "id": "B05",
+     "locator": "printed p. 74 (PDF p. 84)",
+     "time_scope": "1954",
+     "text": "Writing in 1954, Boccanera states that nothing of this folklore of the feast of San Venanzio (Palio race, sword race, quintain) survived in his own day."
+    },
+    {
+     "id": "B06",
+     "locator": "printed pp. 74–75 (PDF pp. 84–85)",
+     "time_scope": "1264–1345",
+     "text": "Boccanera identifies as the oldest, though indirect, manuscript evidence some notarial deeds in the Libro Rosso of the Comune of Camerino, written in 1345 but reproducing originals of the second half of the 13th century. They record obligations of subject communities to Camerino: on 9 July 1264 Percanestro and Elce undertook to pay 26 soldi per family and to offer a candle at the feast of the Assumption or of San Venanzio; on 4 June 1265 Rocchetta undertook to pay 26 soldi per family and to offer a silk palio at the feasts of the Assumption and of San Venanzio; on 29 October 1276 Urbisaglia undertook to supply a palio for the day of San Venanzio; a deed of 11 March 1322 concerns Cese."
+    },
+    {
+     "id": "B07",
+     "locator": "printed p. 75 (PDF p. 85)",
+     "time_scope": "13th century",
+     "epistemic": [
+      "hedged_attribution",
+      "scholarly_inference"
+     ],
+     "text": "The 13th-century deeds in the Libro Rosso record tributes of candles and silk palii, not races. Boccanera writes that these deeds would move the torchlight procession and the Palio race back to the third quarter of the 13th century, and he concludes that both were held from that time because 16th-century manuscripts list the same three palii and the same castles and state the purpose of the tributes. This is Boccanera's inference from the tribute lists; it is not a direct record of a 13th-century race, and it concerns the Palio race, not the sword race."
+    },
+    {
+     "id": "B08",
+     "locator": "printed p. 76 (PDF p. 86)",
+     "time_scope": "16th century",
+     "epistemic": [
+      "hedged_attribution"
+     ],
+     "text": "Boccanera publishes two undated manuscripts from the Biblioteca Valentiniana of Camerino, which he assigns on internal evidence to the 16th century (the first to the first quarter of the 1500s, the second to the second half). The first sets out the programme of the feast of San Venanzio in this order: torchlight procession, tribute to the supreme authority, Palio race, joust of the Quintana, ring race (corsa all'anello), sword race (corsa alla spada) and fair."
+    },
+    {
+     "id": "B09",
+     "locator": "printed p. 76 (PDF p. 86)",
+     "time_scope": "undetermined",
+     "text": "Boccanera states that the origin of the celebrations for San Venanzio remains hidden, and that historians cannot say when they ceased."
+    }
+   ]
+  },
+  {
+   "source_id": "W_TRECCANI_BATTISTA",
+   "file": "W_TRECCANI_BATTISTA.html",
+   "format": "html",
+   "title": "BATTISTA da Varano, santa",
+   "authors": [
+    "Michele Camaioni"
+   ],
+   "authors_basis": "byline of the entry",
+   "publisher": "Istituto della Enciclopedia Italiana (Treccani) — Dizionario Biografico degli Italiani, vol. 98 (2020)",
+   "source_family": "Istituto della Enciclopedia Italiana (Treccani)",
+   "source_type": "scholarly biographical dictionary entry",
+   "url": "https://www.treccani.it/enciclopedia/battista-da-varano-santa_%28Dizionario-Biografico%29/",
+   "publication_date": "2020",
+   "languages": [
+    "it"
+   ],
+   "licence": "© Istituto della Enciclopedia Italiana — riproduzione riservata (page footer). Stored locally for verification; shown only as short cited passages.",
+   "access": "full page fetched and read",
+   "content_in_corpus": "entry text by paragraph, including the list of works; the closing list of sources and bibliography is not ingested",
+   "context": "Battista da Varano, santa (Camilla Battista da Varano) — Dizionario Biografico degli Italiani",
+   "lang": "it",
+   "time_scope": "entry published 2020; about 1458–1524 and the 1843 and 2010 church acts",
+   "epistemic": [
+    "scholarly_study"
+   ],
+   "start": "^Nacque il 9 aprile 1458",
+   "stop": "^(Fonti e bibliografia|© Istituto)"
+  },
+  {
+   "source_id": "W_VAT_CAUSESANTI",
+   "file": "W_VAT_CAUSESANTI.html",
+   "format": "html",
+   "title": "Battista Camilla da Varano (1458–1524) — profilo biografico",
+   "authors": [],
+   "authors_basis": "no author named on the page",
+   "publisher": "Dicastero delle Cause dei Santi (Holy See)",
+   "source_family": "Holy See",
+   "source_type": "official biography of a canonized saint",
+   "url": "https://www.causesanti.va/it/santi-e-beati/battista-varano.html",
+   "publication_date": "undated page; text issued for the canonization of 17 October 2010",
+   "languages": [
+    "it"
+   ],
+   "licence": "Not stated on the page; Holy See publication. Stored locally for verification only.",
+   "access": "full page fetched and read",
+   "content_in_corpus": "biography by paragraph (the homily printed below it on the same page is taken from the vatican.va source instead)",
+   "notes": "The Church's official account: authoritative for the acts of beatification and canonization, devotional in its account of mystical experiences. The same text is printed in the canonization booklet (W_VAT_LIBRETTO).",
+   "context": "Battista Camilla da Varano (Santa Camilla Battista) — biography published by the Dicastery for the Causes of Saints",
+   "lang": "it",
+   "time_scope": "about 1458–1524",
+   "epistemic": [
+    "church_official_biography"
+   ],
+   "start": "^Monaca professa",
+   "stop": "^PER LA CANONIZZAZIONE"
+  },
+  {
+   "source_id": "W_VAT_LIBRETTO",
+   "file": "W_VAT_LIBRETTO.pdf",
+   "format": "pdf",
+   "title": "Cappella Papale per la canonizzazione dei Beati […] Battista Camilla da Varano — libretto della celebrazione, Piazza San Pietro, 17 ottobre 2010",
+   "authors": [],
+   "authors_basis": "no author named",
+   "publisher": "Ufficio delle Celebrazioni Liturgiche del Sommo Pontefice (Holy See)",
+   "source_family": "Holy See",
+   "source_type": "official liturgical booklet with biographical profiles",
+   "url": "https://www.vatican.va/news_services/liturgy/libretti/2010/20101017.pdf",
+   "publication_date": "2010-10-17 (PDF created 2010-10-08)",
+   "languages": [
+    "it",
+    "en"
+   ],
+   "licence": "Not stated in the pages used; Holy See publication. Stored locally for verification only.",
+   "access": "full PDF fetched (182 pages); the biography of Battista Camilla da Varano is PDF pages 79–90 (Italian, English, Spanish, Polish)",
+   "content_in_corpus": "Italian biography (PDF pp. 79–81) and its English version (PDF pp. 82–84); the Spanish and Polish versions are not ingested",
+   "notes": "Same biographical text as the Dicastery page (W_VAT_CAUSESANTI): one witness, not two.",
+   "context": "Battista Camilla da Varano — biographical profile in the canonization booklet (Holy See)",
+   "lang": "it",
+   "time_scope": "about 1458–1524",
+   "epistemic": [
+    "church_official_biography"
+   ],
+   "segments": [
+    {
+     "pages": [
+      79,
+      81
+     ],
+     "no_headings": true,
+     "section": "Profilo biografico (Italian)",
+     "lang": "it"
+    },
+    {
+     "pages": [
+      82,
+      84
+     ],
+     "no_headings": true,
+     "section": "Biographical profile (English version)",
+     "lang": "en",
+     "epistemic": [
+      "translation"
+     ],
+     "is_translation": true
+    }
+   ]
+  },
+  {
+   "source_id": "W_VAT_HOMILY",
+   "file": "W_VAT_HOMILY.html",
+   "format": "html",
+   "title": "Homily of Benedict XVI at the Mass for the canonization of six new saints, 17 October 2010 (English text)",
+   "authors": [
+    "Benedict XVI"
+   ],
+   "authors_basis": "page heading",
+   "publisher": "Holy See (vatican.va) — © 2010 Libreria Editrice Vaticana",
+   "source_family": "Holy See",
+   "source_type": "papal homily",
+   "languages": [
+    "en"
+   ],
+   "url": "https://www.vatican.va/content/benedict-xvi/en/homilies/2010/documents/hf_ben-xvi_hom_20101017_canonizations.html",
+   "publication_date": "2010-10-17",
+   "licence": "© Copyright 2010 Libreria Editrice Vaticana (page footer). Stored locally for verification only.",
+   "access": "full page fetched and read",
+   "content_in_corpus": "only the page title and the paragraphs that name Battista Camilla Varano; the passages on the other five saints are not ingested",
+   "context": "Homily of Benedict XVI at the canonization Mass in St Peter's Square",
+   "lang": "en",
+   "time_scope": "17 October 2010",
+   "epistemic": [
+    "homily",
+    "translation"
+   ],
+   "keep": "Varano",
+   "stop": "^© Copyright"
+  },
+  {
+   "source_id": "W_QUADERNI_132",
+   "file": "W_QUADERNI_132.pdf",
+   "format": "pdf",
+   "title": "Santi, patroni, città: immagini della devozione civica nelle Marche (Quaderni del Consiglio regionale delle Marche, n. 132)",
+   "authors": [
+    "Vittoria Camelliti",
+    "Vieri Favini",
+    "Alessandro Savorelli"
+   ],
+   "authors_basis": "cover: 'testi di' the three authors, 'a cura di' Mario Carassai",
+   "publisher": "Assemblea legislativa delle Marche — Consiglio regionale (printed September 2013)",
+   "source_family": "Marche Regional Council (Quaderni)",
+   "source_type": "edited scholarly volume (art history and civic heraldry)",
+   "url": "https://www.consiglio.marche.it/informazione_e_comunicazione/pubblicazioni/quaderni/pdf/132.pdf",
+   "publication_date": "2013",
+   "languages": [
+    "it"
+   ],
+   "licence": "No licence statement found in the PDF; institutional publication. Stored locally for verification only.",
+   "access": "full PDF fetched (145 pages)",
+   "content_in_corpus": "body text of the section «Il territorio camerte» (PDF pp. 79–91) in full, and from the other declared page ranges only the passages that name Camerino, San Venanzio, Sant'Ansovino or the Da Varano; footnotes (bibliographic references) are not ingested",
+   "context": "«Santi, patroni, città» (Quaderni del Consiglio regionale delle Marche)",
+   "lang": "it",
+   "time_scope": "volume published 2013; about the 13th–16th centuries",
+   "epistemic": [
+    "scholarly_study"
+   ],
+   "segments": [
+    {
+     "pages": [
+      49,
+      52
+     ],
+     "keep": "Camerin|camert|Venanzi|Varano|Ansovin",
+     "keep_footnotes": false,
+     "context": "V. Favini, A. Savorelli, «I santi vessilliferi. Patroni e araldica comunale», in «Santi, patroni, città»"
+    },
+    {
+     "pages": [
+      59,
+      61
+     ],
+     "keep": "Camerin|camert|Venanzi|Varano|Ansovin",
+     "keep_footnotes": false,
+     "context": "V. Favini, A. Savorelli, «I santi vessilliferi. Patroni e araldica comunale», in «Santi, patroni, città»"
+    },
+    {
+     "pages": [
+      75,
+      78
+     ],
+     "keep": "Camerin|camert|Venanzi|Varano|Ansovin",
+     "keep_footnotes": false,
+     "context": "V. Camelliti, «Tradizione e innovazione nell’iconografia dei santi patroni marchigiani tra Medioevo e Rinascimento», in «Santi, patroni, città»"
+    },
+    {
+     "pages": [
+      79,
+      96
+     ],
+     "keep": "Camerin|camert|Venanzi|Varano|Ansovin",
+     "keep_from_page": 92,
+     "context": "V. Camelliti, «Tradizione e innovazione nell’iconografia dei santi patroni marchigiani tra Medioevo e Rinascimento», in «Santi, patroni, città»",
+     "keep_footnotes": false
+    },
+    {
+     "pages": [
+      99,
+      103
+     ],
+     "keep": "Camerin|camert|Venanzi|Varano|Ansovin",
+     "keep_footnotes": false,
+     "context": "V. Camelliti, «Tradizione e innovazione nell’iconografia dei santi patroni marchigiani tra Medioevo e Rinascimento», in «Santi, patroni, città»"
+    }
+   ]
+  },
+  {
+   "source_id": "W_SISTI_2023",
+   "file": "W_SISTI_2023.crossref.json",
+   "format": "crossref_json",
+   "title": "Effectiveness of traditional strengthening measures on historic masonry buildings: the seismic performance of Palazzo Comunale in Camerino after 2016-2017 seismic sequence",
+   "authors": [
+    "Romina Sisti",
+    "Marco Di Ludovico",
+    "Andrea Prota"
+   ],
+   "authors_basis": "Crossref record",
+   "publisher": "Elsevier — Procedia Structural Integrity, vol. 44 (2023), pp. 1116–1123",
+   "doi": "10.1016/j.prostr.2023.01.144",
+   "source_family": "Sisti, Di Ludovico, Prota (Procedia Structural Integrity 2023)",
+   "source_type": "peer-reviewed conference journal article",
+   "url": "https://doi.org/10.1016/j.prostr.2023.01.144",
+   "publication_date": "2023",
+   "languages": [
+    "en"
+   ],
+   "licence": "CC BY-NC-ND 4.0 according to the Crossref licence field",
+   "access": "bibliographic record only (Crossref). The publisher's site refused automated access, so the article text was NOT acquired.",
+   "content_in_corpus": "one bibliographic record; no article text",
+   "file_role": "Crossref bibliographic record as fetched (unmodified)",
+   "notes": "Registered so that the paper can be found and cited; nothing in the archive can verify or refute what the paper says.",
+   "context": "Bibliographic record — journal article on the Palazzo Comunale of Camerino after the earthquakes",
+   "epistemic": []
+  },
+  {
+   "source_id": "W_SGI_2021",
+   "file": "W_SGI_2021.pdf",
+   "format": "pdf",
+   "title": "The role of urban geology and geomorphology in the prevention and management of natural risks: the example of the town of Camerino (conference abstract)",
+   "authors": [
+    "D. Aringoli",
+    "M. Bufalini",
+    "A. Dall’Asta",
+    "P. Farabollini",
+    "M. Gentilucci",
+    "G. Leoni",
+    "M. Materazzi",
+    "G. Pambianchi",
+    "M. Zambrano"
+   ],
+   "authors_basis": "author line of the abstract; all affiliated with the University of Camerino",
+   "publisher": "Società Geologica Italiana — Abstract Book, 90° Congresso SGI, Trieste 14–16 September 2021, p. 443 (doi 10.3301/ABSGI.2021.03); copy hosted by the University of Milan repository",
+   "source_family": "University of Camerino research publication",
+   "source_type": "scientific conference abstract",
+   "url": "https://air.unimi.it/bitstream/2434/915473/2/Abstract%2090mo%20Congresso%20SGI_DEF_compressed.pdf#page=443",
+   "publication_date": "2021",
+   "languages": [
+    "en"
+   ],
+   "licence": "© Società Geologica Italiana, Roma 2021 (page header). Stored locally for verification only.",
+   "access": "whole abstract book fetched as PDF (580 pages); only page 443 concerns Camerino's urban geology",
+   "content_in_corpus": "the abstract text (one paragraph)",
+   "notes": "An abstract, not a full paper: it states the aim and the kind of result, without data.",
+   "context": "Aringoli et al., urban geology and geomorphology of Camerino (Società Geologica Italiana congress abstract)",
+   "lang": "en",
+   "time_scope": "2021; refers to the situation after the earthquakes of 2016",
+   "epistemic": [
+    "scholarly_study",
+    "conference_abstract"
+   ],
+   "segments": [
+    {
+     "pages": [
+      443,
+      443
+     ],
+     "start": "^Following the seismic",
+     "no_headings": true,
+     "section": ""
+    }
+   ]
+  },
+  {
+   "source_id": "W_MUNICIPAL_SAN_VENANZIO",
+   "file": "W_MUNICIPAL_SAN_VENANZIO.html",
+   "format": "html",
+   "title": "Basilica di San Venanzio (pagina del Comune)",
+   "authors": [],
+   "authors_basis": "no author named",
+   "publisher": "Comune di Camerino",
+   "source_family": "Comune di Camerino",
+   "source_type": "municipal heritage page",
+   "url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/basilica-di-san-venanzio/",
+   "publication_date": "undated page",
+   "languages": [
+    "it"
+   ],
+   "licence": "Not established here",
+   "access": "full page fetched and read",
+   "content_in_corpus": "the description text by paragraph",
+   "notes": "Undated page: statements about the present state of the church are not a current-status guarantee.",
+   "context": "Basilica di San Venanzio, Camerino — municipal description",
+   "lang": "it",
+   "epistemic": [],
+   "start": "^La Basilica di San Venanzio, dedicata",
+   "stop": "^Indirizzo$"
+  },
+  {
+   "source_id": "W_MIC_REENACTMENT",
+   "file": "W_MIC_REENACTMENT.html",
+   "format": "html",
+   "title": "Corsa alla Spada e Palio, Camerino (MC), Marche — scheda del portale «Rievocazioni Storiche»",
+   "authors": [
+    "Omerita Ranalli"
+   ],
+   "authors_basis": "field 'Autore della scheda'; scientific supervisor Alessia Villanucci",
+   "publisher": "Ministero della Cultura — portale Rievocazioni Storiche",
+   "source_family": "Ministry of Culture — historical re-enactments register",
+   "source_type": "ministerial register entry for a historical re-enactment",
+   "url": "https://rievocazionistoriche.cultura.gov.it/places/italy/marche/camerino/corsa-alla-spada-e-palio/",
+   "publication_date": "page last modified 2023-06-28 (page metadata)",
+   "languages": [
+    "it"
+   ],
+   "licence": "Not established here",
+   "access": "full page fetched and read",
+   "content_in_corpus": "the description by paragraph and the labelled record fields",
+   "notes": "Describes the modern re-enactment (first edition 1982). The page does not say where its description comes from; the district name appears as both 'Sossanta' and 'Sossalta' on the same page.",
+   "context": "Corsa alla Spada e Palio — Ministry of Culture register of historical re-enactments",
+   "lang": "it",
+   "time_scope": "modern re-enactment; page of 2023",
+   "epistemic": [
+    "modern_event"
+   ],
+   "start": "^La rievocazione storica riunisce",
+   "stop": "^Scheda$",
+   "fields": [
+    "Nome dell'evento",
+    "Autore della scheda",
+    "Supervisore Scientifico",
+    "Periodicità",
+    "Periodo | Occasione",
+    "Prima edizione",
+    "Protagonisti"
+   ]
+  },
+  {
+   "source_id": "W_ASMC_SECTION",
+   "file": "W_ASMC_SECTION.html",
+   "format": "html",
+   "title": "Sezione di Archivio di Stato di Camerino",
+   "authors": [],
+   "authors_basis": "no author named",
+   "publisher": "Archivio di Stato di Macerata (Ministero della Cultura)",
+   "source_family": "Archivio di Stato di Macerata",
+   "source_type": "state archive institutional page",
+   "url": "https://archiviodistatomacerata.cultura.gov.it/sezione-di-camerino",
+   "publication_date": "page updated 24/11/2026",
+   "languages": [
+    "it"
+   ],
+   "licence": "Not established here",
+   "access": "full page fetched and read",
+   "content_in_corpus": "the history of the section by paragraph (contact details and opening hours are not ingested)",
+   "context": "Sezione di Archivio di Stato di Camerino — history of the archive section",
+   "lang": "it",
+   "epistemic": [],
+   "start": "^La Sezione di Archivio di Stato di Camerino, istituita",
+   "stop": "^(Via Viviano|Gli orari|Per prenotazioni)"
+  },
+  {
+   "source_id": "W_ASMC_INVENTORIES",
+   "file": "W_ASMC_INVENTORIES.html",
+   "format": "html",
+   "title": "Sezione di Archivio di Stato di Camerino — Fondi e inventari",
+   "authors": [],
+   "authors_basis": "no author named",
+   "publisher": "Archivio di Stato di Macerata (Ministero della Cultura)",
+   "source_family": "Archivio di Stato di Macerata",
+   "source_type": "state archive institutional page",
+   "url": "https://archiviodistatomacerata.cultura.gov.it/sezione-di-camerino/fondi-e-inventari",
+   "publication_date": "page updated 24/11/2026",
+   "languages": [
+    "it"
+   ],
+   "licence": "Not established here",
+   "access": "full page fetched and read",
+   "content_in_corpus": "the two introductory sentences; the page is an alphabetical index and the inventories it links to were not fetched",
+   "context": "Sezione di Archivio di Stato di Camerino — finding aids available online",
+   "lang": "it",
+   "epistemic": [],
+   "start": "^In questa sezione",
+   "stop": "^A \\| B"
+  }
+ ]
+}

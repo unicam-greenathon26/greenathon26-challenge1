@@ -1,0 +1,23 @@
+# Camerino Heritage RAG - runtime dependencies (Python 3.12)
+numpy<3
+pymupdf
+python-docx
+python-pptx
+pillow
+sentence-transformers>=3.0
+torch
+faiss-cpu
+rank-bm25
+snowballstemmer
+spacy>=3.7
+networkx
+fastapi
+uvicorn
+httpx
+pytest
+# macOS only: Apple Vision OCR (OCR results are cached in data/processed/ocr so other platforms can rebuild without it)
+ocrmac; sys_platform == "darwin"
+# optional: speech-to-text for the video
+faster-whisper
+# optional: LLM answer generation (the reliability engine itself never needs an LLM)
+anthropic

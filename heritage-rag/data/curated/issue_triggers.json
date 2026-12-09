@@ -1,0 +1,89 @@
+{
+ "_about": "When does a documented evidence issue apply to a claim? The claim must name one of the entities (if listed) and match the keywords. Reviewable; adds no facts.",
+ "triggers": {
+  "I01": {
+   "entities": [
+    "CAM_SISTO_V",
+    "PAPA_SISTO_V"
+   ],
+   "keywords": "standing|stands|seated|sitting|sits|throne|posture|in piedi|seduto|trono|eretto|stante"
+  },
+  "I02": {
+   "entities": [
+    "CAM_SMARIA_ICON",
+    "CAM_SANTA_MARIA_VIA"
+   ],
+   "keywords": "1350|1530|arriv|brought|crusad|crociat|portat|return|ritorn|smirne|smyrna"
+  },
+  "I03": {
+   "entities": [
+    "CAM_SMARIA_CRUCIFIXION"
+   ],
+   "keywords": "dat(e|ed|es|ing)\\b|chronolog|centur|1[78]\\d\\d|secolo|cronolog|datat"
+  },
+  "I04": {
+   "entities": [
+    "CAM_SAN_VENANZIO",
+    "CAM_CATHEDRAL"
+   ],
+   "keywords": "today|currently|now\\b|at present|is open|is closed|open to|can be visited|accessible|oggi|attualmente|aperta|aperto|chiusa|chiuso|visitabile|agibile"
+  },
+  "I05": {
+   "entities": [
+    "CAM_SANTA_MARIA_VIA",
+    "CAM_SAN_VENANZIO",
+    "CAM_CATHEDRAL",
+    "CAMERINO"
+   ],
+   "keywords": "3d|three-dimensional|point cloud|geometry|download|nuvola di punti|modello 3|mesh|laser scan"
+  },
+  "I06": {
+   "entities": [
+    "CAM_SAN_FRANCESCO"
+   ],
+   "keywords": "coordinat|latitude|longitude|wgs|gps"
+  },
+  "I07": {
+   "entities": [
+    "CAM_ROCCA_BORGESCA"
+   ],
+   "keywords": "plan|section|drawing|survey|2021|reconstruct|pianta|sezion|rilievo|ricostruzion|disegn"
+  },
+  "V01": {
+   "entities": [],
+   "keywords": "video|footage|filmato|\\.mov|clip"
+  },
+  "O01": {
+   "entities": [],
+   "keywords": "(period|epoca|periodo).{0,30}(re-?enact|rievoca)|costum\\w+.{0,25}(medieval|medioev)|(medieval|medioev)\\w*.{0,25}costum"
+  },
+  "O02": {
+   "entities": [
+    "PALIO_SANTA_CAMILLA"
+   ],
+   "keywords": "archer|arcier|renamed|rinominat|2015|2006|since|dal\\b"
+  },
+  "O03": {
+   "entities": [],
+   "keywords": "(finish|end|arriv|termina|traguardo).{0,60}(santa maria in via|piazza umberto)|(santa maria in via|piazza umberto).{0,60}(finish|end|arriv|traguardo)"
+  },
+  "O04": {
+   "entities": [],
+   "keywords": "2020"
+  },
+  "O06": {
+   "entities": [
+    "GIACOMO_BOCCANERA"
+   ],
+   "keywords": "author|autore|wrote|written|scritt|ferretti|sign"
+  },
+  "O07": {
+   "entities": [],
+   "keywords": "(duecento|\\b12\\d\\d\\b|13th|thirteenth|xiii sec|secolo xiii).{0,90}(corsa|corse|race|races|palio|gare|competition|spada|sword|tournament|tornei)|(corsa|corse|race|races|palio|gare|competition|spada|sword|tournament|tornei).{0,90}(duecento|\\b12\\d\\d\\b|13th|thirteenth|xiii sec|secolo xiii)"
+  },
+  "O08": {
+   "entities": [],
+   "keywords": "continu|ininterrott|unbroken|without interruption|senza interruzion|ever since|da allora|never stopped|mai interrott|revived|ripres[ao]"
+  }
+ }
+}
