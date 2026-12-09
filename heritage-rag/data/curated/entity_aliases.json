@@ -1,0 +1,946 @@
+{
+ "_about": "Name variants and Italian/English equivalents for entity linking. These are spellings found in the corpus or direct translations of names; they assert no historical facts. 'not_in_corpus' marks historical documents that the sources cite but that are not available here.",
+ "entities": [
+  {
+   "entity_id": "CAM_SAN_VENANZIO",
+   "type": "place",
+   "name": "Basilica di San Venanzio",
+   "aliases": [
+    "Basilica di San Venanzio Martire",
+    "Basilica San Venanzio",
+    "basilica di san Venanzio martire",
+    "Basilica of Saint Venantius",
+    "Basilica of San Venanzio",
+    "chiesa di San Venanzio",
+    "San Venanzio Basilica"
+   ]
+  },
+  {
+   "entity_id": "CAM_CATHEDRAL",
+   "type": "place",
+   "name": "Cattedrale di Santa Maria Annunziata",
+   "aliases": [
+    "Cattedrale",
+    "Duomo",
+    "Cathedral",
+    "Santa Maria Annunziata",
+    "cathedral of Camerino"
+   ]
+  },
+  {
+   "entity_id": "CAM_SAN_FILIPPO",
+   "type": "place",
+   "name": "Chiesa di San Filippo",
+   "aliases": [
+    "San Filippo",
+    "church of San Filippo"
+   ]
+  },
+  {
+   "entity_id": "CAM_SAN_FRANCESCO",
+   "type": "place",
+   "name": "Ex chiesa di San Francesco",
+   "aliases": [
+    "San Francesco",
+    "former Franciscan church",
+    "chiesa di San Francesco"
+   ]
+  },
+  {
+   "entity_id": "CAM_EPISCOPAL_PALACE",
+   "type": "place",
+   "name": "Palazzo Arcivescovile",
+   "aliases": [
+    "Archbishop's Palace",
+    "Archbishop’s Palace",
+    "episcopal palace",
+    "Episcopal Palace"
+   ]
+  },
+  {
+   "entity_id": "CAM_SANTA_MARIA_VIA",
+   "type": "place",
+   "name": "Santuario di Santa Maria in Via",
+   "aliases": [
+    "Santa Maria in Via",
+    "Santa Maria in via",
+    "chiesa di Santa Maria in via",
+    "Church of Santa Maria in Via",
+    "Nostra Donna Santa Maria in Via"
+   ]
+  },
+  {
+   "entity_id": "CAM_SMARIA_ICON",
+   "type": "artwork",
+   "name": "Madonna di Santa Maria in Via",
+   "aliases": [
+    "Madonna di S. Maria in Via",
+    "icona miracolosa della Vergine",
+    "icon of Santa Maria in Via",
+    "Madonna and Annunciation"
+   ]
+  },
+  {
+   "entity_id": "CAM_SMARIA_CRUCIFIXION",
+   "type": "artwork",
+   "name": "Crocifissione (gruppo scultoreo, Santa Maria in Via)",
+   "aliases": [
+    "Crocifissione di Cristo",
+    "Crucifixion group",
+    "Calvary group"
+   ]
+  },
+  {
+   "entity_id": "CAM_SISTO_V",
+   "type": "artwork",
+   "name": "Monumento a Sisto V",
+   "aliases": [
+    "Statua Sisto V",
+    "statua di Sisto V",
+    "monument to Sixtus V",
+    "Sisto V monument",
+    "Sixtus V monument",
+    "statue of Sixtus V",
+    "Sisto V",
+    "Sixtus V"
+   ]
+  },
+  {
+   "entity_id": "CAM_PIAZZA_CAVOUR",
+   "type": "place",
+   "name": "Piazza Cavour",
+   "aliases": [
+    "piazza Cavour"
+   ]
+  },
+  {
+   "entity_id": "CAM_PALAZZO_DUCALE",
+   "type": "place",
+   "name": "Palazzo Ducale",
+   "aliases": [
+    "Palazzo Da Varano",
+    "Ducal Palace",
+    "Palazzo di Varano",
+    "Palazzo ducale"
+   ]
+  },
+  {
+   "entity_id": "CAM_SAN_DOMENICO",
+   "type": "place",
+   "name": "Convento di San Domenico",
+   "aliases": [
+    "San Domenico",
+    "convento di San Domenico",
+    "San Domenico complex",
+    "Dominican convent"
+   ]
+  },
+  {
+   "entity_id": "CAM_ROCCA_BORGESCA",
+   "type": "place",
+   "name": "Rocca Borgesca",
+   "aliases": [
+    "Rocca del Borgia",
+    "Rocca borgesca",
+    "Borgia fortress",
+    "Rocca Borgesca fortress"
+   ]
+  },
+  {
+   "entity_id": "CAM_ROCCA_AJELLO",
+   "type": "place",
+   "name": "Rocca d'Ajello",
+   "aliases": [
+    "Rocca d’Ajello",
+    "Rocca D'Ajello",
+    "Rocca d'Aiello"
+   ]
+  },
+  {
+   "entity_id": "CAM_ROCCA_VARANO",
+   "type": "place",
+   "name": "Rocca Varano",
+   "aliases": [
+    "Rocca di Varano",
+    "Rocca Varano fortress"
+   ]
+  },
+  {
+   "entity_id": "CAM_PIAZZA_SAN_VENANZIO",
+   "type": "place",
+   "name": "Piazza San Venanzio",
+   "aliases": [
+    "piazza San Venanzio",
+    "piazza de lo Santo"
+   ]
+  },
+  {
+   "entity_id": "CAM_PIAZZA_UMBERTO_I",
+   "type": "place",
+   "name": "Piazza Umberto I",
+   "aliases": [
+    "piazza Umberto I"
+   ]
+  },
+  {
+   "entity_id": "CAM_PIAZZA_GARIBALDI",
+   "type": "place",
+   "name": "Piazza Garibaldi",
+   "aliases": [
+    "piazza Garibaldi"
+   ]
+  },
+  {
+   "entity_id": "CAM_MUSEO_DIOCESANO",
+   "type": "place",
+   "name": "Museo Diocesano Giacomo Boccanera",
+   "aliases": [
+    "Museo diocesano Boccanera",
+    "Museo Diocesano",
+    "Diocesan Museum"
+   ]
+  },
+  {
+   "entity_id": "CAMERINO",
+   "type": "place",
+   "name": "Camerino",
+   "aliases": [
+    "Città di Camerino",
+    "city of Camerino"
+   ]
+  },
+  {
+   "entity_id": "VISSO",
+   "type": "place",
+   "name": "Visso",
+   "aliases": [
+    "Visse"
+   ]
+  },
+  {
+   "entity_id": "RAIANO",
+   "type": "place",
+   "name": "Raiano",
+   "aliases": []
+  },
+  {
+   "entity_id": "CORSA_ALLA_SPADA",
+   "type": "event",
+   "name": "Corsa alla Spada e Palio",
+   "aliases": [
+    "Corsa alla Spada",
+    "Corsa alla Spada and Palio",
+    "Sword Race",
+    "Race for the Sword",
+    "Corsa alla spada"
+   ]
+  },
+  {
+   "entity_id": "OFFERTA_DEI_CERI",
+   "type": "event",
+   "name": "Offerta dei Ceri",
+   "aliases": [
+    "Offering of the Candles",
+    "offerta dei ceri",
+    "Ceremony of the Offering of the Candles"
+   ]
+  },
+  {
+   "entity_id": "PALIO_SANTA_CAMILLA",
+   "type": "event",
+   "name": "Palio di Santa Camilla",
+   "aliases": [
+    "Palio of Saint Camilla",
+    "staffetta rosa",
+    "Staffetta rosa",
+    "women's relay",
+    "Women's Relay Race"
+   ]
+  },
+  {
+   "entity_id": "PALIO_SANT_ANSOVINO",
+   "type": "event",
+   "name": "Palio di Sant'Ansovino",
+   "aliases": [
+    "Palio di Sant’Ansovino",
+    "Palio degli Arcieri",
+    "archers' palio",
+    "Palio del Galletto"
+   ]
+  },
+  {
+   "entity_id": "FOCARACCIO",
+   "type": "event",
+   "name": "Focaraccio (falò)",
+   "aliases": [
+    "focaraccio",
+    "falò",
+    "bonfire",
+    "great bonfire",
+    "grande foco"
+   ]
+  },
+  {
+   "entity_id": "SACCO_DI_ROMA",
+   "type": "event",
+   "name": "Sacco di Roma (1527)",
+   "aliases": [
+    "Sacco di Roma",
+    "Sack of Rome",
+    "sacco di Roma"
+   ]
+  },
+  {
+   "entity_id": "TERZIERO_SOSSANTA",
+   "type": "district",
+   "name": "Terziero di Sossanta",
+   "aliases": [
+    "Sossanta",
+    "Subsancto",
+    "sub Sancta"
+   ]
+  },
+  {
+   "entity_id": "TERZIERO_DI_MEZZO",
+   "type": "district",
+   "name": "Terziero Di Mezzo",
+   "aliases": [
+    "Di Mezzo",
+    "De Mezzo",
+    "Terziero di Mezzo"
+   ]
+  },
+  {
+   "entity_id": "TERZIERO_MURALTO",
+   "type": "district",
+   "name": "Terziero di Muralto",
+   "aliases": [
+    "Muralto"
+   ]
+  },
+  {
+   "entity_id": "SAN_VENANZIO",
+   "type": "person",
+   "name": "San Venanzio martire",
+   "aliases": [
+    "San Venanzio",
+    "san Venanzio",
+    "Saint Venantius",
+    "St Venantius",
+    "Venanzio",
+    "Venantius",
+    "Santo Patrono",
+    "patron saint"
+   ]
+  },
+  {
+   "entity_id": "GIULIO_CESARE_DA_VARANO",
+   "type": "person",
+   "name": "Giulio Cesare da Varano",
+   "aliases": [
+    "Giulio Cesare Varano",
+    "Giulio Cesare Da Varano",
+    "Giulio Cesare (1434-1502)",
+    "Giulio Cesare"
+   ]
+  },
+  {
+   "entity_id": "GIOVANNI_MARIA_DA_VARANO",
+   "type": "person",
+   "name": "Giovanni Maria da Varano",
+   "aliases": [
+    "Giovanni Maria",
+    "duca Giovanni Maria",
+    "Duke Giovanni Maria",
+    "Giovanni Maria Varano"
+   ]
+  },
+  {
+   "entity_id": "CAMILLA_BATTISTA_DA_VARANO",
+   "type": "person",
+   "name": "Camilla Battista da Varano",
+   "aliases": [
+    "Santa Camilla Battista Varano",
+    "Camilla Battista Varano",
+    "Santa Camilla",
+    "Saint Camilla",
+    "Battista da Varano",
+    "Battista Camilla da Varano",
+    "Battista Camilla Varano",
+    "Battista Camilla",
+    "Battista (Camilla) Varano",
+    "Camilla da Varano",
+    "suor Battista",
+    "Beata Battista"
+   ]
+  },
+  {
+   "entity_id": "COSTANZA_DA_VARANO",
+   "type": "person",
+   "name": "Costanza da Varano",
+   "aliases": [
+    "Costanza Varano",
+    "Costanza Da Varano"
+   ]
+  },
+  {
+   "entity_id": "GIOVANNA_MALATESTA",
+   "type": "person",
+   "name": "Giovanna Malatesta",
+   "aliases": []
+  },
+  {
+   "entity_id": "DA_VARANO",
+   "type": "family",
+   "name": "Da Varano",
+   "aliases": [
+    "da Varano",
+    "Varano family",
+    "Da Varano family",
+    "signoria dei Da Varano",
+    "De Varano"
+   ]
+  },
+  {
+   "entity_id": "CESARE_BORGIA",
+   "type": "person",
+   "name": "Cesare Borgia",
+   "aliases": [
+    "il Valentino",
+    "Valentino"
+   ]
+  },
+  {
+   "entity_id": "PAPA_SISTO_V",
+   "type": "person",
+   "name": "Papa Sisto V",
+   "aliases": [
+    "pope Sixtus V",
+    "Pope Sixtus V",
+    "papa Sisto V"
+   ]
+  },
+  {
+   "entity_id": "TIBURZIO_VERGELLI",
+   "type": "person",
+   "name": "Tiburzio Vergelli",
+   "aliases": [
+    "Vergelli Tiburzio",
+    "Vergelli"
+   ]
+  },
+  {
+   "entity_id": "LUIGI_POLETTI",
+   "type": "person",
+   "name": "Luigi Poletti",
+   "aliases": [
+    "Poletti"
+   ]
+  },
+  {
+   "entity_id": "ANDREA_VICI",
+   "type": "person",
+   "name": "Andrea Vici",
+   "aliases": [
+    "Vici"
+   ]
+  },
+  {
+   "entity_id": "ANDREA_SACCHI",
+   "type": "person",
+   "name": "Andrea Sacchi",
+   "aliases": [
+    "Sacchi"
+   ]
+  },
+  {
+   "entity_id": "ANGELO_GIORI",
+   "type": "person",
+   "name": "Cardinale Angelo Giori",
+   "aliases": [
+    "Cardinal Angelo Giori",
+    "Angelo Giori",
+    "Giori"
+   ]
+  },
+  {
+   "entity_id": "LODOVICO_CLODIO",
+   "type": "person",
+   "name": "Lodovico Clodio",
+   "aliases": [
+    "Clodio"
+   ]
+  },
+  {
+   "entity_id": "EMMA_MAGINI",
+   "type": "person",
+   "name": "Emma Magini",
+   "aliases": []
+  },
+  {
+   "entity_id": "ANGELO_RAPONI",
+   "type": "person",
+   "name": "Angelo Raponi",
+   "aliases": [
+    "dott. Angelo Raponi"
+   ]
+  },
+  {
+   "entity_id": "GIUSEPPE_SCUPPA",
+   "type": "person",
+   "name": "Don Giuseppe Scuppa",
+   "aliases": [
+    "Giuseppe Scuppa"
+   ]
+  },
+  {
+   "entity_id": "DONATELLA_PAZZELLI",
+   "type": "person",
+   "name": "Donatella Pazzelli",
+   "aliases": []
+  },
+  {
+   "entity_id": "MARIO_VOLPINI",
+   "type": "person",
+   "name": "Mario Volpini",
+   "aliases": []
+  },
+  {
+   "entity_id": "ROBERTO_LUCARELLI",
+   "type": "person",
+   "name": "Roberto Lucarelli",
+   "aliases": []
+  },
+  {
+   "entity_id": "BARBARA_MASTROCOLA",
+   "type": "person",
+   "name": "Barbara Mastrocola",
+   "aliases": []
+  },
+  {
+   "entity_id": "STEFANO_BELLESI",
+   "type": "person",
+   "name": "Stefano Bellesi",
+   "aliases": [
+    "Bellesi Stefano",
+    "maestro fabbro Stefano Bellesi"
+   ]
+  },
+  {
+   "entity_id": "MATHIAS_ZAGAGLIA",
+   "type": "person",
+   "name": "Mathias Zagaglia",
+   "aliases": []
+  },
+  {
+   "entity_id": "GILBERTO_SPURIO",
+   "type": "person",
+   "name": "Gilberto Spurio",
+   "aliases": []
+  },
+  {
+   "entity_id": "OLIVA_ORPELLO",
+   "type": "person",
+   "name": "Oliva Orpello",
+   "aliases": []
+  },
+  {
+   "entity_id": "GIACOMO_BOCCANERA",
+   "type": "person",
+   "name": "Giacomo Boccanera",
+   "aliases": [
+    "don Giacomo Boccanera",
+    "Boccanera",
+    "G. Boccanera"
+   ]
+  },
+  {
+   "entity_id": "GUGLIELMO_EBREO",
+   "type": "person",
+   "name": "Guglielmo Ebreo da Pesaro",
+   "aliases": [
+    "Guglielmo da Pesaro",
+    "Guglielmo Ebreo"
+   ]
+  },
+  {
+   "entity_id": "ALESSANDRO_SFORZA",
+   "type": "person",
+   "name": "Alessandro Sforza",
+   "aliases": []
+  },
+  {
+   "entity_id": "GIAMBATTISTA_TIEPOLO",
+   "type": "person",
+   "name": "Giambattista Tiepolo",
+   "aliases": [
+    "Tiepolo"
+   ]
+  },
+  {
+   "entity_id": "GIOVANNI_ANGELO_D_ANTONIO",
+   "type": "person",
+   "name": "Giovanni Angelo d'Antonio",
+   "aliases": [
+    "Giovanni Angelo d’Antonio"
+   ]
+  },
+  {
+   "entity_id": "CARLO_CRIVELLI",
+   "type": "person",
+   "name": "Carlo Crivelli",
+   "aliases": [
+    "Crivelli"
+   ]
+  },
+  {
+   "entity_id": "ASSOCIAZIONE_CORSA",
+   "type": "organization",
+   "name": "Associazione Corsa alla Spada e Palio",
+   "aliases": [
+    "festival association",
+    "association"
+   ]
+  },
+  {
+   "entity_id": "TAMBURINI_EMMA_MAGINI",
+   "type": "group",
+   "name": "Tamburini Emma Magini",
+   "aliases": [
+    "Gruppo Tamburini Emma Magini",
+    "tamburini emma magini"
+   ]
+  },
+  {
+   "entity_id": "CHIARINE_ANGELO_RAPONI",
+   "type": "group",
+   "name": "Chiarine Angelo Raponi",
+   "aliases": [
+    "Gruppo Chiarine Angelo Raponi",
+    "gruppo chiarine Angelo Raponi"
+   ]
+  },
+  {
+   "entity_id": "ARCIERI_DE_VARANO",
+   "type": "group",
+   "name": "Arcieri de Varano",
+   "aliases": [
+    "Arcieri De Varano",
+    "A.S.D. Arcieri De Varano",
+    "Arcieri Camerti",
+    "arcieri de varano"
+   ]
+  },
+  {
+   "entity_id": "SOAVI_ALLEGREZZE",
+   "type": "group",
+   "name": "Musici Camerti - Soavi Allegrezze dei Da Varano",
+   "aliases": [
+    "Soavi Allegrezze dei Da Varano",
+    "Musici Camerti"
+   ]
+  },
+  {
+   "entity_id": "MILITIA_BARTHOLOMEI",
+   "type": "group",
+   "name": "Militia Bartholomei",
+   "aliases": []
+  },
+  {
+   "entity_id": "ASPIDUM_SAGITTAS",
+   "type": "group",
+   "name": "Aspidum Sagittas",
+   "aliases": []
+  },
+  {
+   "entity_id": "ETRA",
+   "type": "group",
+   "name": "Accademia Etra",
+   "aliases": [
+    "ETRA",
+    "Etra"
+   ]
+  },
+  {
+   "entity_id": "BAR_DIANA",
+   "type": "organization",
+   "name": "Bar Diana",
+   "aliases": []
+  },
+  {
+   "entity_id": "ADESSO_MUSICA",
+   "type": "organization",
+   "name": "Associazione Adesso Musica",
+   "aliases": [
+    "Adesso Musica"
+   ]
+  },
+  {
+   "entity_id": "UNICAM",
+   "type": "organization",
+   "name": "Università degli Studi di Camerino",
+   "aliases": [
+    "University of Camerino",
+    "UNICAM",
+    "Unicam"
+   ]
+  },
+  {
+   "entity_id": "UNIVPM",
+   "type": "organization",
+   "name": "Università Politecnica delle Marche",
+   "aliases": [
+    "Polytechnic University of Marche",
+    "UNIVPM"
+   ]
+  },
+  {
+   "entity_id": "ICCD",
+   "type": "organization",
+   "name": "ICCD - Catalogo generale dei beni culturali",
+   "aliases": [
+    "national catalogue",
+    "ICCD",
+    "Catalogo generale"
+   ]
+  },
+  {
+   "entity_id": "LIBRO_ROSSO",
+   "type": "document",
+   "name": "Libro Rosso del Comune di Camerino (1345)",
+   "aliases": [
+    "Libro Rosso del Comune di Camerino",
+    "Libro Rosso",
+    "Red Book of the Municipality of Camerino",
+    "Red Book"
+   ],
+   "not_in_corpus": true
+  },
+  {
+   "entity_id": "STATUTA_1563",
+   "type": "document",
+   "name": "Statuta Populi Civitatis Camerini (1563)",
+   "aliases": [
+    "Statuta Populi Civitatis Camerini",
+    "Statuta"
+   ],
+   "not_in_corpus": true
+  },
+  {
+   "entity_id": "MS_154_VALENTINIANA",
+   "type": "document",
+   "name": "Manoscritto n. 154, Biblioteca Valentiniana",
+   "aliases": [
+    "manoscritto n. 154",
+    "manuscript 154",
+    "biblioteca Valentiniana"
+   ],
+   "not_in_corpus": true
+  },
+  {
+   "entity_id": "BENEDETTO_XVI",
+   "type": "person",
+   "name": "Benedetto XVI",
+   "aliases": [
+    "Benedict XVI",
+    "Papa Benedetto XVI",
+    "Pope Benedict XVI"
+   ]
+  },
+  {
+   "entity_id": "DOMENICO_DA_LEONESSA",
+   "type": "person",
+   "name": "Domenico da Leonessa",
+   "aliases": [
+    "fra Domenico da Leonessa",
+    "Fr. Domenico da Leonessa"
+   ]
+  },
+  {
+   "entity_id": "CAM_MONASTERO_SANTA_CHIARA",
+   "type": "place",
+   "name": "Monastero di Santa Chiara (Camerino)",
+   "aliases": [
+    "Monastero di Santa Chiara",
+    "monastero di S. Chiara",
+    "Monastero Santa Chiara",
+    "monastero delle clarisse di Camerino",
+    "convento di Santa Chiara",
+    "monastery of St Clare",
+    "Monastery of Santa Chiara"
+   ]
+  },
+  {
+   "entity_id": "ARCHIVIO_STATO_CAMERINO",
+   "type": "organization",
+   "name": "Sezione di Archivio di Stato di Camerino",
+   "aliases": [
+    "Archivio di Stato di Camerino",
+    "Sezione di Camerino",
+    "State Archive section of Camerino",
+    "Camerino section of the State Archive",
+    "Archivio di Stato di Macerata"
+   ]
+  },
+  {
+   "entity_id": "CAMILLO_LILI",
+   "type": "person",
+   "name": "Camillo Lili",
+   "aliases": [
+    "Camillo Lilii",
+    "C. Lili",
+    "C., Lili"
+   ]
+  },
+  {
+   "entity_id": "LUDOVICO_LAZZARELLI",
+   "type": "person",
+   "name": "Ludovico Lazzarelli",
+   "aliases": [
+    "Lodovico Lazzarelli",
+    "Ludovico Lazzareli"
+   ]
+  },
+  {
+   "entity_id": "BIBLIOTECA_VALENTINIANA",
+   "type": "organization",
+   "name": "Biblioteca Valentiniana di Camerino",
+   "aliases": [
+    "Biblioteca Valentiniana",
+    "Bibl. Valentiniana",
+    "raccolta valentiniana"
+   ]
+  },
+  {
+   "entity_id": "CAM_PALAZZO_COMUNALE",
+   "type": "place",
+   "name": "Palazzo Comunale (Camerino)",
+   "aliases": [
+    "Palazzo Comunale",
+    "Palazzo del Comune",
+    "town hall of Camerino"
+   ]
+  },
+  {
+   "entity_id": "SANT_ANSOVINO",
+   "type": "person",
+   "name": "Sant'Ansovino",
+   "aliases": [
+    "sant’Ansovino",
+    "Sant’Ansovino",
+    "Ansovino",
+    "Saint Ansovinus",
+    "vescovo Ansovino"
+   ]
+  },
+  {
+   "entity_id": "QUINTANA",
+   "type": "event",
+   "name": "Giostra della Quintana",
+   "aliases": [
+    "Quintana",
+    "Inquintana",
+    "inquintana",
+    "quintain"
+   ]
+  },
+  {
+   "entity_id": "CORSA_ALL_ANELLO",
+   "type": "event",
+   "name": "Corsa all'anello",
+   "aliases": [
+    "corsa all’anello",
+    "Corsa all’Anello",
+    "ring race"
+   ]
+  },
+  {
+   "entity_id": "CORSA_DEL_PALIO",
+   "type": "event",
+   "name": "Corsa del Palio",
+   "aliases": [
+    "corsa del palio",
+    "corsa del Pallio",
+    "Palio race"
+   ]
+  },
+  {
+   "entity_id": "CRIVELLI_TRIPTYCH",
+   "type": "artwork",
+   "name": "Trittico di Camerino (Carlo Crivelli)",
+   "aliases": [
+    "Trittico di Camerino",
+    "Camerino Triptych"
+   ]
+  },
+  {
+   "entity_id": "PINACOTECA_BRERA",
+   "type": "organization",
+   "name": "Pinacoteca di Brera",
+   "aliases": [
+    "Brera"
+   ]
+  },
+  {
+   "entity_id": "URBINO",
+   "type": "place",
+   "name": "Urbino",
+   "aliases": []
+  },
+  {
+   "entity_id": "ORDINE_SANTA_CHIARA",
+   "type": "organization",
+   "name": "Ordine di Santa Chiara (clarisse)",
+   "aliases": [
+    "Ordine di Santa Chiara",
+    "Order of Saint Clare",
+    "Order of St Clare",
+    "Order of St. Clare",
+    "Poor Clares",
+    "Poor Clare",
+    "clarisse",
+    "Clarisse",
+    "clarissa",
+    "Sorelle Povere di Santa Chiara",
+    "Sorelle povere di santa Chiara"
+   ]
+  },
+  {
+   "entity_id": "GREGORIO_XVI",
+   "type": "person",
+   "name": "Gregorio XVI",
+   "aliases": [
+    "Gregory XVI",
+    "papa Gregorio XVI"
+   ]
+  },
+  {
+   "entity_id": "GIULIO_II",
+   "type": "person",
+   "name": "Giulio II",
+   "aliases": [
+    "Julius II",
+    "papa Giulio II",
+    "Pope Julius II"
+   ]
+  },
+  {
+   "entity_id": "ALESSANDRO_VI",
+   "type": "person",
+   "name": "Alessandro VI",
+   "aliases": [
+    "Alexander VI",
+    "papa Alessandro VI",
+    "Pope Alexander VI"
+   ]
+  },
+  {
+   "entity_id": "LEONE_XIII",
+   "type": "person",
+   "name": "Leone XIII",
+   "aliases": [
+    "Leo XIII"
+   ]
+  }
+ ]
+}

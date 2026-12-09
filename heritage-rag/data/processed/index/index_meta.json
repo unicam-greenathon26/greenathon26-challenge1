@@ -1,0 +1,13 @@
+{
+ "faiss_index_written": true,
+ "faiss_self_search_check": "passed",
+ "query_backend": "exact inner product (NumPy) by default; FAISS optional via HR_DENSE_BACKEND=faiss",
+ "embedding_model": "BAAI/bge-m3",
+ "dimensions": 1024,
+ "vectors": 923,
+ "metric": "cosine (inner product on normalised vectors)",
+ "bm25": "Okapi BM25 over stemmed Italian/English tokens",
+ "image_model": "sentence-transformers/clip-ViT-B-32",
+ "image_text_model": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+ "image_vectors": 0
+}

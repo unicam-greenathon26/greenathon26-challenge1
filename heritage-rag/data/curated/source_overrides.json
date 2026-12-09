@@ -1,0 +1,244 @@
+{
+ "_about": "Hand-authored, reviewable provenance decisions. Every entry states its basis. Nothing here adds historical facts; it only records who published what and which sources depend on each other.",
+ "independence_groups": {
+  "_rule": "Sources in the same group count as ONE witness. A group is the underlying publisher/author, not the URL.",
+  "Italian Ministry of Culture": "MIC_ICCD",
+  "Comune di Camerino": "COMUNE_CAMERINO",
+  "Archdiocese of Camerino": "ARCIDIOCESI_CAMERINO",
+  "University of Bologna / Fondazione Zeri": "UNIBO_ZERI",
+  "University of Camerino": "UNICAM",
+  "University of Camerino research publication": "UNICAM",
+  "Polytechnic University of Marche": "UNIVPM",
+  "ARCH research consortium": "ARCH_CONSORTIUM",
+  "Government data publisher": "REGIONE_MARCHE",
+  "Scuola Normale Superiore": "SNS",
+  "INGV": "INGV",
+  "Corsa alla Spada e Palio association": "ASSOCIAZIONE_CORSA",
+  "Greenathon organizers": "GREENATHON_ORGANIZERS",
+  "Organizer photo collection": "ORGANIZER_MEDIA",
+  "Rocca Varano captions (author 'F P')": "ROCCA_VARANO_CAPTIONS",
+  "Deputazione di Storia Patria per le Marche": "DEPUTAZIONE_MARCHE",
+  "Istituto della Enciclopedia Italiana (Treccani)": "TRECCANI",
+  "Holy See": "HOLY_SEE",
+  "Marche Regional Council (Quaderni)": "CONSIGLIO_MARCHE",
+  "Sisti, Di Ludovico, Prota (Procedia Structural Integrity 2023)": "PROSTR_SISTI_2023",
+  "Ministry of Culture — historical re-enactments register": "MIC_RIEVOCAZIONI",
+  "Archivio di Stato di Macerata": "ARCHIVIO_STATO_MC"
+ },
+ "evidence_class_by_group": {
+  "_rule": "Used by the sufficiency policy. 'authoritative_premodern' classes may support claims about pre-1800 history on their own; the festival association is authoritative only for its own modern event.",
+  "MIC_ICCD": "institutional_catalogue",
+  "UNIBO_ZERI": "institutional_catalogue",
+  "COMUNE_CAMERINO": "municipal_heritage",
+  "ARCIDIOCESI_CAMERINO": "church_archive",
+  "UNICAM": "scholarly_publication",
+  "UNIVPM": "scholarly_publication",
+  "ARCH_CONSORTIUM": "scholarly_publication",
+  "SNS": "scholarly_publication",
+  "INGV": "scholarly_publication",
+  "REGIONE_MARCHE": "government_document",
+  "ASSOCIAZIONE_CORSA": "festival_association",
+  "ROCCA_VARANO_CAPTIONS": "organizer_material",
+  "ORGANIZER_MEDIA": "organizer_material",
+  "GREENATHON_ORGANIZERS": "hackathon_instruction",
+  "DEPUTAZIONE_MARCHE": "scholarly_publication",
+  "TRECCANI": "scholarly_publication",
+  "CONSIGLIO_MARCHE": "scholarly_publication",
+  "PROSTR_SISTI_2023": "scholarly_publication",
+  "HOLY_SEE": "holy_see_document",
+  "MIC_RIEVOCAZIONI": "institutional_catalogue",
+  "ARCHIVIO_STATO_MC": "state_archive"
+ },
+ "title_overrides": {
+  "A01": "Corsa alla Spada e Palio 2026 — official programme booklet (libretto), XLV edizione"
+ },
+ "organizer_sources": [
+  {
+   "source_id": "A01",
+   "match_filename": "_libretto_2026 ok.pdf",
+   "merge_into_existing": true,
+   "basis": "The organizer-supplied PDF has the same SHA-256 as the booklet the research dataset recorded for source A01 (assets.jsonl, festival-route-map-2026). It is the same document, so it is registered once."
+  },
+  {
+   "source_id": "ORG_STORIA",
+   "match_filename": "_Storia.docx",
+   "title": "Camerino. Correre nel cuore della città — La spada premio della rievocazione storica \"Corsa alla Spada e Palio\" (Italian text with English translation)",
+   "authors": [
+    "Donatella Pazzelli"
+   ],
+   "authors_basis": "Word document metadata: creator and last-modified-by. The booklet (A01, printed p. 9) signs Donatella Pazzelli as President of the Associazione Corsa alla Spada e Palio.",
+   "publisher": "Not published; text supplied by the Greenathon organizers",
+   "source_family": "Corsa alla Spada e Palio association",
+   "source_type": "festival association text (unpublished working document)",
+   "languages": [
+    "it",
+    "en"
+   ],
+   "collection": "heritage_knowledge",
+   "notes": "The Italian text is the original; the English half is a translation of it and is dependent evidence. Several Italian paragraphs repeat the booklet A01 almost verbatim (see dependencies computed by the de-duplication stage)."
+  },
+  {
+   "source_id": "ORG_ROCCA_VARANO",
+   "match_filename": "_Didascalie foto Rocca Varano.docx",
+   "title": "Didascalie foto Rocca Varano (three photographs of the Rocca Varano with English captions)",
+   "authors": [
+    "F P"
+   ],
+   "authors_basis": "Word document metadata only (creator 'F P'); the person is not identified in the material.",
+   "publisher": "Not published; supplied by the Greenathon organizers",
+   "source_family": "Rocca Varano captions (author 'F P')",
+   "source_type": "organizer-supplied captions",
+   "languages": [
+    "en"
+   ],
+   "collection": "heritage_knowledge",
+   "notes": "Captions describe what the three embedded photographs show. No bibliography or date for the photographs is given. Rocca Varano is a different site from Rocca Borgesca and Rocca d'Ajello."
+  },
+  {
+   "source_id": "ORG_PHOTOS",
+   "match_kind": "image",
+   "title": "Organizer photograph collection: Corsa alla Spada e Palio (2025 and 2026 editions)",
+   "authors": [],
+   "authors_basis": "Per-photograph: EXIF/IPTC artist fields name Mario Severini and Marco Montecchiari on some files; most files carry no author metadata.",
+   "publisher": "Not published; supplied by the Greenathon organizers",
+   "source_family": "Organizer photo collection",
+   "source_type": "photographs of the modern re-enactment",
+   "languages": [
+    "it"
+   ],
+   "collection": "heritage_knowledge",
+   "notes": "All photographs depict the modern historical re-enactment. They document the contemporary event (costumes, ceremonies, places as they look today) and are NOT evidence of medieval practice. The only human-written captions are the file names."
+  },
+  {
+   "source_id": "ORG_VIDEO_2025",
+   "match_filename": "Corsa ala Spada 2025.mov",
+   "title": "Video: \"Corsa ala Spada 2025.mov\" (embedded title: \"Staffetta rosa 2025\")",
+   "authors": [
+    "cesare"
+   ],
+   "authors_basis": "QuickTime metadata 'author' field; the person is not otherwise identified.",
+   "publisher": "Not published; supplied by the Greenathon organizers",
+   "source_family": "Organizer photo collection",
+   "source_type": "video of the modern re-enactment",
+   "languages": [
+    "it"
+   ],
+   "collection": "heritage_knowledge",
+   "notes": "File name, embedded title and embedded description disagree about which race is shown; see the conflict registry. No intelligible speech was detected."
+  },
+  {
+   "source_id": "HACK_BRIEF",
+   "match_filename": "_Greenathon_2026_Student_Challenges_EN (1).docx",
+   "title": "Greenathon Twenty26 — Student Challenges (challenge brief)",
+   "authors": [
+    "Greenathon Twenty26 organizers"
+   ],
+   "authors_basis": "Document title/subject metadata; last modified by Fornari Fabrizio.",
+   "publisher": "Greenathon Twenty26 / KreativEU, University of Camerino",
+   "source_family": "Greenathon organizers",
+   "source_type": "hackathon instructions",
+   "languages": [
+    "en"
+   ],
+   "collection": "hackathon_instructions",
+   "notes": "Instructions for participants. Not a source of historical knowledge."
+  },
+  {
+   "source_id": "HACK_SLIDES_PDF",
+   "match_filename": "Greenathon_2026_Challenges_Slide.pdf",
+   "title": "Greenathon Twenty26 — Welcome, challenges and teamwork (slides, PDF, 14 pages)",
+   "authors": [
+    "Greenathon Twenty26"
+   ],
+   "authors_basis": "PDF metadata author field.",
+   "publisher": "Greenathon Twenty26 / KreativEU, University of Camerino",
+   "source_family": "Greenathon organizers",
+   "source_type": "hackathon instructions",
+   "languages": [
+    "en"
+   ],
+   "collection": "hackathon_instructions",
+   "notes": "Instructions for participants. Not a source of historical knowledge."
+  },
+  {
+   "source_id": "HACK_SLIDES_PPTX",
+   "match_filename": "_Greenathon_2026_Introduction_Technical_Didactic_10slides_EN.pptx",
+   "title": "Greenathon Twenty26 — Introduction, technical and didactic (slides, PPTX, 10 slides)",
+   "authors": [
+    "Greenathon Twenty26 organizers"
+   ],
+   "authors_basis": "Presentation content; no author field set.",
+   "publisher": "Greenathon Twenty26 / KreativEU, University of Camerino",
+   "source_family": "Greenathon organizers",
+   "source_type": "hackathon instructions",
+   "languages": [
+    "en"
+   ],
+   "collection": "hackathon_instructions",
+   "notes": "Earlier 10-slide version of the same deck as HACK_SLIDES_PDF. Not a source of historical knowledge."
+  }
+ ],
+ "dependencies": [
+  {
+   "source_id": "ORG_STORIA",
+   "depends_on": "A01",
+   "relation": "shares_text_and_author",
+   "basis": "Same author (association president) and near-verbatim shared paragraphs with booklet printed pp. 33 and 38. Counted as one witness."
+  },
+  {
+   "source_id": "F_HOME",
+   "depends_on": "A01",
+   "relation": "embeds",
+   "basis": "Dataset note: the homepage identifies and embeds the Libretto 2026 PDF."
+  },
+  {
+   "source_id": "F_HISTORY",
+   "depends_on": "W_BOCCANERA_1954",
+   "relation": "summarises",
+   "basis": "The festival's 'Cenni storici' page names Giacomo Boccanera's «Antico folclore nella festa patronale di san Venanzio a Camerino» and says all its information is taken from it (page read 2026-12-02). It is a summary of that study, not a second witness."
+  },
+  {
+   "source_id": "H_ICCD_SAN_VENANZIO",
+   "depends_on_group": "COMUNE_CAMERINO",
+   "relation": "cites",
+   "basis": "Dataset note: the catalogue's historical narrative cites P. Savini (1895) and municipal tourism, so the two accounts may be dependent."
+  },
+  {
+   "source_id": "H_ICCD_CATHEDRAL",
+   "depends_on": null,
+   "relation": "cites_external",
+   "basis": "Dataset note: PDF includes historical source F. Mariano, Architettura nelle Marche, Firenze 1995 (not in this corpus)."
+  },
+  {
+   "source_id": "D02_02",
+   "depends_on": "D02_01",
+   "relation": "bibliographic_listing_of",
+   "basis": "Dataset note: the institutional profile lists the same 2020 paper; it is not a second study."
+  },
+  {
+   "source_id": "D01_03",
+   "depends_on": "D01_01",
+   "relation": "links_to",
+   "basis": "Dataset note: the laboratory page lists the survey and links the 2017 repository record."
+  },
+  {
+   "source_id": "A09",
+   "depends_on_group": "UNICAM",
+   "relation": "shared_contributors",
+   "basis": "Dataset publisher field: ARCH deliverable written with UNICAM, INGV and ENEA contributors."
+  },
+  {
+   "source_id": "HACK_SLIDES_PPTX",
+   "depends_on": "HACK_SLIDES_PDF",
+   "relation": "same_deck_other_version",
+   "basis": "Same slide deck in two versions/formats."
+  },
+  {
+   "source_id": "W_VAT_LIBRETTO",
+   "depends_on": "W_VAT_CAUSESANTI",
+   "relation": "same_text",
+   "basis": "The Italian biography in the canonization booklet is the same text as the Dicastery's page; both are Holy See publications."
+  }
+ ],
+ "booklet_section_authors_rule": "Section authors in the booklet are taken only from signature lines printed at the end of an article (name followed by a role line)."
+}
