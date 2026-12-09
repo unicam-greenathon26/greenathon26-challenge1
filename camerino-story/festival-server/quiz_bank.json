@@ -1,0 +1,90 @@
+[
+  {
+    "id": "q_1345_route",
+    "question": "The 1345 Libro Rosso proves the exact modern 1,130m street route and 3 Terzieri jersey colors existed unchanged since 1345.",
+    "answer": false,
+    "explanation": "Not established: The 1345 Libro Rosso documents patronal tributes and candle offerings, whereas the modern 3-Terzieri race format was revived in 1982.",
+    "source": "Libro Rosso (1345) & Associazione Corsa alla Spada",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_2026_winners",
+    "question": "In 2026 (45th Edition), Mathias Zagaglia of Di Mezzo won the 7.3 kg Sword forged by Stefano Bellesi, while Muralto won the Palio.",
+    "answer": true,
+    "explanation": "Supported: Documented in the official 2026 Associazione Corsa alla Spada e Palio report.",
+    "source": "2026 Official Event Report",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_sixtus_statue",
+    "question": "The bronze statue of Pope Sixtus V in Piazza Cavour depicts him standing upright.",
+    "answer": false,
+    "explanation": "Not established: Photographic and historical records confirm Pope Sixtus V (1587) is seated (enthroned).",
+    "source": "Camerino Civic Monuments Survey",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_1515_visso",
+    "question": "In 1515, a local chronicler recorded a palio footrace in Camerino won by a runner from Visso.",
+    "answer": true,
+    "explanation": "Supported: Recorded in the 1515 civic chronicle ('fu corso ad un bello palio e vinselo un Barbaro de Visse').",
+    "source": "Civic Chronicle of Camerino (1515)",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_1527_sack",
+    "question": "In 1527, Camerino's patronal race was suspended due to the Sack of Rome.",
+    "answer": true,
+    "explanation": "Supported: Civic records note the suspension of the 1527 festivities following the Sack of Rome.",
+    "source": "Associazione Corsa alla Spada Historical Dossier",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_2020_albo",
+    "question": "The official Albo d'oro results table explicitly prints a detailed medical essay explaining the missing 2020 winner.",
+    "answer": false,
+    "explanation": "Uncertain / Not in table: The 2020 row in the Albo d'oro shows only dashes without stating a reason inside the table itself.",
+    "source": "Albo d'oro Official Results Table (1982–2026)",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_2016_earthquake",
+    "question": "After the October 2016 earthquake, the Corsa alla Spada returned to Camerino's reopened historic center in 2023.",
+    "answer": true,
+    "explanation": "Supported: The 2023 edition marked the return of the race through the reopened historic center.",
+    "source": "Associazione Corsa alla Spada Official History",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_palietto_youth",
+    "question": "Il Palietto is the dedicated race where UNICAM university students run the tradition.",
+    "answer": true,
+    "explanation": "Supported: Alongside Giovani in corsa (youth) and Staffetta Rosa (women's relay), Il Palietto is the university student race.",
+    "source": "Official Festival Program",
+    "createdBy": "Verified Archive"
+  },
+  {
+    "id": "q_ai_1796294738_0",
+    "question": "The historical 'Offerta dei Ceri' documented in the 1345 Libro Rosso involved subject communities bringing tributes and wax candles to honor San Venanzio on May 18th.",
+    "answer": true,
+    "explanation": "Supported: The 1345 Libro Rosso records that subject communities brought tributes and wax candles for the patron saint's feast on May 18.",
+    "source": "1345 Libro Rosso del Comune di Camerino",
+    "createdBy": "AI (gemini-3-flash-preview)"
+  },
+  {
+    "id": "q_ai_1796294738_1",
+    "question": "The modern footrace route is designed as a 1,130-meter downhill sprint starting from Santa Maria in Via and concluding at the Basilica di San Venanzio.",
+    "answer": false,
+    "explanation": "Not established: The archive defines the race as an 1,130 m uphill course that runs from the Basilica di San Venanzio to Santa Maria in Via.",
+    "source": "Modern Re-enactment (founded 1982)",
+    "createdBy": "AI (gemini-3-flash-preview)"
+  },
+  {
+    "id": "q_ai_1796294738_2",
+    "question": "The event features a specific competition known as the Staffetta Rosa, which is organized as a relay race for women.",
+    "answer": true,
+    "explanation": "Supported: The archive identifies the Staffetta Rosa as a women's relay race included in the youth and inclusive categories.",
+    "source": "Youth & Inclusive Races",
+    "createdBy": "AI (gemini-3-flash-preview)"
+  }
+]

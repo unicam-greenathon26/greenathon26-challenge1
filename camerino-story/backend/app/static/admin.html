@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – Camerino Story</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 1.5rem auto; max-width: 1100px; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
+  form, .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+  label { display: flex; flex-direction: column; font-size: 12px; color: #555; }
+  input { padding: .35rem; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
+  button { padding: .35rem .8rem; border: 1px solid #888; background: #f3f3f3; border-radius: 4px; cursor: pointer; font: inherit; }
+  button:hover { background: #e6e6e6; }
+  table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  .st-done { color: #0a7a2f; } .st-error { color: #b00020; } .st-crawling { color: #b36b00; } .st-queued { color: #666; }
+  .err { color: #b00020; font-size: 12px; max-width: 320px; word-break: break-word; }
+  .muted { color: #777; font-size: 12px; }
+  .chunk { border: 1px solid #ddd; border-radius: 4px; padding: .5rem; margin: .5rem 0; white-space: pre-wrap; }
+  .imgs { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+  .img { width: 170px; font-size: 12px; } .img img { width: 170px; height: 120px; object-fit: cover; border-radius: 4px; background: #eee; }
+  #msg { color: #b00020; margin-top: .5rem; }
+</style>
+</head>
+<body>
+<h1>Admin – Camerino Story</h1>
+
+<h2>Nuova sorgente</h2>
+<form id="f">
+  <label>URL di partenza <input id="url" size="40" placeholder="https://www.comune.camerino.mc.it/" required></label>
+  <label>Profondità <input id="depth" type="number" min="0" value="3" style="width:5rem"></label>
+  <label>Max pagine <input id="pages" type="number" min="1" value="150" style="width:6rem"></label>
+  <label>Prefisso (opzionale) <input id="prefix" size="30" placeholder="https://www.comune.camerino.mc.it/turismo/"></label>
+  <button>Crawla</button>
+</form>
+<div class="row" style="margin-top:.75rem">
+  <label>Parola chiave per i pin (min 3 caratteri) <input id="pinkw" size="30" placeholder="es. rocca borgesca"></label>
+</div>
+<div id="msg"></div>
+
+<h2>Sorgenti</h2>
+<table>
+  <thead><tr><th>ID</th><th>URL</th><th>Stato</th><th>Pagine (fatte/trovate)</th><th>Immagini</th><th>Bambini</th><th>Aggiornata</th><th></th></tr></thead>
+  <tbody id="sources"></tbody>
+</table>
+
+<h2 id="pages-title">Pagine</h2>
+<div id="pages" class="muted">Seleziona una sorgente con "Pagine".</div>
+<div id="pageimgs"></div>
+
+<h2>Prova retrieval</h2>
+<form id="sf" class="row">
+  <input id="q" size="40" placeholder="es. Rocca">
+  <button>Cerca</button>
+</form>
+<div id="results"></div>
+
+<h2>Foto fissate</h2>
+<form id="uf">
+  <label>File <input id="ufile" type="file" accept="image/*" required></label>
+  <label>Parola chiave <input id="ukw" size="20" required></label>
+  <label>Alt <input id="ualt" size="25"></label>
+  <label>Credito <input id="ucredit" size="22"></label>
+  <label>Link credito <input id="ucurl" size="25"></label>
+  <button>Carica e fissa</button>
+</form>
+<div id="pins"></div>
+
+<h2>Copertura immagini</h2>
+<div class="row"><button onclick="loadCoverage()">Aggiorna</button></div>
+<div id="coverage"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let timer = null, currentSource = null;
+
+async function api(path, opts) {
+  const r = await fetch("/api/admin" + path, opts);
+  if (!r.ok) {
+    let d = ""; try { d = (await r.json()).detail; } catch (e) {}
+    throw new Error(d || r.status + " " + r.statusText);
+  }
+  return r.json();
+}
+function showMsg(t) { $("msg").textContent = t || ""; }
+
+async function loadSources() {
+  let list;
+  try { list = await api("/sources"); } catch (e) { showMsg(e.message); return; }
+  $("sources").innerHTML = list.map(s => `
+    <tr>
+      <td>${s.id}</td>
+      <td><a href="${esc(s.root_url)}" target="_blank" rel="noopener">${esc(s.root_url)}</a>
+        <div class="muted">profondità ${s.max_depth}, max ${s.max_pages}${s.include_prefix ? ", prefisso " + esc(s.include_prefix) : ""}</div></td>
+      <td class="st-${esc(s.status)}">${esc(s.status)}${s.error ? `<div class="err">${esc(s.error)}</div>` : ""}</td>
+      <td>${s.pages_done} / ${s.pages_found}</td>
+      <td>${s.images_done}</td>
+      <td><input type="checkbox" ${s.kids_ok ? "checked" : ""} onchange="setKids(${s.id}, this.checked)"></td>
+      <td class="muted">${new Date(s.updated_at).toLocaleString("it-IT")}</td>
+      <td>
+        <button onclick="showPages(${s.id})">Pagine</button>
+        <button onclick="recrawl(${s.id})">Ricrawla</button>
+        <button onclick="del(${s.id})">Elimina</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="8" class="muted">Nessuna sorgente.</td></tr>`;
+  if (currentSource) showPages(currentSource, true);
+  const busy = list.some(s => s.status === "crawling" || s.status === "queued");
+  if (busy && !timer) timer = setInterval(loadSources, 2000);
+  if (!busy && timer) { clearInterval(timer); timer = null; }
+}
+
+$("f").onsubmit = async e => {
+  e.preventDefault(); showMsg("");
+  try {
+    await api("/sources", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        root_url: $("url").value.trim(), max_depth: +$("depth").value, max_pages: +$("pages").value,
+        include_prefix: $("prefix").value.trim() || null,
+      }),
+    });
+    $("url").value = "";
+  } catch (err) { showMsg(err.message); }
+  loadSources();
+};
+
+async function recrawl(id) {
+  if (!confirm("Cancellare le pagine della sorgente " + id + " e ricrawlare?")) return;
+  try { await api(`/sources/${id}/recrawl`, { method: "POST" }); } catch (e) { showMsg(e.message); }
+  loadSources();
+}
+async function del(id) {
+  if (!confirm("Eliminare la sorgente " + id + " con tutte le sue pagine?")) return;
+  try { await api(`/sources/${id}`, { method: "DELETE" }); } catch (e) { showMsg(e.message); }
+  if (currentSource === id) { currentSource = null; $("pages").innerHTML = ""; }
+  loadSources();
+}
+async function showPages(id, quiet) {
+  currentSource = id;
+  let rows;
+  try { rows = await api(`/sources/${id}/pages`); } catch (e) { if (!quiet) showMsg(e.message); return; }
+  $("pages-title").textContent = `Pagine della sorgente ${id} (${rows.length})`;
+  $("pages").innerHTML = `<table><thead><tr><th>URL</th><th>Titolo</th><th>Caratteri</th><th>Chunk</th><th>Immagini</th><th></th></tr></thead><tbody>` +
+    rows.map(p => `<tr><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></td><td>${esc(p.title)}</td><td>${p.chars}</td><td>${p.chunks}</td><td>${p.images}</td><td><button onclick="showImages(${p.id})">Immagini</button></td></tr>`).join("") +
+    `</tbody></table>`;
+}
+
+async function setKids(id, v) {
+  showMsg("");
+  try { await api(`/sources/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kids_ok: v }) }); }
+  catch (e) { showMsg(e.message); loadSources(); }
+}
+
+async function pinImage(imageId, alt) {
+  showMsg("");
+  try {
+    await api("/pins", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keyword: $("pinkw").value, image_id: imageId, alt: alt || null }) });
+    showMsg("Foto fissata per \"" + $("pinkw").value.trim().toLowerCase() + "\".");
+    loadPins();
+  } catch (e) { showMsg(e.message); }
+}
+async function showImages(pageId) {
+  let rows;
+  try { rows = await api(`/pages/${pageId}/images`); } catch (e) { showMsg(e.message); return; }
+  window._imgs = Object.fromEntries(rows.map(i => [i.id, i]));
+  $("pageimgs").innerHTML = `<h3>Immagini della pagina ${pageId} (${rows.length})</h3><div class="imgs">` +
+    (rows.map(i => `<div class="img" id="pi${i.id}"><img src="${esc(i.url)}" alt="${esc(i.alt)}" title="${esc(i.context)}">
+      <div>${i.width || "?"}x${i.height || "?"} ${esc((i.alt || "").slice(0, 60))}</div>
+      <button onclick="pinImage(${i.id}, window._imgs[${i.id}].alt)">Fissa</button>
+      <button onclick="delImage(${i.id})">Elimina immagine</button></div>`).join("") || "<p class='muted'>Nessuna immagine.</p>") + "</div>";
+}
+async function delImage(id) {
+  showMsg("");
+  try { await api(`/images/${id}`, { method: "DELETE" }); const el = $("pi" + id); if (el) el.remove(); } catch (e) { showMsg(e.message); }
+}
+
+async function loadPins() {
+  let rows;
+  try { rows = await api("/pins"); } catch (e) { showMsg(e.message); return; }
+  $("pins").innerHTML = "<div class='imgs'>" + (rows.map(p => `<div class="img"><img src="${esc(p.url)}" alt="${esc(p.alt)}">
+    <b>${esc(p.keyword)}</b><div class="muted">${p.credit_url ? `<a href="${esc(p.credit_url)}" target="_blank" rel="noopener">${esc(p.credit || p.credit_url)}</a>` : esc(p.credit || "")}</div>
+    <button onclick="delPin(${p.id})">Rimuovi</button></div>`).join("") || "<p class='muted'>Nessuna foto fissata.</p>") + "</div>";
+}
+async function delPin(id) {
+  try { await api(`/pins/${id}`, { method: "DELETE" }); } catch (e) { showMsg(e.message); }
+  loadPins();
+}
+$("uf").onsubmit = async e => {
+  e.preventDefault(); showMsg("");
+  const fd = new FormData();
+  fd.append("file", $("ufile").files[0]); fd.append("keyword", $("ukw").value); fd.append("alt", $("ualt").value);
+  fd.append("credit", $("ucredit").value); fd.append("credit_url", $("ucurl").value);
+  try { await api("/pins/upload", { method: "POST", body: fd }); $("uf").reset(); } catch (err) { showMsg(err.message); }
+  loadPins();
+};
+
+async function loadCoverage() {
+  let c;
+  try { c = await api("/coverage"); } catch (e) { showMsg(e.message); return; }
+  const t = c.totals;
+  $("coverage").innerHTML = `<p>Pagine ${t.pages} (senza immagini ${t.pages_without_images}) · immagini ${t.images} · pin ${t.pins} · sezioni ${t.sections} (senza immagine ${t.sections_without_image})</p>
+  <details><summary>Pagine senza immagini (${c.pages_without_images.length}${t.pages_without_images > c.pages_without_images.length ? " di " + t.pages_without_images : ""})</summary>
+    <table><tbody>${c.pages_without_images.map(p => `<tr><td><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title || p.url)}</a></td><td>sorgente ${p.source_id}</td><td><button onclick="showPages(${p.source_id})">Pagine</button></td></tr>`).join("")}</tbody></table></details>
+  <details><summary>Sezioni senza immagine (ultime ${c.sections_without_image.length})</summary>
+    <table><tbody>${c.sections_without_image.map(s => `<tr><td class="muted">${new Date(s.created_at).toLocaleString("it-IT")}</td><td>${esc(s.mode)}</td><td>${esc(s.place)}</td><td>${esc(s.question || "(prima sezione)")}</td><td>${esc(s.card_titles.join(" · "))}</td><td><a href="/?story=${esc(s.story_id)}" target="_blank" rel="noopener">apri</a></td></tr>`).join("")}</tbody></table></details>`;
+}
+
+$("sf").onsubmit = async e => {
+  e.preventDefault(); showMsg("");
+  const q = $("q").value.trim(); if (!q) return;
+  $("results").textContent = "Cerco...";
+  try {
+    const r = await api("/search?q=" + encodeURIComponent(q));
+    $("results").innerHTML = "<h3>Chunk</h3>" +
+      (r.chunks.map(c => `<div class="chunk"><b>${c.score.toFixed(3)}</b> · <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title || c.url)}</a>\n${esc(c.content.slice(0, 400))}${c.content.length > 400 ? "…" : ""}</div>`).join("") || "<p class='muted'>Nessun chunk.</p>") +
+      "<h3>Immagini</h3><div class='imgs'>" +
+      (r.images.map(i => `<div class="img"><img src="${esc(i.url)}" alt="${esc(i.alt)}" title="${esc(i.context)}"><b>${i.score.toFixed(3)}</b> ${esc(i.alt || i.context).slice(0, 80)}<br><button onclick="pinImage(${i.id}, null)">Fissa</button></div>`).join("") || "<p class='muted'>Nessuna immagine.</p>") + "</div>";
+  } catch (err) { $("results").textContent = ""; showMsg(err.message); }
+};
+
+loadSources();
+loadPins();
+</script>
+</body>
+</html>

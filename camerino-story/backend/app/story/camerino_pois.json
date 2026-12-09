@@ -1,0 +1,665 @@
+{
+"source": "OpenStreetMap contributors (ODbL), Overpass bbox export 2026-12-03",
+"pois": [
+{
+"name": "Porta Malatesta",
+"category": "city_gate",
+"lat": 43.131591,
+"lon": 13.062442
+},
+{
+"name": "Teatro Filippo Marchetti",
+"category": "theatre",
+"lat": 43.135428,
+"lon": 13.067384
+},
+{
+"name": "Statua di Sisto V.",
+"category": "artwork",
+"lat": 43.135774,
+"lon": 13.068178
+},
+{
+"name": "Francesco Vitalini",
+"category": "artwork",
+"lat": 43.137321,
+"lon": 13.069562
+},
+{
+"name": "Palazzo Ducale",
+"category": "museum",
+"lat": 43.135567,
+"lon": 13.068503
+},
+{
+"name": "Monumento Resistenza Antifascista",
+"category": "memorial",
+"lat": 43.136263,
+"lon": 13.070541
+},
+{
+"name": "Caffè da Stefano",
+"category": "cafe",
+"lat": 43.143074,
+"lon": 13.066833
+},
+{
+"name": "Bar Rosa Blu",
+"category": "cafe",
+"lat": 43.137538,
+"lon": 13.071197
+},
+{
+"name": "Free Masons Tavern 1970",
+"category": "cafe",
+"lat": 43.139069,
+"lon": 13.073481
+},
+{
+"name": "Da Luciano",
+"category": "cafe",
+"lat": 43.129263,
+"lon": 13.053335
+},
+{
+"name": "Bar Civico 28",
+"category": "cafe",
+"lat": 43.144839,
+"lon": 13.071465
+},
+{
+"name": "Le arcate di Sant'Angelo",
+"category": "restaurant",
+"lat": 43.107482,
+"lon": 13.06994
+},
+{
+"name": "Bar Toffee",
+"category": "cafe",
+"lat": 43.130204,
+"lon": 13.065453
+},
+{
+"name": "Forever Bar",
+"category": "cafe",
+"lat": 43.134401,
+"lon": 13.069178
+},
+{
+"name": "Chiesa di San Filippo Neri",
+"category": "place_of_worship",
+"lat": 43.13464,
+"lon": 13.06479
+},
+{
+"name": "Euro Bar",
+"category": "cafe",
+"lat": 43.164486,
+"lon": 13.058564
+},
+{
+"name": "Chiesa della Madonna delle Carceri",
+"category": "place_of_worship",
+"lat": 43.142746,
+"lon": 13.066936
+},
+{
+"name": "Chiesa di Sant'Anastasio in Fonte San Venanzio",
+"category": "place_of_worship",
+"lat": 43.144148,
+"lon": 13.060586
+},
+{
+"name": "Chiesa di San Giacomo",
+"category": "place_of_worship",
+"lat": 43.131796,
+"lon": 13.062998
+},
+{
+"name": "Chiesa di San Giovanni Battista",
+"category": "place_of_worship",
+"lat": 43.134232,
+"lon": 13.064875
+},
+{
+"name": "Tempio di San Francesco",
+"category": "place_of_worship",
+"lat": 43.1352,
+"lon": 13.0657
+},
+{
+"name": "Convento di San Domenico e Aula di San Sebastiano",
+"category": "place_of_worship",
+"lat": 43.137772,
+"lon": 13.071398
+},
+{
+"name": "Chiesa di Santa Maria dei Servi",
+"category": "place_of_worship",
+"lat": 43.129091,
+"lon": 13.054974
+},
+{
+"name": "Chiesa di San Carlo Borromeo",
+"category": "place_of_worship",
+"lat": 43.13214,
+"lon": 13.065169
+},
+{
+"name": "Cappella Maurizi",
+"category": "place_of_worship",
+"lat": 43.116263,
+"lon": 13.101195
+},
+{
+"name": "Chiesa del Santissimo Crocifisso di Palente",
+"category": "place_of_worship",
+"lat": 43.13996,
+"lon": 13.032558
+},
+{
+"name": "Chiesa del Cimitero Urbano",
+"category": "place_of_worship",
+"lat": 43.141596,
+"lon": 13.074446
+},
+{
+"name": "Chiesa della Madonna (in Tuseggia)",
+"category": "place_of_worship",
+"lat": 43.169316,
+"lon": 13.079083
+},
+{
+"name": "Chiesa delle Mosse",
+"category": "place_of_worship",
+"lat": 43.142044,
+"lon": 13.076848
+},
+{
+"name": "Chiesa di Santa Caterina",
+"category": "place_of_worship",
+"lat": 43.138487,
+"lon": 13.070631
+},
+{
+"name": "Chiesa di San Barnaba in Raggiano",
+"category": "place_of_worship",
+"lat": 43.13384,
+"lon": 13.033684
+},
+{
+"name": "Chiesa di San Macario",
+"category": "place_of_worship",
+"lat": 43.116183,
+"lon": 13.051719
+},
+{
+"name": "Chiesa di San Marcello",
+"category": "place_of_worship",
+"lat": 43.100415,
+"lon": 13.070056
+},
+{
+"name": "Chiesa di Santa Maria Ausiliatrice in Casale",
+"category": "place_of_worship",
+"lat": 43.109547,
+"lon": 13.033541
+},
+{
+"name": "Chiesa di Santa Maria della Pietà in Palentuccio",
+"category": "place_of_worship",
+"lat": 43.11975,
+"lon": 13.026107
+},
+{
+"name": "Chiesa di Santa Maria del Carmine",
+"category": "place_of_worship",
+"lat": 43.140222,
+"lon": 13.074003
+},
+{
+"name": "Chiesa di Santa Maria delle Grazie",
+"category": "place_of_worship",
+"lat": 43.112995,
+"lon": 13.099658
+},
+{
+"name": "Chiesa di San Michele Arcangelo",
+"category": "place_of_worship",
+"lat": 43.165464,
+"lon": 13.081694
+},
+{
+"name": "Chiesa di San Pietro",
+"category": "place_of_worship",
+"lat": 43.169998,
+"lon": 13.045126
+},
+{
+"name": "Chiesa di San Pietro in Cignano",
+"category": "place_of_worship",
+"lat": 43.104306,
+"lon": 13.057452
+},
+{
+"name": "Chiesa di San Savino",
+"category": "place_of_worship",
+"lat": 43.163522,
+"lon": 13.051096
+},
+{
+"name": "Chiesa di San Venanzio Piccolo o Oratorio di San Venanzetto",
+"category": "place_of_worship",
+"lat": 43.137013,
+"lon": 13.070176
+},
+{
+"name": "Monastero del Col di Bove (secc. XIII- XV)",
+"category": "place_of_worship",
+"lat": 43.141697,
+"lon": 13.074198
+},
+{
+"name": "Relais Villa Fornari",
+"category": "hotel",
+"lat": 43.152291,
+"lon": 13.04042
+},
+{
+"name": "Monumento ai Caduti",
+"category": "memorial",
+"lat": 43.131258,
+"lon": 13.063205
+},
+{
+"name": "Musei civici e diocesani",
+"category": "museum",
+"lat": 43.138132,
+"lon": 13.068353
+},
+{
+"name": "Pop Cafè",
+"category": "cafe",
+"lat": 43.142837,
+"lon": 13.07822
+},
+{
+"name": "Dada Zen",
+"category": "bar",
+"lat": 43.14318,
+"lon": 13.079283
+},
+{
+"name": "Suore Carmelitane",
+"category": "hostel",
+"lat": 43.140499,
+"lon": 13.07416
+},
+{
+"name": "Etoile",
+"category": "restaurant",
+"lat": 43.143842,
+"lon": 13.081596
+},
+{
+"name": "Biblioteca di Scienze",
+"category": "library",
+"lat": 43.139942,
+"lon": 13.066881
+},
+{
+"name": "Avis",
+"category": "artwork",
+"lat": 43.142587,
+"lon": 13.067667
+},
+{
+"name": "Santa Camilla Battista (Varano) da Camerino",
+"category": "artwork",
+"lat": 43.139189,
+"lon": 13.072691
+},
+{
+"name": "Spartacus",
+"category": "restaurant",
+"lat": 43.147331,
+"lon": 13.073282
+},
+{
+"name": "Enjoy",
+"category": "restaurant",
+"lat": 43.143275,
+"lon": 13.078629
+},
+{
+"name": "Foresteria ERDIS",
+"category": "guest_house",
+"lat": 43.142622,
+"lon": 13.083542
+},
+{
+"name": "Camerino",
+"category": "artwork",
+"lat": 43.143093,
+"lon": 13.068422
+},
+{
+"name": "La Stuzzicheria",
+"category": "cafe",
+"lat": 43.143577,
+"lon": 13.081866
+},
+{
+"name": "Belvedere San Venanzio",
+"category": "viewpoint",
+"lat": 43.137332,
+"lon": 13.07419
+},
+{
+"name": "Uova e Farina",
+"category": "restaurant",
+"lat": 43.128009,
+"lon": 13.068981
+},
+{
+"name": "Osteria dell'Arte",
+"category": "restaurant",
+"lat": 43.127836,
+"lon": 13.068006
+},
+{
+"name": "Noè Errante",
+"category": "restaurant",
+"lat": 43.1352,
+"lon": 13.066846
+},
+{
+"name": "Borgo de' Varano",
+"category": "hotel",
+"lat": 43.113371,
+"lon": 13.026824
+},
+{
+"name": "Osteria della Spada",
+"category": "restaurant",
+"lat": 43.113365,
+"lon": 13.026869
+},
+{
+"name": "Bar Lili",
+"category": "cafe",
+"lat": 43.146732,
+"lon": 13.063736
+},
+{
+"name": "La Saporita",
+"category": "restaurant",
+"lat": 43.144625,
+"lon": 13.06621
+},
+{
+"name": "DQuadro",
+"category": "restaurant",
+"lat": 43.144789,
+"lon": 13.066118
+},
+{
+"name": "Biblioteca Giuridica - Giurisprudenza",
+"category": "library",
+"lat": 43.14661,
+"lon": 13.066778
+},
+{
+"name": "Belvedere Maria Grazia Capulli",
+"category": "viewpoint",
+"lat": 43.130445,
+"lon": 13.063473
+},
+{
+"name": "Filippo Marchetti",
+"category": "artwork",
+"lat": 43.131239,
+"lon": 13.063481
+},
+{
+"name": "Agriturismo Le Cortine",
+"category": "restaurant",
+"lat": 43.150742,
+"lon": 13.058953
+},
+{
+"name": "Ugo Betti",
+"category": "artwork",
+"lat": 43.130789,
+"lon": 13.063671
+},
+{
+"name": "Nazareno Strampelli",
+"category": "artwork",
+"lat": 43.130859,
+"lon": 13.063941
+},
+{
+"name": "Statua di Filippo Marchetti",
+"category": "artwork",
+"lat": 43.131302,
+"lon": 13.063563
+},
+{
+"name": "Lions International",
+"category": "memorial",
+"lat": 43.131148,
+"lon": 13.063782
+},
+{
+"name": "Belvedere di Via Seneca",
+"category": "viewpoint",
+"lat": 43.132874,
+"lon": 13.067286
+},
+{
+"name": "Taverna dell'Armigero",
+"category": "restaurant",
+"lat": 43.132098,
+"lon": 13.064233
+},
+{
+"name": "Taverna Terziero di Mezzo",
+"category": "restaurant",
+"lat": 43.145754,
+"lon": 13.065931
+},
+{
+"name": "Taverna di Sossanta",
+"category": "restaurant",
+"lat": 43.145899,
+"lon": 13.066548
+},
+{
+"name": "Madonna col Bambino",
+"category": "wayside_shrine",
+"lat": 43.145313,
+"lon": 13.096375
+},
+{
+"name": "Casa Montenero",
+"category": "attraction",
+"lat": 43.145186,
+"lon": 13.107997
+},
+{
+"name": "La Finestrella",
+"category": "restaurant",
+"lat": 43.147455,
+"lon": 13.065632
+},
+{
+"name": "Coro del Monastero delle Clarisse di Camerino",
+"category": "attraction",
+"lat": 43.139266,
+"lon": 13.072856
+},
+{
+"name": "Museo Diocesano di Camerino",
+"category": "museum",
+"lat": 43.135966,
+"lon": 13.067935
+},
+{
+"name": "Mura",
+"category": "archaeological_site",
+"lat": 43.131811,
+"lon": 13.064266
+},
+{
+"name": "Etoile Bistrot",
+"category": "restaurant",
+"lat": 43.143666,
+"lon": 13.081495
+},
+{
+"name": "Carmela Cortini",
+"category": "artwork",
+"lat": 43.135876,
+"lon": 13.069769
+},
+{
+"name": "Chiesa di San Luca",
+"category": "place_of_worship",
+"lat": 43.115275,
+"lon": 13.085833
+},
+{
+"name": "Piazzale Ludovico Clodio",
+"category": "park",
+"lat": 43.130662,
+"lon": 13.063139
+},
+{
+"name": "Basilica di San Venanzio",
+"category": "place_of_worship",
+"lat": 43.13762,
+"lon": 13.073963
+},
+{
+"name": "Foresteria Unicam",
+"category": "guest_house",
+"lat": 43.137797,
+"lon": 13.070597
+},
+{
+"name": "Chiesa di Santa Maria in Via",
+"category": "place_of_worship",
+"lat": 43.131806,
+"lon": 13.063612
+},
+{
+"name": "Chiesa della Santissima Annunziata",
+"category": "place_of_worship",
+"lat": 43.136163,
+"lon": 13.068639
+},
+{
+"name": "Chiesa del Seminario",
+"category": "place_of_worship",
+"lat": 43.137487,
+"lon": 13.06711
+},
+{
+"name": "Tempio ducale dell'Annunziata",
+"category": "place_of_worship",
+"lat": 43.137334,
+"lon": 13.072198
+},
+{
+"name": "Porta Boncompagni",
+"category": "city_gate",
+"lat": 43.139473,
+"lon": 13.070196
+},
+{
+"name": "La Finestrella",
+"category": "guest_house",
+"lat": 43.147504,
+"lon": 13.065653
+},
+{
+"name": "Chiesa di Sant'Anna",
+"category": "place_of_worship",
+"lat": 43.129455,
+"lon": 13.0655
+},
+{
+"name": "Chiesa di Santa Maria delle Grazie a Mosse",
+"category": "place_of_worship",
+"lat": 43.143232,
+"lon": 13.080647
+},
+{
+"name": "Chiesa di San Feliciano",
+"category": "place_of_worship",
+"lat": 43.149228,
+"lon": 13.030522
+},
+{
+"name": "Chiesa di San Biagio in Morro",
+"category": "place_of_worship",
+"lat": 43.115453,
+"lon": 13.032262
+},
+{
+"name": "Santuario di San Gregorio Magno in Dinazzano",
+"category": "place_of_worship",
+"lat": 43.152849,
+"lon": 13.103766
+},
+{
+"name": "Rocca Borgesca",
+"category": "park",
+"lat": 43.130814,
+"lon": 13.063428
+},
+{
+"name": "Porta Caterina Cybo",
+"category": "city_gate",
+"lat": 43.134488,
+"lon": 13.068875
+},
+{
+"name": "Foresteria Monastero di Santa Chiara",
+"category": "hostel",
+"lat": 43.139921,
+"lon": 13.073505
+},
+{
+"name": "Chiesa di Santa Chiara",
+"category": "place_of_worship",
+"lat": 43.139298,
+"lon": 13.072773
+},
+{
+"name": "Chiesa di San Giuseppe",
+"category": "place_of_worship",
+"lat": 43.113372,
+"lon": 13.027051
+},
+{
+"name": "Chiesa di San Nicolò o San Nicola",
+"category": "place_of_worship",
+"lat": 43.157611,
+"lon": 13.101956
+},
+{
+"name": "Chiesa del Santissimo Crocifisso",
+"category": "place_of_worship",
+"lat": 43.168667,
+"lon": 13.022442
+},
+{
+"name": "Terra Camerte",
+"category": "guest_house",
+"lat": 43.149745,
+"lon": 13.086904
+}
+]
+}

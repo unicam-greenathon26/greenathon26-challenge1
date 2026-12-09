@@ -1,0 +1,480 @@
+// The walkable town, built from real data: Camerino's street layout and building footprints come
+// from OpenStreetMap, and the red line is the race route traced through the official list of
+// streets (2026 rules). The houses are drawn in a simple animated style on those real footprints.
+// Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
+// the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
+
+const WALK = 5.5, RUN = 13, AUTO = 20;         // metres per second: brisk, so 1.3 km stays a short visit
+const WALK_CLIP = 1.9, RUN_CLIP = 5.6, JOG = 3.2;   // ground speed the walk and run animations cover at normal pace, and where one hands over to the other
+const BAY = 3.3, FLOOR = 3.1;                  // one window every BAY metres, one storey every FLOOR metres
+const PLASTER = [0xf2dfbd, 0xecc793, 0xe7b9a0, 0xd9cdbb, 0xf3e9d2, 0xdfb98a];
+const ROOF = [0xc9764a, 0xb9603a, 0xd0855a];
+
+export async function createTown({ renderer, canvas, reducedMotion = false, bannerAt, fronts = [], props = [] }) {
+  const T = await fetch('assets/town/town.json').then((r) => r.json());
+  const R = T.route, CUM = T.cum, LENGTH = T.length;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 600);
+  // sky light is the smaller share, so shade reads as shade: about a third as bright as sunlit ground
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a98f, 1.3));
+  const sun = new THREE.DirectionalLight(0xfff0d8, 2.8);
+  // The sun casts real shadows. Its shadow box follows the walker in whole shadow-map pixels, so shadow edges do not crawl.
+  const coarse = matchMedia('(pointer: coarse)').matches;          // phones and tablets get a smaller shadow map
+  const SUN = new THREE.Vector3(70, 95, 45).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
+  const SH_HALF = coarse ? 75 : 100, SH_MAP = coarse ? 1024 : 2048, SH_TEXEL = (SH_HALF * 2) / SH_MAP;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  sun.castShadow = true; sun.shadow.mapSize.set(SH_MAP, SH_MAP);
+  Object.assign(sun.shadow.camera, { left: -SH_HALF, right: SH_HALF, top: SH_HALF, bottom: -SH_HALF, near: 60, far: 340 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
+  scene.add(sun, sun.target);
+  const sunX = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN).normalize(), sunY = new THREE.Vector3().crossVectors(SUN, sunX);
+  function aimSun(x, z) {
+    const a = Math.round((x * sunX.x + z * sunX.z) / SH_TEXEL) * SH_TEXEL, b = Math.round((x * sunY.x + z * sunY.z) / SH_TEXEL) * SH_TEXEL, c = x * SUN.x + z * SUN.z;
+    sun.target.position.set(sunX.x * a + sunY.x * b + SUN.x * c, sunY.y * b + SUN.y * c, sunX.z * a + sunY.z * b + SUN.z * c);
+    sun.position.copy(sun.target.position).addScaledVector(SUN, 200);
+    sun.target.updateMatrixWorld();
+  }
+  aimSun(0, 0);
+  const loader = new THREE.TextureLoader();
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const tex = (url) => new Promise((res, rej) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; res(t); }, undefined, rej));
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const paint = (size, draw, height = size) => { const c = document.createElement('canvas'); c.width = size; c.height = height; draw(c.getContext('2d'), size, height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t; };
+  // small irregular marks that make a flat colour read as stone, plaster or grass; drawn again across the edges so the picture tiles
+  const grain = (g, w, h, count, colours, max = 3) => {
+    for (let i = 0; i < count; i++) {
+      g.fillStyle = colours[i % colours.length];
+      const x = rnd() * w, y = rnd() * h, r = 0.6 + rnd() * max, squash = 0.5 + rnd() * 0.5, turn = rnd() * 3;
+      for (const [ox, oy] of [[0, 0], [-w, 0], [0, -h], [-w, -h]]) { g.beginPath(); g.ellipse(x + ox, y + oy, r, r * squash, turn, 0, 7); g.fill(); }
+    }
+  };
+  const lit = (opts) => new THREE.MeshLambertMaterial(opts);
+  const lay = (m) => { m.receiveShadow = true; scene.add(m); return m; };
+
+  // ---- the route as a curve: position and direction at s metres ---------------------------------
+  function at(s) {
+    s = Math.max(0, Math.min(LENGTH, s));
+    let i = 1; while (i < CUM.length - 1 && CUM[i] < s) i++;
+    const a = R[i - 1], b = R[i], k = (s - CUM[i - 1]) / Math.max(0.001, CUM[i] - CUM[i - 1]);
+    return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+  }
+  function nearestOnRoute(x, z) { let best = 0, bd = 1e18; R.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; best = i; } }); return CUM[best]; }
+
+  // ---- ground: grass, cobbled streets from the real street lines, paved squares ------------------
+  const cobble = paint(512, (g, S) => {           // one picture = 3 m of small square setts
+    g.fillStyle = '#7f766a'; g.fillRect(0, 0, S, S);
+    const n = 17, c = S / n;
+    for (let row = 0; row < n; row++) {
+      const tones = Array.from({ length: n }, () => { const v = 148 + rnd() * 44, warm = rnd() * 12; return `rgb(${Math.round(v + warm + 5)},${Math.round(v + 1)},${Math.round(v - 12)})`; });
+      for (let col = -1; col < n; col++) {
+        g.fillStyle = tones[(col + n) % n];
+        g.beginPath(); g.roundRect(col * c + (row % 2 ? c / 2 : 0) + 1.3, row * c + 1.3 + rnd(), c - 2.8 - rnd() * 1.4, c - 2.8 - rnd() * 1.4, 4 + rnd() * 3); g.fill();
+      }
+    }
+    grain(g, S, S, 900, ['rgba(60,52,44,0.10)', 'rgba(255,250,240,0.10)'], 2);
+  });
+  {
+    const grass = paint(256, (g, S) => {
+      g.fillStyle = '#86a05c'; g.fillRect(0, 0, S, S);
+      grain(g, S, S, 700, ['rgba(58,92,40,0.16)', 'rgba(176,196,112,0.15)', 'rgba(120,142,70,0.18)'], 7);
+      grain(g, S, S, 500, ['rgba(40,70,30,0.14)', 'rgba(210,220,150,0.10)'], 1.5);
+    });
+    grass.repeat.set(4000 / 12, 4000 / 12);
+    const land = lay(new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), lit({ map: grass })));
+    land.rotation.x = -Math.PI / 2; land.position.y = -0.1;
+    const pos = [], uv = [], idx = [];
+    for (const road of T.roads) {
+      const p = road.p, w = road.w / 2; let run = 0; const base = pos.length / 3;
+      for (let i = 0; i < p.length; i++) {
+        const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)];
+        let tx = b[0] - a[0], tz = b[1] - a[1]; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+        if (i) run += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+        pos.push(p[i][0] - tz * w, 0.02, p[i][1] + tx * w, p[i][0] + tz * w, 0.02, p[i][1] - tx * w);
+        uv.push(0, run / 3, road.w / 3, run / 3);
+        if (i) { const k = base + i * 2; idx.push(k - 2, k, k - 1, k, k + 1, k - 1); }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    geo.computeVertexNormals();          // whichever way a strip is wound, the lit side is the one seen from above
+    lay(new THREE.Mesh(geo, lit({ map: cobble, side: THREE.DoubleSide })));
+    const slabs = paint(512, (g, S) => {          // one picture = 4 m of stone slabs laid in rows
+      g.fillStyle = '#9b8f7d'; g.fillRect(0, 0, S, S);
+      const cols = 8, rows = 12, cw = S / cols, rh = S / rows;
+      for (let row = 0; row < rows; row++) {
+        const tones = Array.from({ length: cols }, () => { const v = 176 + rnd() * 30; return `rgb(${Math.round(v + 8)},${Math.round(v + 2)},${Math.round(v - 14)})`; });
+        for (let col = -1; col < cols; col++) { g.fillStyle = tones[(col + cols) % cols]; g.fillRect(col * cw + (row % 2 ? cw / 2 : 0) + 1, row * rh + 1, cw - 2, rh - 2); }
+      }
+      grain(g, S, S, 1200, ['rgba(70,60,48,0.08)', 'rgba(255,252,244,0.10)'], 2.5);
+    });
+    for (const sq of T.squares) {
+      const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
+      const u = g.attributes.uv, p2 = g.attributes.position;
+      for (let i = 0; i < u.count; i++) u.setXY(i, p2.getX(i) / 4, p2.getY(i) / 4);
+      const m = lay(new THREE.Mesh(g, lit({ map: slabs, side: THREE.DoubleSide })));
+      m.rotation.x = -Math.PI / 2; m.position.y = 0.035;
+    }
+  }
+
+  // ---- the race route painted on the ground: white casing, dashed red line -----------------------
+  {
+    const ribbon = (w, y, mat, vScale) => {
+      const pos = [], uv = [], idx = [];
+      for (let i = 0; i < R.length; i++) {
+        const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)];
+        let tx = b[0] - a[0], tz = b[1] - a[1]; const L = Math.hypot(tx, tz) || 1; tx /= L; tz /= L;
+        pos.push(R[i][0] - tz * w, y, R[i][1] + tx * w, R[i][0] + tz * w, y, R[i][1] - tx * w);
+        uv.push(0, CUM[i] / vScale, 1, CUM[i] / vScale);
+        if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k, k + 1, k - 1); }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+      g.computeVertexNormals();
+      lay(new THREE.Mesh(g, mat));
+    };
+    ribbon(0.62, 0.05, lit({ color: 0xe9e4da, side: THREE.DoubleSide }), 1);
+    const dash = paint(64, (g) => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#C8372D'; g.fillRect(0, 0, 64, 40); });
+    ribbon(0.36, 0.065, lit({ map: dash, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), 2.4);
+  }
+
+  // ---- houses on the real footprints ---------------------------------------------------------------
+  const markEdges = {};                       // for each named place: the wall that faces the route
+  {
+    const plaster = (g, w, h) => {               // white wall with faint streaks and blotches; the house colour is multiplied in
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+      grain(g, w, h, Math.round(w * h / 300), ['rgba(90,70,50,0.03)', 'rgba(255,255,255,0.5)', 'rgba(120,100,80,0.025)'], 5);
+      g.fillStyle = 'rgba(60,45,30,0.04)'; for (let i = 0; i < w / 6; i++) g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 20 + rnd() * 60);   // rain streaks
+    };
+    // upper storeys: one picture is two window bays wide and one storey tall
+    const facade = paint(512, (g) => {
+      plaster(g, 512, 256);
+      const win = (x, open, shutter) => {
+        g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(x + 96, 82, 64, 104);                    // soft shadow around the frame
+        g.fillStyle = '#e4dccd'; g.fillRect(x + 98, 84, 60, 96);                               // stone frame
+        g.fillStyle = '#5f7686'; g.fillRect(x + 104, 90, 48, 84);                              // glass
+        g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x + 104, 90, 48, 26);               // sky in the glass
+        g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(x + 104, 90, 48, 6);                      // the lintel's shade
+        g.fillStyle = '#e4dccd'; g.fillRect(x + 126, 90, 4, 84); g.fillRect(x + 104, 130, 48, 4);   // glazing bars
+        g.fillStyle = shutter;
+        if (open) { g.fillRect(x + 82, 86, 16, 92); g.fillRect(x + 158, 86, 16, 92); } else g.fillRect(x + 104, 90, 48, 84);
+        g.fillStyle = 'rgba(0,0,0,0.16)';
+        for (let y = 92; y < 176; y += 7) { if (open) { g.fillRect(x + 84, y, 12, 2); g.fillRect(x + 160, y, 12, 2); } else { g.fillRect(x + 106, y, 20, 2); g.fillRect(x + 130, y, 20, 2); } }
+        g.fillStyle = '#cfc6b6'; g.fillRect(x + 92, 180, 72, 8);                               // sill
+        g.fillStyle = 'rgba(0,0,0,0.13)'; g.fillRect(x + 94, 188, 68, 5);                      // and its shade
+        g.fillStyle = 'rgba(70,55,40,0.07)'; g.fillRect(x + 100, 193, 5, 40); g.fillRect(x + 150, 193, 4, 30);   // stains under the sill
+      };
+      win(0, true, '#6f8a64'); win(256, false, '#7a5d43');
+      g.fillStyle = 'rgba(0,0,0,0.05)'; g.fillRect(0, 248, 512, 8);                           // storey line
+    }, 256);
+    // street level: one picture is four bays wide (door, window, wide portal, window) and one tall storey high
+    const streetLevel = paint(1024, (g) => {
+      plaster(g, 1024, 256);
+      g.fillStyle = '#d9d0c0'; g.fillRect(0, 0, 1024, 7); g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 7, 1024, 4);   // string course under the first floor
+      g.fillStyle = '#c3b8a5'; g.fillRect(0, 214, 1024, 42);                                  // stone base course
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, 212, 1024, 3);
+      g.fillStyle = 'rgba(60,48,36,0.22)'; for (let x = rnd() * 40; x < 1024; x += 44 + rnd() * 30) g.fillRect(x, 216, 2, 40);
+      grain(g, 1024, 256, 260, ['rgba(60,48,36,0.07)'], 5);
+      const arch = (cx, w, top, fill) => {      // a round-headed opening standing on the ground
+        g.fillStyle = fill; g.beginPath(); g.moveTo(cx - w / 2, 256); g.lineTo(cx - w / 2, top + w / 2); g.arc(cx, top + w / 2, w / 2, Math.PI, 0); g.lineTo(cx + w / 2, 256); g.closePath(); g.fill();
+      };
+      const door = (cx, w, top, wood) => {
+        arch(cx, w + 26, top - 13, '#ddd4c4'); arch(cx, w, top, wood);                         // stone surround, then the leaves
+        g.fillStyle = 'rgba(0,0,0,0.20)'; for (let x = cx - w / 2 + 9; x < cx + w / 2 - 3; x += 12) g.fillRect(x, top + 8, 1.5, 256 - top);
+        g.fillRect(cx - 1.5, top, 3, 256 - top);                                               // where the two leaves meet
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.arc(cx, top + w / 2, w / 2, Math.PI, 0); g.lineTo(cx + w / 2, top + w / 2 + 9); g.arc(cx, top + w / 2 + 9, w / 2, 0, Math.PI, true); g.fill();   // shade under the arch
+        g.fillStyle = '#c9a24a'; g.fillRect(cx + 7, 168, 4, 9);                                // handle
+      };
+      const barred = (cx) => {                   // ground-floor window behind an iron grille
+        g.fillStyle = '#ddd4c4'; g.fillRect(cx - 48, 62, 96, 108);
+        g.fillStyle = '#4f6272'; g.fillRect(cx - 38, 72, 76, 88);
+        g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(cx - 38, 72, 76, 8);
+        g.fillStyle = '#2f2b28'; for (let x = cx - 38 + 11; x < cx + 38; x += 13) g.fillRect(x, 72, 2.5, 88); for (let y = 72 + 20; y < 160; y += 24) g.fillRect(cx - 38, y, 76, 2.5);
+        g.fillStyle = '#cfc6b6'; g.fillRect(cx - 54, 170, 108, 9); g.fillStyle = 'rgba(0,0,0,0.13)'; g.fillRect(cx - 52, 179, 104, 5);
+      };
+      door(128, 96, 70, '#6a4a33'); barred(384); door(640, 150, 58, '#4f5d49'); barred(896);
+    }, 256);
+    // clay roof tiles: one picture = 1.6 m, eight rows of half-round tiles running down the slope
+    const tiles = paint(256, (g, S) => {
+      for (let col = 0; col < 8; col++) {
+        const x = col * 32, shade = g.createLinearGradient(x, 0, x + 32, 0);
+        shade.addColorStop(0, '#8f8780'); shade.addColorStop(0.22, '#d9d2c9'); shade.addColorStop(0.5, '#ffffff'); shade.addColorStop(0.8, '#cfc8bf'); shade.addColorStop(1, '#7d766f');
+        g.fillStyle = shade; g.fillRect(x, 0, 32, S);
+        for (let row = 0; row < 4; row++) {
+          const y = row * 64 + (col % 2 ? 22 : 0);
+          g.fillStyle = `rgba(${rnd() < 0.5 ? '70,40,20' : '255,235,200'},${0.05 + rnd() * 0.12})`; g.fillRect(x + 3, y - S, 26, 62); g.fillRect(x + 3, y, 26, 62);   // every tile fired a little differently
+          g.fillStyle = 'rgba(40,24,14,0.38)'; g.fillRect(x + 2, y - 3, 28, 3); g.fillRect(x + 2, y - 3 + S, 28, 3);                                                    // the lip of the tile above
+        }
+      }
+      grain(g, S, S, 500, ['rgba(60,35,20,0.10)', 'rgba(255,240,215,0.10)'], 2);
+    });
+    // the wall of a footprint that looks at the route: where a photo-based front is hung
+    const frontEdge = (b) => {
+      const p = b.p, n = p.length; let area2 = 0, best = null;
+      for (let i = 0; i < n; i++) { const a = p[i], c = p[(i + 1) % n]; area2 += a[0] * c[1] - c[0] * a[1]; }
+      const out = area2 > 0 ? 1 : -1;
+      for (let i = 0; i < n; i++) {
+        const a = p[i], c = p[(i + 1) % n], dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
+        if (len < 5) continue;
+        const nx = (out > 0 ? dz : -dz) / len, nz = (out > 0 ? -dx : dx) / len, mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2;
+        let d = 1e18, near = R[0]; for (const q of R) { const dd = (q[0] - mx) ** 2 + (q[1] - mz) ** 2; if (dd < d) { d = dd; near = q; } }
+        d = Math.sqrt(d) || 1;
+        const facing = ((near[0] - mx) * nx + (near[1] - mz) * nz) / d;          // 1 = the wall looks straight at the route
+        const score = d * (2 - facing) - Math.min(len, 20) * 0.5;
+        if (facing > 0.35 && (!best || score < best.score)) best = { score, mx, mz, nx, nz, len, h: b.h };
+      }
+      return best;
+    };
+    const within = (b, x, z) => { let hit = false; const p = b.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit; return hit; };
+    // a footprint pushed outwards by d metres (roof overhang). Sharp corners are cut short so they never spike.
+    const grown = (p, out, d) => p.map((q, i) => {
+      const n = p.length, a = p[(i + n - 1) % n], c = p[(i + 1) % n];
+      const x0 = q[0] - a[0], z0 = q[1] - a[1], x1 = c[0] - q[0], z1 = c[1] - q[1], l0 = Math.hypot(x0, z0) || 1, l1 = Math.hypot(x1, z1) || 1;
+      const ax = out * z0 / l0, az = -out * x0 / l0, bx = out * z1 / l1, bz = -out * x1 / l1, k = d / Math.max(0.5, 1 + ax * bx + az * bz);
+      return [q[0] + (ax + bx) * k, q[1] + (az + bz) * k];
+    });
+    const GROUND = 3.6, EAVE = 0.4, APRON = 4, TILE = 1.6;      // street-level storey, roof overhang, paving beside a house, one roof picture (metres)
+    const lo = { p: [], n: [], c: [], u: [] }, hi = { p: [], n: [], c: [], u: [] }, rf = { p: [], n: [], c: [], u: [] }, pv = { p: [], n: [], u: [] };
+    const col = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), nn = new THREE.Vector3();
+    // one wall panel between heights y0 and y1; shade0/shade1 darken its bottom and top edge
+    const panel = (to, a, c, y0, y1, nx, nz, flip, u0, u1, vTop, shade0, shade1) => {
+      const V = [[a[0], y0, a[1], u0, 0, shade0], [c[0], y0, c[1], u1, 0, shade0], [c[0], y1, c[1], u1, vTop, shade1], [a[0], y1, a[1], u0, vTop, shade1]];
+      for (const i of (flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3])) { const q = V[i]; to.p.push(q[0], q[1], q[2]); to.n.push(nx, 0, nz); to.u.push(q[3], q[4]); to.c.push(col.r * q[5], col.g * q[5], col.b * q[5]); }
+    };
+    // one roof triangle, turned so that it faces the sky (or the ground, for the underside of the eaves)
+    const roofTri = (a, b, c, ua, ub, uc, sky = true) => {
+      v1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); v2.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]); nn.crossVectors(v1, v2);
+      if ((nn.y >= 0) !== sky) { [b, c] = [c, b]; [ub, uc] = [uc, ub]; nn.negate(); }
+      nn.normalize();
+      rf.p.push(...a, ...b, ...c); rf.u.push(...ua, ...ub, ...uc);
+      for (let i = 0; i < 3; i++) { rf.n.push(nn.x, nn.y, nn.z); rf.c.push(col.r, col.g, col.b); }
+    };
+    const flat = (q) => [q[0] / TILE, q[2] / TILE];
+    for (const b of T.buildings) {
+      const p = b.p, n = p.length, h = b.h;
+      let area2 = 0, cx = 0, cz = 0;
+      for (let i = 0; i < n; i++) { const a = p[i], c = p[(i + 1) % n]; area2 += a[0] * c[1] - c[0] * a[1]; cx += a[0]; cz += a[1]; }
+      cx /= n; cz /= n;
+      const out = area2 > 0 ? 1 : -1;                           // which side of each edge is outside
+      col.set(PLASTER[b.k % PLASTER.length]); if (b.mark) col.set(0xf6e6c4);
+      const g0 = h < GROUND + 1.6 ? h : GROUND, floors = Math.max(1, Math.round((h - g0) / FLOOR));
+      for (let i = 0; i < n; i++) {
+        const a = p[i], c = p[(i + 1) % n], dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
+        if (len < 0.3) continue;
+        const bays = Math.max(1, Math.round(len / BAY)), nx = out * dz / len, nz = -out * dx / len;
+        const u0 = Math.floor(rnd() * 4) / 4, w0 = Math.floor(rnd() * 2) / 2;                  // start on a different bay of the picture each time
+        panel(lo, a, c, -0.2, g0, nx, nz, out > 0, u0, u0 + bays / 4, 1, 0.8, 1);     // starts just below the paving, so no gap shows under the wall
+        if (h > g0) panel(hi, a, c, g0, h, nx, nz, out > 0, w0, w0 + bays / 2, floors, 1, 1);
+        // paving beside the wall and around its corner, so houses stand on stone, not on grass
+        const A = [a[0], a[1]], B = [c[0], c[1]], C = [c[0] + nx * APRON, c[1] + nz * APRON], D = [a[0] + nx * APRON, a[1] + nz * APRON];
+        const S = [[a[0] - APRON, a[1] - APRON], [a[0] + APRON, a[1] - APRON], [a[0] + APRON, a[1] + APRON], [a[0] - APRON, a[1] + APRON]];
+        for (const t of [[A, B, C], [A, C, D], [S[0], S[1], S[2]], [S[0], S[2], S[3]]]) {
+          const faceUp = (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]) - (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) >= 0;
+          for (const q of (faceUp ? t : [t[0], t[2], t[1]])) { pv.p.push(q[0], -0.03, q[1]); pv.n.push(0, 1, 0); pv.u.push(q[0] / 3, q[1] / 3); }
+        }
+      }
+      if (b.mark) markEdges[b.mark] = frontEdge(b);
+      // roof: tiled slopes from the eaves up to a smaller copy of the footprint, then a flat cap; boards under the overhang
+      const rise = Math.min(3.2, Math.max(1.2, Math.sqrt(Math.abs(area2) / 2) * 0.16)), inner = p.map((q) => [cx + (q[0] - cx) * 0.32, cz + (q[1] - cz) * 0.32]);
+      const eave = grown(p, out, EAVE);
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, A = [eave[i][0], h, eave[i][1]], B = [eave[j][0], h, eave[j][1]], C = [inner[j][0], h + rise, inner[j][1]], D = [inner[i][0], h + rise, inner[i][1]];
+        let ex = B[0] - A[0], ez = B[2] - A[2]; const el = Math.hypot(ex, ez);
+        if (el < 0.05) continue;
+        ex /= el; ez /= el;
+        const uvOf = (q) => { const x = q[0] - A[0], y = q[1] - A[1], z = q[2] - A[2], along = x * ex + z * ez; return [along / TILE, Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along)) / TILE]; };
+        col.set(ROOF[b.k % ROOF.length]);
+        roofTri(A, B, C, uvOf(A), uvOf(B), uvOf(C)); roofTri(A, C, D, uvOf(A), uvOf(C), uvOf(D));
+        const P0 = [p[i][0], h, p[i][1]], P1 = [p[j][0], h, p[j][1]];
+        col.set(0x6e5846);
+        roofTri(P0, P1, B, flat(P0), flat(P1), flat(B), false); roofTri(P0, B, A, flat(P0), flat(B), flat(A), false);
+      }
+      col.set(ROOF[b.k % ROOF.length]);
+      const contour = inner.map((q) => new THREE.Vector2(q[0], q[1]));
+      for (const f of THREE.ShapeUtils.triangulateShape(contour, [])) {
+        const A = [inner[f[0]][0], h + rise, inner[f[0]][1]], B = [inner[f[1]][0], h + rise, inner[f[1]][1]], C = [inner[f[2]][0], h + rise, inner[f[2]][1]];
+        roofTri(A, B, C, flat(A), flat(B), flat(C));
+      }
+    }
+    // a porch or front block is often mapped as its own footprint in front of the main one: hang the front on that instead
+    for (const key of Object.keys(markEdges)) for (let turn = 0; turn < 2; turn++) {
+      const e = markEdges[key]; if (!e) break;
+      const front = T.buildings.find((b) => !b.mark && within(b, e.mx + e.nx * 1.5, e.mz + e.nz * 1.5));
+      const e2 = front && frontEdge(front);
+      if (!e2) break;
+      markEdges[key] = e2;
+    }
+    const mesh = (d, mat, casts = true) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2));
+      if (d.c) g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3));
+      const m = lay(new THREE.Mesh(g, mat)); m.castShadow = casts; return m;
+    };
+    mesh(pv, lit({ map: cobble }), false);
+    mesh(lo, lit({ map: streetLevel, vertexColors: true }));
+    mesh(hi, lit({ map: facade, vertexColors: true }));
+    mesh(rf, lit({ map: tiles, vertexColors: true }));
+  }
+
+  // ---- fronts redrawn from real photos, hung on the real wall that faces the route ----------------
+  const spots = {};                            // where each named place is, for markers
+  for (const key of Object.keys(T.places)) { const e = markEdges[key]; spots[key] = e ? { x: e.mx + e.nx * 0.5, z: e.mz + e.nz * 0.5, y: Math.min(9, e.h + 1) } : { x: T.places[key][0], z: T.places[key][1], y: 8 }; }
+  for (const f of fronts) {
+    const e = markEdges[f.place]; if (!e) continue;
+    tex(f.img).then((t) => {
+      const w = Math.min(f.width, Math.max(f.min || 8, e.len * 1.05)), h = w * t.image.height / t.image.width;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true }));
+      m.position.set(e.mx + e.nx * 0.35, h / 2, e.mz + e.nz * 0.35); m.rotation.y = Math.atan2(e.nx, e.nz);
+      scene.add(m); spots[f.place].y = Math.min(h * 0.55, 9);
+    }).catch(() => {});
+  }
+  const sprites = [];
+  for (const q of props) {                     // things that stand on the route side (bonfire, the prize), drawn from real photos
+    const p = at(q.at < 0 ? LENGTH + q.at : q.at), mat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.1 });
+    const s = new THREE.Sprite(mat); s.center.set(0.5, 0); s.visible = false;
+    s.position.set(p.x + Math.cos(p.yaw) * q.side, 0, p.z - Math.sin(p.yaw) * q.side);
+    spots[q.id] = { x: s.position.x, z: s.position.z, y: q.height + 0.6 };
+    tex(q.img).then((t) => { mat.map = t; mat.needsUpdate = true; s.scale.set(q.height * t.image.width / t.image.height, q.height, 1); s.visible = true; }).catch(() => {});
+    scene.add(s); sprites.push({ q, s });
+  }
+
+  // ---- banners across the route, in the colours of the Terziere whose part of town it is ----------
+  if (bannerAt) {
+    const half = new THREE.PlaneGeometry(0.34, 1.25), rope = new THREE.MeshBasicMaterial({ color: 0x5a4a3a }), mats = new Map();
+    const colour = (c) => mats.get(c) || (mats.set(c, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })), mats.get(c));
+    for (let s = 45; s < LENGTH - 20; s += 55) {
+      const p = at(s), g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = p.yaw; scene.add(g);
+      const r = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.04, 0.04), rope); r.position.y = 6.4; r.castShadow = true; g.add(r);
+      const pairs = bannerAt(s / LENGTH);
+      for (let k = 0; k < 3; k++) { const [a, c] = pairs[k % pairs.length]; [a, c].forEach((cl, j) => { const m = new THREE.Mesh(half, colour(cl)); m.position.set((k - 1) * 1.6 + (j ? 0.17 : -0.17), 5.75, 0); m.castShadow = true; g.add(m); }); }
+    }
+  }
+
+  // ---- far hills, so the land does not end in a ruled line. A backdrop only: their shapes are made up --------
+  const hills = new THREE.Group(); scene.add(hills);
+  const hillMats = [0.3, 0.16].map((mix, k) => {
+    const pos = [], idx = [], seg = 120, r = 520 + k * 40;
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2, top = (k ? 44 : 22) + (k ? 26 : 15) * Math.sin(a * 3 + 1 + k * 2) + 11 * Math.sin(a * 7 + 2.3 + k) + 6 * Math.sin(a * 13 + 0.7);
+      pos.push(Math.sin(a) * r, -3, Math.cos(a) * r, Math.sin(a) * r, Math.max(5, top), Math.cos(a) * r);
+      if (i) { const q = i * 2; idx.push(q - 2, q, q - 1, q, q + 1, q - 1); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const mat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
+    mat.userData.mix = mix; hills.add(new THREE.Mesh(g, mat)); return mat;
+  });
+  const hillTone = new THREE.Color(0x5f7f96);
+  const tintHills = () => hillMats.forEach((m) => m.color.copy(scene.fog.color).lerp(hillTone, m.userData.mix));
+  tintHills();
+
+  // ---- the person -------------------------------------------------------------------------------
+  const person = new THREE.Group(); person.visible = false; person.scale.setScalar(1.15); scene.add(person);
+  // the sun draws the person's real shadow; this faint patch only darkens the ground right under the feet
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.08; person.add(shadow);
+  let mixer = null, current = null, tint = '#C8372D';
+  const skin = [], actions = {};
+  const play = (name, fade = 0.25) => { const nx = actions[name]; if (!nx || nx === current) return; nx.reset().setEffectiveWeight(1).fadeIn(fade).play(); current && current.fadeOut(fade); current = nx; };
+  const ready = new GLTFLoader().loadAsync('vendor/models/Xbot.glb').then((gltf) => {
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); o.material.roughness = 0.75; o.material.metalness = 0;
+      if (/Joints/i.test(o.material.name)) o.material.color.set(0x2a2422); else skin.push(o.material);
+    });
+    person.add(gltf.scene);
+    mixer = new THREE.AnimationMixer(gltf.scene);
+    for (const clip of gltf.animations) if (['idle', 'walk', 'run'].includes(clip.name)) actions[clip.name] = mixer.clipAction(clip);
+    play('idle', 0); skin.forEach((m) => m.color.set(tint)); person.visible = true;
+  });
+
+  // ---- which points are inside a building (so the camera can stay out of walls) -----------------
+  const boxes = T.buildings.map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
+  function indoors(x, z) {
+    for (const b of boxes) {
+      if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
+      let hit = false; const p = b.p;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit;
+      if (hit) return true;
+    }
+    return false;
+  }
+
+  // ---- state and one step of time ---------------------------------------------------------------
+  const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, cam: at(0).yaw, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
+  const camPos = new THREE.Vector3(), camAt = new THREE.Vector3(), desPos = new THREE.Vector3(), desAt = new THREE.Vector3();
+  const diff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+
+  function update(dt) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w !== st.vw || h !== st.vh) { st.vw = w; st.vh = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    let speed = 0;
+    const iy = st.input.y;
+    if (Math.abs(iy) > 0.12) {
+      st.auto && st.auto.done(false); st.auto = null;
+      speed = (st.input.run || Math.abs(iy) > 0.92 ? RUN : WALK) * Math.sign(iy);
+    } else if (st.auto) {
+      const d = st.auto.s - st.s;
+      if (Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(AUTO, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
+      else { const a = st.auto; st.auto = null; st.s = a.s; a.done(true); }
+    }
+    if (speed) st.s = Math.max(0, Math.min(LENGTH, st.s + speed * dt));
+    const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
+    const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
+    if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
+    // The pace of the legs follows the ground speed, so the feet do not slide: a walk below a jog, a run above it.
+    const pace = Math.abs(speed), gait = !moving ? 'idle' : pace < JOG ? 'walk' : 'run';
+    play(gait);
+    if (moving && actions[gait]) actions[gait].timeScale = gait === 'walk' ? Math.min(1.7, Math.max(0.8, pace / WALK_CLIP)) : Math.min(1.45, Math.max(0.8, pace / RUN_CLIP));
+    if (mixer) mixer.update(reducedMotion && !moving ? 0 : dt);
+    person.position.set(p.x, 0, p.z); person.rotation.y = st.yaw;
+
+    // camera: behind the direction of travel; ← → look around and it swings back when released
+    if (moving || Math.abs(st.input.x) > 0.12) st.target = null;                 // walking or looking around releases the view
+    const want = st.target ? diff(Math.atan2(st.target.x - p.x, st.target.z - p.z), st.cam) : (Math.abs(st.input.x) > 0.12 ? -st.input.x * 1.25 : 0);
+    st.look += diff(want, st.look) * (reducedMotion ? 1 : Math.min(1, dt * 3));
+    st.cam += diff(p.yaw, st.cam) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 2.4));
+    const yaw = st.cam + st.look, portrait = w / h < 0.85, far = portrait ? 9 : 7.2;
+    let back = 2.8;                                                // step back from the person until a wall would be in the way
+    const sx = Math.cos(yaw) * 0.5, sz = -Math.sin(yaw) * 0.5;     // also keep a little room on both sides of the camera
+    const blocked = (d) => { const x = p.x - Math.sin(yaw) * d, z = p.z - Math.cos(yaw) * d; return indoors(x, z) || indoors(x + sx, z + sz) || indoors(x - sx, z - sz); };
+    while (back < far && !blocked(back + 0.9)) back += 0.4;
+    st.back += (back - st.back) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 4)); back = st.back;
+    const up = (portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
+    const lead = 3 * (back / far);
+    desAt.set(p.x + Math.sin(yaw) * lead, 1.9, p.z + Math.cos(yaw) * lead);
+    desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
+    const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
+    st.snap = false;
+    camPos.lerp(desPos, a); camAt.lerp(desAt, a);
+    st.cox += (st.ox - st.cox) * a; st.coy += (st.oy - st.coy) * a;
+    camera.position.copy(camPos); camera.lookAt(camAt);
+    camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
+    aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
+    hills.position.set(p.x, 0, p.z);
+    const t = performance.now() / 1000;
+    for (const { q, s } of sprites) if (q.flicker && !reducedMotion && s.visible) s.scale.y = q.height * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 23) * 0.02);
+    renderer.render(scene, camera);
+  }
+
+  const v = new THREE.Vector3();
+  return {
+    ready, update, length: LENGTH, streets: T.streets, credit: T.credit, spots,
+    get s() { return st.s; },
+    where() { let i = T.streets.findIndex((x) => st.s <= x.to); if (i < 0) i = T.streets.length - 1; return { name: T.streets[i].name, index: i, count: T.streets.length }; },
+    /** distance along the route of the point nearest to a named place */
+    along(key) { const q = spots[key]; return q ? nearestOnRoute(q.x, q.z) : 0; },
+    place(s) { st.s = s; st.auto = null; st.snap = true; },
+    setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
+    walkTo(s) { st.auto && st.auto.done(false); if (reducedMotion) { st.s = s; st.snap = true; return Promise.resolve(true); } return new Promise((done) => { st.auto = { s, done }; }); },
+    setTint(hex) { tint = hex; skin.forEach((m) => m.color.set(hex)); },
+    setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
+    /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */
+    lookAt(x, z) { st.target = x == null ? null : { x, z }; },
+    setSky(hex) { scene.fog.color.set(hex); tintHills(); },
+    project(x, y, z) { v.set(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
+    pointAt: at,
+  };
+}
