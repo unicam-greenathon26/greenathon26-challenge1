@@ -16,8 +16,9 @@ sys.path.insert(0, str(HERE))
 from model import Part, X, frames, linear, reset
 from citrus import plant
 import swifts
-from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE, owl
-from scenery import stage, arch, flowers, shrub, volume, tree, PINE, WOOD, STONE, ROOF, TERRACOTTA
+from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE
+from onlooker import perch
+from scenery import stage, arch, flowers, shrub, tree, PINE, WOOD, STONE, ROOF, TERRACOTTA
 from studio import save, export
 from duomo import cathedral
 from fountain import falls
@@ -136,9 +137,7 @@ def palazzo():
         flowers(base,side*1.44,-1.577,.744)
     for y in (.938,-1.968):
         base.box((0,y,.083),(4.65,.084,.045),TRIM,.01,seg=1)
-    volume(base,(0,-.8,.091),.17,BLUE,.77)
-    volume(base,(0,-.795,.266),-.17,RED,.76)
-    owl(base,(0,-.824,.447),.658)
+    perch(base,'palazzo',.658,.0895,[(0,-.8,.17,BLUE,.77),(0,-.795,-.17,RED,.76)])
 
 
 def swift(base, offset):
@@ -259,8 +258,7 @@ def santamaria():
         flowers(base,sign*1.22,-.627,.67)
     for phase in (0,1.15):
         swift(base,phase)
-    volume(base,(1.365,-1.585,.082),-.122,RED,.562)
-    owl(base,(1.364,-1.591,.22),.629,fly=False)
+    perch(base,'santamaria',.629,.083,[(1.365,-1.585,-.122,RED,.562)])
 
 
 def fontana(base):
@@ -334,8 +332,7 @@ def rocca():
         flowers(base,side*2.464,-1.197,.924)
         flowers(base,side*1.588,-1.982,.685)
     fontana(base)
-    volume(base,(1.564,-1.226,.089),.132,BLUE,.531)
-    owl(base,(1.567,-1.231,.213),.557,fly=False)
+    perch(base,'rocca',.557,.083,[(1.564,-1.226,.132,BLUE,.531)])
 
 
 BUILDERS = {'duomo': cathedral, 'rocca': rocca, 'santamaria': santamaria, 'palazzo': palazzo}
