@@ -77,6 +77,8 @@ Each drumstick pivots within its player’s grip. The end reaches the head on th
 
 For the footrace, `track.py` moves the paving backwards. The toe stays with the same stone during a push and the knee bends to reach it. This constraint draws on [Kovar, Schreiner and Gleicher on foot contact](https://graphics.cs.wisc.edu/Papers/2002/KSG02/). The race and podium use 96 motion samples per second on the web to preserve the contacts between film frames. The editable projects keep the 24 fps timeline with fractional keys. The sound effects use the same staggered rhythm as the runners.
 
+The Santa Maria shot reverses that setup. A runner travels over a stationary carpet, with an opposite arm swing and a small upper-body turn inspired by [research on arm swing and torso rotation](https://pubmed.ncbi.nlm.nih.gov/39900823/). The 11 cycles in six seconds are an animation choice. `films.strikes` provides the timing for both feet. `check_sprint.py` compares the subdivided boot geometry with the finish stripe and checks the impact poses for all three runners against the 66 audio cues.
+
 ### The eve
 
 Compare the portico and the wheel of the window with the [local photograph](../../frontend/public/game/assets/photos/basilica-san-venanzio.jpg) and [the city guide](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/). The stage reuses the carved entrance and six columns from the street, with the back wall shortened to suit the oval plinth. The scene brings together a few moments of the celebration in one setting.
