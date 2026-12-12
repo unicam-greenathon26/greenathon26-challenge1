@@ -271,9 +271,21 @@ def flame(p,at,size,color,v):
                  scale=(size*(1.68-k),size*(1.68-k),size*k))
 
 
-def candle(p,x,y,z,height=1):
-    p.cylinder((x,y,z+.04),.181,.078,GOLD,n=12)
-    p.cylinder((x,y,z+height/2),.107,height,IVORY,n=14)
+def candle(p,x,y,z,height=1,detail=False):
+    if detail:
+        p.turn((x,y,z),[(0,.149),(.011,.178),(.029,.181),(.041,.176),(.048,.152),
+                          (.046,.126),(.09,.126),(.096,.117)],GOLD,n=24)
+        p.turn((x,y,z),[(.084,.101),(.121,.108),(height-.064,.103),(height-.03,.111),
+                          (height,.106),(height+.009,.081),(height-.017,.043)],IVORY,n=20)
+        for i in range(5):
+            a = 1.2566*i+1.07*x
+            drop = (.081+.052*cos(17*x+2*i))*min(1,height)
+            p.oval((x+.098*cos(a),y+.098*sin(a),z+height-drop),
+                   (.018,.024,drop),IVORY,(0,0,a),n=10)
+        p.cylinder((x,y,z+height-.019),.044,.013,'FFD175',n=16)
+    else:
+        p.cylinder((x,y,z+.04),.181,.078,GOLD,n=12)
+        p.cylinder((x,y,z+height/2),.107,height,IVORY,n=14)
     p.cylinder((x,y,z+height),.012,.133,BROWN,0,n=7)
     flame(p,(x,y,z+height+.032),.277,'FF8A15',x*4+y)
 

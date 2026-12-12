@@ -90,7 +90,7 @@ def vigilia():
     for side in (-1,1):
         cypress(p,side*2.545,.976,2.855)
         for j in range(3):
-            candle(p,side*(1.076+j*.365),-2.21+j*.088,.082,.39+.152*j)
+            candle(p,side*(1.076+j*.365),-2.21+j*.088,.083,.39+.152*j,detail=True)
     drummer(p,(-1.928,-1.104,.083),.952,RED,0,.553,0,role='ember-red')
     drummer(p,(1.951,-1.127,.083),.914,BLUE,1,-.556,pi,role='ember-blue')
     bonfire(Part('Bonfire',p,(0,-1.336,.032)),detail=True)
@@ -179,7 +179,7 @@ def archivio():
     for i in (-1,1):
         height = stack(p,.05,[(i*2.652,-1.053,i*.25,BLUE if i==1 else GREEN,1.21),
                               (i*2.61,-1.077,i*-.07,RED,1)])
-        candle(p,i*2.56,-1.049,height,1.151)
+        candle(p,i*2.56,-1.049,height,1.151,detail=True)
     top = stack(p,.136,[(0,.246,.18,LEATHER,1.952),(0,.139,-.154,RED,1.712)])
     owl(p,(0,0,top+.0068),1.713)
     book = Part('Open book',p,(0,-1.61,.426),(.367,0,0))
