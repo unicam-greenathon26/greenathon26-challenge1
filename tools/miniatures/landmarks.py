@@ -167,10 +167,7 @@ def clock(p, y, z):
     p.oval((0,y-.084,z),.033,GOLD,n=10)
 
 
-def santamaria():
-    """Two tiers of brickwork and pilasters, a clock and a sandstone portal."""
-    base = stage('SantaMariaInVia')
-    p = Part('Santuario',base,(0,-.011,.052))
+def sanctuary(p):
     p.box((0,.922,1.941),(3.357,2.13,3.892),BRICK,.052)
     p.cut([(-1.765,3.844),(1.765,3.844),(0,4.363)],.92,2.234,ROOF)
     p.cut([(-1.778,3.84),(1.778,3.84),(0,4.389)],-.224,.116,PALE)
@@ -229,6 +226,13 @@ def santamaria():
     p.cylinder((x,y,3.651),.444,.138,PALE,n=24)
     p.oval((x,y,3.724),(.389,.389,.39),'667885',n=20)
     p.cylinder((x,y,4.172),.039,.213,WOOD)
+
+
+def santamaria():
+    """Two tiers of brickwork and pilasters, a clock and a sandstone portal."""
+    base = stage('SantaMariaInVia')
+    p = Part('Santuario',base,(0,-.011,.052))
+    sanctuary(p)
     for sign in (-1,1):
         tree(base,sign*2.813,.315,1.698+sign*.243)
         shrub(base,sign*2.58,-.54,.875)
@@ -285,10 +289,7 @@ def fontana(base):
             drops.key(f,at=(0,0,.964-.78*u*u),scale=size)
 
 
-def rocca():
-    """Lookout garden with a pared-back wall, round towers and square keep."""
-    base = stage('RoccaBorgesca')
-    wall = Part('Stonework',base,(0,.77,.053))
+def keep(wall):
     ashlar = 'CF8959'
     mortar = 'A76343'
     wall.box((0,0,.985),(4.92,1.31,1.97),ashlar,.065)
@@ -321,6 +322,13 @@ def rocca():
             if (abs(x) > .697 or z > 1.528) and rng.random() < .48:
                 wall.box((x,-.655,z),(rng.uniform(.127,.219),.021,.067),
                          rng.choice(['D89664','B77756','D09266','F3BD80']),.009,seg=1)
+
+
+def rocca():
+    """Lookout garden with a pared-back wall, round towers and square keep."""
+    base = stage('RoccaBorgesca')
+    wall = Part('Stonework',base,(0,.77,.053))
+    keep(wall)
     for side in (-1,1):
         tree(base,side*1.921,1.937,3.314-.326*side)
         tree(base,side*3.23,-.594,1.624-.113*side)
