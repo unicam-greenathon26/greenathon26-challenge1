@@ -139,6 +139,9 @@ export async function welcomeCrowds(scene, members) {
       for (const actor of actors) {
         const u = actor.x - point.x, v = actor.z - point.z;
         if (u*u + v*v > 58**2) continue;
+        // The tall silk panels can fill one side of the image even
+        // when their pole is clear of the line to the guide.
+        if (actor.flag && (u-dx)**2 + (v-dz)**2 < (3.3*actor.scale)**2) continue;
         const t = THREE.MathUtils.clamp((u*dx + v*dz)/size,0,1);
         if ((u - t*dx)**2 + (v - t*dz)**2 < (actor.radius + .41)**2) continue;
         for (const { mesh, poses } of joints) {
