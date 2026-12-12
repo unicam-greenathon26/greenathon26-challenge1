@@ -4,6 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
+import { flyColours } from './bunting.js';
 import { dressTown, squarePaving } from './piazza.js';
 import { createGuide, WALK, RUN } from './guide.js';
 
@@ -370,18 +371,6 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
       fallback.forEach((show) => show());
     });
 
-  // ---- banners across the route, in the colours of the Terziere whose part of town it is ----------
-  if (bannerAt) {
-    const half = new THREE.PlaneGeometry(0.34, 1.25), rope = new THREE.MeshBasicMaterial({ color: 0x5a4a3a }), mats = new Map();
-    const colour = (c) => mats.get(c) || (mats.set(c, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })), mats.get(c));
-    for (let s = 45; s < LENGTH - 20; s += 55) {
-      const p = at(s), g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = p.yaw; scene.add(g);
-      const r = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.04, 0.04), rope); r.position.y = 6.4; r.castShadow = true; g.add(r);
-      const pairs = bannerAt(s / LENGTH);
-      for (let k = 0; k < 3; k++) { const [a, c] = pairs[k % pairs.length]; [a, c].forEach((cl, j) => { const m = new THREE.Mesh(half, colour(cl)); m.position.set((k - 1) * 1.6 + (j ? 0.17 : -0.17), 5.75, 0); m.castShadow = true; g.add(m); }); }
-    }
-  }
-
   // ---- far hills, so the land does not end in a ruled line. A backdrop only: their shapes are made up --------
   const hills = new THREE.Group(); scene.add(hills);
   const hillMats = [0.3, 0.16].map((mix, k) => {
@@ -413,6 +402,10 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     }
     return false;
   }
+
+  const flutter = bannerAt && flyColours(scene, {
+    at, length: LENGTH, edge: markEdges.basilica, bannerAt, indoors, reducedMotion,
+  });
 
   // ---- state and one step of time ---------------------------------------------------------------
   const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, cam: at(0).yaw, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
@@ -466,6 +459,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
     hills.position.set(p.x, 0, p.z);
     updatePiazza?.(dt, st.s, p, camPos);
+    flutter?.(dt);
     renderer.render(scene, camera);
   }
 
