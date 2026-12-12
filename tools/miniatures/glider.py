@@ -17,10 +17,10 @@ def balance(guide):
     """Absorb heave at the knees. Both boot soles stay flat on the paper."""
     for f,t in frames(1):
         breath = sin(t*2)
-        hip = .929+.027*breath
+        hip = .896+.038*breath
         guide.root.key(f,at=(0,0,hip))
-        guide.top.key(f,rot=(.158+.029*breath,.078*cos(t),-.112+.039*sin(t*2)))
-        guide.head.key(f,rot=(-.267+.044*cos(t*2),-.056*cos(t),.13+.16*sin(t)))
+        guide.top.key(f,rot=(.227+.039*breath,.108*cos(t),-.211+.056*sin(t*2)))
+        guide.head.key(f,rot=(-.358+.059*cos(t*2),-.104*cos(t),.23+.151*sin(t)))
         for s,(thigh,shin,foot),(upper,lower) in zip((-1,1),guide.legs,guide.arms):
             # Two links of length .44, with the left foot slightly forward.
             y,dz = s*.179, hip-.176
@@ -29,8 +29,8 @@ def balance(guide):
             thigh.key(f,rot=(angle,0,0))
             shin.key(f,rot=(bend,0,0))
             foot.key(f,rot=(-angle-bend,0,0))
-            upper.key(f,rot=(s*.217,-s*(1.145+.11*sin(t*3+s)),s*.158))
-            lower.key(f,rot=(-.328+.077*sin(4*t+s),-.161*s,.027*s))
+            upper.key(f,rot=(.364*s-.109,-s*(.869+s*.121+.138*sin(t*3+s)),s*.297))
+            lower.key(f,rot=(-.719+.167*sin(3*t+s),-.253*s,.147*s))
 
 
 def rest(ride, glider):
