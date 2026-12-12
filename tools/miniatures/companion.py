@@ -9,10 +9,9 @@ from mathutils import Vector, Quaternion
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from actors import GOLD, IVORY, LEATHER, CHESTNUT, DARK, owl_model
-from model import Part, X, Y, finish, frames, parts, reset, restore_mobile_paint
-from studio import studio
-from walker import stash
+from actors import GOLD, IVORY, LEATHER, CHESTNUT, owl_model
+from model import Part, X, Y, finish, frames, reset, restore_mobile_paint
+from studio import studio, stash, export_tracks
 
 TAN = 'C4723A'
 WAX = 'AD2D24'

@@ -12,7 +12,7 @@ sys.path.insert(0,str(HERE))
 from actors import RED, Player
 from model import finish, frames, paint, parts, reset
 from performance import stride
-from studio import studio
+from studio import studio, stash, export_tracks
 
 
 def breathe(actor):
@@ -26,27 +26,6 @@ def breathe(actor):
         for leg in actor.legs:
             for joint in leg:
                 joint.key(f, rot=(0,0,0))
-
-
-def stash(label):
-    """Combine the actions for each joint by naming their NLA tracks alike."""
-    for part in parts:
-        data = part.obj.animation_data
-        if not data:
-            continue
-        if data.action:
-            action, slot = data.action, data.action_slot
-            data.action = None
-        else:
-            # Eyes and feather keep their original cycles in all three gaits.
-            first = data.nla_tracks[0].strips[0]
-            action, slot = first.action, first.action_slot
-        track = data.nla_tracks.new()
-        track.name = label
-        strip = track.strips.new(label, 1, action)
-        strip.action_slot = slot
-        strip.extrapolation = 'NOTHING'
-        track.mute = label != 'idle'
 
 
 def wardrobe():
@@ -83,22 +62,7 @@ def build(output, folder, preview):
     finish(0)
     fabric = wardrobe()
     scene.frame_set(1)
-    # The NLA exporter samples intermediate poses and can leave local offsets
-    # on unkeyed axes. Keep the original joint pivots for the editable file.
-    pivots = {p.obj: p.obj.matrix_basis.copy() for p in parts}
-    output.mkdir(exist_ok=True,parents=True)
-    bpy.ops.export_scene.gltf(
-        filepath=str(output/'guide.glb'), export_format='GLB', export_animation_mode='NLA_TRACKS',
-        export_animations=True, export_anim_slide_to_zero=True, export_frame_range=True,
-        export_force_sampling=True,
-        export_texcoords=False, export_vertex_color='MATERIAL')
-    for obj, transform in pivots.items():
-        obj.matrix_basis = transform
-    for part in parts:
-        data = part.obj.animation_data
-        if data:
-            for track in data.nla_tracks:
-                track.mute = track.name != 'idle'
+    export_tracks(output/'guide.glb')
     scene.frame_set(9)
     studio(scene, focus=.956, width=2.32, azimuth=.3)
     camera = scene.camera

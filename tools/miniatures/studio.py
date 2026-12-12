@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-from model import finish, paint, restore_mobile_paint
+from model import finish, paint, parts, restore_mobile_paint
 
 
 def light(name, pos, color, watts, size, target):
@@ -94,3 +94,44 @@ def save(scene, name, folder, preview=False, **lens):
     bpy.ops.wm.save_as_mainfile(filepath=str(folder / (name+'.blend')), compress=True)
     if preview:
         bpy.ops.render.render(write_still=True)
+
+
+def stash(label):
+    """Combine the actions for each joint by naming their NLA tracks alike."""
+    for part in parts:
+        data = part.obj.animation_data
+        if not data:
+            continue
+        if data.action:
+            action, slot = data.action, data.action_slot
+            data.action = None
+        else:
+            # Eyes and feather keep their original cycles in all three gaits.
+            first = data.nla_tracks[0].strips[0]
+            action, slot = first.action, first.action_slot
+        track = data.nla_tracks.new()
+        track.name = label
+        strip = track.strips.new(label, 1, action)
+        strip.action_slot = slot
+        strip.extrapolation = 'NOTHING'
+        track.mute = label != 'idle'
+
+
+def export_tracks(file):
+    """Export synchronized NLA actions and restore the local pivots."""
+    # The NLA exporter samples intermediate poses and can leave local offsets
+    # on unkeyed axes. Keep the original joint pivots for the editable file.
+    pivots = {p.obj: p.obj.matrix_basis.copy() for p in parts}
+    file.parent.mkdir(exist_ok=True,parents=True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(file), export_format='GLB', export_animation_mode='NLA_TRACKS',
+        export_animations=True, export_anim_slide_to_zero=True, export_frame_range=True,
+        export_force_sampling=True,
+        export_texcoords=False, export_vertex_color='MATERIAL')
+    for obj, transform in pivots.items():
+        obj.matrix_basis = transform
+    for part in parts:
+        data = part.obj.animation_data
+        if data:
+            for track in data.nla_tracks:
+                track.mute = track.name != 'idle'
