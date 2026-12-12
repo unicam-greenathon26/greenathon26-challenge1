@@ -99,9 +99,9 @@ def vigilia():
 
 def spada():
     from math import acos, pi, tau, cos, sin
-    from model import Part, frames, linear, X
+    from model import linear, X
     from track import samples
-    from actors import GOLD, IVORY, GREEN, LEATHER
+    from actors import GOLD, GREEN
     from silk import standards
     p = stage('The Palio')
     garden(p)
@@ -142,16 +142,8 @@ def spada():
             shin.key(f,rot=(2*bend+j*1.78*jump,0,0))
             foot.key(f,rot=(-bend+.33*jump,0,0))
     linear([hero.body, hero.root, *(part for leg in hero.legs for part in leg)])
-    # Every strip has independent tumble and is invisible at its wrap.
-    for j in range(34):
-        paper = Part('Paper ribbon',p)
-        paper.box((0,0,0),(.163,.029,.092),[RED,GOLD,GREEN,BLUE,IVORY][j%5],.01,seg=1)
-        a = j*2.399
-        for f,t in frames(2):
-            u = (j/34+t/tau*2)%1
-            k = max(.001,min(1,u*7-.266,(1-u)*7-.266))
-            paper.key(f,at=(2.618*cos(a)+.328*sin(t*4+j),1.344*sin(a)-.397,4.59-u*4.4),
-                      rot=(a+t*4,a*2+t*3,t*2),scale=k)
+    from confetti import fall
+    fall(p)
     return dict(focus=1.664,width=9.6,azimuth=.175)
 
 
