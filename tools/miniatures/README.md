@@ -6,7 +6,11 @@ Open **Kids mode** from the homepage. Pick **Watch film** for *Pip and the Palio
 
 Use the speaker button for the interactive sounds. It starts off. The drum hits, page turns, running feet and wing beats follow the animation clock. Pausing motion leaves the background music and ambience available. The switch follows you into the town. Opening the film, an archive sheet or the map quiets the game mix. Closing the page releases the audio.
 
-The film follows the festival from the first bonfire to the finish, then visits the archive. Each scene links back to a live, rotatable miniature. Captions describe the music and sounds. The English and Italian scene guides describe the action and also work if the film cannot play. Browsers fetch the movie only on a play request.
+*Pip and the Palio* follows the festival from the first bonfire to the finish, then visits the archive. Each of its six scenes links back to a live, rotatable miniature.
+
+*Pip over Camerino* leaves the tabletop for a 30-second flight. Choose it in the player or select **Fly over Camerino** on the walking map. Pip takes off from the rolled map at San Venanzio, swoops through Palazzo Ducale, climbs between the cathedral bells, races past Santa Maria in Via and lands at the Rocca. **Walk here** visits the matching stop. With WebGL unavailable, each flight scene leads back to a related chapter.
+
+Each film has captions for the music and sounds. The English and Italian scene guides describe the action and also work if playback fails. The player fetches each movie only on a play request.
 
 The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 15 binary glTF files contain 18 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
@@ -49,7 +53,7 @@ render_project landmarks.py --preview palazzo duomo santamaria rocca
 
 The function above uses Bash or Zsh. Use `render_project build.py --preview vigilia` to rebuild a single chapter. Blender writes editable sets to `renders/` and exports the glTF files to the web folder. Preview renders provide still images for the guide picker, reduced-capability devices and loading states.
 
-## Make the short and original sound
+## Make the films and original sound
 
 Use a separate Python environment for audio. The tested toolchain was Python 3.13, NumPy 2.5.5, SciPy 1.18.1, Node 24, sharp 0.35.6 and FFmpeg 9.0.2 with FFprobe, libx264, AAC and libmp3lame. Run these commands from this directory after building the sets.
 
@@ -57,25 +61,34 @@ Use a separate Python environment for audio. The tested toolchain was Python 3.1
 python3 -m venv renders/audio
 renders/audio/bin/python -m pip install numpy scipy
 renders/audio/bin/python score.py renders/score.wav
+renders/audio/bin/python flight_score.py renders/flight.wav
 renders/audio/bin/python ambience.py
 renders/audio/bin/python soundbank.py
 render_project cinema.py --width 1920 --samples 48 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
+render_project check_flight.py
+render_project flight.py --width 1920 --samples 48 --save --metal
+python3 encode.py --film flight --master renders/Camerino-Flight.mp4
 npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs --verify
 ```
 
-Remove `--metal` for CPU rendering. The 864 frames are numbered across all chapters. The render skips finished PNGs on a restart. Use `--replace` after changing a shot, or choose another output directory for quick tests. For example, `render_project cinema.py corteo --out renders/check --width 640 --samples 4 --frames 1 36 96` tests three local frames. Keep previews away from the full-size frames. The encoder checks resolution and score duration before it writes 1600 × 900 and 960 × 540 web versions and an optional 1920 × 1080 master.
+Remove `--metal` for CPU rendering. The first film has 864 frames in `renders/film`. The flight has 720 frames in `renders/flight`. Each has a separate sequence starting at 0001. The render skips finished PNGs on a restart. Use `--replace` after changing a shot, or choose another output directory for quick tests. For example, `render_project cinema.py corteo --out renders/check --width 640 --samples 4 --frames 1 36 96` tests three local frames. Keep previews away from the full-size frames. The encoder checks resolution and score duration before it writes 1600 × 900 and 960 × 540 web versions and an optional 1920 × 1080 master.
 
 ## Open the cut in Blender
 
 ```sh
-render_project package_sets.py
+render_project package_sets.py --with-flight
 render_project edit.py
+render_project edit.py --film flight
 ```
 
-Open `renders/portable/Pip and the Palio.blend`. The top-level scene contains six [scene strips](https://docs.blender.org/manual/en/5.3/video_editing/edit/montage/strips/scene.html), fades and the packed stereo score. The playhead opens on frame 73. Return to frame 1 for the start. Use the scene selector to edit any chapter, then return to **00 Pip and the Palio** for the full cut. The timeline uses a Solid preview. Render a frame to see the Cycles lighting and focus. The separate **Sets** and **Shots** files are independent copies. Their output paths point to a relative `renders` folder.
+To build editable projects without the long final renders, use `render_project cinema.py --projects-only` and `render_project flight.py --projects-only` in place of the two full renders. Skip the encoders and film posters. Both audio files are still needed to build the edits.
+
+Open `Pip and the Palio.blend` or `Pip over Camerino.blend` in `renders/portable/`. The top-level scene contains [scene strips](https://docs.blender.org/manual/en/5.3/video_editing/edit/montage/strips/scene.html), fades and the packed stereo score. The playhead opens on frame 73. Return to frame 1 for the start. Use the scene selector to edit a chapter. Select the scene beginning with **00** to return to the edit. The timeline uses a Solid preview. Render a frame to see the Cycles lighting and focus. The separate **Sets**, **Shots** and **Flight** files are independent copies. Their output paths point to a relative `renders` folder.
+
+`check_flight.py` projects the owl into each camera at every frame. It checks the view to the head and the intersections of the authored meshes before optional render smoothing. Only the opening contact on the rolled map and the final perch on the book are expected. View a quick sample with `render_project flight.py landing --out renders/check --width 640 --samples 4 --frames 1 73 74 117 144`.
 
 **Sets/pip.blend** has a complete eight-second takeoff and landing on the guide. The web version blends the two flight tracks as the visitor starts and stops. A separate pivot tracks the stitched satchel while perched. In flight, the owl banks clear of the hat and the guide’s footsteps no longer rock its wings. When motion is paused Pip stays on the rolled map.
 
@@ -92,6 +105,8 @@ The festival association’s [three districts](https://www.corsaallaspada.it/i-t
 The municipal references cover [San Venanzio](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/), [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/), [Santa Maria in Via](https://turismo.comune.camerino.mc.it/luogo/santuario-di-santa-maria-in-via/) and [Rocca Borgesca](https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/).
 
 For the cathedral, see the city’s [building record](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/cattedrale/) and [guide to Piazza Cavour](https://turismo.comune.camerino.mc.it/luogo/piazza-cavour/). The street version reuses the five arches, both towers and bell tracks from the tabletop model. It fits the front to the edge of the square in the map. The street façades use ten modular designs for doors, shutters, stonework and other details, informed by [photographs of the corso](https://www.ansa.it/sisma_ricostruzione/photogallery/2021/02/27/dopo-oltre-4-anni-dal-sisma-riaperto-a-camerino-corso-principale_672cbf7f-e705-4838-8d2b-31c52ad5f61c.html).
+
+For the flight, I staged the streets around the five landmarks in separate Blender scenes. The camera routes and day-to-sunset timing are fictional. The final scene draws on the city's description of the [Rocca gardens](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/giardini-pubblici-rocca-borgesca/). The [physical sky](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/sky.html) lights the sets. Soft lights bounce colour into the covered passages and onto the owl's feathers.
 
 The [university’s botanical garden](https://sma.unicam.it/it/orto-botanico) and the [gardens of the Rocca](https://www.comune.camerino.mc.it/tipi_luogo/giardino/) inspired the greenery. Blender supplies four low-poly tree and hedge designs. A mask of the map keeps the new groves clear of roads, buildings, paving and the camera path. The planting and species are artistic choices.
 
