@@ -418,6 +418,7 @@ for (const button of $$('.motion, .xp-motion')) {
   button.addEventListener('click', () => setPaused(!paused));
 }
 render();
+cinema.openLink();
 isLive().then((ok) => setLive(ok ? 'on' : 'off'));
 ragBase().then((base) => { if (base && (!TOOL.url || TOOL.url === '#')) { toolUrl = base + '/'; const a = $('.tool-open'); if (a) { a.href = toolUrl; a.hidden = false; } } });
 window.addEventListener('hashchange', () => {

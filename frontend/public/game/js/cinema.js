@@ -101,9 +101,12 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   }
 
   function showCover() {
-    const focused = document.activeElement === video
+    const replay = video.ended
+    const focused = !replay || document.activeElement === video
     cover.querySelector('img').src = video.poster
-    cover.querySelector('strong').textContent = t({ en: 'Watch again', it: 'Riguarda il film' })
+    cover.querySelector('strong').textContent = replay
+      ? t({ en: 'Watch again', it: 'Riguarda il film' })
+      : t({ en: 'Play film', it: 'Guarda il film' })
     video.hidden = true
     cover.hidden = false
     if (focused) cover.focus({ preventScroll: true })
@@ -113,6 +116,7 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   function start(index = 0) {
     cover.hidden = true
     video.hidden = false
+    if (!video.hasAttribute('src')) loadFilm()
     if (index || video.currentTime) video.currentTime = index * SECONDS
     video.play().catch(() => {
       if (dialog.open && video.error) error.hidden = false
@@ -125,7 +129,15 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     goTo(chapters.findIndex(chapter => chapter.id === scene.story))
     document.querySelector('.rail [aria-current="step"]').focus({ preventScroll: true })
   }
-  function select(next) {
+  // A copied address opens quietly on the cover. Keep the chapter and walk mode.
+  function filmLink(value) {
+    const url = new URL(location.href)
+    if (value) url.searchParams.set('film', value)
+    else url.searchParams.delete('film')
+    history.replaceState(history.state, '', url)
+  }
+
+  function select(next, preview = false) {
     video.pause()
     error.hidden = true
     guide.open = false
@@ -135,6 +147,11 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     dialog.scrollTop = 0
     other.querySelector('img').src = 'assets/stage/' + alternate().poster + '.webp'
     video.poster = 'assets/stage/' + film.poster + '.webp'
+    if (preview) {
+      place()
+      return showCover()
+    }
+    filmLink(film === flight ? 'flight' : 'palio')
     loadFilm()
     start()
   }
@@ -149,12 +166,12 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     place()
   }
 
-  function open(next, opener) {
+  function open(next, opener, preview = false) {
     // WebKit does not normally focus buttons clicked with a pointer.
     // Give the native dialog a reliable return target on Escape.
     opener.focus({ preventScroll: true })
     dialog.showModal()
-    select(next)
+    select(next, preview)
   }
 
   guide.addEventListener('toggle', () => {
@@ -191,9 +208,14 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   dialog.addEventListener('close', () => {
     // A close event can arrive after the next click has reopened the film.
     if (dialog.open) return
+    filmLink(null)
     video.pause()
     video.removeAttribute('src')
     video.load()
   })
-  return { relabel, openFlight: opener => open(flight, opener) }
+  function openLink() {
+    const key = new URLSearchParams(location.search).get('film')
+    if (key === 'flight' || key === 'palio') open(key === 'flight' ? flight : palio, button, true)
+  }
+  return { relabel, openLink, openFlight: opener => open(flight, opener) }
 }
