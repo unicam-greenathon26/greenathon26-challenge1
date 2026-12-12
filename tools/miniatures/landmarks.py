@@ -240,7 +240,98 @@ def santamaria():
     owl(base,(1.364,-1.591,.22),.629,fly=False)
 
 
-BUILDERS = {'santamaria': santamaria, 'palazzo': palazzo}
+def fontana(base):
+    """The fluted garden fountain, with a cascade and concentric ripples."""
+    basin = Part('Fontana',base,(-.071,-1.23,.076))
+    bronze = '82553A'
+    water = '329BA7'
+    basin.cylinder((0,0,.057),1.01,.108,'D89B72',.029,n=48)
+    basin.cylinder((0,0,.123),.942,.119,PALE,.033,n=48)
+    basin.cylinder((0,0,.177),.843,.037,water,.016,n=48)
+    basin.box((0,0,.206),(.42,.42,.092),bronze,.031)
+    basin.turn((0,0,0),[(.211,.154),(.272,.155),(.294,.11),(.34,.093),
+              (.381,.123),(.52,.077),(.665,.06),(.722,.135),(.772,.21),
+              (.803,.363),(.862,.419),(.936,.421),(.95,.455)],bronze,36)
+    for i in range(12):
+        a = i*tau/12
+        basin.line([(r*cos(a),r*sin(a),h) for r,h in [(.071,.33),(.119,.38),(.073,.496),(.057,.664)]],
+                   [.021,.026,.019,.012],WOOD,6)
+    for r,z in [(.164,.278),(.087,.635),(.42,.897),(.452,.958)]:
+        basin.cylinder((0,0,z),r,.022,'BE8E54',.009,n=36)
+    basin.cylinder((0,0,.962),.423,.023,water,.012,n=40)
+    jet = Part('Jet',basin,(0,0,.965))
+    jet.turn((0,0,0),[(0,.077),(.077,.044),(.183,.034),(.248,.054),(.32,.021)],'88DEDF',12)
+    for f,t in frames(2):
+        jet.key(f,scale=(1,1,.97+.082*sin(9*t)+.113*cos(15*t)))
+    for i in range(9):
+        a = i*tau/9
+        basin.line([(r*cos(a),r*sin(a),.966-.763*u*u) for r,u in
+                    [(.402+.246*j/10,j/10) for j in range(11)]],.018,'59C9CE',6)
+        for radius in (.056,.096):
+            basin.line([(.648*cos(a)+radius*cos(j*tau/12),.648*sin(a)+radius*sin(j*tau/12),.2)
+                        for j in range(13)],.007,'8BE6DC',5)
+    for i in range(3):
+        drops = Part('Cascade',basin)
+        for j in range(9):
+            a = j*tau/9
+            drops.oval((cos(a),sin(a),0),(.049,.05,.058),'CBFAE9',n=8)
+        # Uniform radial speed, vertical displacement proportional to time².
+        # Sink a drop into the pool before wrapping it back into the bowl.
+        for f,t in frames(1):
+            u = ((f-1+3*i)%9)/8
+            radius = .404+.244*u
+            drops.key(f,at=(0,0,.964-.78*u*u),scale=(radius,radius,.717 if 0<u<1 else .0001))
+
+
+def rocca():
+    """Lookout garden with a pared-back wall, round towers and square keep."""
+    base = stage('RoccaBorgesca')
+    wall = Part('Stonework',base,(0,.77,.053))
+    ashlar = 'CF8959'
+    mortar = 'A76343'
+    wall.box((0,0,.985),(4.92,1.31,1.97),ashlar,.065)
+    wall.box((0,0,1.961),(4.987,1.408,.128),PALE,.034)
+    wall.box((0,0,2.045),(4.87,1.307,.09),'82AB54',.03)
+    for side in (-1,1):
+        x = side*2.412
+        wall.turn((x,0,0),[(0,.853),(.071,.852),(.859,.726),(.922,.726),
+                  (2.189,.726),(2.246,.761),(2.323,.79)],ashlar,40)
+        for z,r,h,c in [(.112,.862,.135,mortar),(.862,.764,.106,SAND),
+                        (2.186,.756,.072,mortar),(2.312,.807,.099,PALE),
+                        (2.377,.748,.064,'8BB251')]:
+            wall.cylinder((x,0,z),r,h,c,.018,n=40)
+        for j in range(28):
+            a = tau*j/28
+            wall.box((x+.725*cos(a),.725*sin(a),2.073),(.069,.067,.129),STONE,
+                     .012,(0,0,a),seg=1)
+    wall.box((.49,.632,1.695),(1.74,1.676,3.396),STONE,.047)
+    wall.box((.49,.632,3.18),(1.851,1.741,.136),mortar,.033)
+    wall.box((.49,.632,3.341),(1.876,1.768,.101),PALE,.036)
+    for side in (-1,1):
+        arch(wall,.49+side*.37,-.216,2.38,.268,.46,DARK,PALE)
+    arch(wall,0,-.661,.012,.981,1.358,'533528',PALE)
+    arch(wall,0,-.695,.013,.748,1.202,'21383C')
+    rng = Random(1977)
+    for i in range(134):
+        x = rng.uniform(-1.741,1.741)
+        z = rng.randrange(1,16)*.115
+        if abs(x) > .697 or z > 1.528:
+            wall.box((x,-.655,z),(rng.uniform(.127,.219),.021,.067),
+                     rng.choice(['D89664','B77756','D09266','F3BD80']),.009,seg=1)
+    for side in (-1,1):
+        tree(base,side*1.231,1.62,3.321+.324*side)
+        tree(base,side*3.017,-.378,2.262-.412*side)
+        shrub(base,side*1.398,-.335,.826)
+        shrub(base,side*2.524,-.778,.716)
+        shrub(base,side*2.89,-1.181,.571)
+        flowers(base,side*2.464,-1.197,.924)
+        flowers(base,side*1.588,-1.982,.685)
+    fontana(base)
+    volume(base,(1.564,-1.226,.089),.132,BLUE,.531)
+    owl(base,(1.567,-1.231,.213),.557,fly=False)
+
+
+BUILDERS = {'rocca': rocca, 'santamaria': santamaria, 'palazzo': palazzo}
 
 
 if __name__ == '__main__':
