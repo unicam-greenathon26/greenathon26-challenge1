@@ -99,6 +99,7 @@ def layer(scene, high):
         wind.location = (.86*sin(phase),0,.211*sin(2*phase))
         wind.keyframe_insert(data_path='location',frame=f)
 
+
 def build(width, samples):
     scene = reset(8)
     scene.render.engine = 'CYCLES'
@@ -143,6 +144,7 @@ if __name__ == '__main__':
     parser.add_argument('--out',type=Path,default=HERE/'renders')
     parser.add_argument('--width',type=int,default=2048)
     parser.add_argument('--samples',type=int,default=160)
+    parser.add_argument('--projects-only',action='store_true')
     parser.add_argument('--metal',action='store_true')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     target = args.out.resolve()
@@ -151,6 +153,7 @@ if __name__ == '__main__':
     s.render.filepath = '//renders/valley-'
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(target/'valley.blend'),compress=True)
-    device(s,args.metal)
-    s.render.filepath = str(target/'valley.png')
-    bpy.ops.render.render(write_still=True)
+    if not args.projects_only:
+        device(s,args.metal)
+        s.render.filepath = str(target/'valley.png')
+        bpy.ops.render.render(write_still=True)
