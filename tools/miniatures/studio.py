@@ -102,6 +102,9 @@ def export(scene, name, output, ao=10, rate=1):
     if tabletop:
         from finishes import mark_finishes
         mark_finishes(parts)
+    if name == 'archivio':
+        from folio import illuminate
+        illuminate(parts)
     output = Path(output)
     output.mkdir(exist_ok=True, parents=True)
     file = output / (name+'.glb')
@@ -109,7 +112,8 @@ def export(scene, name, output, ao=10, rate=1):
         bpy.ops.export_scene.gltf(
             filepath=str(file), export_format='GLB', export_animation_mode='ACTIVE_ACTIONS',
             export_nla_strips_merged_animation_name=name, export_vertex_color='ACTIVE',
-            export_frame_range=True, export_animations=True, export_texcoords=False, export_attributes=tabletop,
+            export_frame_range=True, export_animations=True, export_texcoords=name=='archivio',
+            export_attributes=tabletop,
             export_force_sampling=True, export_bake_animation=True)
     restore_mobile_paint()
     with file.open('rb') as f:

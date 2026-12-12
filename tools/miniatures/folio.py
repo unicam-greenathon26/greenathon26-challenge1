@@ -148,3 +148,33 @@ def coordinates(part):
                 u,v = .02,.02
             # The blank margins isolate adjacent pages even on mip levels.
             uv.data[k].uv = ((panel%3+.006+.988*u)/3, (1-panel//3+.006+.988*v)/2)
+
+
+def illuminate(parts):
+    """Use one packed print and metallic plate for all six illustrations."""
+    mat = bpy.data.materials.new('Miniature painting')
+    mat.use_nodes = True
+    tree = mat.node_tree
+    link = tree.links.new
+    shader = tree.nodes['Principled BSDF']
+
+    def plate(name, pos, space):
+        image = bpy.data.images.load(str(Path(__file__).with_name(name)))
+        image.colorspace_settings.name = space
+        image.pack()
+        image.filepath = '//'+name
+        node = tree.nodes.new('ShaderNodeTexImage')
+        node.image = image
+        node.location = pos
+        return node.outputs['Color']
+
+    link(plate('almanac.png',(-724,430),'sRGB'),shader.inputs['Base Color'])
+    metal = tree.nodes.new('ShaderNodeSeparateColor')
+    metal.location = (-365,-68)
+    link(plate('almanac-gold.png',(-724,-27),'Non-Color'),metal.inputs['Color'])
+    link(metal.outputs['Green'],shader.inputs['Roughness'])
+    link(metal.outputs['Blue'],shader.inputs['Metallic'])
+    for part in parts:
+        if hasattr(part,'panels'):
+            coordinates(part)
+            part.obj.data.materials[0] = mat
