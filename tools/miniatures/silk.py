@@ -6,6 +6,7 @@ from mathutils import Euler
 from actors import GOLD, LEATHER, SUN
 from flex import Sheet
 from model import frames
+from insignia import embroidery
 from scenery import teams
 
 HALF = .529
@@ -95,4 +96,5 @@ def standards(stage):
         stage.oval((x-.702,y,z),.063,SUN,n=12)
         flag = Sheet('Standard',stage,(x,y,z-.018),(0,0,-LENGTH),FOLDS)
         fabric(flag,main,other)
+        embroidery(flag,k,panel)
         ripple(flag,k*.802)
