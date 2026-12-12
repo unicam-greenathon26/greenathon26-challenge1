@@ -2,27 +2,26 @@ import { onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { falloff } from './contact.js';
 
-// Only the honey-coloured glass between the two rims catches the evening
-// light. Preserve the baked shadows and the dark metal frame from Blender.
-function glass(mesh, base, top) {
-  const geo = mesh.geometry;
+// Record the original glTF paint, including the baked shadows. Recalculate
+// only the glass from that baseline so walking back exactly restores noon.
+export function lightGlass(geo, weight, tint) {
   const { position, color } = geo.attributes;
   const panes = [];
-  const tint = new THREE.Float32BufferAttribute(new Float32Array(color.count * 3), 3);
+  const paint = new THREE.Float32BufferAttribute(new Float32Array(color.count * 3), 3);
+  const point = new THREE.Vector3();
   for (let i = 0; i < color.count; i++) {
-    const y = position.getY(i);
-    const paint = new THREE.Color().fromBufferAttribute(color, i);
-    tint.setXYZ(i, paint.r, paint.g, paint.b);
-    if ((Math.abs(y - base) < .001 || Math.abs(y - top) < .001) && paint.r > .18) {
-      panes.push({ i, paint });
-    }
+    const base = new THREE.Color().fromBufferAttribute(color, i);
+    paint.setXYZ(i, base.r, base.g, base.b);
+    const scale = weight(point.fromBufferAttribute(position, i), base);
+    if (scale) panes.push({ i, base, scale });
   }
-  geo.setAttribute('color', tint);
+  geo.setAttribute('color', paint);
   return intensity => {
-    for (const { i, paint } of panes) {
-      tint.setXYZ(i, paint.r + 4.5 * intensity, paint.g + 1.65 * intensity, paint.b + .35 * intensity);
+    for (const { i, base, scale } of panes) {
+      const t = intensity * scale;
+      paint.setXYZ(i, base.r + tint[0]*t, base.g + tint[1]*t, base.b + tint[2]*t);
     }
-    tint.needsUpdate = true;
+    paint.needsUpdate = true;
   };
 }
 
@@ -37,7 +36,10 @@ export function lightStreet(scene) {
   ].filter(item => item.mesh?.isInstancedMesh);
   let count = 0;
   for (const lamp of lamps) {
-    lamp.light = glass(lamp.mesh, lamp.base, lamp.top);
+    // Only the honey-coloured glass between the two rims catches the light.
+    lamp.light = lightGlass(lamp.mesh.geometry, ({ y }, paint) =>
+      (Math.abs(y - lamp.base) < .001 || Math.abs(y - lamp.top) < .001) && paint.r > .18,
+    [4.5, 1.65, .35]);
     count += lamp.mesh.instanceMatrix.count;
   }
   const plane = new THREE.PlaneGeometry();
