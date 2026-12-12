@@ -40,10 +40,8 @@ def corteo():
 
 
 def corsa():
-    from math import cos
-    from model import frames
     from actors import GOLD, IVORY, GREEN, LEATHER
-    from performance import stride
+    from footrace import run
     from track import treadmill
     from scenery import shrub, flowers
     p = stage('The race',grass=False)
@@ -63,12 +61,7 @@ def corsa():
         x = i*.356
         p.box((x,-2.36,.096),(.349,.391,.078),(RED,IVORY,BLUE,IVORY,GREEN,IVORY)[(i+5)%6],.021)
     for j,(color,look) in enumerate([(BLUE,1),(GREEN,2),(RED,0)]):
-        x,phase = (j-1)*1.648, (j-1)*2.1
-        runner = Player(p,(x,-.754,.222),1.032,color,look)
-        stride(runner,phase=phase)
-        for f,t in frames():
-            y = -.731-.282*cos(t+phase)
-            runner.body.key(f, at=(x,y,.224),rot=(0,0,.077*cos(t+phase)))
+        run(Player(p,(0,0,0),1.032,color,look),j-1)
     return dict(focus=1.578,width=9.52,azimuth=.58)
 
 
