@@ -139,5 +139,6 @@ export function initReadingRoom(t, world) {
     book?.release(e.pointerId, e.clientX, left, width);
   });
   stage.addEventListener('lostpointercapture', e => book?.cancel(e.pointerId));
+  if (world) world.onBook = () => open(canvas);
   return open;
 }

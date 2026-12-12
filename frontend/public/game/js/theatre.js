@@ -70,9 +70,18 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     return sets.get(id);
   }
 
+  function stageTarget() {
+    if (current?.id === 'archivio' && !stage.closest('[data-spy]')) {
+      picker.listen(current.root, ['Open book'], hit => {
+        if (hit && !reader && !api.override && !room && current?.id === 'archivio') api.onBook?.();
+      });
+    }
+    return current.root;
+  }
+
   async function show(i) {
     if (stage.classList.contains('exhibit')) return;
-    if (i === index && current) return current.root;
+    if (i === index && current) return stageTarget();
     picker.clear();
     index = i;
     stage.classList.remove('playing', 'awarded');
@@ -83,7 +92,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     if (!set || index !== i || stage.classList.contains('exhibit')) return;
     mount(set, chapters[i].id);
     if (i + 1 < chapters.length && !navigator.connection?.saveData) load(chapters[i + 1].id);
-    return set.root;
+    return stageTarget();
   }
 
   function mount(set, id) {
@@ -214,7 +223,9 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   canvas.addEventListener('lostpointercapture', () => { drag = null; });
   canvas.addEventListener('keydown', (event) => {
     if (reader || api.override || room) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    if (event.key === 'Enter' && current?.id === 'archivio' && !stage.closest('[data-spy]')) {
+      api.onBook?.();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       rotate(event.key === 'ArrowLeft' ? .34 : -.34);
     } else if (event.key === 'Home') {
       spin = null;
@@ -230,7 +241,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   // interior as a static reference alongside the archive, outside the theatre.
   const api = {
     setZoom(value) { targetZoom = value; dirty = true; },
-    renderer, show, resize, rotate, picker, onFrame: null, override: null,
+    renderer, show, resize, rotate, picker, onFrame: null, onBook: null, override: null,
     faceFront() {
       spin = drag = null;
       drift = sway = 0;
@@ -249,10 +260,12 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       const desk = makeDesk(archive, renderer, scene.environment, small);
       if (!desk) return false;
       reader = { desk, progress };
+      picker.clear();
       drag = null;
       signal.addEventListener('abort', () => {
         desk.close();
         reader = null;
+        if (current?.id === 'archivio') stageTarget();
         resize();
       }, { once: true });
       return true;

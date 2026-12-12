@@ -346,7 +346,9 @@ function present(i) {
   $('.poster').src = 'assets/stage/' + s.id + '.webp';
   $('.poster').alt = world ? '' : t(s.label);
   $('#world').setAttribute('aria-label', t(s.label) + t({ en: ' in 3D. Drag or use left and right arrows to rotate. Home resets the view.',
-    it: ' in 3D. Trascina o usa le frecce per ruotare. Home ripristina la vista.' }));
+    it: ' in 3D. Trascina o usa le frecce per ruotare. Home ripristina la vista.' }) +
+    (s.id === 'archivio' ? t({ en: ' Tap the book or press Enter to read it.',
+      it: ' Tocca il libro o premi Invio per leggerlo.' }) : ''));
   world?.show(i);
   $$('.panel').forEach((panel, k) => {
     panel.classList.toggle('is-on', k === i);
