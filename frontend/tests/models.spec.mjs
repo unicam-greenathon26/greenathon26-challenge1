@@ -198,6 +198,37 @@ test('park planting follows the survey and leaves both street and camera space',
   expect(result.gaps).toBe(true)
 })
 
+test('flower beds keep their outer stone borders off the route and away from one another', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  const result = await page.evaluate(async () => {
+    const { gardenPlots, gardenBeds } = await import('./js/gardens.js')
+    const { walkingLine } = await import('./js/route.js')
+    const town = await (await fetch('assets/town/town.json')).json()
+    const { points, step } = walkingLine(town)
+    const at = distance => {
+      const i = Math.floor(distance/step)
+      const [x,z] = points[i], [u,v] = points[i+1]
+      return { x, z, yaw: Math.atan2(u-x,v-z) }
+    }
+    const trees = gardenPlots(town,town.squares)
+    const beds = gardenBeds(town,town.squares,{ at, members: [] }, trees)
+    const clear = beds.every(({x,z,radius},i) =>
+      points.every(([u,v]) => Math.hypot(u-x,v-z) > radius + 3.5) &&
+      beds.slice(i+1).every(b => Math.hypot(b.x-x,b.z-z) >= radius + b.radius))
+    const path = [[0,0],[120,0]]
+    const lawn = { route: path, length: 120, roads: [], buildings: [] }
+    const row = { at: d => ({ x: d, z: 0, yaw: Math.PI/2 }), members: [] }
+    const sample = gardenBeds(lawn,[],row,[])
+    const paved = gardenBeds(lawn,[[[0,-34],[120,-34],[120,34],[0,34]]],row,[])
+    return { clear, names: [...new Set(beds.map(b => b.name))].sort(), open: sample.length, paved: paved.length }
+  })
+  expect(result.names).toEqual(['Cipresso','Lavanda','Papaveri','Roseto'])
+  expect(result.clear).toBe(true)
+  expect(result.open).toBeGreaterThan(0)
+  expect(result.paved).toBe(0)
+})
+
 test('shops fit open bays and the two hanging parts hold still while paused', async ({ page }) => {
   await page.route('**/api/**', route => route.abort())
   await page.goto('/game/index.html')
