@@ -12,14 +12,15 @@ from scenery import WOOD
 
 # In the same order as the material table in game/js/finishes.js.
 PAINT, CLOTH, BRASS, OAK, HIDE, GLASS, DOWN, PAPER, GLAZE = range(9)
-UNIFORM = {paint(c) for c in (RED, BLUE, GREEN, IVORY, DARK, '274B8D', '353350', 'F9B242')}
+UNIFORM = {paint(c) for c in (RED, BLUE, GREEN, IVORY, DARK, '274B8D', '353350', 'F9B242',
+                              '812E3F', '832349', '225C75', '602148', '933845', '2E507D', '933C63')}
 TRIM = {paint(GOLD), paint(SUN)}
 SHOE = {paint(c) for c in (LEATHER, BROWN, '452729', '994D29')}
 
 
 @lru_cache(None)
 def recipe(piece, material, colour):
-    if piece in ('Owl blink', 'Wink', 'Blink', 'Cascade', 'Jet'):
+    if piece in ('Owl blink', 'Wink', 'Blink', 'Gaze', 'Cascade', 'Jet'):
         return GLASS
     if material == 'Gilt' or piece in ('Campana', 'Battaglio', 'Tolling bell'):
         return BRASS
@@ -29,13 +30,20 @@ def recipe(piece, material, colour):
         return GLAZE if colour in TRIM or colour==paint('FFA727') else DOWN
     if piece == 'Drumstick':
         return BRASS if colour in TRIM else OAK
-    if piece in ('Paper ribbon', 'Page turn', 'Frontispiece'):
+    if piece in ('Paper ribbon', 'Coriandoli', 'Page turn', 'Frontispiece'):
         return PAPER
     if colour in TRIM:
         return BRASS
-    if piece in ('Bunting', 'Standard', 'Grosgrain', 'Silk pleats'):
+    if piece=='Satchel':
+        return HIDE
+    if piece=='Parchment':
+        return HIDE if colour==paint(LEATHER) else PAPER
+    if piece in ('Di Mezzo','Muralto','Sossanta'):
+        return CLOTH if colour in UNIFORM else OAK
+    if piece in ('Bunting', 'Standard', 'Grosgrain', 'Silk pleats', 'Traguardo'):
         return CLOTH
-    if piece in ('Doublet', 'Smile', 'Sleeve', 'Hip', 'Knee', 'Cuff', 'Boot', 'Balance'):
+    if piece in ('Doublet', 'Smile', 'Sleeve', 'Hip', 'Knee', 'Cuff', 'Boot', 'Balance', 'Hand',
+                 'Face', 'Applause'):
         if colour in UNIFORM:
             return CLOTH
         if colour in SHOE:
