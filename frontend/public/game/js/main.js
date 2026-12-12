@@ -128,7 +128,15 @@ if (world) {
 
 // ---------------------------------------------------------------- render
 let explore = null;                    // set once the 3D world exists (see "explore mode" below)
-const cinema = initCinema({ t, chapters: SECTIONS, goTo });
+const cinema = initCinema({
+  t, chapters: SECTIONS,
+  goTo(index) {
+    if (explore?.active()) explore.close();
+    goTo(index);
+  },
+  canWalk: () => explore?.town,
+  walkTo: place => explore.open(current, place),
+});
 const main = $('#story');
 const statusClass = { source: 'ok', reenactment: 'now', open: 'open' };
 

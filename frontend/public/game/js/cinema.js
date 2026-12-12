@@ -1,6 +1,7 @@
-// The film has no dialogue. Its six chapters share labels and stops with
-// the interactive story. Descriptions cover the picture as well as the score.
-const scenes = [
+import { flight } from './flight.js'
+
+// The two dialogue-free films share controls and have different destinations.
+const descriptions = [
   {
     en: 'Birds chirp over plucked strings. A young guide waves to Pip, a little owl perched on a stack of books.',
     it: 'Gli uccelli cinguettano al suono delle corde pizzicate. Una giovane guida saluta Pip, il gufetto sui libri.',
@@ -23,7 +24,17 @@ const scenes = [
 ]
 const SECONDS = 6
 
-export function initCinema({ t, chapters, goTo }) {
+export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
+  const palio = {
+    title: { en: 'Pip and the Palio', it: 'Pip e il Palio' },
+    file: 'camerino-kids',
+    poster: 'film',
+    captions: '',
+    scenes: chapters.map(({ label, id }, i) => ({ label, story: id, description: descriptions[i] })),
+  }
+  let film = palio
+  const destination = () => film === flight && canWalk()
+
   const button = document.querySelector('.film-open')
   const dialog = document.querySelector('.cinema')
   const get = selector => dialog.querySelector(selector)
@@ -37,10 +48,10 @@ export function initCinema({ t, chapters, goTo }) {
 
   function place() {
     if (!dialog.open) return
-    const index = Math.min(chapters.length - 1, Math.floor(video.currentTime / SECONDS))
+    const index = Math.min(film.scenes.length - 1, Math.floor(video.currentTime / SECONDS))
     if (stop === index) return
     stop = index
-    sceneName.textContent = (index + 1) + ' / ' + chapters.length + '  ·  ' + t(chapters[index].label)
+    sceneName.textContent = (index + 1) + ' / ' + film.scenes.length + '  ·  ' + t(film.scenes[index].label)
     dialog.querySelectorAll('li button').forEach((link, i) => {
       link.setAttribute('aria-current', i === index ? 'step' : 'false')
     })
@@ -51,15 +62,18 @@ export function initCinema({ t, chapters, goTo }) {
     button.querySelector('span').textContent = label
     button.setAttribute('aria-label', label)
     button.title = label
-    get('#film-title').textContent = t({ en: 'Pip and the Palio', it: 'Pip e il Palio' })
+    get('#film-title').textContent = t(film.title)
+    get('.length').textContent = '0:' + film.scenes.length * SECONDS
     close.setAttribute('aria-label', t({ en: 'Close film', it: 'Chiudi il film' }))
-    navigation.querySelector('span').textContent = t({ en: 'Explore scene', it: 'Esplora la scena' })
+    navigation.querySelector('span').textContent = destination()
+      ? t({ en: 'Walk here', it: 'Vai qui' })
+      : t({ en: 'Explore scene', it: 'Esplora la scena' })
     get('summary').textContent = t({ en: 'Scene guide', it: 'Guida alle scene' })
     error.textContent = t({
-      en: 'The film could not load. Read the scene guide or open the story below.',
-      it: 'Il film non si è caricato. Leggi la guida alle scene o apri il racconto qui sotto.',
+      en: 'The film could not load. Read the scene guide or explore this stop.',
+      it: 'Il film non si è caricato. Leggi la guida alle scene o visita la tappa.',
     })
-    get('ol').replaceChildren(...chapters.map((chapter, i) => {
+    get('ol').replaceChildren(...film.scenes.map((chapter, i) => {
       const row = document.createElement('li')
       const play = document.createElement('button')
       play.type = 'button'
@@ -73,7 +87,7 @@ export function initCinema({ t, chapters, goTo }) {
         start()
       })
       const words = document.createElement('p')
-      words.textContent = t(scenes[i])
+      words.textContent = t(chapter.description)
       row.append(play, words)
       return row
     }))
@@ -86,33 +100,43 @@ export function initCinema({ t, chapters, goTo }) {
     })
   }
   function visit(index) {
+    const scene = film.scenes[index]
     dialog.close()
-    goTo(index)
+    if (destination()) return walkTo(scene.place)
+    goTo(chapters.findIndex(chapter => chapter.id === scene.story))
     document.querySelector('.rail [aria-current="step"]').focus({ preventScroll: true })
   }
-  function open() {
+  function playFilm(next) {
+    video.pause()
     error.hidden = true
     guide.open = false
     stop = -1
-    // WebKit does not normally focus buttons clicked with a pointer.
-    // Give the native dialog a reliable return target on Escape.
-    button.focus({ preventScroll: true })
-    dialog.showModal()
+    film = next
+    relabel()
     dialog.scrollTop = 0
     const compact = matchMedia('(max-width: 700px)').matches || navigator.connection?.saveData
-    video.poster = 'assets/stage/film.webp'
-    video.src = 'assets/stage/camerino-kids' + (compact ? '-small' : '') + '.mp4'
+    video.poster = 'assets/stage/' + film.poster + '.webp'
+    video.src = 'assets/stage/' + film.file + (compact ? '-small' : '') + '.mp4'
     for (const track of video.querySelectorAll('track')) {
-      track.src = 'assets/stage/' + track.srclang + '.vtt'
+      track.src = 'assets/stage/' + film.captions + track.srclang + '.vtt'
     }
+    video.load()
     place()
     start()
+  }
+
+  function open(next, opener) {
+    // WebKit does not normally focus buttons clicked with a pointer.
+    // Give the native dialog a reliable return target on Escape.
+    opener.focus({ preventScroll: true })
+    dialog.showModal()
+    playFilm(next)
   }
 
   guide.addEventListener('toggle', () => {
     if (guide.open) get('li button[aria-current="step"]')?.scrollIntoView({ block: 'nearest' })
   })
-  button.addEventListener('click', open)
+  button.addEventListener('click', () => open(palio, button))
   close.addEventListener('click', () => dialog.close())
   navigation.addEventListener('click', () => { place(); visit(stop) })
   video.addEventListener('timeupdate', place)
@@ -130,5 +154,5 @@ export function initCinema({ t, chapters, goTo }) {
     video.removeAttribute('src')
     video.load()
   })
-  return { relabel }
+  return { relabel, openFlight: opener => open(flight, opener) }
 }
