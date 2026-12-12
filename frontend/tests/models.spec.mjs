@@ -1,16 +1,16 @@
 import { test, expect } from '@playwright/test'
 import { SECTIONS } from '../public/game/js/content.js'
 
-test('all Blender sets decode with synchronized joints, finite poses and looping actions', async ({ page }) => {
+test('all Blender sets decode with synchronized joints, finite poses and the right playback mode', async ({ page }) => {
   await page.route('**/api/**', route => route.abort())
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
   const longer = ['navata', 'palazzo', 'duomo', 'santamaria', 'rocca']
   const actions = { guide: ['idle', 'walk', 'run'], pip: ['idle', 'flight'] }
-  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', ...longer, ...Object.keys(actions)]
+  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', 'medal', ...longer, ...Object.keys(actions)]
   const rows = await page.evaluate(async names => {
     const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
-    const { AnimationMixer } = await import('./vendor/three.module.min.js')
+    const { AnimationMixer, LoopOnce } = await import('./vendor/three.module.min.js')
     const { playSet } = await import('./js/miniature.js')
     const loader = new GLTFLoader()
     const clips = []
@@ -28,13 +28,22 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
       const mixer = model.animations.length > 1 ? new AnimationMixer(root) : playSet(model).mixer
       for (const clip of model.animations) {
         mixer.stopAllAction()
-        mixer.clipAction(clip).play()
+        const action = mixer.clipAction(clip).play()
+        if (id === 'medal') {
+          action.setLoop(LoopOnce, 1)
+          action.clampWhenFinished = true
+        }
         mixer.setTime(0)
         const first = pose()
         mixer.setTime(.371)
         const moving = pose().some((value, i) => Math.abs(value - first[i]) > .001)
         mixer.setTime(clip.duration)
         const returns = pose().every((value, i) => Math.abs(value - first[i]) < .0001)
+        if (id === 'medal') {
+          const last = pose()
+          mixer.update(1)
+          if (!pose().every((value, i) => value === last[i])) throw Error('Medal failed to settle')
+        }
         const aligned = clip.tracks.every(track => track.times[0] === 0 &&
           Math.abs(track.times.at(-1) - clip.duration) < .001 && track.validate())
         clips.push({ id, name: clip.name, seconds: Math.round(clip.duration * 1000) / 1000, moving, returns, aligned })
@@ -43,8 +52,8 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
     return clips
   }, ids)
   const expected = ids.flatMap(id => (actions[id] ?? [id]).map(name => ({
-    id, name, seconds: actions[id] ? 4 : longer.includes(id) ? 8 : 6,
-    moving: true, returns: true, aligned: true,
+    id, name, seconds: id === 'medal' ? 3 : actions[id] ? 4 : longer.includes(id) ? 8 : 6,
+    moving: true, returns: id !== 'medal', aligned: true,
   })))
   expect(rows).toEqual(expected)
 })

@@ -35,6 +35,14 @@ test.describe('finger-sized clues', () => {
       await expect(page.locator('.riddle-tip')).toHaveText(clue.story.en)
       await expect(marker).toBeHidden()
       await expect(page.locator('.riddle-next')).toBeFocused()
+      if (i === SECTIONS.length - 1) {
+        await expect(page.locator('.showcase.awarded')).toBeVisible()
+        await expect(page.locator('#world')).toHaveAccessibleName(/six gold stars/)
+        await page.locator('#world').press('ArrowRight')
+      } else {
+        expect(await page.evaluate(() => performance.getEntriesByName(
+          new URL('assets/stage/medal.glb', location.href).href).length)).toBe(0)
+      }
       await page.locator('.riddle-next').tap()
     }
     await expect(page.locator('.focus-view')).toBeHidden()
