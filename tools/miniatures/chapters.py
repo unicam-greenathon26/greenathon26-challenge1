@@ -108,3 +108,67 @@ def vigilia():
     drummer(p,(1.951,-.862,.086),.914,BLUE,1,-.556,3.14)
     bonfire(Part('Bonfire',p,(0,-1.336,0)))
     return dict(focus=1.575,width=9.6,azimuth=.104,night=True)
+
+
+def spada():
+    from math import tau, cos, sin
+    from model import Part, frames, X
+    from actors import GOLD, IVORY, GREEN, LEATHER
+    from scenery import teams
+    p = stage('The Palio')
+    garden(p)
+    for sign in (-1,1):
+        tree(p,sign*2.75,.263,3.126)
+        cypress(p,sign*2.308,1.346,3.682)
+    for k,(main,other) in enumerate(teams):
+        x = (k-1)*1.51
+        p.cylinder((x+.612,1.213,2.073),.045,4.132,LEATHER,n=12)
+        p.oval((x+.612,1.213,4.217),.105,GOLD)
+        p.stick((x-.752,1.209,3.993),(x+.725,1.209,3.993),.051,GOLD)
+        pennant = Part('Standard',p,(x,1.2,3.974))
+        pennant.cut([(-.562,0),(-.562,-1.815),(0,-2.16),(.562,-1.815),(.562,0)],0,.043,main)
+        for side in (-1,1):
+            pennant.box((side*.47,-.028,-.883),(.064,.021,1.765),other,.004,seg=1)
+        pennant.cylinder((0,-.044,-.696),.369,.037,GOLD,.013,X)
+        pennant.cylinder((0,-.07,-.696),.326,.026,other,.01,X)
+        for i in (-1,0,1):
+            pennant.box((i*.159,-.091,-.704),(.105,.026,.354-abs(i)*.135),main,.011)
+        for f,t in frames():
+            pennant.key(f,rot=(.079*sin(3*t+k)+.145,0,.058*sin(3*t-k)))
+
+    for j in range(3):
+        p.box((0,-.942,.186+j*.191),(3.054-.336*j,1.844-.253*j,.198),'A93927',.052)
+        p.box((0,-.942,.251+j*.191),(3.064-.336*j,1.883-.253*j,.047),GOLD,.018)
+    hero = Player(p,(0,-.964,.654),1.136,GREEN,0)
+    hero.greet(cheer=True)
+    from scenery import shrub
+    for side in (-1,1):
+        shrub(p,side*1.35,.657,1.18)
+        shrub(p,side*2.166,.558,.82)
+    hero.top.cylinder((0,-.339,.418),.12,.038,GOLD,.018,X,24)
+    for f,t in frames(1):
+        seconds = ((3*t/tau+.5)%1-.5)*2
+        # A quarter second to spring, half a second aloft, then a soft landing.
+        jump = max(0, .318-4.905*seconds**2)
+        crouch = max(0,1-abs(abs(seconds)-.389)/.172)**2
+        hero.body.key(f,at=(0,-.964,.654+jump),rot=(0,0,.224*sin(t)))
+        hero.root.key(f,at=(0,0,1.055-.161*crouch))
+        for j,((upper,lower),(thigh,shin,foot)) in enumerate(zip(hero.arms,hero.legs)):
+            side = j*2-1
+            upper.key(f,rot=(-.247,-side*(1.917+.418*cos(3*t)-.476*crouch),0))
+            lower.key(f,rot=(-.106,-side*.291,0))
+            bend = .607*crouch**.5
+            thigh.key(f,rot=(-bend-.39*jump,-side*.48*jump,0))
+            shin.key(f,rot=(2*bend+j*1.78*jump,0,0))
+            foot.key(f,rot=(-bend+.33*jump,0,0))
+    # Every strip has independent tumble and is invisible at its wrap.
+    for j in range(34):
+        paper = Part('Paper ribbon',p)
+        paper.box((0,0,0),(.163,.029,.092),[RED,GOLD,GREEN,BLUE,IVORY][j%5],.01,seg=1)
+        a = j*2.399
+        for f,t in frames(2):
+            u = (j/34+t/tau*2)%1
+            k = max(.001,min(1,u*7-.266,(1-u)*7-.266))
+            paper.key(f,at=(2.618*cos(a)+.328*sin(t*4+j),1.344*sin(a)-.397,4.59-u*4.4),
+                      rot=(a+t*4,a*2+t*3,t*2),scale=k)
+    return dict(focus=1.664,width=9.6,azimuth=.175)
