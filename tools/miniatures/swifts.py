@@ -75,3 +75,43 @@ def anatomy():
                   SOOT,10,X)
         rig.append((side,*primaries(body,side),tail))
     return body, rig
+
+
+def animate(body, rig):
+    """Three short flurries in a long glide. Slow the strokes to a readable
+    3.5 cycles per second for a 24 fps film. The wrists lag the shoulders and
+    fold on the rising stroke. Fan the fork when swinging into each turn.
+    """
+    for f,t in frames(1):
+        turn = .41*sin(t+.9) + .17*sin(2*t-.44)
+        stroke = 28*t + .35*sin(3*t)
+        effort = max(0, min(1, (cos(3*t-2) - .38)*2.65))
+        effort = effort*effort*(3-2*effort)
+        beat = effort*sin(stroke)
+        fold = effort*max(0,cos(stroke))
+        body.key(f, at=(0,0,-.0031*beat),
+                 rot=(.07*sin(3*t-.21)-.037*beat,turn,.14*sin(2*t+1)))
+        for s,shoulder,hand,tail in rig:
+            lift = .055 + .64*beat + .06*sin(t*4+s)
+            sweep = .036 + .094*fold + .05*cos(3*t+.57)
+            shoulder.key(f, rot=(-.16*effort*cos(stroke),-s*lift,s*sweep))
+            hinge = -.08 + .244*effort*sin(stroke-1.08)
+            hand.key(f, rot=(-.13*effort*cos(stroke-.63),-s*hinge,s*.19*fold))
+            spread = .047 + .35*turn*turn + .033*effort
+            tail.key(f, rot=(-.13*cos(t*3)-.04*beat,turn*.11,-s*spread))
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--glb', type=Path, default=HERE.parents[1]/'frontend/public/game/assets/stage')
+    parser.add_argument('--studio', type=Path, default=HERE/'renders')
+    parser.add_argument('--preview', action='store_true')
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    scene = reset(8)
+    animate(*anatomy())
+    export(scene,'swift',args.glb,0)
+    save(scene,'swift',args.studio,args.preview,width=.56,focus=0,azimuth=.33)
+
+
+if __name__ == '__main__':
+    main()
