@@ -26,7 +26,7 @@ const FESTIVAL_URL = '/festival/index.html'
 
 const places = computed(() => featuredPlaces(kids.value))
 const gallery = ref<HTMLElement>()
-const nearby = useApproach(gallery, 154)
+const nearby = useApproach(gallery, 154, 0)
 const shown = ref(new Set<number>())
 
 // Il browser dà la posizione solo su https o localhost (non su http://192.168.x.x)
