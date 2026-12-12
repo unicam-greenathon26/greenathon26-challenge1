@@ -137,11 +137,21 @@ html:has(.cinema[open]) { overflow: hidden }
 }
 .film-link { display: grid; gap: 2px; font: 800 16px/1.15 var(--display) }
 .film-link small { color: #ffda92; font-size: 13px; font-weight: 700 }
-@media (min-width: 776px) and (min-height: 635px) {
-  .cinema article { position: relative }
-  .cinema header { min-height: 74px }
-  .cinema .film-switch { position: absolute; top: 9px; right: 77px; width: auto; margin: 0 }
+/* Put both controls in the same header row. The switch must stay
+   above the sticky background when the guide opens on a tablet. */
+@media (min-width: 692px) and (min-height: 541px) {
+  .cinema article { display: grid; grid-template-columns: minmax(0,1fr) }
+  .cinema header { grid-area: 1 / 1 / 2 / -1; min-height: 74px }
+  .cinema .film-switch {
+    grid-area: 1 / 1 / 2 / -1; place-self: start end;
+    position: sticky; top: 9px; z-index: 2; width: auto; margin: 9px 77px 0 0;
+  }
 }
-@media (min-width: 930px) and (min-height: 610px) and (max-height: 634px) {
-  .cinema .film-switch { grid-column: 1 }
+@media (min-width: 692px) and (min-height: 541px) and (max-height: 637px),
+       (min-width: 692px) and (max-width: 771px) and (min-height: 541px) {
+  .cinema header { min-height: 66px }
+  .cinema h2 { font-size: 22px }
+  .cinema .length { display: none }
+  .film-preview img { width: 61px }
+  .film-link { font-size: 15px }
 }
