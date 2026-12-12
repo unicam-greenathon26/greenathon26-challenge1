@@ -494,13 +494,14 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && (st.s < 1 || st.target.x === spots.santamaria.x);
     const duomo = st.target === towers;
+    const courtyard = st.target === palaceDoor;
     // Start with the pediment and bell tower clear of the controls, then
     // ease back to the walking lens as the guide turns into the street.
     const opening = arrival && st.s < 1;
     const narrow = 1 - THREE.MathUtils.smoothstep(w/h, .47, .83);
     const short = 1 - THREE.MathUtils.smoothstep(h, 375, 530);
-    const lens = opening ? 60 + 11*narrow + 4*short : 57;
-    const far = duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
+    const lens = courtyard ? 60 + 10*narrow : opening ? 60 + 11*narrow + 4*short : 57;
+    const far = courtyard ? 12.95 : duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
     // Start the clearance check at the guide. At a tight turn even the
     // first metre behind the guide can fall inside an adjoining building.
     function clearDistance(tx, tz, limit) {
@@ -518,9 +519,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const back = st.back;
     // Clear the guide's hat so all three performers are visible at the finish.
     const arrivalLift = THREE.MathUtils.smoothstep(st.s, LENGTH - 6, LENGTH);
-    const up = (duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45 + arrivalLift;      // closer in means looking down more, so the person stays in view
+    const up = (courtyard ? 3.03 : duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45 + arrivalLift;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
-    const aim = opening ? 3.38 + .13*narrow - .15*short : duomo ? 4.35 : arrival ? 3.05 : 1.8;
+    const aim = courtyard ? 4.01 : opening ? 3.38 + .13*narrow - .15*short : duomo ? 4.35 : arrival ? 3.05 : 1.8;
     desAt.set(p.x + Math.sin(yaw) * lead, aim, p.z + Math.cos(yaw) * lead);
     desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
     // Track the local pitch with a gentle lead instead of pitching the
@@ -595,7 +596,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
     /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */
     lookAt(x, z) {
-      st.target = x == null ? null : x === entrance.x && z === entrance.z ? towers : { x, z };
+      if (x == null) st.target = null;
+      else if (x === entrance.x && z === entrance.z) st.target = towers;
+      else if (x === palaceDoor.x && z === palaceDoor.z) st.target = palaceDoor;
+      else st.target = { x, z };
     },
     setSky(hex) { scene.fog.color.set(hex); },
     project(x, y, z) { v.set(x, ground(x,z)+y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },

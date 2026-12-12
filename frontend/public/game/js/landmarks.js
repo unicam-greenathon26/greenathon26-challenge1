@@ -79,7 +79,7 @@ const heading = Math.atan2(origin[1] - corner[1], corner[0] - origin[0]);
 const right = Math.cos(heading), out = Math.sin(heading);
 const court = (x, z) => [origin[0] + x*right + z*out, origin[1] - x*out + z*right];
 const [cx, cz] = court(10.49, -7.2);
-const [px, pz] = court(9.9, -6.68);
+const [px, pz] = court(14.75, -6.68);
 export const palaceDoor = { x: px, z: pz, y: 4.12 };
 export const palaceWalls = [court(0,-7.2), court(21.1,-7.2), court(21.1,-19), court(0,-19)];
 export const forecourt = [origin, corner, court(21.1,0), ...palaceWalls.slice(2)];
