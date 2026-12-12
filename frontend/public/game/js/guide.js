@@ -26,7 +26,7 @@ export function createGuide(scene) {
   const feet = [{ joint: patch }];
 
   let contact = 0;
-  let mixer, current, fly, tint = '#D2382E';
+  let mixer, current, fly, ride, glider, tint = '#D2382E';
   const actions = {};
   const fabrics = new Set();
   function setTint(hex) {
@@ -51,12 +51,15 @@ export function createGuide(scene) {
   // Losing the companion download must still leave a playable walk.
   const ready = Promise.all([load('guide'), load('pip').catch(() => null)]).then(([gltf, pip]) => {
     person.add(gltf.scene);
+    ride = gltf.scene.getObjectByName('Ride') || gltf.scene;
+    glider = ride.getObjectByName('Glider');
+    if (glider) glider.visible = false;
     mixer = new THREE.AnimationMixer(gltf.scene);
     for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
     current = actions.idle.play();
     mixer.update(0);
     if (pip) {
-      fly = mountPip(person, gltf.scene.getObjectByName('Doublet'), pip);
+      fly = mountPip(ride, gltf.scene.getObjectByName('Doublet'), pip);
       fly(0, 0, false);
     }
     setTint(tint);
@@ -92,11 +95,17 @@ export function createGuide(scene) {
     }
     fly?.(pace / RUN, dt, reducedMotion);
   }
-  // Fit the two leg chains and their contact patch to the local slope.
-  // Leave the torso, hat, satchel and owl in their authored poses.
+  // Fit the leg chains to the slope on foot or the local deck in flight.
+  // The contact shadow always stays on the road.
   const inverse = new THREE.Matrix4();
   const ankle = new THREE.Matrix4();
+  const riderSpace = new THREE.Matrix4();
   function plant(elevation) {
+    const riding = glider?.visible;
+    if (riding) {
+      ride.updateWorldMatrix(true, false);
+      riderSpace.copy(ride.matrixWorld).invert();
+    }
     for (const { joint: part, boot } of feet) {
       part.parent.updateWorldMatrix(true, false);
       part.matrixAutoUpdate = false;
@@ -105,6 +114,8 @@ export function createGuide(scene) {
       if (boot) {
         // The GLB anchors the soles at keyframes. Interpolation and the
         // short crossfade between gaits can still pull a toe underground.
+        if (riding) pose.premultiply(riderSpace);
+        const floor = riding ? 0 : person.position.y;
         boot.parent.updateMatrix();
         boot.updateMatrix();
         const m = ankle.copy(pose).multiply(boot.parent.matrix).multiply(boot.matrix).elements;
@@ -112,11 +123,12 @@ export function createGuide(scene) {
         let lift = 0;
         for (let i = 0; i < vertices.count; i++) {
           const y = m[1]*vertices.getX(i) + m[5]*vertices.getY(i) + m[9]*vertices.getZ(i) + m[13];
-          lift = Math.max(lift, person.position.y-y);
+          lift = Math.max(lift, floor-y);
         }
         pose.elements[13] += lift;
       }
-      onGrade(pose, pose.elements[13]-elevation);
+      if (boot && riding) pose.premultiply(ride.matrixWorld);
+      else onGrade(pose, pose.elements[13]-elevation);
       pose.premultiply(inverse.copy(part.parent.matrixWorld).invert());
     }
   }
