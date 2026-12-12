@@ -284,7 +284,7 @@ body:has(dialog[open]:not(.focus-view)) .sky i { animation-play-state: paused }
   .rail .dot { width: 31px; height: 31px; font-size: 15px }
   .rail li + li::before { display: none }
 }
-@media (max-height: 735px) and (max-width: 600px) {
+@media (orientation: portrait) and (max-height: 735px) and (max-width: 600px) {
   :root { --stage: 35dvh; --footer: calc(66px + env(safe-area-inset-bottom)) }
   body[data-section="archivio"] { --stage: max(115px, 24dvh) }
   .panel.is-last .body { font-size: 15px; margin-bottom: 8px }
@@ -354,7 +354,7 @@ body:has(.focus-view[open]) :is(.top, .panel, .pager) { visibility: hidden }
 @media (max-height: 735px) and (max-width: 600px), (orientation: landscape) and (max-height: 560px) {
   .turntable .expand { width: 40px }
 }
-@media (max-height: 735px) and (max-width: 600px) {
+@media (orientation: portrait) and (max-height: 735px) and (max-width: 600px) {
   body > .showcase .turntable { flex-direction: column; align-items: start; gap: 4px; top: 0 }
   body > .showcase .expand { position: absolute; right: 0; top: 0 }
   body > .showcase:not(.exhibit) .spin { position: absolute; right: 0; top: 44px }
