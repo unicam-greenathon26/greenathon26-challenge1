@@ -35,11 +35,13 @@ export async function dressTown({ scene, spots, markEdges, reducedMotion, route 
 
 // One shared mesh per design, even along the full 1.3 km route. Rebuild
 // the visible instance lists only after the visitor moves a few metres.
-function furnish(root, scene, edge, { at, indoors, length }) {
+function furnish(root, scene, edge, { at, indoors, length, members }) {
   const designs = ['Orange', 'Cypress', 'Geranium', 'Bench', 'Lantern'];
   const placements = Object.fromEntries(designs.map((name) => [name, []]));
   const prop = new THREE.Object3D();
   function place(name, x, z, turn, scale = 1) {
+    const space = { Orange: 1.26, Cypress: .76, Lantern: .34, Bench: 1.24, Geranium: .47 }[name];
+    if (members.some(m => (m.x - x)**2 + (m.z - z)**2 < (m.radius + space*scale)**2)) return;
     prop.position.set(x, .023, z);
     prop.rotation.y = turn;
     prop.scale.setScalar(scale);

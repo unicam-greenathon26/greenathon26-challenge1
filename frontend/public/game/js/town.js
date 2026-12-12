@@ -6,6 +6,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
+import { arrangeFestival, welcomeCrowds } from './festa.js';
 import { flyColours } from './bunting.js';
 import { dressTown, squarePaving } from './piazza.js';
 import { createGuide, WALK, RUN } from './guide.js';
@@ -367,8 +368,27 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     else show();
   }
 
+  // ---- which points are inside a building (so the camera can stay out of walls) -----------------
+  const boxes = T.buildings.map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
+  function indoors(x, z) {
+    for (const b of boxes) {
+      if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
+      let hit = false; const p = b.p;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit;
+      if (hit) return true;
+    }
+    return false;
+  }
+
+  const members = arrangeFestival({ at, indoors, length: LENGTH, streets: T.streets, line: R, spots,
+    palace: nearestOnRoute(spots.palazzo.x, spots.palazzo.z) });
+  let updateCrowds;
+  const crowd = welcomeCrowds(scene, members, reducedMotion)
+    .then(update => { updateCrowds = update; })
+    .catch(error => console.warn('Using the quiet street.', error));
+
   let updatePiazza;
-  const piazza = dressTown({ scene, spots, markEdges, reducedMotion, route: { at, indoors, length: LENGTH } })
+  const piazza = dressTown({ scene, spots, markEdges, reducedMotion, route: { at, indoors, length: LENGTH, members } })
     .then((update) => { updatePiazza = update; })
     .catch((error) => {
       console.warn('Using illustrations for the square.', error);
@@ -395,18 +415,6 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
 
   // ---- the person -------------------------------------------------------------------------------
   const { person, ready, setTint, animate } = createGuide(scene, reducedMotion);
-
-  // ---- which points are inside a building (so the camera can stay out of walls) -----------------
-  const boxes = T.buildings.map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
-  function indoors(x, z) {
-    for (const b of boxes) {
-      if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
-      let hit = false; const p = b.p;
-      for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit;
-      if (hit) return true;
-    }
-    return false;
-  }
 
   const flutter = bannerAt && flyColours(scene, {
     at, length: LENGTH, edge: markEdges.basilica, bannerAt, indoors, reducedMotion,
@@ -484,13 +492,14 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
     hills.position.set(p.x, 0, p.z);
     updatePiazza?.(dt, st.s, p, camPos);
+    updateCrowds?.(dt, p, camPos);
     flutter?.(dt);
     renderer.render(scene, camera);
   }
 
   const v = new THREE.Vector3();
   return {
-    ready: Promise.all([ready, piazza]), update, length: LENGTH, streets: T.streets, credit: T.credit, spots,
+    ready: Promise.all([ready, piazza, crowd]), update, length: LENGTH, streets: T.streets, credit: T.credit, spots,
     get s() { return st.s; },
     where() { let i = T.streets.findIndex((x) => st.s <= x.to); if (i < 0) i = T.streets.length - 1; return { name: T.streets[i].name, index: i, count: T.streets.length }; },
     /** distance along the route of the point nearest to a named place */

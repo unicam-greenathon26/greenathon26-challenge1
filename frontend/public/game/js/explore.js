@@ -322,7 +322,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       map() { return town.map(list.map((p) => p.at)); },
       jump(p) {
         town.place(p.at);
-        if (p.at === 0 || p.id === 'bonfire') this.focus(p);
+        if (p.at === 0 || p.id === 'bonfire' || p.id === 'banners') this.focus(p);
         else this.focus(null);
       },
       stop: town.stop,
