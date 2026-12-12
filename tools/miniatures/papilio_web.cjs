@@ -15,7 +15,8 @@ function travel(path) {
     '@keyframes swallowtail-flight {']
   for (const [i, [x, y]] of path.entries()) {
     if (!x && !y && i && i < path.length - 1 && path[i - 1][0] === 0 && path[i + 1][0] === 0) continue
-    rows.push('  ' + percent(i / 192) + ' { transform: translate(' + percent(x) + ', ' + percent(y) + ') }')
+    const across = 'calc(' + percent(x) + ' * var(--arc, 1))'
+    rows.push('  ' + percent(i / 192) + ' { transform: translate(' + across + ', ' + percent(y) + ') }')
   }
   return rows.concat('}', '').join('\n')
 }

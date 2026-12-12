@@ -295,6 +295,7 @@ h1 {
 }
 @media (max-width: 365px) {
   .masthead :deep(.wordmark img) { display: none }
+  .region { letter-spacing: .16em }
 }
 @media (max-width: 360px) {
   .question > :deep(svg) { display: none }

@@ -195,6 +195,13 @@ const birds = [
   filter: drop-shadow(0 1px 2px rgb(22 25 36 / .24));
 }
 .swallowtail.morning { opacity: 1 }
+/* Narrow the horizontal circuit above the type on compact screens. */
+@media (max-width: 430px) and (max-aspect-ratio: 6/5) {
+  .swallowtail { --arc: .55 }
+}
+@media (max-width: 364px) and (max-aspect-ratio: 6/5) {
+  .swallowtail { --arc: .38 }
+}
 .swallowtail:not(.moving), .swallowtail:not(.morning) { animation-play-state: paused }
 .swift {
   position: absolute; aspect-ratio: 1;
