@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE))
 
 from aerial import daylight
 from cinema import device
+from coppi import clay
 from groves import groves
 from model import reset, finish
 from paving import paving
@@ -50,10 +51,11 @@ def compose():
     s['Heights'] = ridge.credit
     ridge.surface()
     paving(town, ridge)
-    blocks(town, ridge)
+    roofs = blocks(town, ridge)
     monuments(ridge)
     groves(town, ridge)
     finish(0)
+    clay(*roofs)
     daylight(s, 35, 91, 5.1, 'FFE0AC', .085)
     s.render.engine = 'CYCLES'
     s.render.use_persistent_data = True

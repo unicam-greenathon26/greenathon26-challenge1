@@ -4,6 +4,7 @@ from random import Random
 
 import numpy as np
 
+from coppi import eave_coordinates
 from model import Part
 from paving import path, tiles
 from relief_sites import SITES
@@ -36,7 +37,8 @@ def roof(points, height):
 
 def blocks(town, ridge):
     walls = Part('Plasterwork')
-    terra = Part('Terracotta')
+    terra = Part('Terracotta', finish='Roman clay')
+    coordinates = []
     details = Part('Shutters and chimneys')
     rng = Random(1450)
     trim = Random(155)
@@ -64,9 +66,10 @@ def blocks(town, ridge):
         course(walls, heights.min()-3, top-.8, PLASTER[building['k']])
         course(walls, top-.8, top-.5, 'FFE6BB')
         colour = rng.choice(CLAY)
-        course(terra, top-.5, top, colour)
+        course(walls, top-.5, top, colour)
         pitched, faces = roof(points, top)
         terra.add(pitched, faces, colour)
+        coordinates.append(eave_coordinates(np.array(points), pitched[np.array(faces), :2]))
 
         if not building.get('mark') and rng.random() < .73:
             x,y,z = pitched[np.argmax(pitched[:,2])]
@@ -111,6 +114,7 @@ def blocks(town, ridge):
                     if length/windows > 3.2 and trim.random()<.78:
                         for side in (-1,1):
                             trim_box(h, (.54,.31,1.91), panes, .985*side)
+    return terra.obj.data, coordinates
 
 
 def clerestory(points, top, area):
