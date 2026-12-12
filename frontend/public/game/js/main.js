@@ -16,7 +16,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = motionPreference.matches;
 const small = matchMedia('(max-width: 860px), (pointer: coarse)').matches;
 const N = SECTIONS.length;
 
@@ -54,10 +55,15 @@ function controls() {
   $('.magnification input').setAttribute('aria-label', t({ en: 'Zoom', it: 'Ingrandimento' }));
   $('.focus-view .return').setAttribute('aria-label', t(UI.close));
 }
-$('.motion').addEventListener('click', () => {
-  paused = !paused;
+function setPaused(value) {
+  paused = value;
   world?.setPaused(paused);
   controls();
+}
+$('.motion').addEventListener('click', () => setPaused(!paused));
+motionPreference.addEventListener('change', event => {
+  // Honour an OS request immediately. Resuming remains the reader's choice.
+  if (event.matches) setPaused(true);
 });
 $('.spin').addEventListener('click', () => world?.rotate(paused ? Math.PI/4 : Math.PI*2));
 $('.turntable').hidden = !world;

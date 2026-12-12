@@ -118,7 +118,9 @@ test('the 3D stage respects pause and supports keyboard rotation, zoom and retur
   await page.locator('.motion').click()
   await expect(page.locator('.motion')).toHaveAccessibleName('Pause animation')
   await page.locator('.spin').click()
-  await page.locator('.motion').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.motion')).toHaveAccessibleName('Play animation')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(page.locator('body')).toHaveClass(/still/)
   for (const [i] of SECTIONS.entries()) {
     await page.locator(`[data-go="${i}"]`).click()

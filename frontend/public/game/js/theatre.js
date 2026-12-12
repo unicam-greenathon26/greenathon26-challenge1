@@ -203,7 +203,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     renderer, show, resize, rotate, onFrame: null, override: null,
     setPaused(value) {
       paused = value;
-      if (paused) { aim = angle; targetTilt = tilt; }
+      if (paused) { spin = null; aim = angle; targetTilt = tilt; }
       dirty = true;
     },
     async showRoom(def) {
