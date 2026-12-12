@@ -114,12 +114,17 @@ def rooftops(desk):
             walls = ('0D263B','123147','194059')[row]
             mass.cut([(x,-7),(x+w,-7),(x+w,eave),(x+w/2,ridge),(x,eave)],y,.51,walls)
             if rng.random()<.2:
-                mass.oval((x,y-.4,eave-.136),(.164,.168,.916),'0A2130')
+                mass.cylinder((x,y-.396,eave-2.67),.038,4.617,'0A2130',0,n=9)
+                mass.oval((x,y-.4,eave-.193),(.164,.168,.947),'0A2130')
+            # A chimney breaks the reduction to simple roof silhouettes.
+            if int(x*7)%3==0:
+                mass.box((x+.167,y,ridge-.123),(.136,.17,.682),walls,.005)
+                mass.box((x+.167,y,ridge+.19),(.188,.206,.064),walls,.003)
             for j in range(3):
                 for i in range(2):
                     if rng.random()>.234:
                         continue
                     u,v = x+(i+1)*w/3, eave-.247-.442*j
                     tone = rng.choice(('FF9C32','FF8138','FFDD8B','FFAF58','82DEFF'))
-                    windows.oval((u,y-.269,v),(.033,.023,rng.uniform(.034,.063)),tone,n=10)
+                    windows.oval((u,y-.269,v),(.027,.023,rng.uniform(.032,.051)),tone,n=10)
             x += w+.003
