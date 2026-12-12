@@ -171,15 +171,19 @@ def clock(p, y, z):
     p.oval((0,y-.084,z),.033,GOLD,n=10)
 
 
-def sanctuary(p):
+def sanctuary(p, closeup=False):
     p.box((0,.922,1.941),(3.357,2.13,3.892),BRICK,.052)
     p.cut([(-1.765,3.844),(1.765,3.844),(0,4.363)],.92,2.234,ROOF)
     p.cut([(-1.778,3.84),(1.778,3.84),(0,4.389)],-.224,.116,PALE)
     p.cut([(-.909,3.886),(.909,3.886),(0,4.317)],-.281,.061,STONE)
     for side in (-1,1):
         p.stick((side*.91,-.322,3.886),(0,-.322,4.317),.048,PALE)
-        for j in range(13):
-            p.stick((0,-.178+j*.174,4.378),(side*1.737,-.178+j*.174,3.875),.032,TERRACOTTA,7)
+        if not closeup:
+            for j in range(13):
+                p.stick((0,-.178+j*.174,4.378),(side*1.737,-.178+j*.174,3.875),.032,TERRACOTTA,7)
+    if closeup:
+        from clay_roof import sanctuary_tiles
+        sanctuary_tiles(p)
     p.stick((0,-.172,4.374),(0,-.172,4.748),.026,WOOD)
     p.stick((-.104,-.172,4.637),(.104,-.172,4.637),.022,WOOD)
     rng = Random(1503)
@@ -236,7 +240,7 @@ def santamaria():
     """Two tiers of brickwork and pilasters, a clock and a sandstone portal."""
     base = stage('SantaMariaInVia')
     p = Part('Santuario',base,(0,-.011,.052))
-    sanctuary(p)
+    sanctuary(p,closeup=True)
     for sign in (-1,1):
         tree(base,sign*2.813,.315,1.698+sign*.243)
         shrub(base,sign*2.58,-.54,.875)
