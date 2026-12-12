@@ -37,7 +37,7 @@ defineProps<{ game: string }>()
 }
 .edition, .choices, a { display: flex; align-items: center }
 .edition {
-  color: var(--gold); text-transform: uppercase; letter-spacing: .22em; gap: 12px;
+  color: var(--gold); white-space: nowrap; text-transform: uppercase; letter-spacing: .22em; gap: 12px;
   font-size: clamp(11px, .87vw, 14px); font-weight: 600;
 }
 .edition::after { content: ''; width: 52px; height: 1px; background: currentColor; opacity: .7 }
@@ -80,6 +80,7 @@ a { min-height: 46px; gap: 9px; transition: background .28s, color .28s }
 }
 @media (max-width: 440px) {
   .invitation { padding: 18px 16px 21px }
+  .edition::before, .edition::after { width: min(10vw, 42px) }
   p { font-size: 15px }
   .choices { flex-direction: column; margin-top: 21px }
   .enter { min-width: 86%; justify-content: center }
