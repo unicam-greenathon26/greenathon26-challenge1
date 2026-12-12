@@ -104,3 +104,56 @@ test('the flag clue stays tappable throughout the jump, wind and confetti', asyn
   })
   expect(result).toEqual({ joints: [14, 14, 14], interactions: 48, correct: 48 })
 })
+
+test('guests keep their feet planted and the podium jump follows gravity', async ({ page }) => {
+  const values = await page.evaluate(async () => {
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { Vector3 } = await import('./vendor/three.module.min.js')
+    const { playSet } = await import('./js/miniature.js')
+    const loader = new GLTFLoader()
+    const counts = [], point = new Vector3()
+    let lowest = Infinity, highest = 0, slip = 0, airborne = 0, error = 0
+    for (const id of ['camerino','corteo','spada']) {
+      const { root, mixer } = playSet(await loader.loadAsync('assets/stage/' + id + '.glb'))
+      const boots = [], marks = []
+      const prize = id === 'spada'
+      const surface = prize ? .667 : .083
+      root.traverse(node => { if (node.name.startsWith('Boot')) boots.push(node) })
+      counts.push(boots.length)
+      for (let frame=0; frame<144; frame+=prize ? .125 : 1) {
+        mixer.setTime(frame/24)
+        root.updateMatrixWorld(true)
+        const age = ((frame+24)%48-24)/24
+        const rise = prize ? Math.max(0, 4.905*(.25**2-age**2)) : 0
+        if (prize) {
+          const body = root.getObjectByName('Festival_guest')
+          error = Math.max(error,Math.abs(body.position.y - surface - rise))
+        }
+        boots.forEach((boot,i) => {
+          const vs = boot.geometry.attributes.position
+          let clearance = Infinity
+          for (let j=0; j<vs.count; j++) {
+            point.fromBufferAttribute(vs,j).applyMatrix4(boot.matrixWorld)
+            clearance = Math.min(clearance,point.y - surface)
+          }
+          lowest = Math.min(lowest, clearance)
+          if (rise > 0) {
+            if (clearance > .002) airborne++
+            return
+          }
+          highest = Math.max(highest, clearance)
+          boot.getWorldPosition(point)
+          marks[i] ??= point.clone()
+          slip = Math.max(slip, point.distanceTo(marks[i]))
+        })
+      }
+    }
+    return { counts, lowest, highest, slip, airborne, error }
+  })
+  expect(values.counts).toEqual([2,8,2])
+  expect(values.lowest).toBeGreaterThan(0)
+  expect(values.highest).toBeLessThan(.0015)
+  expect(values.slip).toBeLessThan(.0006)
+  expect(values.airborne).toBe(3 * 2 * 95)
+  expect(values.error).toBeLessThan(.00015)
+})
