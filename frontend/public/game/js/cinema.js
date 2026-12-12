@@ -42,6 +42,9 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   const guide = get('details')
   const sceneName = get('.film-scene')
   const error = get('.film-error')
+  const other = get('.film-switch')
+  const alternate = () => film === palio ? flight : palio
+  const duration = reel => '0:' + reel.scenes.length * SECONDS
   const navigation = get('.visit')
   const close = get('.return')
   let stop = -1
@@ -63,7 +66,11 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     button.setAttribute('aria-label', label)
     button.title = label
     get('#film-title').textContent = t(film.title)
-    get('.length').textContent = '0:' + film.scenes.length * SECONDS
+    get('.length').textContent = duration(film)
+    const next = alternate()
+    other.querySelector('small').textContent = t({ en: 'Also playing', it: 'Altro film' }) + ' · ' + duration(next)
+    other.querySelector('strong').textContent = t(next.title)
+    other.setAttribute('aria-label', t({ en: 'Play ', it: 'Guarda ' }) + t(next.title) + ' (' + duration(next) + ')')
     close.setAttribute('aria-label', t({ en: 'Close film', it: 'Chiudi il film' }))
     navigation.querySelector('span').textContent = destination()
       ? t({ en: 'Walk here', it: 'Vai qui' })
@@ -115,6 +122,7 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     relabel()
     dialog.scrollTop = 0
     const compact = matchMedia('(max-width: 700px)').matches || navigator.connection?.saveData
+    other.querySelector('img').src = 'assets/stage/' + alternate().poster + '.webp'
     video.poster = 'assets/stage/' + film.poster + '.webp'
     video.src = 'assets/stage/' + film.file + (compact ? '-small' : '') + '.mp4'
     for (const track of video.querySelectorAll('track')) {
@@ -137,6 +145,10 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     if (guide.open) get('li button[aria-current="step"]')?.scrollIntoView({ block: 'nearest' })
   })
   button.addEventListener('click', () => open(palio, button))
+  other.addEventListener('click', () => {
+    playFilm(alternate())
+    video.focus({ preventScroll: true })
+  })
   close.addEventListener('click', () => dialog.close())
   navigation.addEventListener('click', () => { place(); visit(stop) })
   video.addEventListener('timeupdate', place)

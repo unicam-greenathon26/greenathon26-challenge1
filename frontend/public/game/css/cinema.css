@@ -116,3 +116,29 @@ html:has(.cinema[open]) { overflow: hidden }
     background: #0a1c32;
   }
 }
+
+/* A second short is always a separate play action. */
+.film-switch {
+  display: flex; align-items: center; gap: 12px;
+  width: calc(100% - 32px); margin: 0 16px 16px;
+  padding: 5px 14px 5px 5px; background: #193551; color: var(--paper);
+  border: 1px solid #fff2; border-radius: 15px; text-align: left;
+}
+.film-switch[hidden] { display: none }
+.film-switch:hover { background: #214766; border-color: #ffe8ac75 }
+.film-preview { position: relative; display: flex; flex: none; align-items: center }
+.film-preview img { width: 76px; height: auto; border-radius: 10px }
+.film-preview svg {
+  background: var(--orange); width: 22px; height: 22px; padding: 3px; border-radius: 50%;
+  position: absolute; right: -5px; color: var(--ink); fill: currentColor;
+}
+.film-link { display: grid; gap: 2px; font: 800 16px/1.15 var(--display) }
+.film-link small { color: #ffda92; font-size: 13px; font-weight: 700 }
+@media (min-width: 776px) and (min-height: 635px) {
+  .cinema article { position: relative }
+  .cinema header { min-height: 74px }
+  .cinema .film-switch { position: absolute; top: 9px; right: 77px; width: auto; margin: 0 }
+}
+@media (min-width: 930px) and (min-height: 610px) and (max-height: 634px) {
+  .cinema .film-switch { grid-column: 1 }
+}
