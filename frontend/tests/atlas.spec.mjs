@@ -82,3 +82,23 @@ test('the six stills work without motion and keyboard focus returns to the chose
   await expect(map.locator('.detail.loaded')).toHaveAttribute('src', '/atlas/tall/venanzio.webp')
   expect(movies).toEqual([])
 })
+
+test('map questions use the story mode and keep the kids-only archive rule', async ({ page }) => {
+  let searches = 0
+  await page.route('**/api/story/start', r => r.fulfill({ status: 502 }))
+  await page.route('**/api/search?**', r => {
+    searches++
+    return r.fulfill({ json: { hits: [{ source_title: 'Town archive', text: 'Square', scores: { rerank: .94 } }] } })
+  })
+  for (const mode of ['adult','kids']) {
+    await page.goto('/?mode='+mode)
+    await open(page)
+    await page.locator('[data-site=cavour]').click()
+    const body = page.waitForRequest('**/api/story/start')
+    await page.locator('.ask-map').click()
+    expect((await body).postDataJSON()).toEqual({ question: 'What can I see in Piazza Cavour?', mode })
+    if (mode === 'adult') await expect(page.locator('.passage')).toHaveText('Square')
+    else await expect(page.getByRole('alert')).toContainText('unavailable')
+    expect(searches).toBe(1)
+  }
+})
