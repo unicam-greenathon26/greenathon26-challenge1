@@ -237,3 +237,49 @@ test('shops fit open bays and the two hanging parts hold still while paused', as
   })
   expect(result).toEqual({ count: 4, blocked: 0, animated: true, paused: true, visible: true, hidden: true })
 })
+
+test('the guide plants each walking step and lifts clear of slopes when running', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  const poses = await page.evaluate(async () => {
+    const { Scene, Vector3 } = await import('./vendor/three.module.min.js')
+    const { createGuide, WALK, RUN } = await import('./js/guide.js')
+    const { ground, cuts } = await import('./js/grade.js')
+    const scene = new Scene()
+    const { person, animate, plant, ready } = createGuide(scene)
+    await ready
+    const boots = []
+    person.traverse(part => {
+      if (part.isMesh && part.userData.name?.startsWith('Boot')) boots.push(part)
+    })
+    if (boots.length !== 2) throw Error('Expected two boots')
+    const p = new Vector3()
+    function gap(boot) {
+      const points = boot.geometry.attributes.position
+      let min = Infinity
+      for (let i = 0; i < points.count; i++) {
+        p.fromBufferAttribute(points, i).applyMatrix4(boot.matrixWorld)
+        min = Math.min(min, p.y - ground(p.x, p.z) - .057)
+      }
+      return min
+    }
+    return [0, WALK, RUN].map(speed => {
+      const samples = []
+      for (let i = 0; i < 300; i++) {
+        const d = cuts[i % cuts.length]
+        const x = -.8*d, z = .6*d, y = ground(x,z)
+        person.position.set(x, y+.057, z)
+        person.rotation.y = i*.061
+        animate(speed, 1/60, false)
+        plant(y)
+        scene.updateMatrixWorld(true)
+        samples.push(Math.min(...boots.map(gap)))
+      }
+      return { min: Math.min(...samples), max: Math.max(...samples) }
+    })
+  })
+  for (const pose of poses) expect(pose.min).toBeGreaterThan(-.005)
+  expect(poses[0].max).toBeLessThan(.005)
+  expect(poses[1].max).toBeLessThan(.005)
+  expect(poses[2].max).toBeGreaterThan(.04)
+})
