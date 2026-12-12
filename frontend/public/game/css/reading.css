@@ -118,3 +118,18 @@ html:has(.reading-room[open]) { overflow: hidden }
   .book-notes p { font-size: 15px }
   .book-number { font-size: 12px }
 }
+
+.read-book {
+  display: inline-flex; gap: 7px; align-items: center; padding: 0 15px; min-height: 42px;
+  font: 800 16px/1 var(--display); letter-spacing: -.02em; text-transform: none; white-space: nowrap;
+  color: var(--ink); background: #ffcd5c; box-shadow: 0 2px #cf8220; border-radius: 100px; border: 0;
+}
+.read-book:hover { background: #ffdf86 }
+@media (max-width: 760px) {
+  .panel.is-last .eyebrow { gap: 10px }
+  .read-book { min-height: 38px; font-size: 15px; padding: 0 12px }
+}
+@media (max-width: 370px), (orientation: landscape) and (max-width: 670px) {
+  .panel.is-last .eyebrow { gap: 7px; font-size: 11px }
+  .read-book { font-size: 14px; padding: 0 9px }
+}

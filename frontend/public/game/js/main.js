@@ -2,6 +2,7 @@ import { readPreference, savePreference } from './preferences.js';
 import { initSound } from './foley.js';
 import { initCinema } from './cinema.js';
 import { initSpy } from './spy.js';
+import { initReadingRoom } from './reading.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
@@ -39,6 +40,7 @@ try {
   document.body.classList.add('no-gl');
 }
 
+const openBook = initReadingRoom(t, world);
 function controls() {
   document.body.classList.toggle('still', paused || !world);
   const label = paused ? t({ en: 'Play animation', it: 'Avvia animazione' })
@@ -176,6 +178,11 @@ function render() {
   main.innerHTML = SECTIONS.map((s, i) => {
     const H = i === 0 ? 'h1' : 'h2';
     const last = i === N - 1;
+    const read = !last ? '' : `
+      <button class="read-book" aria-haspopup="dialog" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7c-3-3-6-3-10-2v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-4-1-7-1-10 2Zm0 0v14"/></svg>
+        ${esc(t({ en: 'Pip’s book', it: 'Il libro di Pip' }))}
+      </button>`;
     const tool = !last ? '' : `
       <div class="tool">
         <form class="ask" autocomplete="off">
@@ -195,7 +202,7 @@ function render() {
     return `
     <section class="panel${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
       <div class="card">
-        <p class="eyebrow"><span class="chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-6 8 4 15-1v10c-7 5-9-5-15 1" /></svg>${i+1} / ${N}</span>${esc(t(s.eyebrow))}</p>
+        <p class="eyebrow"><span class="chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-6 8 4 15-1v10c-7 5-9-5-15 1" /></svg>${i+1} / ${N}</span>${esc(t(s.eyebrow))}${read}</p>
         <${H} class="title" id="t-${s.id}">${esc(t(s.title))}</${H}>
         <p class="body">${esc(t(s.body))}</p>
         ${tool}
@@ -207,6 +214,7 @@ function render() {
       </div>
     </section>`;
   }).join('') + '<div class="spacer" aria-hidden="true">' + '<div></div>'.repeat(N) + '</div>';
+  $('.read-book').addEventListener('click', event => openBook(event.currentTarget));
   if (draft) $('#ask-q').value = draft;
   if (explore?.active()) present(current);
   else goTo(current, true);
