@@ -1,3 +1,4 @@
+import { shadow } from './contact.js';
 import { ground, onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { mountScenery } from './scenery.js';
@@ -129,6 +130,28 @@ export function gardenBeds(town, squares, { at, members }, trees) {
   return borders;
 }
 
+// A soft patch beneath the canopy survives in shade, including the side
+// of the hedge facing away from the sun. All plants share one draw call.
+function undergrowth(scene, batches) {
+  const size = {
+    Quercia: [6, 5], Pino: [5, 5], Cipresso: [3.8, 3.8], Siepe: [7, 4.9],
+    Roseto: [6.9, 4.4], Papaveri: [2.4, 1.7], Lavanda: [3.25, 2.34],
+  };
+  const base = shadow(1,1,.48);
+  const contact = new THREE.InstancedMesh(base.geometry.clone().rotateX(-Math.PI/2),
+    base.material, batches.reduce((n,b) => n+b.slots.length,0));
+  const footprint = new THREE.Matrix4();
+  let i = 0;
+  for (const { item, slots } of batches) {
+    const [w,h] = size[item.name];
+    for (const { pose } of slots) {
+      footprint.makeScale(w,1,h).premultiply(pose);
+      contact.setMatrixAt(i++,onGrade(footprint,-.087));
+    }
+  }
+  scene.add(contact);
+}
+
 export function gardens(scene, kit, town, squares, route) {
   const plots = gardenPlots(town, squares);
   const beds = gardenBeds(town, squares, route, plots);
@@ -144,9 +167,12 @@ export function gardens(scene, kit, town, squares, route) {
       prop.scale.setScalar(slot.scale);
       prop.updateMatrix();
       slot.pose = prop.matrix.clone();
-      if (flower) onGrade(slot.pose,-.1);
     }
     (flower ? close : far).push({ item, slots });
+  }
+  undergrowth(scene, [...close, ...far]);
+  for (const { slots } of close) {
+    for (const { pose } of slots) onGrade(pose,-.1);
   }
   const grove = mountScenery(scene, far, { reach: REACH, margin: 6, step: 1.4, angle: .036 });
   const garden = mountScenery(scene, close, { reach: 52, margin: 2, step: .7, angle: .03 });
