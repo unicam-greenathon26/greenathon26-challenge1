@@ -6,7 +6,7 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
   const longer = ['navata', 'palazzo', 'santamaria', 'rocca']
-  const ids = [...SECTIONS.map(section => section.id), 'piazza', ...longer, 'guide']
+  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', ...longer, 'guide']
   const rows = await page.evaluate(async names => {
     const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
     const { AnimationMixer } = await import('./vendor/three.module.min.js')
