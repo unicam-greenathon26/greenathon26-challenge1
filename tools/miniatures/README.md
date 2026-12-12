@@ -147,6 +147,13 @@ npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node swift_web.cjs
 ```
 
+In **Morning** a swallowtail lands on the last letter of Camerino. The same anatomy as the palace visitor has a separate eight-second performance. `papilio_sky.py` first saves a wide shot in `papilio.blend`, then follows the body with an orthographic lens. `papilio_web.cjs` packs the transparent frames and writes their projected positions to `src/papilio-path.css`. The narrowest viewports shorten the lateral travel to keep the regional caption clear. With Sharp installed as above, rebuild both parts together.
+
+```sh
+render_project papilio_sky.py
+NODE_PATH="$PWD/renders/node_modules" node papilio_web.cjs
+```
+
 ### Across the valley
 
 The homepage has two wispy layers above the skyline and three slower banks of mist in front of the distant hills. The [Met Office guide to microclimates](https://www.metoffice.gov.uk/binaries/content/assets/metofficegovuk/pdf/research/library-and-archive/library/publications/factsheets/factsheet_14-microclimates_2023.pdf#page=8) informed how the thicker fog settles between ridges. Each of the 83 containers in `valley.blend` has a turbulent [scattering density](https://docs.blender.org/manual/en/5.3/render/shader_nodes/shader/volume_coefficients.html). Use Render Image to see the two transparent strips. The browser uses only the alpha channel of frame 1. It colours and moves each layer independently, masking it behind the buildings and trees in the painting.
