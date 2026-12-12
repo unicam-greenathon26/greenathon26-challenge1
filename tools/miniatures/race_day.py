@@ -4,11 +4,32 @@ from random import Random
 
 from actors import RED, GREEN, BLUE, IVORY, GOLD, Player
 from festa import guest, PAIRS
-from films import stagger, STRIDES
-from model import Part, frames
-from performance import stride
+from films import FPS, SHOT_FRAMES, stagger, strikes, STRIDES
+from footrace import CYCLE, STANCE, running_pose, stride_path
+from model import Part, linear
 
 LINE = -18.04
+STRIDE = .82/.326
+
+
+def sprint(athlete, at, lane):
+    """Plant against the fixed carpet for the entire contact interval."""
+    x,y,z = at
+    distance = STRIDE*STRIDES*athlete.body.obj.scale.x
+    # The street cadence does not divide the shutter clock. Insert
+    # subframes at the exact heel strike and toe release of both feet.
+    ticks = {i/8 for i in range(8*SHOT_FRAMES+1)}
+    for hit in strikes(lane):
+        ticks.add(hit*FPS)
+        ticks.add((hit*FPS+STANCE*SHOT_FRAMES/(CYCLE*STRIDES))%SHOT_FRAMES)
+    for tick in sorted(ticks):
+        f = 1+tick
+        age = CYCLE*((tick*STRIDES/SHOT_FRAMES+stagger(lane))%1)
+        targets = [stride_path(boot,(age+j*CYCLE/2)%CYCLE,STRIDE/CYCLE)
+                   for j,(_,_,boot) in enumerate(athlete.legs)]
+        athlete.body.key(f,at=(x,y-distance*tick/SHOT_FRAMES,z))
+        running_pose(athlete,f,age,targets)
+    linear([athlete.body,athlete.root, *(part for leg in athlete.legs for part in leg)])
 
 
 def course():
@@ -29,11 +50,7 @@ def course():
         size = .64
         at = (1.66*s,-4.315-lead,.021)
         athlete = Player(None,at,size,cloth,look)
-        stride(athlete,cycles=STRIDES,phase=tau*stagger(s))
-        # Match the translation to the ankle motion in the planted interval.
-        distance = .82*STRIDES*size/.326
-        for f,t in frames(1):
-            athlete.body.key(f,at=(at[0],at[1]-distance*t/tau,at[2]))
+        sprint(athlete,at,s)
 
 
 def audience():
