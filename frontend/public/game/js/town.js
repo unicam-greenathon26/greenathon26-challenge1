@@ -213,7 +213,6 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     // street level: one picture is four bays wide (door, window, wide portal, window) and one tall storey high
     const streetLevel = paint(1024, (g) => {
       plaster(g, 1024, 256);
-      g.fillStyle = '#d9d0c0'; g.fillRect(0, 0, 1024, 7); g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 7, 1024, 4);   // string course under the first floor
       g.fillStyle = '#c3b8a5'; g.fillRect(0, 214, 1024, 42);                                  // stone base course
       g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, 212, 1024, 3);
       g.fillStyle = 'rgba(60,48,36,0.22)'; for (let x = rnd() * 40; x < 1024; x += 44 + rnd() * 30) g.fillRect(x, 216, 2, 40);
@@ -280,8 +279,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const lo = { p: [], n: [], c: [], u: [] }, hi = { p: [], n: [], c: [], u: [] }, rf = { p: [], n: [], c: [], u: [] }, pv = { p: [], n: [], u: [] };
     const col = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), nn = new THREE.Vector3();
     // one wall panel between heights y0 and y1; shade0/shade1 darken its bottom and top edge
-    const panel = (to, a, c, y0, y1, nx, nz, flip, u0, u1, vTop, shade0, shade1) => {
-      const V = [[a[0], y0, a[1], u0, 0, shade0], [c[0], y0, c[1], u1, 0, shade0], [c[0], y1, c[1], u1, vTop, shade1], [a[0], y1, a[1], u0, vTop, shade1]];
+    const panel = (to, a, c, y0, y1, nx, nz, flip, u0, u1, vTop, shade0, shade1, vBottom = 0) => {
+      const V = [[a[0], y0, a[1], u0, vBottom, shade0], [c[0], y0, c[1], u1, vBottom, shade0], [c[0], y1, c[1], u1, vTop, shade1], [a[0], y1, a[1], u0, vTop, shade1]];
       for (const i of (flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3])) { const q = V[i]; to.p.push(q[0], q[1], q[2]); to.n.push(nx, 0, nz); to.u.push(q[3], q[4]); to.c.push(col.r * q[5], col.g * q[5], col.b * q[5]); }
     };
     // one roof triangle, turned so that it faces the sky (or the ground, for the underside of the eaves)
@@ -322,10 +321,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
           const u = u0+j/4, v = w0+j/2;
           const extra = Math.max(0, Math.floor((base-floor)/FLOOR));
           const sill = base+g0-extra*FLOOR;
-          panel(lo, left, right, floor-.36, floor+g0, nx, nz, out>0, u, u+.25, 1, .77, 1);
+          panel(lo, left, right, floor-.36, floor+g0, nx, nz, out>0, u, u+.25, .956, .77, 1);
           // The lower plaster band spans any change in street level.
           if (sill > floor+g0+.0001) {
-            panel(hi, left, right, floor+g0, sill, nx, nz, out>0, v, v+.5, .164, .94, 1);
+            panel(lo, left, right, floor+g0, sill, nx, nz, out>0, u, u+.25, .866, 1, .964, .956);
           }
           if (extra) panel(hi, left, right, sill, base+g0, nx, nz, out>0, v, v+.5, extra, 1, 1);
           left = right;
