@@ -471,7 +471,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const available = clearDistance(-Math.sin(yaw), -Math.cos(yaw), far);
     st.back = st.snap || reducedMotion ? available : Math.min(available, st.back + dt * 5);
     const back = st.back;
-    const up = (duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
+    // Clear the guide's hat so all three performers are visible at the finish.
+    const arrivalLift = THREE.MathUtils.smoothstep(st.s, LENGTH - 6, LENGTH);
+    const up = (duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45 + arrivalLift;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
     desAt.set(p.x + Math.sin(yaw) * lead, duomo ? 4.35 : arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
     desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
