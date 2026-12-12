@@ -7,7 +7,7 @@ from mathutils import Quaternion, Vector
 
 from model import Part, paint
 
-DURATION = 144
+from films import SHOT_FRAMES as DURATION
 
 
 def along(keys, frame):

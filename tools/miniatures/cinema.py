@@ -11,6 +11,7 @@ import bpy
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+from films import PALIO, SHOT_FRAMES
 from model import paint
 from shots import SHOTS, direct
 
@@ -147,7 +148,7 @@ def render(name,args):
     backdrop(scene,name)
     dust(scene,name)
     lighting(scene,name)
-    render_frames(scene,name,args,list(SHOTS))
+    render_frames(scene,name,args,PALIO.shots)
 
 
 def render_frames(scene,name,args,order):
@@ -165,10 +166,10 @@ def render_frames(scene,name,args,order):
     scene.cycles.adaptive_threshold = .028
     scene.cycles.max_bounces = 4
     scene.cycles.use_denoising = True
-    scene.frame_start,scene.frame_end = 1,144
+    scene.frame_start,scene.frame_end = 1,SHOT_FRAMES
     scene.frame_set(1)
-    frames = args.frames or range(1,145)
-    if any(f < 1 or f > 144 for f in frames):
+    frames = args.frames or range(1,SHOT_FRAMES+1)
+    if any(f < 1 or f > SHOT_FRAMES for f in frames):
         raise ValueError('Expected shot frames between 1 and 144')
     dest = args.out.resolve()
     dest.mkdir(exist_ok=True,parents=True)
@@ -177,7 +178,7 @@ def render_frames(scene,name,args,order):
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=str(dest/(name+'.blend')),relative_remap=False,compress=True)
     for frame in frames:
-        number = order.index(name)*144+frame
+        number = order.index(name)*SHOT_FRAMES+frame
         target = dest/f'{number:04d}.png'
         if target.exists() and not args.replace:
             continue
@@ -186,14 +187,14 @@ def render_frames(scene,name,args,order):
         start = time.monotonic()
         bpy.ops.render.render(write_still=True)
         os.replace(scene.render.filepath,target)
-        print(f'{name} {number}/{144*len(order)} {time.monotonic()-start:.2f}s',flush=True)
+        print(f'{name} {number}/{SHOT_FRAMES*len(order)} {time.monotonic()-start:.2f}s',flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('scenes',nargs='*')
     parser.add_argument('--studio',type=Path,default=HERE/'renders')
-    parser.add_argument('--out',type=Path,default=HERE/'renders'/'film')
+    parser.add_argument('--out',type=Path,default=HERE/'renders'/PALIO.footage)
     parser.add_argument('--frames',type=int,nargs='+')
     parser.add_argument('--metal',action='store_true')
     parser.add_argument('--width',type=int,default=1920)

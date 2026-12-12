@@ -11,6 +11,7 @@ from actors import RED, BLUE, GREEN
 from aerial import daylight, dolly, ridges, bounce, countryside, cirrus
 from cinema import closeups, render_frames
 from festa import standard, PAIRS
+from films import FLIGHT
 from flight_path import fly, glider
 from model import reset, Part, finish
 from performance import noble, drummer
@@ -306,13 +307,13 @@ def shoot(name,args):
     closeups(scene)
     scene.render.engine = 'CYCLES'
     scene.view_settings.look = 'AgX - Medium High Contrast'
-    render_frames(scene,name,args,list(SHOTS))
+    render_frames(scene,name,args,FLIGHT.shots)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('scenes',nargs='*')
-    parser.add_argument('--out',type=Path,default=HERE/'renders'/'flight')
+    parser.add_argument('--out',type=Path,default=HERE/'renders'/FLIGHT.footage)
     parser.add_argument('--frames',type=int,nargs='+')
     parser.add_argument('--metal',action='store_true')
     parser.add_argument('--width',type=int,default=1920)
