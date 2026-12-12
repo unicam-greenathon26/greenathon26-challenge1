@@ -312,9 +312,14 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
           const extra = Math.max(0, Math.floor((base-floor)/FLOOR));
           const sill = base+g0-extra*FLOOR;
           panel(lo, left, right, floor-.36, floor+g0, nx, nz, out>0, u, u+.25, .956, .77, 1);
-          // The lower plaster band spans any change in street level.
-          if (sill > floor+g0+.0001) {
-            panel(lo, left, right, floor+g0, sill, nx, nz, out>0, u, u+.25, .866, 1, .964, .956);
+          // Repeat the plain band above the arches at masonry scale.
+          // One stone course has the same height as two rows of brick.
+          const stepHeight = (g0+.36)/(.956*11);
+          for (let y = floor+g0; y < sill-.0001; y += stepHeight) {
+            const next = Math.min(sill, y+stepHeight);
+            const v0 = .956-1/11;
+            panel(lo, left, right, y, next, nx, nz, out>0, u, u+.25,
+              v0+(next-y)/stepHeight/11, 1, 1, v0);
           }
           if (extra) panel(hi, left, right, sill, base+g0, nx, nz, out>0, v, v+.5, extra, 1, 1);
           left = right;
