@@ -95,6 +95,8 @@ The confetti alternates the fluttering and tumbling patterns seen in [falling pl
 
 ### The book in the archive
 
+Open [the archive](http://127.0.0.1:5174/game/#archivio). Tap the book on its stand or choose **Pip’s book**. Drag a page, tap the left or right side, or use the arrow keys to turn the leaves. Escape returns to the stage at the same moment. If the scene is unavailable, the reader uses three Cycles stills from `spreads.blend`.
+
 The six drawings tell a new story about the festival. A [Book of Hours from the 1460s](https://www.christies.com/en/lot/lot-5210101), attributed to the Marche and possibly Camerino, suggested the curling leaves and gold discs. For further reading see the Met’s [Italian manuscript painting exhibition](https://www.metmuseum.org/exhibitions/listings/2003/italian-manuscript-painting) and the study of [handmade papers from Camerino and Fabriano](https://doi.org/10.1016/j.culher.2019.07.014).
 
 The drawing and the metallic plate are both packed into `archivio.blend`. Select **Page turn** in the Shader Editor to edit either texture. The green channel of the second plate controls roughness and blue controls the metal fraction. Gold responds to the moving light angle even when two pages share a material.
@@ -202,6 +204,7 @@ python3 encode.py --master renders/Camerino-Kids.mp4
 render_project check_flight.py
 render_project flight.py --width 1920 --samples 48 --save --metal
 render_project cover.py --metal
+render_project spreads.py --metal
 python3 encode.py --film flight --master renders/Camerino-Flight.mp4
 npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs
