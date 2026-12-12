@@ -168,7 +168,7 @@ def foley():
     # match the different phases in chapters.corsa().
     for j in (-1,0,1):
         for beat in range(18):
-            when = (beat/3-j*2.1/(TAU*1.5))%6
+            when = ((8*beat-5*j)%144)/24
             t = seconds(.184)
             sound = hiss(t,96,274)*np.exp(-30*t)+.64*hiss(t,660,2760)*np.exp(-65*t)
             sound *= 1-np.exp(-t*990)
