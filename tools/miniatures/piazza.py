@@ -4,7 +4,7 @@ The basilica is an artist's interpretation in metres, based on the archive
 photo (assets/photos/basilica-san-venanzio.jpg). Its origin sits on the
 mapped wall. Blender -Y faces into the square, glTF +Z after export.
 """
-from math import cos, sin, tau, pi
+from math import cos, sin, tau, pi, sqrt
 from pathlib import Path
 import sys
 import bpy
@@ -12,7 +12,7 @@ import bpy
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from model import Part, reset
-from scenery import arch, bonfire, CREAM, INK, WOOD, GOLD
+from scenery import arch, bonfire, cypress, tree, CROWNS, CREAM, INK, WOOD, GOLD, LEAF, PINE, ROOF
 from studio import save, export
 
 IVORY = 'FBE8C9'
@@ -80,12 +80,90 @@ def san_venanzio(p):
     p.turn((6.28, 4.19, 20.31), [(0, 3.19), (1.334, .23)], OAK, 4, rot=(0, 0, pi/4))
 
 
+def bench(p):
+    for x in (-.81, .81):
+        # Paired cast-iron side frames, with two arm rests.
+        for y in (-.221, .211):
+            p.stick((x, y*1.41, -.065), (x, y, .49), .048, INK, 7)
+        p.line([(x, -.257, .46), (x, -.237, .697), (x, -.16, .752), (x, .21, .76),
+                (x, .24, .45), (x, -.25, .45)], .037, INK, 6)
+        p.stick((x, .213, .391), (x, .381, 1.08), .052, INK, 7)
+    for j in range(4):
+        p.box((0, -.248+.156*j, .503), (2.31, .144, .084), 'B66532', .017, seg=1)
+    for j in range(3):
+        p.box((0, .222+j*.032, .723+j*.141), (2.31, .076, .129), WOOD, .018,
+              (-.175, 0, 0), seg=1)
+        for x in (-.81, .81):
+            p.oval((x, .18+j*.032, .723+j*.141), .019, GOLD, n=5)
+
+
+def lantern(p):
+    p.turn((0, 0, 0), [(-.077, .25), (.151, .249), (.229, .184), (.727, .142),
+                        (.847, .09), (2.88, .065), (3.08, .227)], INK, 10)
+    for h, r in [(.24, .187), (.772, .157), (2.79, .098), (3.04, .234)]:
+        p.cylinder((0, 0, h), r, .062, GOLD, .004, n=10)
+    p.turn((0, 0, 3.066), [(0, .218), (.553, .323)], 'FFE798', 6)
+    for i in range(6):
+        a = i*tau/6
+        p.stick((.221*cos(a), .221*sin(a), 3.059), (.328*cos(a), .328*sin(a), 3.626), .024, INK, 5)
+    p.turn((0, 0, 3.58), [(0, .339), (.074, .412), (.142, .286), (.319, .068)], INK, 6)
+    p.oval((0, 0, 3.945), .082, GOLD, n=9)
+
+
+def pot(p, scale):
+    def turned(profile, color):
+        p.turn((0, 0, 0), [(z*scale, r*scale) for z, r in profile], color, 12)
+    turned([(-.08, .36), (.1, .32), (.49, .447), (.54, .502), (.615, .502), (.64, .472)], ROOF)
+    turned([(.41, .427), (.46, .449)], 'FFBA67')
+    turned([(.544, .508), (.612, .505)], 'E97A3E')
+    turned([(.635, .428), (.65, .427)], OAK)
+
+
+def bouquet(p):
+    pot(p, .85)
+    for j in range(8):
+        a = j*tau/8
+        u, v = cos(a), sin(a)
+        h = .679+.048*sin(a*3)
+        p.oval((.27*u, .27*v, .612), (.262, .152, .131), PINE if j%2 else LEAF, (.051, .18, a), n=7)
+        p.oval((.327*u, .327*v, h+.085), (.119, .108, .131), 'FF594A' if j%3 else 'FFF0BA', n=7)
+    p.oval((0, 0, .741), (.246, .246, .209), LEAF, n=9)
+    for j in range(4):
+        p.oval((.137*cos(j*1.57), .137*sin(j*1.57), .93), .137, 'FF9036' if j%2 else 'FFF5CD', n=7)
+
+
+def avenue():
+    # Keep the named components separate so Three can batch identical placements.
+    evergreen = Part('Cypress', at=(-16, 0, 0))
+    pot(evergreen, 1.51)
+    cypress(evergreen, 0, 0, 5.85)
+    citrus = Part('Orange', at=(-22, 0, 0))
+    pot(citrus, 1.75)
+    tree(citrus, 0, 0, 4.1)
+    for j in range(16):
+        a = j*2.39996
+        h = 2.45+.953*(j%3)/2
+        # Intersect the radial ray with the outermost leaf cluster.
+        radius = 0
+        for x, y, z, r, _ in CROWNS:
+            along = 4.1*(x*cos(a) + y*sin(a))
+            across = 4.1*(x*sin(a) - y*cos(a))
+            d = (4.1*r)**2 - across**2 - ((h-4.1*z)/.9)**2
+            if d >= 0:
+                radius = max(radius, along + sqrt(d))
+        citrus.oval((radius*cos(a), radius*sin(a), h), .111, 'FF972D', n=7)
+    bench(Part('Bench', at=(14, 0, 0)))
+    lantern(Part('Lantern', at=(17, 0, 0)))
+    bouquet(Part('Geranium', at=(19, 0, 0)))
+
+
 def build():
     scene = reset(6)
     san_venanzio(Part('SanVenanzio'))
+    avenue()
     bonfire(Part('Bonfire', at=(0, -10, 0)))
     export(scene, 'piazza', HERE.parents[1]/'frontend/public/game/assets/stage', 12)
-    save(scene, 'piazza', HERE/'renders', width=40, focus=9)
+    save(scene, 'piazza', HERE/'renders', width=56, focus=8)
 
 
 if __name__ == '__main__':
