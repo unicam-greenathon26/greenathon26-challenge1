@@ -66,10 +66,15 @@ def audience():
             if style=='court':
                 cloth,trim = rng.choice(['933845','2E507D','933C63']),GOLD
             x = side*rng.uniform(4.127,4.751)
-            person = guest('Applause',x,cloth,trim,(i+side)%4,style)
-            person.obj.location.y = -4.74-i*1.407
+            look = (i+side)%4
+            person = guest('Applause',x,cloth,trim,look,style)
+            # Give an outstretched arm room to pass the next spectator.
+            arm = (-1 if look%2 else 1) if style=='wave' else 0
+            person.obj.location.y = -4.74-i*1.407+.178*side*arm
             person.obj.rotation_euler.z = -side*rng.uniform(1.122,1.743)
-            person.obj.scale = (rng.uniform(.886,1.115),)*3
+            size = rng.uniform(.886,1.115)
+            person.obj.scale = (size,)*3
+            person.obj.location.z = .0011*size
 
 
 def celebrate():
