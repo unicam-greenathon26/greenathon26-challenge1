@@ -5,7 +5,8 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
   await page.route('**/api/**', route => route.abort())
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
-  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'navata', 'guide']
+  const longer = ['navata', 'palazzo', 'santamaria', 'rocca']
+  const ids = [...SECTIONS.map(section => section.id), 'piazza', ...longer, 'guide']
   const rows = await page.evaluate(async names => {
     const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
     const { AnimationMixer } = await import('./vendor/three.module.min.js')
@@ -41,7 +42,7 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
     return clips
   }, ids)
   const expected = ids.flatMap(id => (id === 'guide' ? ['idle', 'walk', 'run'] : [id]).map(name => ({
-    id, name, seconds: id === 'guide' ? 4 : id === 'navata' ? 8 : 6,
+    id, name, seconds: id === 'guide' ? 4 : longer.includes(id) ? 8 : 6,
     moving: true, returns: true, aligned: true,
   })))
   expect(rows).toEqual(expected)
