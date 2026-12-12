@@ -60,16 +60,14 @@ function render() {
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('.lang').setAttribute('aria-label', t(UI.languageSwitch));
   $('.skip').textContent = t(UI.skipToContent);
-  $('.brand-name').textContent = t(UI.brand);
+  $('.brand').setAttribute('aria-label', t({ en: 'Back to Camerino', it: 'Torna a Camerino' }));
   $('.rail').setAttribute('aria-label', t(UI.navAriaLabel));
-  $('.hint span').textContent = t(UI.scrollHint);
   controls();
-  $('.next-label').textContent = lang === 'it' ? 'Avanti' : 'Next';
   $('.pager .prev').setAttribute('aria-label', lang === 'it' ? 'Tappa precedente' : 'Previous stop');
   $('.sheet-close').setAttribute('aria-label', t(UI.close));
 
   $('.rail ol').innerHTML = SECTIONS.map((s, i) =>
-    `<li><button type="button" data-go="${i}" style="--accent:${s.accent}"><span class="dot"></span><span class="lbl">${esc(t(s.label))}</span></button></li>`).join('');
+    `<li><button type="button" data-go="${i}" aria-label="${i+1}. ${esc(t(s.label))}"><span class="dot">${i+1}</span><span class="lbl">${esc(t(s.label))}</span></button></li>`).join('');
 
   main.innerHTML = SECTIONS.map((s, i) => {
     const H = i === 0 ? 'h1' : 'h2';
@@ -91,14 +89,12 @@ function render() {
         <div class="qs">${TOOL.examples.map((e, k) => `<button type="button" class="q" data-q="${k}">${esc(t(e.q))}</button>`).join('')}</div>
       </div>`;
     return `
-    <section class="panel ${i % 2 === 0 ? 'at-left' : 'at-right'}${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
+    <section class="panel${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
       <div class="card">
-        <p class="eyebrow">${esc(t(s.eyebrow))}</p>
+        <p class="eyebrow"><span class="chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-6 8 4 15-1v10c-7 5-9-5-15 1" /></svg>${i+1} / ${N}</span>${esc(t(s.eyebrow))}</p>
         <${H} class="title" id="t-${s.id}">${esc(t(s.title))}</${H}>
         <p class="body">${esc(t(s.body))}</p>
-        ${s.tags?.length ? `<ul class="tags">${s.tags.map((g) => `<li>${esc(t(g))}</li>`).join('')}</ul>` : ''}
         ${tool}
-        ${i === 0 && explore ? `<button type="button" class="btn primary explore-go" data-explore><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/></svg>${esc(explore.label())}</button>` : ''}
         <div class="actions">
           <button type="button" class="btn ghost" data-open="facts" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>${esc(t(UI.sources))} <b>${s.facts.length}</b></button>
           ${s.photos?.length ? `<button type="button" class="btn ghost" data-open="photos" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${esc(t(UI.realPhotos))} <b>${s.photos.length}</b></button>` : ''}
@@ -109,7 +105,12 @@ function render() {
     </section>`;
   }).join('') + '<div class="spacer" aria-hidden="true">' + '<div></div>'.repeat(N) + '</div>';
   present(current);
-  const xb = $('.explore-top'); if (xb) { xb.hidden = !explore; $('span', xb).textContent = explore ? explore.label() : ''; }
+  const xb = $('.explore-top');
+  xb.hidden = !explore;
+  if (explore) {
+    $('span', xb).textContent = explore.label();
+    xb.setAttribute('aria-label', explore.label());
+  }
   explore?.relabel();
 }
 
@@ -224,10 +225,8 @@ function present(i) {
     b.setAttribute('aria-current', k === i ? 'step' : 'false');
   });
   $('.pager .prev').disabled = i === 0;
-  $('.pager .next').hidden = i === N-1;
-  $('.note').hidden = i !== N-1;
-  $('.note').textContent = t(UI.footer);
-  document.body.classList.toggle('scrolled', !!i);
+  $('.next-label').textContent = i === N-1 ? t({ en: 'Replay', it: 'Ricomincia' }) : t({ en: 'Next', it: 'Avanti' });
+  $('#chapter-title').textContent = t(s.title);
 }
 
 const stops = () => $$('.spacer > div');
@@ -252,6 +251,9 @@ document.addEventListener('keydown', (event) => {
 });
 
 // ---------------------------------------------------------------- events
+$('.brand').addEventListener('click', () => {
+  try { localStorage.setItem('camerino-mode', 'adult'); } catch { /* private browsing */ }
+});
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-explore],[data-go],[data-open],[data-q],[data-lang],.pager .pager-btn,a[href^="#"]');
   if (!el) return;
@@ -260,10 +262,11 @@ document.addEventListener('click', (e) => {
   if (el.dataset.open) return openSheet(el.dataset.open, Number(el.dataset.i));
   if (el.dataset.q != null) { const k = Number(el.dataset.q); return runAsk(t(TOOL.examples[k].q), k); }
   if (el.dataset.lang) { lang = el.dataset.lang; localStorage.setItem('lang', lang); return render(); }
-  if (el.closest('.pager')) return goTo(current + (el.classList.contains('next') ? 1 : -1));
+  if (el.closest('.pager')) return goTo(el.classList.contains('next') ? (current + 1) % N : current - 1);
   const id = el.getAttribute('href').slice(1);
   const idx = SECTIONS.findIndex((s) => s.id === id);
-  if (idx >= 0) { e.preventDefault(); goTo(idx); }
+  if (id === 'story') { e.preventDefault(); main.focus({ preventScroll: true }); }
+  else if (idx >= 0) { e.preventDefault(); goTo(idx); }
   else if (el.getAttribute('href') === '#') e.preventDefault();
 });
 document.addEventListener('submit', (e) => {
