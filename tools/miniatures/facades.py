@@ -63,3 +63,62 @@ def opening(p, entrance):
 def workshops():
     opening(Part('Portone', at=(-20,8,0)), True)
     opening(Part('Bottega', at=(-16,8,0)), False)
+
+    upstairs(Part('Finestra', at=(-20,8,5.08)), '416D59', closed=False)
+    upstairs(Part('Persiane', at=(-16,8,5.08)), '6D4836', closed=True)
+    upstairs(Part('PalazzoWindow', at=(-12,8,5.08)), None, closed=False)
+    balcony(Part('Balcone', at=(-20,8,4.14)))
+
+
+def upstairs(p, colour, closed):
+    """The origin sits at the centre of a window on the piano nobile."""
+    p.box((0,-.021,0), (1.262,.12,1.82), STONE, .019, seg=1)
+    p.box((0,-.085,.014), (1.022,.08,1.614), FRAME, .017, seg=1)
+    for z, width, depth in ((-.906,1.394,.238),(.933,1.364,.165)):
+        p.box((0,-depth*.5,z),(width,depth,.113),EDGE,.014,seg=1)
+    if not closed:
+        for i,col in enumerate(('385255','54757A','87ADB1')):
+            p.box((0,-.129,-.481+i*.51),(.928,.028,.465),col,0)
+        p.box((0,-.145,.019),(.04,.023,1.535),STONE,0)
+        for z in (-.232,.284):
+            p.box((0,-.144,z),(.941,.023,.04),STONE,0)
+    if colour:
+        for side in (-1,1):
+            x = side*(.262 if closed else .845)
+            p.box((x,-.15,.016),(.501,.086,1.625),colour,.014,seg=1)
+            for i in range(10):
+                p.box((x,-.205,-.629+.142*i),(.416,.036,.115),colour,0,(-.262,0,0))
+            for z in (-.599,.62):
+                p.box((x-side*.19,-.221,z),(.077,.044,.087),IRON,0)
+    else:
+        p.box((0,-.134,1.028),(1.623,.263,.093),STONE,.011,seg=1)
+        p.box((0,-.153,1.101),(1.756,.299,.065),EDGE,.009,seg=1)
+        for side in (-1,1):
+            p.box((side*.524,-.119,.817),(.199,.161,.161),SHADE,0)
+            p.box((side*.524,-.12,-.988),(.19,.132,.179),STONE,.021,seg=1)
+
+
+def balcony(p):
+    p.box((0,-.298,-.025),(1.93,.62,.152),STONE,.02,seg=1)
+    p.box((0,-.314,.045),(2,.658,.063),EDGE,.011,seg=1)
+    for sign in (-1,1):
+        p.box((.576*sign,-.195,-.148),(.186,.316,.25),SHADE,.028,seg=1)
+        p.box((.897*sign,-.268,.816),(.042,.568,.035),IRON,0)
+        p.box((.898*sign,-.304,.429),(.028,.031,.759),IRON,0)
+    for z in (.191,.795):
+        p.box((0,-.546,z),(1.835,.058,.053),IRON,0)
+    for i in range(11):
+        x=(i-5)*.179
+        p.box((x,-.54,.428),(.031,.035,.765),IRON,0)
+        if i%2==0:
+            p.oval((x,-.54,.671),(.039,.039,.087),IRON,n=5)
+    p.box((0,-.514,.79),(1.247,.228,.197),'B75B36',.014,seg=1)
+    p.box((0,-.523,.876),(1.318,.245,.068),'E67C50',.009,seg=1)
+    for i in range(7):
+        x = (i-3)*.188
+        p.oval((x,-.57,.907),(.17,.13,.141),('45753A','809339')[i%2],n=6)
+        for j in range(2):
+            p.oval((x+.056*j,-.621-j*.039,1.003+.083*cos(i*2.15+j*2.9)),
+                   (.072,.061,.071),('D6272B','FF7251','FFF1C9')[(i+2*j)%3],n=6)
+        if i in (0,2,5):
+            p.oval((x,-.668,.777),(.087,.054,.178),'36662E',(0,.43*sin(i),0),n=6)
