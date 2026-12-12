@@ -120,12 +120,12 @@ def music():
         for i,k in enumerate([0,2,1,2,0,1]):
             if (act == 1 and i%2) or (bar==23 and i>1):
                 continue
-            pluck(at+i*.25,tones[k],(.083 if i%2 else .11)*strength,-.4)
+            pluck(at+i*.25,tones[k],(.072 if i%2 else .095)*strength,-.4)
         for i,note in enumerate(notes):
             if not note:
                 continue
-            when = at+i*.25
-            volume = (.198 if i%2 == 0 else .158)*strength
+            when = at+i*.25+rng.uniform(0,.012)
+            volume = (.181 if i%2 == 0 else .153)*strength*rng.uniform(.92,1.05)
             pluck(when,note,volume,.24)
             if act in (0,4,5) or i in (0,4):
                 chime(when+.017,note,volume*.37,.1)
@@ -133,7 +133,7 @@ def music():
             for i in range(3):
                 if act == 4 and i:
                     continue
-                drum(at+.5*i,.158 if not i else .105,(i-1)*.34,i==1)
+                drum(at+.5*i,.197 if not i else .135,(i-1)*.34,i==1)
                 if act in (2,3) and i != 1:
                     drum(at+.5*i+.245,.057,.33,True)
             if bar in (7,15):
@@ -143,6 +143,45 @@ def music():
     chime(24,86,.052,.25)
     chime(34.56,81,.034,-.16)
     chime(34.74,86,.028,.16)
+
+
+def foley():
+    """Layer quiet natural sounds a few decibels behind the lead instrument."""
+    # A couple of brief spring calls over rustling leaves.
+    for start,pan in ((.09,-.54),(3.96,.6)):
+        t = seconds(1.94)
+        play(start,hiss(t,1250,5250)*np.sin(PI*t/1.94)**2,.004,pan)
+        for k in range(3):
+            t = seconds(.152)
+            hz = 1760+150*k+610*np.sin(t*23)-318*np.cos(t*42)
+            wave = np.sin(TAU*np.cumsum(hz)/RATE)*np.sin(PI*t/.152)**2
+            play(start+.17+k*.193,wave,.016,pan)
+    # Logs settling and occasional pops from the fire.
+    t = seconds(6.32)
+    fire = .006*hiss(t,70,263)+.004*hiss(t,1090,4400)
+    play(5.83,fire*np.sin(PI*t/6.32)**.34,1,.28)
+    for _ in range(108):
+        t = seconds(.079)
+        env = (1-np.exp(-1600*t))*np.exp(-rng.uniform(72,265)*t)
+        play(6+rng.uniform(0,5.87),hiss(t,750,6100)*env,rng.uniform(.012,.036),rng.uniform(-.6,.6))
+    # Three runners moving at nine cycles per shot. Offset the contacts to
+    # match the different phases in chapters.corsa().
+    for j in (-1,0,1):
+        for beat in range(18):
+            when = (beat/3-j*2.1/(TAU*1.5))%6
+            t = seconds(.184)
+            sound = hiss(t,96,274)*np.exp(-30*t)+.64*hiss(t,660,2760)*np.exp(-65*t)
+            sound *= 1-np.exp(-t*990)
+            play(18+when,sound,.061-.022*when/6,j*.435)
+    # Sparkle on the three leaps, then a short rustle as the book opens.
+    for t0 in (24,26,28):
+        for n,note in enumerate([86,90,93]):
+            chime(t0+.073*n,note,.021,(n-1)*.44)
+    for start in (30.04,31.12,33.12,35.12):
+        t = seconds(.526)
+        level = .87*np.sin(PI*t/.526)**3+.26*np.sin(PI*t/.526)**.8
+        wave = .59*hiss(t,360,1950)+.41*hiss(t,2150,7990)
+        play(start,wave*level,.022,-.25)
 
 
 def master(path):
@@ -157,10 +196,11 @@ def master(path):
     track = signal.sosfilt(signal.butter(2,42,'highpass',fs=RATE,output='sos'),track,axis=0)
     track[:480] *= np.linspace(0,1,480)[:,None]
     track[-RATE:] *= np.cos(np.linspace(0,PI/2,RATE))[:,None]**2
-    track = .88*np.tanh(track*1.51/np.max(np.abs(track)))
+    track = .59*np.tanh(track*1.39/np.max(np.abs(track)))
     wavfile.write(str(path),RATE,(track*32767).astype('<i2'))
 
 
 if __name__ == '__main__':
     music()
+    foley()
     master(Path(sys.argv[1]))
