@@ -17,8 +17,11 @@ const observer = new IntersectionObserver(([entry]) => {
 onMounted(() => { if (stage.value) observer.observe(stage.value) })
 onBeforeUnmount(() => observer.disconnect())
 
-// Vary the size, phase and formation of the swifts in the two flocks.
-const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45, 16], [15.5, -2.3, 10]]
+// Position in the flock, width in pixels and offset in the eight-second film.
+const birds = [
+  [0, 0, 30, 2.45], [3.4, -2, 22, .58], [6.8, .75, 38, 6.74],
+  [9, -3.4, 20, 3.91], [11.6, -.45, 28, 1.37], [15.5, -2.3, 18, 5.32],
+] as const
 </script>
 
 <template>
@@ -33,10 +36,8 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
     </div>
     <div class="flocks">
       <div v-for="group of 2" :key="group" class="flock">
-        <svg v-for="([x, y, w], i) of birds" :key="i" viewBox="0 0 42 21"
-          :style="{ left: x + 'vmax', top: y + 'vmax', width: w + 'px', '--bird': i }">
-          <path d="M1 3Q13 3 21 13Q28 0 41 1Q29 5 24 16L26 20L20 17L16 20L18 15Q13 8 1 3Z"/>
-        </svg>
+        <i v-for="([x, y, w, phase], i) of birds" :key="i" class="swift"
+          :style="{ left: x + 'vmax', top: y + 'vmax', width: w + 'px', '--phase': -phase + 's' }"></i>
       </div>
     </div>
     <div class="falling-star"></div>
@@ -141,27 +142,35 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
 .flocks, .lights { position: absolute; inset: 0; z-index: 3; transition: opacity 1s }
 .night .flocks, .day .lights { opacity: 0 }
 .flock {
-  position: absolute; top: 26%; left: 0;
-  animation: over-hills 36s linear infinite -11s;
+  position: absolute; top: 24%; left: 0;
+  animation: over-hills 26s linear infinite -5.8s;
 }
-.flock:nth-child(2) { animation-delay: -29s; top: 22%; scale: .68 }
-.flock svg {
-  position: absolute; fill: #102032;
-  animation: wings 2.45s ease-in-out infinite;
-  animation-delay: calc(var(--bird) * -.23s); transform-origin: 50% 70%;
+.flock:nth-child(2) { animation-delay: -18.8s; top: 21%; scale: .68 }
+.swift {
+  position: absolute; aspect-ratio: 1;
+  background: url('/panorama/swift.webp') no-repeat 0 0 / 1600% 1200%;
+  animation: column calc(8s / 12) steps(16) infinite, row 8s steps(12) infinite,
+    thermal 3.7s ease-in-out infinite alternate;
+  animation-delay: var(--phase);
 }
-@keyframes wings {
-  0%, 38%, 75%, 100% { transform: rotate(12deg) scaleY(.78) }
-  8%, 22% { transform: rotate(3deg) scaleY(-.46) }
-  15%, 29% { transform: rotate(-4deg) scaleY(1.05) }
-  56% { transform: rotate(-8deg) scaleY(.56) }
+/* 16 × 12 Cycles frames. A background position spans one tile less than
+   the full sheet. Stop on the last tile, then wrap to the next row. */
+@keyframes column { to { background-position-x: calc(1600% / 15) } }
+@keyframes row { to { background-position-y: calc(1200% / 11) } }
+@keyframes thermal {
+  from { transform: translate(-.5vmax, -.85vmax) }
+  to { transform: translate(.55vmax, .7vmax) }
 }
 @keyframes over-hills {
-  0% { transform: translate(92vw, -9vh) scale(.5); opacity: 0 }
-  12% { transform: translate(75vw, 1vh) scale(.85); opacity: .9 }
-  29% { transform: translate(55vw, 2vh) rotate(-8deg) }
-  48% { transform: translate(32vw, -10vh) rotate(12deg) scale(.65); opacity: .3 }
-  70%, 100% { transform: translate(5vw, -8vh) scale(.5); opacity: 0 }
+  0% { transform: translate(102vw, -8vh) scale(.5); opacity: 0 }
+  13% { transform: translate(78vw, 0) scale(.81); opacity: .76 }
+  28% { transform: translate(54vw, 1vh) rotate(-8deg) scale(1); opacity: .94 }
+  46% { transform: translate(23vw, -9vh) rotate(12deg) scale(.67); opacity: .41 }
+  64%, 100% { transform: translate(-8vw, -7vh) scale(.5); opacity: 0 }
+}
+@media (max-width: 700px) {
+  .flock { scale: .76; top: 22% }
+  .flock:nth-child(2) { scale: .52 }
 }
 .falling-star {
   position: absolute; top: 8%; left: 60%; opacity: 0; width: 112px; height: 2px; z-index: 2;
@@ -192,7 +201,7 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
   @keyframes horizon { to { transform: translateY(28%) scale(1.12) } }
 }
 .panorama:is(.paused, .offscreen) * { animation-play-state: paused }
-.night .flock, .night .flock svg, .day .lights i { animation-play-state: paused }
+.night .flock, .night .swift, .day .lights i { animation-play-state: paused }
 @media (max-width: 700px) {
   .daylight { gap: 6px }
   .playback button { height: 36px; width: 36px }
