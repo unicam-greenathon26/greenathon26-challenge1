@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { store, start, setMode } from '../store'
 import Icon from './Icon.vue'
-import KidsSwitch from './KidsSwitch.vue'
+import Wordmark from './Wordmark.vue'
+import TownSky from './TownSky.vue'
 import StampsButton from './StampsButton.vue'
 
 type Coords = { lat: number; lon: number }
@@ -13,32 +14,10 @@ const locating = ref<'here' | null>(null)
 const geoMsg = ref('')
 const kids = computed(() => store.mode === 'kids')
 
-// La foto della città si sposta appena col mouse (solo puntatori precisi, e mai con "riduci movimento")
-const shift = ref({ x: 0, y: 0 })
-const canShift = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches
-function onHeroMove(e: PointerEvent) {
-  if (!canShift) return
-  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  shift.value = { x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 }
-}
 const busy = computed(() => store.starting || locating.value !== null)
 
-// Due sezioni sono siti statici a parte in public/ (in dev /game/ non basta: serve index.html):
-// il gioco per bambini e la pagina del festival, cioè l'ultima versione del repo del team (greenathon26-challenge1).
 const GAME_URL = '/game/index.html'
 const FESTIVAL_URL = '/festival/index.html'
-
-// Kids = il gioco: accenderlo lo apre; lì l'interruttore è acceso e spegnerlo riporta qui in modalità normale.
-// Spegnerlo qui serve solo se la pagina è già in modalità kids (?mode=kids o una storia kids riaperta).
-function toggleKids(on: boolean) {
-  if (on) location.assign(GAME_URL)
-  else setMode('adult')
-}
-
-// Festival funziona allo stesso modo: qui è sempre spento, accenderlo apre la pagina (che ha lo stesso interruttore per tornare)
-function openFestival(on: boolean) {
-  if (on) location.assign(FESTIVAL_URL)
-}
 
 // Punti di partenza: un luogo vero, la sua foto e la domanda che fa partire la storia
 // (sono le stesse domande d'esempio di prima: l'archivio sa rispondere).
@@ -57,8 +36,8 @@ const PLACES = computed(() => [
   },
   {
     name: 'Corsa alla Spada',
-    img: '/demo/1188e77d2b6ec4b6e04a85c6b1ad31dd3d5e4456.jpg',
-    alt: 'Two runners in the colours of their Terzieri racing up a street of Camerino',
+    img: '/game/assets/photos/corsa-mathias-zagaglia.jpg',
+    alt: 'Runners racing through Camerino in the colours of their Terzieri',
     q: 'What is the Corsa alla Spada?',
   },
   {
@@ -97,6 +76,11 @@ function submit(q = question.value) {
   start({ question: t, ...(coords.value ?? {}) })
 }
 
+function surprise() {
+  const place = PLACES.value[Math.floor(Math.random() * PLACES.value.length)]
+  if (place) submit(place.q)
+}
+
 // "Cosa posso fare qui?": l'unico comando di posizione. Storia del posto in cui sei, cosa vedere e cosa fare;
 // la posizione trovata resta e accompagna anche le domande scritte dopo.
 async function aroundMe() {
@@ -115,98 +99,59 @@ async function aroundMe() {
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-[1200px] flex-col px-5 sm:px-8">
-    <header class="flex h-16 items-center justify-between gap-3 sm:h-20">
-      <div class="flex items-center gap-2.5">
-        <img src="/favicon.svg" alt="" class="h-8 w-8" />
-        <span class="text-[17px] font-semibold tracking-[-0.01em] max-[480px]:sr-only">Camerino Story</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <StampsButton />
-        <KidsSwitch label="Festival" icon="flag" :model-value="false" @update:model-value="openFestival" />
-        <KidsSwitch :model-value="kids" @update:model-value="toggleKids" />
-      </div>
-    </header>
+  <main class="guide">
+    <section class="vista" aria-labelledby="town">
+      <header class="masthead">
+        <Wordmark />
+        <nav aria-label="Explore Camerino">
+          <StampsButton />
+          <a class="nav-link" href="#places">Places</a>
+          <a class="nav-link" :href="FESTIVAL_URL">Festival <Icon name="arrow-ne" :size="14" /></a>
+          <a class="family" :href="GAME_URL"><Icon name="gamepad" :size="21" /> Kids<span> mode</span></a>
+        </nav>
+      </header>
 
-    <main class="flex-1 pb-12">
-      <!-- La città prima di tutto: una foto vera di Camerino, e sopra la sola cosa da fare -->
-      <section
-        class="relative isolate overflow-hidden rounded-[24px] bg-ink sm:rounded-[28px]"
-        @pointermove="onHeroMove"
-        @pointerleave="shift = { x: 0, y: 0 }"
-      >
-        <!-- all'apertura la foto arretra piano fino a fermarsi; poi segue appena il mouse -->
-        <div class="hero-in absolute inset-0 -z-10">
-          <img
-            src="/festival/assets/photos3d/camerino.jpg"
-            alt="Camerino from the air: the walled town on its ridge, with fields and hills all around"
-            class="h-full w-full scale-[1.06] object-cover contrast-[1.06] saturate-[1.18] transition-transform duration-700 ease-[var(--ease-out-quart)]"
-            :style="{ translate: `${shift.x * -18}px ${shift.y * -12}px` }"
-          />
+      <div class="welcome">
+        <div class="region">
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="20" cy="20" r="13.8" />
+            <path d="M10 10l20 20m0-20L10 30"/>
+            <path fill="currentColor" stroke="none" d="M20 0l3.2 16.8L40 20l-16.8 3.2L20 40l-3.2-16.8L0 20l16.8-3.2z"/>
+          </svg>
+          <span>Le Marche, Italy</span>
         </div>
-        <!-- scuro solo dove sta il testo: in basso su telefono, in basso a sinistra da tablet in su -->
-        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/35 via-45% to-transparent to-75% sm:bg-gradient-to-tr" />
-        <a
-          href="https://www.corsaallaspada.it/"
-          target="_blank"
-          rel="noopener"
-          class="absolute right-3 top-3 rounded-full bg-black/35 px-3 py-1.5 text-[12px] font-medium text-white backdrop-blur-md hover:bg-black/50 sm:right-4 sm:top-4"
-        >
-          Photo: Corsa alla Spada e Palio
-        </a>
-
-        <div class="flex min-h-[520px] flex-col justify-end p-5 sm:min-h-[min(76dvh,680px)] sm:p-10 lg:p-12">
-          <h1 class="rise max-w-[13ch] text-[clamp(2.5rem,6.4vw,4.5rem)] font-bold leading-[0.98] tracking-[-0.035em] text-white text-balance">
-            {{ kids ? 'What do you want to discover?' : 'Ask anything about Camerino' }}
-          </h1>
-          <p class="rise mt-4 max-w-[44ch] text-[17px] leading-relaxed text-white/85 text-pretty" style="animation-delay: 90ms">
-            <template v-if="kids">Ask a question, hear the story, complete a mission and collect a stamp.</template>
-            <template v-else>History, places, festivals, what to do. Answers come only from verified local sources.</template>
-          </p>
-
-          <div class="rise mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center" style="animation-delay: 180ms">
-            <form class="w-full sm:max-w-[560px]" role="search" @submit.prevent="submit()">
-              <label for="question" class="sr-only">Your question about Camerino</label>
-              <div
-                class="flex h-14 items-center gap-2 rounded-2xl bg-paper pl-4 pr-2 shadow-[0_8px_28px_-10px_rgb(0_0_0/0.55)] ring-2 ring-transparent transition-shadow duration-200 focus-within:ring-brand"
-              >
-                <input
-                  id="question"
-                  v-model="question"
-                  type="text"
-                  autocomplete="off"
-                  enterkeyhint="go"
-                  :placeholder="kids ? 'Who lived in the castle?' : 'Who were the da Varano?'"
-                  class="h-full min-w-0 flex-1 bg-transparent text-[17px] text-ink outline-none placeholder:text-ink-3"
-                  :disabled="store.starting"
-                />
-                <button
-                  type="submit"
-                  class="flex h-10 shrink-0 items-center rounded-xl bg-brand px-5 text-[15px] font-semibold text-white transition-[background-color,opacity] hover:bg-brand-strong disabled:opacity-45 disabled:hover:bg-brand"
-                  :disabled="!question.trim() || busy"
-                >
-                  Ask
-                </button>
-              </div>
-            </form>
-            <!-- l'altra via d'ingresso, accanto alla domanda: parti da dove sei -->
-            <button
-              type="button"
-              class="flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-white/15 px-5 text-[16px] font-semibold text-white ring-1 ring-white/35 backdrop-blur-md transition-colors hover:bg-white/25 disabled:opacity-60"
-              :disabled="busy"
-              title="Uses your location to tell the story of where you’re standing, what to see and what to do"
-              @click="aroundMe"
-            >
-              <span v-if="locating === 'here'" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-              <Icon v-else name="locate" :size="18" />
-              {{ locating === 'here' ? 'Finding you…' : 'Start from my location' }}
-            </button>
-          </div>
+        <h1 id="town">Camerino</h1>
+        <p class="intro">
+          {{ kids ? 'Ask a question, complete a mission and collect a stamp.' : 'Explore the people, places and traditions of this Italian hill town.' }}
+        </p>
+        <form class="question" role="search" @submit.prevent="submit()">
+          <Icon name="spark" :stroke="1.55" :size="25" />
+          <label for="question" class="sr-only">Ask a question about Camerino</label>
+          <input id="question" v-model="question" type="text" autocomplete="off" enterkeyhint="go"
+            :placeholder="kids ? 'Who lived in the castle?' : 'Ask anything about Camerino…'"
+            :disabled="store.starting" required />
+          <button type="submit" :disabled="busy" aria-label="Ask" title="Ask">
+            <Icon name="arrow-right" :size="25" :stroke="1.9" />
+          </button>
+        </form>
+        <div class="shortcuts">
+          <button type="button" :disabled="busy" @click="aroundMe">
+            <span v-if="locating" class="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+            <Icon v-else name="locate" :size="18" />
+            {{ locating ? 'Finding you…' : 'Use my location' }}
+          </button>
+          <button type="button" :disabled="busy" @click="surprise"><Icon name="dice" :size="19" /> Surprise me</button>
         </div>
-      </section>
+        <p v-if="geoMsg" class="location-error" role="status">{{ geoMsg }}</p>
+        <button v-if="kids" class="adult" type="button" @click="setMode('adult')">Switch to adult questions</button>
+      </div>
 
-      <p v-if="geoMsg" role="status" class="mt-3 text-[14px] text-danger">{{ geoMsg }}</p>
-
+      <a class="scroll-to" href="#places">
+        <span><Icon name="arrow-down" :size="19" :stroke="1.6" /></span> Scroll to explore
+      </a>
+      <TownSky />
+    </section>
+    <div id="places" class="mx-auto max-w-[1360px] px-5 pb-12 sm:px-12">
       <section class="mt-12" aria-labelledby="places-title">
         <h2 id="places-title" class="text-[22px] font-semibold tracking-[-0.015em]">
           {{ kids ? 'Pick a place to start' : 'Start with a place' }}
@@ -239,19 +184,120 @@ async function aroundMe() {
       <p class="mt-10 max-w-[62ch] text-[14px] leading-relaxed text-ink-3">
         Every answer comes only from verified pages about Camerino and shows its sources. When we don’t know something, we say so.
       </p>
-    </main>
-  </div>
+    </div>
+  </main>
 </template>
 
 <style scoped>
-/* l'unico movimento della pagina: la città che arretra e si ferma, una volta sola */
-.hero-in {
-  animation: hero-in 2.2s var(--ease-out-expo) both;
+.guide {
+  --gold: #ffd58a;
+  --ivory: #fffaf0;
+  --ink-blue: #102a3c;
+  --serif: 'Cormorant Garamond Variable', Georgia, serif;
+  --edge: clamp(24px, 5vw, 106px);
+  --bottom: max(4.5svh, 24px, env(safe-area-inset-bottom));
+  color: var(--ink-blue);
+  background: #fcf8ee;
 }
-@keyframes hero-in {
-  from {
-    transform: scale(1.12);
-    filter: blur(6px);
-  }
+.vista {
+  position: relative; isolation: isolate; display: flex; flex-direction: column;
+  min-height: 100svh; padding: 0 var(--edge);
+  color: var(--ivory); overflow: clip;
+}
+.vista :deep(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 5px }
+.masthead, nav, .family, .nav-link, .region, .question, .shortcuts, .shortcuts button, .scroll-to {
+  display: flex; align-items: center;
+}
+.masthead { justify-content: space-between; padding-top: max(3.9svh, 25px, env(safe-area-inset-top)); gap: 12px }
+nav { font-size: 15px; font-weight: 500; gap: clamp(24px, 2.8vw, 55px) }
+.nav-link { gap: 6px; min-height: 44px; position: relative; text-shadow: 0 1px 5px #15263e55 }
+.nav-link::after {
+  content: ''; position: absolute; bottom: 4px; left: 0; width: 100%; height: 1px;
+  background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .42s var(--ease-out-expo);
+}
+.nav-link:hover::after { transform: scaleX(1) }
+.family {
+  padding: 0 22px; min-height: 46px; border-radius: 50px; background: var(--ivory); color: var(--ink-blue);
+  font-weight: 600; transition: transform .35s var(--ease-out-expo), background .35s;
+}
+.family :deep(svg) { margin-right: 9px; transition: transform .4s var(--ease-out-expo) }
+.family span { white-space: pre }
+.family:hover { transform: translateY(-2px); background: var(--gold) }
+.family:hover :deep(svg) { transform: rotate(-17deg) scale(1.13) }
+.welcome { margin: auto 0 auto 2.5vw; padding: 65px 0 128px; position: relative; width: fit-content }
+.region { gap: 14px; color: var(--gold); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .24em }
+.region::after { content: ''; width: 66px; height: 1px; background: currentColor; opacity: .8 }
+h1 {
+  font: 500 clamp(90px, 12.35vw, 245px)/.98 var(--serif);
+  letter-spacing: -.071em; margin: .035em 0 .11em -.035em;
+}
+.intro { font-size: clamp(18px, 1.44vw, 26px); max-width: 35ch; text-wrap: pretty; line-height: 1.48; letter-spacing: -.012em; text-shadow: 0 2px 6px #091c3188 }
+.question {
+  width: clamp(440px, 39vw, 700px); margin-top: clamp(25px, 4svh, 46px);
+  gap: 15px; padding: 8px 8px 8px 24px; color: var(--ink-blue); background: var(--ivory); border-radius: 100px;
+  box-shadow: 0 12px 30px #04182730; transition: box-shadow .35s, transform .35s;
+}
+.question:focus-within { box-shadow: 0 0 0 4px #ffda9755, 0 12px 36px #001c3944; transform: translateY(-2px) }
+.question input { height: 46px; min-width: 0; flex: 1; background: transparent; outline: none; font-size: clamp(16px,1.21vw,21px); caret-color: var(--ink-blue) }
+.question input::placeholder { color: #53606a; opacity: 1 }
+.question button {
+  display: grid; place-items: center; width: clamp(48px, 3.55vw, 64px); aspect-ratio: 1; background: var(--gold);
+  border-radius: 50%; transition: background .3s, color .3s;
+}
+.question button:hover, .question input:not(:placeholder-shown) + button { color: var(--ivory); background: var(--ink-blue) }
+.shortcuts { gap: 22px; margin: 11px 0 0 12px; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px #081727 }
+.shortcuts button { min-height: 44px; gap: 8px; position: relative; transition: color .25s }
+.shortcuts button:hover { color: var(--gold) }
+.shortcuts :deep(svg) { color: var(--gold); transition: transform .5s var(--ease-out-expo) }
+.shortcuts button:hover :deep(svg) { transform: rotate(25deg) scale(1.2) }
+.shortcuts::after { content: ''; height: 14px; width: 1px; background: #ffffff55; order: 1 }
+.shortcuts button + button { order: 2 }
+.location-error, .adult { margin-top: 6px; font-size: 15px; color: var(--ivory); max-width: 40ch }
+.adult { text-decoration: underline }
+.scroll-to { gap: 15px; position: absolute; bottom: var(--bottom); height: 54px; font-size: 14px; font-weight: 500 }
+.scroll-to span { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #fff8; border-radius: 50%; transition: background .3s }
+.scroll-to:hover span { background: #ffffff30 }
+@media (max-aspect-ratio: 6/5) {
+  .welcome { margin: auto auto 0; text-align: center; padding-top: 35svh; padding-bottom: max(110px, 13svh) }
+  .region, .shortcuts { justify-content: center; margin-left: 0 }
+  .region::after, .region svg { display: none }
+  h1 { font-size: 19vw }
+  .question, .intro, .location-error { margin-inline: auto }
+  .question { width: min(85vw,540px) }
+}
+@media (max-width: 780px) {
+  .guide { --edge: 5vw; --bottom: max(18px,env(safe-area-inset-bottom)) }
+  .masthead { padding-top: max(20px,env(safe-area-inset-top)) }
+  .masthead :deep(.wordmark) { font-size: clamp(18px,5.45vw,24px) }
+  nav { font-size: 14px; gap: 16px }
+  .nav-link[href="#places"], .family span { display: none }
+  .family { padding: 0 14px; min-height: 42px }
+  .family :deep(svg) { margin-right: 6px }
+  .region { font-size: 11px }
+  h1 { margin: .085em 0 .14em -.04em; font-size: 21.5vw }
+  .question { width: min(90vw,540px); gap: 10px; padding: 6px 6px 6px 18px; margin-top: 24px }
+  .question > :deep(svg) { width: 20px }
+  .question button { width: 44px }
+  .shortcuts { font-size: 13px; gap: 16px; margin-top: 6px }
+  .intro { font-size: 17px; max-width: 32ch }
+  .scroll-to { font-size: 12px; gap: 8px; height: 48px }
+  .scroll-to span { width: 36px; height: 36px }
+}
+@media (max-width: 400px) {
+  .question input { font-size: 16px; letter-spacing: -.04em }
+  .question { gap: 7px; padding-left: 14px }
+  .masthead :deep(.wordmark img) { width: 28px }
+  nav { gap: 11px }
+  .nav-link :deep(svg) { display: none }
+}
+@media (max-width: 360px) {
+  .question > :deep(svg), .masthead :deep(.wordmark img) { display: none }
+  .scroll-to { font-size: 11px }
+  .shortcuts { gap: 10px }
+}
+@media (min-aspect-ratio: 6/5) and (max-width: 780px) {
+  h1 { font-size: 14vw }
+  .welcome { padding-top: 32px; padding-bottom: 90px; margin-left: 0 }
+  .question { width: max(330px,55vw) }
 }
 </style>
