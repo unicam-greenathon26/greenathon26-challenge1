@@ -187,7 +187,7 @@ class Player:
                     b.key(f,rot=(-.39,.05,0))
 
 
-def owl_model(parent, at, scale):
+def owl_model(parent, at, scale, separate_eyes=False):
     """Build the same character for the tabletop, film and walking guide."""
     wings = []
     bird = Part('Pip',parent,at,(0,0,-.17),scale)
@@ -198,9 +198,10 @@ def owl_model(parent, at, scale):
         bird.oval((i*.109,-.368+.018*abs(i),.317),(.034,.013,.043),GOLD,(0,i*.3,0),n=10)
     head = Part('Owl gaze',bird,(0,-.011,.86))
     head.oval((0,0,0),(.531,.42,.465),tawny,n=26)
-    lid = Part('Owl blink',head,(0,-.37,.009))
+    eyes = [Part('Owl blink',head,(0,-.37,.009)) for _ in range(2 if separate_eyes else 1)]
     for sign in (-1,1):
         a = sign*.212
+        lid = eyes[-1 if sign>0 else 0]
         head.oval((sign*.368,-.012,.29),(.113,.17,.23),umber,rot=(0,sign*.59,0))
         head.oval((a,-.27,0),(.265,.175,.306),face_color,rot=(0,sign*.3,0))
         lid.oval((a,-.052,0),(.176,.061,.185),GOLD,n=20)
@@ -217,11 +218,11 @@ def owl_model(parent, at, scale):
                       (tawny,'91462B','84452F')[j],rot=(0,-sign*.526,0),n=12)
         wings.append(wing)
     head.turn((0,-.442,-.144),[(-.052,.008),(.076,.082),(.099,.073),(.144,.017)],'FFA727',12)
-    return bird,head,lid,wings
+    return bird,head,eyes if separate_eyes else eyes[0],wings
 
 
 def owl(parent, at, scale=1, fly=True):
-    """The archive owl banks, beats its wings and settles back onto its perch."""
+    """The courtyard owl banks, beats its wings and settles back onto its perch."""
     bird,head,lid,wings = owl_model(parent,at,scale)
     for sign,wing in zip((-1,1),wings):
         for f,t in frames(2):
