@@ -7,11 +7,11 @@ export function makePicker(canvas, camera) {
   const point = new Vector2();
   const centre = new Vector3();
   const bounds = new Box3(), part = new Box3();
-  let meshes, subjects, respond, tap, hint;
+  let meshes, subjects, respond, tap, hint, selection;
 
   function clear() {
     if (hint) hint.marker.hidden = true;
-    meshes = subjects = respond = tap = hint = null;
+    meshes = subjects = respond = tap = hint = selection = null;
   }
 
   function listen(root, names, onPick) {
@@ -60,6 +60,7 @@ export function makePicker(canvas, camera) {
   }
 
   canvas.addEventListener('pointerdown', event => {
+    selection = null;
     tap = respond && event.isPrimary && !event.button ? event : null;
   });
   const drift = event => Math.hypot(event.clientX - tap.clientX, event.clientY - tap.clientY);
@@ -80,6 +81,15 @@ export function makePicker(canvas, camera) {
         if (match) break;
       }
     }
+    selection = { match };
+  });
+  // Resolve the moving face at release but commit it on click. On touch,
+  // the browser can focus the canvas between pointerup and the synthetic
+  // click, taking focus back from the newly revealed next-round button.
+  canvas.addEventListener('click', () => {
+    if (!selection) return;
+    const { match } = selection;
+    selection = null;
     respond(match);
   });
 
