@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
 from actors import RED, BLUE, GREEN
-from aerial import daylight, dolly, ridges
+from aerial import daylight, dolly, ridges, bounce
 from cinema import closeups, render_frames
 from festa import standard, PAIRS
 from flight_path import fly, glider
@@ -105,7 +105,16 @@ def courtyard(scene):
         (145,-12.982,-.118,3.781,-9.623,-.076,3.726,-.358,-2),
     ])
     daylight(scene,59,114,4.87,'FFE6BB',.093)
+    bounce('Loggia',(-12.987,-.28,4.545),(-6,0,2.3),3.34,158)
+    bounce('Entry',(-.216,-7.95,4.896),(-.694,-1.214,2.622),3.21,55)
+    bounce('Court',(-4.572,-2.253,6.901),(-4.621,-.218,2.36),4.7,218)
     st = Street(386)
+    st.house(-20,-8,5,3,pi/2)
+    st.house(-20,8.3,5,2,pi/2)
+    st.house(0,-21,5,2,pi)
+    for i in (-1,1):
+        st.instance(orange,(-16,2.1*i,0),i,1.2)
+        st.instance(orange,(i*2.5,-18.96,0),i,1.11)
     paving()
     compass((0,0),3.939)
     court = Part('Cortile',at=(0,0,-.116),scale=4)
