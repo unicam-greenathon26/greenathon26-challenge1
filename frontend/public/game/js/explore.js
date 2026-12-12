@@ -173,6 +173,8 @@ const TXT = {
   prev: { en: 'Walk to the previous place', it: 'Vai al luogo precedente' },
   next: { en: 'Walk to the next place', it: 'Vai al luogo successivo' },
   enter: { en: 'Go inside', it: 'Entra' },
+  enterShort: { en: 'Go in', it: 'Entra' },
+  lookShort: { en: 'Look', it: 'Apri' },
   look: { en: 'Look closer', it: 'Guarda da vicino' },
   leave: { en: 'Go back outside', it: 'Torna fuori' },
   close: { en: 'Close', it: 'Chiudi' },
@@ -341,7 +343,14 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     $('.xp-label').textContent = near ? t(near.label) : w.name;
     const act = $('.xp-act');
     act.hidden = !near || !!panelFor;
-    if (near) act.textContent = t(TXT[near.kind]);
+    if (near) {
+      const title = t(TXT[near.kind]);
+      act.setAttribute('aria-label', title);
+      act.innerHTML = `<span>${esc(title)}</span><span>${esc(t(TXT[near.kind + 'Short'] || TXT[near.kind]))}</span>`;
+    }
+    $('.xp-prev').disabled = !prevPlace();
+    $('.xp-next').disabled = !nextPlace();
+    $('.xp-hud').setAttribute('aria-label', t(TXT.places));
     root.style.setProperty('--accent', avatar().color);
     [...pinsEl.children].forEach((b, i) => b.classList.toggle('is-here', places()[i] === near));
   }

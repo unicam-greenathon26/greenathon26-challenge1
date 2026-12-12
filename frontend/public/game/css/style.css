@@ -136,13 +136,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .pin-start i { width: 28px; height: 28px; margin: 10px; border-width: 2px; }
 .pin:hover i, .pin:focus-visible i { transform: scale(1.12); }
 .pin.is-here i { background: var(--accent); color: #fff; border-color: #fff; }
-.xp-hud { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; background: rgba(255, 247, 234, .97); padding: 8px; border-radius: 999px; box-shadow: 0 18px 40px -14px rgba(42, 36, 34, .55); max-width: calc(100vw - 20px); }
-.xp-hud .pager-btn { box-shadow: none; border: 2px solid var(--ink); min-height: 48px; min-width: 48px; }
-.xp-hud .pager-btn:disabled { opacity: .3; pointer-events: none; }
-.xp-place { display: grid; padding: 0 8px; min-width: 150px; line-height: 1.15; }
-.xp-where { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.xp-label { font-family: var(--display); font-size: 19px; letter-spacing: -.01em; }
-.xp-act { min-height: 48px; font-size: 16px; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
 .xp-panel { position: absolute; right: var(--pad); top: calc(env(safe-area-inset-top) + 74px); bottom: calc(env(safe-area-inset-bottom) + 96px); width: min(450px, 40vw); max-height: none; --accent: inherit; }
 .xp-panel .title { font-size: clamp(26px, 2.5vw, 38px); margin-bottom: 6px; }
 .xp-panel h3 { font-family: var(--display); font-size: 18px; margin: 16px 0 8px; }
@@ -162,9 +155,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .veil { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none !important; transition: opacity .24s ease; z-index: 2; display: grid; place-items: center; }
 .veil span { display: none; font-family: var(--display); font-weight: 700; font-size: 20px; }
 .veil.loading span { display: block; }
-.xp-stick { position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom) + 104px); width: 118px; height: 118px; border-radius: 50%; background: rgba(255, 247, 234, .72); border: 3px solid var(--ink); display: none; place-items: center; touch-action: none; -webkit-user-select: none; user-select: none; }
-.xp-stick i { width: 50px; height: 50px; border-radius: 50%; background: var(--ink); pointer-events: none; }
-@media (pointer: coarse) { .xp-stick { display: grid; } }
 .xp.in-room .xp-pins, .xp.in-room .xp-stick, .xp.in-room .xp-hint, .xp.in-room .xp-prev, .xp.in-room .xp-next, .xp.in-room .xp-any { display: none; }
 .veil.on { opacity: 1; }
 .xp-pick { border-top: 0; }
@@ -175,11 +165,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .avatar-choice { background: linear-gradient(white 8%, color-mix(in srgb, var(--accent) 11%, white)); }
 .avatar-choice:hover, .avatar-choice[aria-pressed="true"] { border-color: var(--accent); }
 @media (max-width: 860px) {
-  .xp-hud { left: 10px; right: 10px; transform: none; max-width: none; gap: 8px; }
-  .xp-place { min-width: 0; flex: 1; padding: 0 4px; }
-  .xp-where, .xp-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .xp-label { font-size: 16px; }
-  .xp-act { padding: 8px 14px; font-size: 15px; }
   .xp-panel { left: 10px; right: 10px; width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom) + 92px); max-height: 54dvh; }
   .pin span { display: none; }
   .pin.is-here span { display: block; }

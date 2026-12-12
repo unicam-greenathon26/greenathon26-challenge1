@@ -60,3 +60,57 @@
   .xp-top { gap: 4px }
   .xp-top .btn { width: 39px }
 }
+
+/* The stop name, action and previous/next controls form a single dock. */
+.xp-hud {
+  position: absolute; bottom: var(--low); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 8px;
+  max-width: calc(100vw - 24px); border-radius: 40px;
+  background: #162e49fa; color: white; box-shadow: var(--raised), 0 4px #0e2239;
+  font-family: var(--display);
+}
+.xp-place { min-width: 13em; max-width: 18em; line-height: 1.14; padding: 0 11px }
+.xp-where { display: block; font-size: 12px; font-weight: 700; color: #b7d7f0; margin-bottom: 3px; letter-spacing: .075em; text-transform: uppercase }
+.xp-label { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.018em; text-wrap: balance }
+.xp-hud .pager-btn {
+  flex: none; width: 48px; min-width: 0; height: 48px;
+  box-shadow: none; color: white; background: #ffffff19;
+}
+.xp-hud .pager-btn:disabled { opacity: .33 }
+.xp-hud .pager-btn:not(:disabled):hover { background: #ffffff36 }
+.xp-hud .xp-act {
+  justify-content: center; min-height: 48px; padding: 0 18px; font-size: 16px; font-weight: 800;
+  border: none; border-radius: 999px; background: var(--orange); color: var(--ink); white-space: nowrap;
+}
+.xp-hud .xp-act:hover { background: #ffd273 }
+.xp-act span + span { display: none }
+.xp-hud button:focus-visible { outline-color: white }
+.xp-stick {
+  position: absolute; left: var(--side); bottom: calc(var(--low) + 82px);
+  display: none; place-items: center; touch-action: none; -webkit-user-select: none; user-select: none;
+  border: 2px solid #fff9; background: #fff8; width: clamp(88px, 13dvh, 123px); aspect-ratio: 1;
+  border-radius: 50%; box-shadow: inset 0 0 0 9px #fff3, var(--raised);
+}
+.xp-stick i { width: 44%; aspect-ratio: 1; background: var(--ink); border-radius: 50%; box-shadow: 0 3px 0 #071726; pointer-events: none }
+@media (pointer: coarse) { .xp-stick { display: grid } }
+@media (max-width: 960px) {
+  .xp { --low: calc(env(safe-area-inset-bottom) + 29px) }
+}
+@media (max-width: 680px), (max-height: 560px) {
+  .xp-hud { gap: 4px; padding: 6px; width: min(475px, 96vw); max-width: none }
+  .xp-hud .pager-btn { width: 44px; height: 44px }
+  .xp-place { flex: 1; min-width: 0; padding: 0 6px }
+  .xp-label { font-size: 16px; line-height: 1.1 }
+  .xp-where { font-size: 11px; letter-spacing: .04em }
+  .xp-hud .xp-act { font-size: 15px; padding: 0 12px; min-height: 44px }
+}
+@media (max-width: 470px) {
+  .xp-where { display: none }
+  .xp-act span:first-child { display: none }
+  .xp-act span + span { display: inline }
+  .xp-label { font-size: clamp(14px, 4.1vw, 17px) }
+}
+@media (max-height: 465px) and (min-width: 640px) {
+  .xp-stick { bottom: var(--low) }
+  .xp-hud { max-width: 65vw }
+}
