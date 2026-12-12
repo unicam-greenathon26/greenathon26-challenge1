@@ -1,10 +1,11 @@
 """An imagined group of potted oranges in the Palazzo Ducale courtyard."""
-from math import cos, sin, sqrt, tau
+from math import atan2, cos, sin, sqrt, tau
 from random import Random
 
 from mathutils import Matrix, Vector
 
 from model import frames, Part
+from papilio import visit
 
 COBALT = '24558E'
 CREAM = 'FFF2D4'
@@ -52,14 +53,23 @@ def sprig(p,at,direction,colour):
     )],colour,6,orientation)
 
 
-def blossom(p,centre,normal):
+def blossom(p,centre,normal,landing=False):
     face = normal.to_track_quat('Z','Y').to_matrix()
     for i in range(5):
         a = i*tau/5
         spot = centre + face @ Vector((.054*cos(a),.054*sin(a),.017))
         turn = face @ Matrix.Rotation(a,3,'Z') @ Matrix.Rotation(-.346,3,'Y')
         p.oval(spot,(.062,.043,.023),'FFFBE3',turn,n=7)
-    p.oval(centre+normal*.037,.041,'FFD049',n=8)
+    if not landing:
+        p.oval(centre+normal*.037,.041,'FFD049',n=8)
+        return
+    tilt = atan2(1,.34)
+    flower = Part('Orange blossom',p,centre,(tilt,0,atan2(normal.x,-normal.y)))
+    flower.cylinder((0,0,.051),.065,.04,'FFD049',.007,n=18)
+    for i in range(14):
+        a = i*tau/14
+        flower.oval((.061*cos(a),.061*sin(a),.066),(.007,.007,.012),'FFA623',n=6)
+    visit(flower,.071)
 
 
 def edge(crowns,a,z):
@@ -74,7 +84,7 @@ def edge(crowns,a,z):
     return Vector((radius*sin(a),-radius*cos(a),z))
 
 
-def plant(base,x,y,seed):
+def plant(base,x,y,seed,visitor=False):
     vase = pot(base,x,y)
     earth = Part('Soil',vase)
     earth.cylinder((0,0,.607),.318,.032,'674332',.004,n=32)
@@ -116,7 +126,7 @@ def plant(base,x,y,seed):
         a = -.216+phase*.14+j*tau/6
         spot = edge(crowns,a,1.252+.299*sin(j*2.628))
         normal = Vector((sin(a),-cos(a),.34)).normalized()
-        blossom(orange,spot+normal*.032,normal)
+        blossom(orange,spot+normal*.032,normal,visitor and j==0)
     for f,t in frames(4):
         wind = .022*sin(t*3+phase)+.013*sin(t*5+phase*1.414)
         orange.key(f,rot=(.011*cos(t*2),wind,.02*sin(t*2+phase)))
