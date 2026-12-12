@@ -1,7 +1,7 @@
 """One builder per chapter of the animated story."""
 from math import pi
 
-from actors import BLUE, RED, Player, owl
+from actors import BLUE, RED, Player
 from scenery import (stage, garden, casa, cathedral, tree, cypress, garland,
                      flowerbox, volume)
 
@@ -158,7 +158,7 @@ def archivio():
     p.cylinder((0,-.339,.087),2.263,.043,GOLD,n=48)
     p.cylinder((0,-.339,.114),2.195,.044,'922C39',n=48)
     for i in (-1,0,1):
-        shelf = Part('Shelves',p,(i*2.045,1.71-i*i*.854,.062),(0,0,-i*.542))
+        shelf = Part('Shelves',p,(i*2.37,2.038-i*i*.69,.136),(0,0,-i*.53))
         h = 4.12-i*i*.654
         shelf.box((0,.192,h/2),(2.157,.205,h),LEATHER)
         shelf.box((0,0,h),(2.377,.893,.194),WOOD)
@@ -180,7 +180,8 @@ def archivio():
                               (i*2.61,-1.077,i*-.07,RED,1)])
         candle(p,i*2.56,-1.049,height,1.151,detail=True)
     top = stack(p,.136,[(0,.246,.18,LEATHER,1.952),(0,.139,-.154,RED,1.712)])
-    owl(p,(0,0,top+.0068),1.713)
+    from reader import read
     from folio import open_book
+    read(p,top)
     open_book(p)
     return dict(focus=1.69,width=9.6,azimuth=.19)
