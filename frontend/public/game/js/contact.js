@@ -31,7 +31,16 @@ export function shadow(width, length, opacity) {
 // directional shadow still follows the light. This one follows the soles.
 export function footlights(root, chapter) {
   const level = { corsa: .232, spada: .672 }[chapter] ?? .09;
-  const book = { camerino: .63, archivio: 1.017, palazzo: .447, duomo: .213, rocca: .213, santamaria: .22 }[chapter] ?? 1.015;
+  // The Perch is parented to the top cover. Measure this mesh alone,
+  // since its animated children include the entire owl.
+  const cover = root.getObjectByName('Perch')?.parent;
+  const bound = cover?.userData.name?.startsWith('Bound volume');
+  let book = { camerino: .63, archivio: 1.017 }[chapter] ?? 1.015;
+  if (bound) {
+    if (!cover.geometry.boundingBox) cover.geometry.computeBoundingBox();
+    const top = new THREE.Vector3(0, cover.geometry.boundingBox.max.y, 0);
+    book = cover.localToWorld(top).y + .0007;
+  }
   const contacts = [];
   function follow(part, ground, width, length, height, opacity) {
     const disc = shadow(width, length, opacity);
@@ -43,6 +52,7 @@ export function footlights(root, chapter) {
     if (name.startsWith('Festival guest')) follow(part, level, 1.63, 1.05, 0, .246);
     if (name.startsWith('Piccione')) follow(part, level, .55, .46, 0, .48);
     if (name === 'Pip') follow(part, book, .88, .6, 0, .49);
+    if (bound && name.startsWith('Grip')) follow(part, book, .239, .231, 0, .73);
   });
   for (const { disc } of contacts) root.add(disc);
   return function updateContacts() {
