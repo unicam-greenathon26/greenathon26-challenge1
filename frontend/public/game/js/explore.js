@@ -154,7 +154,7 @@ const bannerAt = (z) => (Math.abs(z + 37) < 1 ? [RED, BLUE, GREEN] : z > -LENGTH
 
 const TXT = {
   explore: { en: 'Walk the street', it: 'Cammina per la via' },
-  exploreTown: { en: 'Walk the real streets', it: 'Cammina per le vie reali' },
+  exploreTown: { en: 'Walk the town', it: 'Esplora la città' },
   hintKeysRoute: { en: '↑ or W to walk the route, ↓ to go back, Shift to run, ← → to look around. Enter at a marker.', it: '↑ o W per camminare, ↓ per tornare indietro, Maiusc per correre, ← → per guardarti intorno. Invio a un segnaposto.' },
   hintTouchRoute: { en: 'Push the round pad up to walk the route, down to go back. Tap a marker to walk there.', it: 'Spingi il cerchio in su per camminare, in giù per tornare indietro. Tocca un segnaposto per andarci.' },
   realTown: { en: 'Map data © OpenStreetMap contributors', it: 'Dati della mappa © OpenStreetMap contributors' },
@@ -467,7 +467,9 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     busy = false; hud(true);
   }
 
-  function open() {
+  let returnTo = 0;
+  function open(index) {
+    returnTo = index;
     if (!avatarId) { pick.showModal(); return; }
     start();
   }
@@ -481,7 +483,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     world.override = null;
     document.body.classList.remove('explore');
     document.documentElement.style.overflow = '';
-    goTo(0, true);
+    goTo(returnTo);
   }
 
   // ------------------------------------------------------------------ input
