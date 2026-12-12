@@ -55,3 +55,79 @@ test('both soles stay on the folding map through a banked turn and back on the h
   expect(result.left).toBeLessThan(-.12)
   expect(result.right).toBeGreaterThan(.12)
 })
+
+test('only longer journeys take off and they can be interrupted, reversed or skipped', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  const result = await page.evaluate(async () => {
+    const { createTown } = await import('./js/town.js')
+    const canvas = { clientWidth: 844, clientHeight: 390 }
+    const heights = [], dock = 80
+    let paused = false, rotation, turn = 0, margin = Infinity
+    const renderer = {
+      capabilities: { getMaxAnisotropy: () => 1 },
+      shadowMap: {},
+      render(scene, camera) {
+        const ride = scene.getObjectByName('Ride')
+        const person = ride.parent.parent
+        const board = ride.getObjectByName('Glider')
+        if (rotation) turn = Math.max(turn, rotation.angleTo(person.quaternion))
+        rotation = person.quaternion.clone()
+        heights.push(board.visible ? board.scale.x : 0)
+        if (!board.visible) return
+        board.updateWorldMatrix(true, true)
+        const point = person.position.clone()
+        board.traverse(mesh => {
+          if (!mesh.isMesh) return
+          const positions = mesh.geometry.attributes.position
+          // The corners of each mesh must clear the bottom controls.
+          for (let i=0; i<positions.count; i++) {
+            point.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld).project(camera)
+            margin = Math.min(margin, (1+point.y)*.5*canvas.clientHeight-dock)
+          }
+        })
+      },
+    }
+    const town = await createTown({ renderer, canvas, isPaused: () => paused,
+      props: [
+        { id: 'bonfire', at: 24, height: 3, side: 4.5 },
+        { id: 'sword', at: -12, height: 4.8, side: 3.6, img: 'assets/street/sword_real.webp' },
+      ],
+    })
+    await town.ready
+    town.setDock(dock)
+    function frames(n) { for (let i=0; i<n; i++) town.update(1/30) }
+    async function go(s) {
+      heights.length = 0
+      const arrival = town.walkTo(s)
+      for (let i=0; i<600 && town.s !== s; i++) frames(1)
+      frames(15)
+      if (town.s !== s || !await arrival) throw Error('Missed stop ' + s)
+      return heights.filter((v,i) => v > .5 && heights[i-1] <= .5).length
+    }
+    town.place(586.25)
+    frames(1)
+    const near = await go(592.5)
+    const long = await go(707.05)
+    const landed = heights.at(-1) === 0
+    const back = await go(592.5)
+    const trip = town.walkTo(707.05)
+    frames(66)
+    const before = heights.at(-1)
+    town.setInput(0,-1)
+    frames(20)
+    const cancelled = !await trip && heights.at(-1) === 0
+    town.stop()
+    town.walkTo(707.05)
+    frames(72)
+    const resumed = heights.at(-1)
+    paused = true
+    rotation = null
+    frames(1)
+    const skipped = heights.at(-1) === 0 && town.s === 707.05
+    return { near, long, landed, back, before, cancelled, resumed, skipped, turn, margin }
+  })
+  expect(result).toMatchObject({ near: 0, long: 1, landed: true, back: 1, before: 1, cancelled: true, resumed: 1, skipped: true })
+  expect(result.turn).toBeLessThan(.161)
+  expect(result.margin).toBeGreaterThan(7)
+})
