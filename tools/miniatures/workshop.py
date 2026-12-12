@@ -116,4 +116,4 @@ def tabletop(scene, name):
     if name == 'vigilia':
         from firelight import light_hearth
         light_hearth(scene)
-        bpy.data.lights['Firelight'].energy = 108
+        scene.objects['Firelight'].data.energy = 108
