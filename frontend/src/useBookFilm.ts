@@ -1,10 +1,9 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 import { allowMotionClip, connection, paused, reducedData, reducedMotion } from './landscape'
 
 // An explicit Play overrides the automatic motion limit for this illustration
 // only. A pause chosen here survives a scroll away and back.
-export function useBookFilm() {
-  const film = ref<HTMLVideoElement>()
+export function useBookFilm(film: Ref<HTMLVideoElement | null>) {
   const nearby = ref(false)
   const playing = ref(false)
   const finished = ref(false)
@@ -137,6 +136,6 @@ export function useBookFilm() {
     }
   })
 
-  return { film, nearby, poster, available, revealed, playing, finished, progress,
+  return { nearby, poster, available, revealed, playing, finished, progress,
     toggle, started, completed, updateTime, waiting, failed }
 }
