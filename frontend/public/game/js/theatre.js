@@ -49,9 +49,15 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
           if (emissive) obj.material = glow;
           else obj.material.side = THREE.FrontSide;
         });
-        // The studio's first keyed frame is 1. Remove the leading 1/24s hold.
+        // glTF reuses each time array across many joints. Move the first
+        // Blender frame to t=0 once per shared buffer, preserving the offsets.
         const clip = animations[0];
-        for (const track of clip.tracks) track.shift(-1 / 24);
+        const start = Math.min(...clip.tracks.map((track) => track.times[0]));
+        const shifted = new Set();
+        for (const track of clip.tracks) {
+          if (!shifted.has(track.times)) track.shift(-start);
+          shifted.add(track.times);
+        }
         clip.resetDuration();
         const mixer = new THREE.AnimationMixer(root);
         mixer.clipAction(clip).play();
