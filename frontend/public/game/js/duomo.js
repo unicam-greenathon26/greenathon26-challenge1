@@ -1,0 +1,50 @@
+import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
+import { playSet } from './miniature.js';
+
+// The snapshot leaves a gap between the nave and the edge of Piazza Cavour.
+// Use the two ends of the portico on the piazza polygon as a local frame.
+// This addition belongs to the illustrated walk, outside the survey data.
+const start = [-405.63, 205.88], end = [-389.56, 223.95];
+const span = Math.hypot(end[0] - start[0], end[1] - start[1]);
+const nx = (start[1] - end[1]) / span, nz = (end[0] - start[0]) / span;
+const x = (start[0] + end[0]) / 2, z = (start[1] + end[1]) / 2;
+const local = (right, out) => [x + nz * right + nx * out, z - nx * right + nz * out];
+const size = span / 4.65;
+export const entrance = { x: x + 1.76 * nx, z: z + 1.76 * nz, y: 7.64 };
+export const portico = [local(-12.4, 1.6), local(12.4, 1.6), local(12.4, -16.2), local(-12.4, -16.2)];
+
+export function cathedral(scene) {
+  let requested = false, bellTower;
+  async function load() {
+    const asset = await new GLTFLoader().loadAsync('assets/stage/duomo.glb');
+    // Keep only the architecture and bell tracks. The owl, plinth and
+    // foreground pigeons stay in the tabletop view.
+    const building = asset.scene.getObjectByName('Duomo');
+    const clip = asset.animations[0];
+    clip.tracks = clip.tracks.filter(track => building.getObjectByName(THREE.PropertyBinding.parseTrackName(track.name).nodeName));
+    const { mixer } = playSet({ scene: building, animations: [clip] });
+    const [mx, mz] = local(0, -2.35);
+    building.position.set(mx, .046, mz);
+    building.rotation.y = Math.atan2(nx, nz);
+    building.scale.setScalar(size);
+    const choir = new THREE.Mesh(new THREE.BoxGeometry(4.48, 2.366, 1.54),
+      new THREE.MeshLambertMaterial({ color: 0xe89977 }));
+    choir.castShadow = choir.receiveShadow = true;
+    choir.position.set(0, 1.18, -2.39);
+    building.add(choir);
+    scene.add(building);
+    bellTower = { building, mixer };
+  }
+
+  return (dt, point) => {
+    const nearby = (point.x - x) ** 2 + (point.z - z) ** 2 < 195 ** 2;
+    if (nearby && !requested) {
+      requested = true;
+      load().catch(error => console.warn('Using the mapped cathedral only.', error));
+    }
+    if (!bellTower) return;
+    bellTower.building.visible = nearby;
+    if (nearby && dt) bellTower.mixer.update(dt);
+  };
+}

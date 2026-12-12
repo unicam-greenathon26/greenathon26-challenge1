@@ -4,6 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
+import { cathedral, entrance, portico } from './duomo.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -117,7 +118,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       }
       grain(g, S, S, 1200, ['rgba(70,60,48,0.08)', 'rgba(255,252,244,0.10)'], 2.5);
     });
-    for (const sq of [...T.squares, ...squarePaving(scene, paint)]) {
+    for (const sq of [...T.squares, portico, ...squarePaving(scene, paint)]) {
       const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
       const u = g.attributes.uv, p2 = g.attributes.position;
       for (let i = 0; i < u.count; i++) u.setXY(i, p2.getX(i) / 4, p2.getY(i) / 4);
@@ -349,7 +350,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   }
 
   // ---- fronts redrawn from real photos, hung on the real wall that faces the route ----------------
-  const spots = {};                            // where each named place is, for markers
+  const spots = { duomo: entrance };                            // where each named place is, for markers
   for (const key of Object.keys(T.places)) { const e = markEdges[key]; spots[key] = e ? { x: e.mx + e.nx * 0.5, z: e.mz + e.nz * 0.5, y: Math.min(9, e.h + 1) } : { x: T.places[key][0], z: T.places[key][1], y: 8 }; }
   if (spots.basilica) spots.basilica.y = 5.85;
   function loadDrawing(f) {
@@ -374,7 +375,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   }
 
   // ---- which points are inside a building (so the camera can stay out of walls) -----------------
-  const boxes = T.buildings.map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
+  const boxes = [...T.buildings, { p: portico }].map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
   function indoors(x, z) {
     for (const b of boxes) {
       if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
@@ -392,6 +393,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     .then(update => { updateCrowds = update; })
     .catch(error => console.warn('Using the quiet street.', error));
 
+  const updateDuomo = cathedral(scene);
   let updatePiazza;
   const piazza = dressTown({ scene, spots, markEdges, route: { at, indoors, length: LENGTH, members, walls } })
     .then((update) => { updatePiazza = update; })
@@ -502,6 +504,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const elapsed = reducedMotion ? 0 : dt;
     updatePiazza?.(elapsed, st.s, p, camera);
     updateCrowds?.(elapsed, p, camPos);
+    updateDuomo(elapsed, p);
     if (elapsed) flutter?.(elapsed);
     renderer.render(scene, camera);
   }
