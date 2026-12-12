@@ -14,7 +14,7 @@ Use the speaker button for the interactive sounds. It starts off. The drum hits,
 
 Each film has captions for the music and sounds. The English and Italian scene guides describe the action and also work if playback fails. The player fetches each movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 16 binary glTF files contain 19 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 17 binary glTF files contain 20 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `pip` | The flying companion | Feather strokes, gliding, landing and blinking on the guide’s satchel |
 | `piazza` | San Venanzio | Church square, greenery and flickering fire |
 | `navata` | The basilica interior | The gathering, chandeliers and candles |
+| `mercato` | Four festival shops | Moving signs and awnings above a sweet shop, florist, bookshop and pasta stand |
 | `festa` | The street cast | Banners and spectators in staggered groups |
 | `palazzo` | Palazzo Ducale | Pip in the courtyard |
 | `duomo` | Camerino Cathedral | A pair of swinging bells and two pigeons |
@@ -52,6 +53,7 @@ render_project piazza.py
 render_project navata.py
 render_project festa.py
 render_project medal.py --preview
+render_project mercato.py --preview
 render_project landmarks.py --preview palazzo duomo santamaria rocca
 ```
 
@@ -137,6 +139,8 @@ For the cathedral, see the city’s [building record](https://www.comune.camerin
 For the flight, I staged the streets around the five landmarks in separate Blender scenes. The camera routes and day-to-sunset timing are fictional. The final scene draws on the city's description of the [Rocca gardens](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/giardini-pubblici-rocca-borgesca/). The [physical sky](https://docs.blender.org/manual/en/5.3/render/shader_nodes/textures/sky.html) lights the sets. Soft lights bounce colour into the covered passages and onto the owl's feathers.
 
 The [university’s botanical garden](https://sma.unicam.it/it/orto-botanico) and the [gardens of the Rocca](https://www.comune.camerino.mc.it/tipi_luogo/giardino/) inspired the greenery. Blender supplies four low-poly tree and hedge designs. A mask of the map keeps the new groves clear of roads, buildings, paving and the camera path. The planting and species are artistic choices.
+
+The festival windows are original designs. The almond nougat, honey jars and ribbons of egg pasta draw on [Camerino’s guide to local food](https://turismo.comune.camerino.mc.it/sapori-e-tradizioni/). The signs and locations belong to the illustrated town. The shops don’t represent individual businesses.
 
 The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
 
