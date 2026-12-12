@@ -14,7 +14,7 @@ Use the speaker button for the interactive sounds. It starts off. The drum hits,
 
 Each film has captions for the music and sounds. The English and Italian scene guides describe the action and also work if playback fails. The player fetches each movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 17 binary glTF files contain 20 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 18 binary glTF files contain 21 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `medal` | I spy reward | One full turn, six stars, moving ribbons and Pip’s bow |
 | `guide` | The visitor | Three gaits with four selectable liveries |
 | `pip` | The flying companion | Feather strokes, gliding, landing and blinking on the guide’s satchel |
+| `swift` | Birds above the squares | Swept wings, folding wrists and a fanned tail in an eight-second bank |
 | `piazza` | San Venanzio | Church square, greenery and flickering fire |
 | `navata` | The basilica interior | The gathering, chandeliers and candles |
 | `mercato` | Four festival shops | Moving signs and awnings above a sweet shop, florist, bookshop and pasta stand |
@@ -49,6 +50,7 @@ render_project() {
 render_project build.py --preview
 render_project walker.py --preview
 render_project companion.py
+render_project swifts.py --preview
 render_project piazza.py
 render_project navata.py
 render_project festa.py
@@ -58,6 +60,20 @@ render_project landmarks.py --preview palazzo duomo santamaria rocca
 ```
 
 The function above uses Bash or Zsh. Use `render_project build.py --preview vigilia` to rebuild a single chapter. Blender writes editable sets to `renders/` and exports the glTF files to the web folder. Preview renders provide still images for the guide picker, reduced-capability devices and loading states.
+
+### The skyline
+
+The same swift flies in both parts of the site. On the walk the birds circle San Venanzio, the cathedral and Santa Maria in Via. They are enlarged for readability at a distance. The homepage uses a backlit Cycles pass viewed from below. It runs without a 3D engine. The pause button and night stop the flight, and reduced motion skips the sheet.
+
+The [RSPB identification guide](https://www.rspb.org.uk/birds-and-wildlife/swift) informed the pale throat, hooked wing outline and short fork. Windborne glides dominate [recorded foraging flights](https://pubmed.ncbi.nlm.nih.gov/30455382/). The animation interleaves them with short bursts of activity. The strokes are slowed to about 3.5 Hz to read at 24 fps, below [observed rates](https://www.plume-de-naturalistes.fr/wp-content/uploads/2021/10/Plume-de-naturalistes-4_2020.pdf#page=157).
+
+After building `swift.blend`, run the following in this folder. The packing step checks that each transparent frame has a complete silhouette, then arranges them in 16 columns by 12 rows for the CSS sequence.
+
+```sh
+render_project swift_sky.py
+npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
+NODE_PATH="$PWD/renders/node_modules" node swift_web.cjs
+```
 
 ## Explore the hilltop
 
