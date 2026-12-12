@@ -8,11 +8,15 @@ from expressions import gesture, smooth
 from films import FPS, SHOT_FRAMES
 from model import linear
 from perching import Foot
+from plumage import iris, speckles
 from reader import eyelid, lid
 
 
 def perform(carrier, launch, touchdown):
     bird,head,eyes,wings,tail = anatomy(carrier,separate_eyes=True,fixed_toes=False)
+    speckles(bird,head)
+    for i,eye in enumerate(eyes):
+        iris(eye,2*i-1)
     feet = [Foot(carrier,side,launch) for side in (-1,1)]
     lashes = [lid(head) for _ in eyes]
     perched = launch>1
