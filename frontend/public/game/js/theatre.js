@@ -3,6 +3,7 @@
 import { ambience, stageSounds } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { footlights } from './contact.js';
+import { makePicker } from './picking.js';
 import { playSet } from './miniature.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
@@ -18,6 +19,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   const stage = canvas.parentElement;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 80);
+  const picker = makePicker(canvas, camera);
   const hemisphere = new THREE.HemisphereLight(0xfffaff, 0xc8abba, 1.82);
   const key = new THREE.DirectionalLight(0xffefd7, 2.1);
   const edge = new THREE.DirectionalLight(0xffdebd, 2.45);
@@ -59,7 +61,9 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   }
 
   async function show(i) {
-    if (i === index || stage.classList.contains('exhibit')) return;
+    if (stage.classList.contains('exhibit')) return;
+    if (i === index && current) return current.root;
+    picker.clear();
     index = i;
     stage.classList.remove('playing');
     if (current) scene.remove(current.root);
@@ -69,6 +73,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     if (!set || index !== i || stage.classList.contains('exhibit')) return;
     mount(set, chapters[i].id);
     if (i + 1 < chapters.length && !navigator.connection?.saveData) load(chapters[i + 1].id);
+    return set.root;
   }
 
   function mount(set, id) {
@@ -160,6 +165,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     if (fire.visible) fire.intensity = 9 + 1.6 * Math.sin(14*time) + 1.14 * Math.cos(27*time);
     current.updateContacts();
     renderer.render(scene, camera);
+    picker.follow();
     if (dirty) stage.classList.add('playing');
     dirty = false;
   }
@@ -204,7 +210,14 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   // interior as a static reference alongside the archive, outside the theatre.
   const api = {
     setZoom(value) { targetZoom = value; dirty = true; },
-    renderer, show, resize, rotate, onFrame: null, override: null,
+    renderer, show, resize, rotate, picker, onFrame: null, override: null,
+    faceFront() {
+      spin = drag = null;
+      drift = sway = 0;
+      angle = aim = .16;
+      tilt = targetTilt = .31;
+      dirty = true;
+    },
     setPaused(value) {
       paused = value;
       if (paused) { spin = null; aim = angle; targetTilt = tilt; }
