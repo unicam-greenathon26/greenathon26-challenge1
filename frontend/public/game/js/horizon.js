@@ -6,7 +6,7 @@ const { sin, cos } = Math;
 // Painted ridges inspired by the view across the valleys around Camerino.
 // They turn with the view, but stay beyond the end of the walk. All bands,
 // folds, fields and tiny groups of trees share one vertex-coloured mesh.
-export function countryside(scene) {
+function countryside(scene) {
   const pos = [], color = [];
   const palette = new Map();
   function point(a, radius, elevation, tone, shade = 1) {
@@ -66,4 +66,57 @@ export function countryside(scene) {
   }));
   scene.add(hills);
   return hills;
+}
+
+// A bank of small cumulus clouds. Each tuft is a flattened sphere with
+// a sunlit shoulder and a cool underside. Wind turns each layer separately.
+function cloudBank(scene, count, altitude, phase) {
+  // Only the inward face is ever seen, even on a wide turn.
+  const shape = new THREE.SphereGeometry(1, 11, 8, Math.PI - .17, Math.PI + .34);
+  const position = shape.attributes.position;
+  const bottom = new THREE.Color(0xd2e3ef), top = new THREE.Color(0xfffcf4);
+  const paint = new THREE.Color(), tones = [];
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i);
+    const u = THREE.MathUtils.smoothstep(y - .45 * position.getX(i), -.96, .65);
+    paint.copy(bottom).lerp(top, u);
+    tones.push(paint.r, paint.g, paint.b);
+    if (y < 0) position.setY(i, .43 * y);
+  }
+  shape.setAttribute('color', new THREE.Float32BufferAttribute(tones, 3));
+  const parts = [[0, 0, 1.53, .32], [-.91, .21, .53, .53], [.89, .14, .61, .49],
+    [-.18, .38, .79, .84], [.42, .14, .49, .6], [-.64, .1, .52, .31]];
+  const cloud = new THREE.InstancedMesh(shape, new THREE.MeshBasicMaterial({
+    vertexColors: true, fog: false,
+  }), count * parts.length);
+  const tuft = new THREE.Object3D();
+  for (let i = 0; i < count; i++) {
+    const a = i * TAU / count + .13 * sin(i * 35) + phase;
+    const distance = 402 + phase * 54;
+    const y = distance * (altitude + .058 * cos(i * 21 + phase));
+    const scale = 31 + 13 * sin(i * 13 + phase);
+    parts.forEach(([u, v, w, h], j) => {
+      const depth = distance - j * 2;
+      tuft.position.set(depth * sin(a) + scale * u * cos(a), y + scale * v,
+        depth * cos(a) - scale * u * sin(a));
+      tuft.rotation.y = a;
+      tuft.scale.set(scale * w, scale * h * (1 + .23 * cos(i * j)), scale * w * .52);
+      tuft.updateMatrix();
+      cloud.setMatrixAt(i * parts.length + j, tuft.matrix);
+    });
+  }
+  scene.add(cloud);
+  return cloud;
+}
+
+export function horizon(scene) {
+  const hills = countryside(scene);
+  const high = cloudBank(scene, 8, .351, 1.12);
+  const low = cloudBank(scene, 11, .219, .36);
+  const layers = [hills, low, high];
+  return (dt, p) => {
+    for (const layer of layers) layer.position.set(p.x, 0, p.z);
+    low.rotation.y += dt * .008;
+    high.rotation.y += dt * .0045;
+  };
 }

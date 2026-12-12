@@ -5,7 +5,7 @@
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, towers } from './duomo.js';
-import { countryside } from './horizon.js';
+import { horizon } from './horizon.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -404,7 +404,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       fallback.forEach((show) => show());
     });
 
-  const hills = countryside(scene);
+  const updateSky = horizon(scene);
 
   // ---- the person -------------------------------------------------------------------------------
   const { person, ready, setTint, animate } = createGuide(scene);
@@ -486,12 +486,12 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     camera.position.copy(camPos); camera.lookAt(camAt);
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
-    hills.position.set(p.x, 0, p.z);
     // Let visitors keep walking while ambient motion is paused.
     const elapsed = reducedMotion ? 0 : dt;
     updatePiazza?.(elapsed, st.s, p, camera);
     updateCrowds?.(elapsed, p, camPos);
     updateDuomo(elapsed, p);
+    updateSky(elapsed, p);
     if (elapsed) flutter?.(elapsed);
     renderer.render(scene, camera);
   }
