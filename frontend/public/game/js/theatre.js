@@ -265,6 +265,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   const api = {
     setZoom(value) { targetZoom = value; dirty = true; },
     get exhibit() { return stage.classList.contains('exhibit') ? current?.id : null; },
+    hasPart(name) { return !!current?.root.getObjectByName(name); },
     inspect(view, names, onPick) {
       if (!api.exhibit) return;
       if (!inspection) {

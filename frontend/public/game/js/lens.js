@@ -15,9 +15,11 @@ export const views = {
   palazzo: [
     { key: 'arches', en: 'Arches', it: 'Archi', at: [-.8, 1.45, -1.32], yaw: .15, pitch: .067,
       zoom: 2.64, parts: ['Loggia', 'Loggia.001', 'Loggia.002'] },
-    { key: 'oranges', en: 'Oranges', it: 'Arance', at: [-1.91, .68, 1.45], yaw: -.21, pitch: .23,
-      zoom: 4.12, parts: ['Citrus', 'Citrus.001', 'Citrus.002', 'Citrus.003'] },
-    pip([.08, 1.09, .88], 2.83),
+    { key: 'butterfly', en: 'Butterfly', it: 'Farfalla', track: 'Macaone', yaw: .575, pitch: .295,
+      zoom: 12.4, parts: ['Macaone'] },
+    { key: 'oranges', en: 'Oranges', it: 'Arance', at: [-1.91, .854, 1.55], yaw: -.21, pitch: .23,
+      zoom: 3.5, parts: ['Citrus', 'Citrus.001', 'Citrus.002', 'Citrus.003'] },
+    pip([-.08, 1.12, .88], 2.83),
   ],
   duomo: [
     { key: 'bell', en: 'Bell', it: 'Campana', at: [-1.36, 3.62, .05], yaw: -.058, pitch: .08,
@@ -45,6 +47,7 @@ export const views = {
 const signs = {
   all: 'M3 9V4h5M16 4h5v5M3 15v5h5m8 0h5v-5M8 16V9l4-3 4 3v7Z',
   arches: 'M2 5h20M2 19h20M3 19v-8a4.5 4.5 0 0 1 9 0v8m0-8a4.5 4.5 0 0 1 9 0v8M2 12h2m7 0h2m7 0h2',
+  butterfly: 'M12 12C9 6 3 2 2 6c-1 3 2 7 5 7-5 3-2 10 2 7l3-5 3 5c4 3 7-4 2-7 3 0 6-4 5-7-1-4-7 0-10 6Zm0-3v7m-2-13 2 4 2-4',
   oranges: 'M11 8a6 6 0 1 1-3 11 6 6 0 0 1 3-11Zm1 1C13 4 16 3 21 3c-1 4-4 6-9 5ZM8 12l1-1m3-2-2-6',
   pip: 'M4 8 3 3l5 2a12 12 0 0 1 8 0l5-2-1 5a8.8 8.8 0 1 1-16 0ZM6 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0m6 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0m0 4v1m-3-5h.1m5.9 0h.1',
   bell: 'M5 11a7 7 0 0 1 14 0c0 3 .5 4 2 6H3c1.5-2 2-3 2-6ZM12 2v2m-3 14a3 3 0 0 0 6 0M5 14h14',
@@ -75,9 +78,8 @@ export function detailBar(dialog, world, t, zoom, setZoom) {
   let bar;
 
   function open() {
-    const details = views[world.exhibit];
+    const details = views[world.exhibit]?.filter(view => !view.track || world.hasPart(view.track));
     if (!details) return false;
-    zoom.max = '6';
     const targets = Object.fromEntries(details.flatMap(view =>
       view.parts.map(part => [part, view])));
     bar = document.createElement('div');
@@ -85,6 +87,7 @@ export function detailBar(dialog, world, t, zoom, setZoom) {
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', t({ en: 'Look closer', it: 'Guarda da vicino' }));
     function choose(view) {
+      zoom.max = view.key === 'butterfly' ? '16' : '6';
       for (const button of bar.children) {
         button.setAttribute('aria-pressed', String(button.dataset.view === view.key));
       }

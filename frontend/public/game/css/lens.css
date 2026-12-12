@@ -57,6 +57,9 @@
     transform: translateX(-50%);
   }
 }
+@media (max-width: 660px) and (min-height: 561px) {
+  .viewpoints:has([data-view=butterfly]) button { padding-inline: 8px; gap: 4px }
+}
 @media (max-width: 560px) and (min-height: 561px) {
   .viewpoints { border-radius: 22px; gap: 0 }
   .viewpoints button {
@@ -67,6 +70,10 @@
     min-height: 61px;
     padding: 2px clamp(6px, 2.6vw, 13px);
     font-size: clamp(13px, 3.65vw, 15px);
+  }
+  .viewpoints:has([data-view=butterfly]) button {
+    min-width: clamp(46px, 15.6vw, 79px);
+    padding-inline: clamp(4px, 1.4vw, 9px);
   }
 }
 @media (max-height: 560px) {
@@ -80,6 +87,10 @@
   .viewpoints { margin-left: 0; gap: 0; padding: 3px }
   .viewpoints button { padding: 0 10px; font-size: 14px; gap: 4px }
   .viewpoints svg { width: 19px; height: 19px }
+}
+@media (max-height: 560px) and (max-width: 595px) {
+  .viewpoints:has([data-view=butterfly]) button { padding-inline: 8px; min-width: 45px; font-size: 0; gap: 0 }
+  .viewpoints:has([data-view=butterfly]) svg { display: block; width: 23px; height: 23px }
 }
 @media (max-height: 560px) and (max-width: 445px) {
   .viewpoints button { font-size: 13px; padding: 0 7px; min-width: 40px }
