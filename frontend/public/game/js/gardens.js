@@ -80,7 +80,7 @@ export function gardenBeds(town, squares, { at, members }, trees) {
   function fit(x, z, turn, name, scale) {
     if (!usable(x,z)) return;
     const rose = name === 'Roseto';
-    const radius = scale * (rose ? 1.89 : name === 'Lavanda' ? 1.07 : .89);
+    const radius = scale * (rose ? 1.89 : name === 'Lavanda' ? 1.07 : name === 'Cipresso' ? 1.32 : .89);
     const open = (other, r) => (other.x-x)**2+(other.z-z)**2 >= (r+radius)**2;
     if (borders.some(b => !open(b,b.radius)) || members.some(m => !open(m,m.radius))) return;
     if (trees.some(t => !open(t,(t.name === 'Siepe' ? 2.64 : .55)*t.scale))) return;
@@ -95,22 +95,34 @@ export function gardenBeds(town, squares, { at, members }, trees) {
     }
     borders.push({ x, z, turn, scale, name, radius });
   }
+  // Leave the view along the lane open. The taller accents mark the
+  // ends of the clipped beds where there is room for a second row.
+  for (let d = 14; d < town.length-7; d += 12.36) {
+    const { x, z, yaw } = at(d);
+    for (const sign of [-1,1]) {
+      const u = x + sign*10.4*Math.cos(yaw), v = z - sign*10.4*Math.sin(yaw);
+      if (borders.every(b => (b.x-u)**2+(b.z-v)**2 > 54)) {
+        fit(u,v,yaw,'Cipresso',.51+.12*Math.sin(d));
+      }
+    }
+  }
   for (let d = 13; d < town.length-6; d += 4.12) {
     const { x, z, yaw } = at(d);
     for (const sign of [-1,1]) {
       const dx = sign*Math.cos(yaw), dz = -sign*Math.sin(yaw);
       for (const width of [7.6, 12.2]) {
+        if (width > 10 && Math.cos(d*.59) < -.23) continue;
         fit(x+dx*width, z+dz*width, yaw-Math.PI/2, 'Roseto', .98);
       }
     }
   }
-  for (let d = 10; d < town.length-5; d += 1.83) {
+  for (let d = 10; d < town.length-5; d += .63) {
     const { x, z, yaw } = at(d);
     for (const sign of [-1,1]) {
-      const reach = sign*(5.83+random()*15);
+      const reach = sign*(5.68+random()*16);
       const u = x + reach*Math.cos(yaw), v = z - reach*Math.sin(yaw);
       const drift = Math.sin(.271*u)*Math.cos(.376*v);
-      if (drift < -.41) continue;
+      if (drift < -.63) continue;
       fit(u,v,random()*6.28,drift > .26 ? 'Lavanda' : 'Papaveri', .72+random()*.58);
     }
   }
@@ -120,6 +132,7 @@ export function gardenBeds(town, squares, { at, members }, trees) {
 export function gardens(scene, kit, town, squares, route) {
   const plots = gardenPlots(town, squares);
   const beds = gardenBeds(town, squares, route, plots);
+  plots.push(...beds.filter(b => b.name === 'Cipresso'));
   const prop = new THREE.Object3D();
   const close = [], far = [];
   for (const item of kit.children) {
