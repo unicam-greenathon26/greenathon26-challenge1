@@ -301,3 +301,46 @@ test('the 3D fire moves, holds when paused and loops seamlessly on both quality 
     expect(sample.moved).toBeGreaterThan(380)
   }
 })
+
+test('all nine fountain spouts send a ripple outward when the falling water reaches the pool', async ({ page }) => {
+  const values = await page.evaluate(async () => {
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { Vector3 } = await import('./vendor/three.module.min.js')
+    const { playSet } = await import('./js/miniature.js')
+    const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/rocca.glb'))
+    const pond = root.getObjectByName('Ripples')
+    const drops = pond.parent.children.filter(o => o.name.startsWith('Cascade'))
+    const point = new Vector3()
+    const base = pond.geometry.attributes.position
+    const patches = new Map()
+    const height = new Map()
+    let minWave = Infinity, miss = 0, accelerationError = 0
+    // Include two frames before the loop boundary to measure acceleration.
+    for (let frame = -2; frame < 192; frame++) {
+      mixer.setTime((frame + 192) / 24)
+      for (const drop of drops) {
+        const { x, y, z } = drop.position
+        const [u, v] = height.get(drop) ?? []
+        height.set(drop, [v, y])
+        if (frame < 0 || drop.scale.x < .05 || !(v > .19605 && y < .19605)) continue
+        // Map the tabletop back to the full-sized set in the film.
+        const acceleration = (y - 2*v + u) * 24**2 * 3.27
+        accelerationError = Math.max(accelerationError, Math.abs(acceleration + 9.81))
+        let best = Infinity, index = 0
+        for (let i = 0; i < base.count; i++) {
+          const d = (base.getX(i) - x)**2 + (base.getZ(i) - z)**2
+          if (d < best) { best = d; index = i }
+        }
+        miss = Math.max(miss, Math.sqrt(best))
+        pond.getVertexPosition(index, point)
+        minWave = Math.min(minWave, point.y - .196)
+        patches.set(index, (patches.get(index) ?? 0) + 1)
+      }
+    }
+    return { minWave, miss, accelerationError, regions: [...patches.values()] }
+  })
+  expect(values.regions).toEqual(Array(9).fill(24))
+  expect(values.accelerationError).toBeLessThan(.005)
+  expect(values.miss).toBeLessThan(.013)
+  expect(values.minWave).toBeGreaterThan(.009)
+})
