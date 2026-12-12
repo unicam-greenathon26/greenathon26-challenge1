@@ -166,3 +166,42 @@ def corridor(p):
         for i in range(8):
             a = rng.random()*tau
             p.oval((x1+.673*cos(a),6.92+.673*sin(a),rng.uniform(1.63,2.19)),.123,'F9942F',n=7)
+
+
+def rose(p, x, y, z, size, petal, heart):
+    for i in range(5):
+        a = i*tau/5
+        p.oval((x+size*.51*sin(a),y,z+size*.51*cos(a)),
+               (size*.34,size*.102,size*.459),petal,(0,a,0),n=8)
+    p.oval((x,y-.032,z),(size*.318,.068,size*.318),heart,n=8)
+
+
+def detailing(p):
+    # Limestone dedication and small carved rose bosses along the stringcourse.
+    p.box((-1.07,-.143,3.722),(1.084,.283,1.63),SHADE,.045)
+    p.box((-1.07,-.272,3.722),(.925,.119,1.503),PALE,.025)
+    rose(p,-1.07,-.366,4.083,.253,STONE,SHADE)
+    for i, length in enumerate([.66,.541,.603,.434,.535]):
+        p.box((-1.07,-.341,3.696-i*.123),(length,.017,.031),SHADE,0)
+    for i in range(6):
+        x = i*2.452-9.36
+        if i%2==0:
+            rose(p,x,-.222,7.236,.221,PALE,SHADE)
+        else:
+            p.cut([(x,6.958),(x+.182,7.119),(x+.182,7.402),
+                   (x-.182,7.402),(x-.182,7.119)],-.19,.222,PALE)
+            p.box((x,-.306,7.251),(.065,.033,.279),SHADE,0,(0,-.741,0))
+    p.cut([(GATE,4.813),(GATE+.392,5.119),(GATE+.392,5.685),
+           (GATE-.392,5.685),(GATE-.392,5.119)],-.354,.334,STONE)
+    rose(p,GATE,-.574,5.349,.313,PALE,GOLD)
+    # The small return links the recessed front to the older mapped wing.
+    p.box((-10.398,-3.231,5.619),(.47,6.812,11.541),OCHRE,.038,seg=1)
+    p.box((-10.41,-3.182,11.42),(.862,6.885,.159),CLAY,.025,seg=1)
+    for j in range(3):
+        at = (-10.122,-1.227-j*2.163,0)
+        trim = Part('Return window',p,at,(0,0,pi/2))
+        opening(trim,0,8.94,1.008,2.033)
+        opening(trim,0,5.218,.878,1.23)
+        opening(trim,0,1.648,.909,1.786,True)
+    p.box((10.496,5.331,4.938),(.298,10.692,10.104),'D59867',.039,seg=1)
+    p.box((10.483,5.357,10.066),(.594,10.804,.171),CLAY,.032,seg=1)
