@@ -12,6 +12,7 @@ export async function dressTown({ scene, spots, markEdges, route }) {
   const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/piazza.glb'));
   const templates = root.getObjectByName('Prospetti');
   templates?.removeFromParent();
+  root.getObjectByName('Giardino')?.removeFromParent();
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
   const showFacades = templates && mountFacades(scene, templates, route, edge);

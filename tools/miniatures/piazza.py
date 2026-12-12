@@ -13,6 +13,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from model import Part, reset
 from facades import workshops
+from gardens import garden
 from scenery import arch, bonfire, cypress, tree, CROWNS, CREAM, INK, WOOD, GOLD, LEAF, PINE, ROOF
 from studio import save, export
 
@@ -163,6 +164,7 @@ def build():
     san_venanzio(Part('SanVenanzio'))
     avenue()
     workshops()
+    garden()
     bonfire(Part('Bonfire', at=(0, -10, 0)))
     export(scene, 'piazza', HERE.parents[1]/'frontend/public/game/assets/stage', 12)
     save(scene, 'piazza', HERE/'renders', width=56, focus=8)
