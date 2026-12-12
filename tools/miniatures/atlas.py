@@ -130,3 +130,91 @@ def project(scene, ridge):
             raise ValueError(f'Off-screen site: {site}')
         places[site] = [round(100*v.x,3), round(100*(1-v.y),3)]
     return places
+
+
+def check_path(scene, ridge, site):
+    """Check all framing, actual timeline cuts and the final lock on target."""
+    x,y,z,*_ = CLOSE[site]
+    focus = Vector((x,y,ridge.height(x,y)+z))
+    start = list(SITES).index(site)*FRAMES+1
+    prev = None
+    for frame in range(start, start+FRAMES):
+        scene.frame_set(frame)
+        cam = scene.camera
+        point = world_to_camera_view(scene, cam, focus)
+        if cam.name != site or not (.055 < point.x < .945 and .055 < point.y < .945):
+            raise ValueError(f'Lost {site} on frame {frame}')
+        if prev is not None and (point.xy-prev).length > .025:
+            raise ValueError(f'Sudden movement on frame {frame}')
+        prev = point.xy
+    if (point.xy-Vector((.5,.5))).length > .001:
+        raise ValueError(f'Off-centre view of {site}')
+
+
+def render(scene, frame, target, replace):
+    if target.is_file() and not replace:
+        return
+    target.parent.mkdir(exist_ok=True, parents=True)
+    temp = target.with_name('temp-'+target.name)
+    scene.frame_set(frame)
+    scene.render.filepath = str(temp)
+    start = time.monotonic()
+    bpy.ops.render.render(write_still=True)
+    temp.replace(target)
+    print(target.relative_to(target.parents[2]), f'{time.monotonic()-start:.2f}s', flush=True)
+
+
+def draw(layout, args):
+    folder = args.out.resolve()/layout
+    folder.mkdir(exist_ok=True, parents=True)
+    scene,ridge = compose()
+    cameras = [flyin(scene,ridge,layout,site) for site in SITES]
+    scene.camera = cameras[0]
+    for site in SITES:
+        check_path(scene,ridge,site)
+    pins = project(scene,ridge)
+    (folder/'pins.json').write_text(json.dumps(pins,indent=2)+'\n')
+    print(layout, pins, flush=True)
+    scene.cycles.samples = args.samples
+    scene.render.resolution_percentage = 100
+    if args.save:
+        from package_sets import studio_view
+        scene.render.filepath = '//renders/'+layout+'-'
+        studio_view(scene)
+        for area in bpy.context.screen.areas:
+            if area.type == 'VIEW_3D':
+                area.spaces.active.clip_end = 4500
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=str(folder/f'{layout}.blend'),
+                                   relative_remap=False, compress=True)
+    device(scene, args.metal)
+    scene.render.resolution_percentage = args.percent
+    if args.stills:
+        render(scene, 1, folder/'town.png', args.replace)
+    for i,site in enumerate(SITES):
+        if site not in args.sites:
+            continue
+        if args.stills:
+            render(scene,(i+1)*FRAMES,folder/f'{site}.png',args.replace)
+        else:
+            for frame in args.frames:
+                render(scene,i*FRAMES+frame,folder/site/f'{frame:04d}.png',args.replace)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--layout', choices=LAYOUT, nargs='+', default=list(LAYOUT))
+    parser.add_argument('--sites', choices=SITES, nargs='+', default=list(SITES))
+    parser.add_argument('--out', type=Path, default=HERE/'renders'/'atlas')
+    parser.add_argument('--frames', type=int, nargs='+', default=range(1,FRAMES+1))
+    parser.add_argument('--samples', type=int, default=32)
+    parser.add_argument('--percent', type=int, default=100)
+    parser.add_argument('--metal', action='store_true')
+    parser.add_argument('--replace', action='store_true')
+    parser.add_argument('--save', action='store_true')
+    parser.add_argument('--stills', action='store_true')
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    if any(not 1 <= f <= FRAMES for f in args.frames):
+        parser.error(f'Render only frames 1 to {FRAMES}')
+    for layout in args.layout:
+        draw(layout, args)
