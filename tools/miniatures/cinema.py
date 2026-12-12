@@ -93,7 +93,7 @@ def dust(scene, name):
 def closeups(scene):
     # Round only the soft silhouettes. Buildings, books and drums keep their
     # hard edges. The interactive GLBs stay at the original mesh resolution.
-    soft = ('Smile','Blink','Ostrich plume','Owl gaze','Owl blink','Flight feather',
+    soft = ('Smile','Blink','Brows','Grin','Ostrich plume','Owl gaze','Owl blink','Flight feather',
             'Pip','Sleeve','Flicker','Cuff','Boot')
     for obj in scene.objects:
         if obj.type == 'MESH' and obj.name.split('.')[0] in soft:

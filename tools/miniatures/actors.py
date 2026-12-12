@@ -36,7 +36,12 @@ def plume(parent, side=1, color=IVORY):
         feather.key(f,rot=(.15*sin(3*t),side*(.09*sin(5*t)+.06*cos(2*t)),.1*cos(4*t)))
 
 
-def face(head, cloth, look, hat=True):
+def face(head, cloth, look, hat=True, role=None):
+    if role:
+        from expressions import pivots, pose
+        neck, brows, smile = pivots(head)
+    else:
+        brows = smile = head
     skin, hair = SKIN[look], HAIR[look]
     head.turn((0,0,0), [
         (-.54,.11,.14,0,-.05),(-.53,.22,.21,0,-.055),(-.48,.36,.33,0,-.044),
@@ -53,16 +58,21 @@ def face(head, cloth, look, hat=True):
         head.oval((side*.359,-.427,-.209),(.106,.021,.054),BLUSH[look],(.23,0,side*.54))
         for j in range(3):
             head.oval((side*(.312+j*.033),-.478+j*.02,-.165-(j%2)*.028),.012,'BB6045',n=8)
-        head.line([(side*x,y,z) for x,y,z in ((.136,-.528,.096),(.19,-.511,.131),(.25,-.494,.136),(.31,-.464,.109))],
-                  [.014,.026,.027,.014],hair)
+        origin = brows.obj.location if role else (0,0,0)
+        brow = ((.136,-.528,.096),(.19,-.511,.131),(.25,-.494,.136),(.31,-.464,.109))
+        brows.line([(side*x,y-origin[1],z-origin[2]) for x,y,z in brow], [.014,.026,.027,.014],hair)
     # A shallow smile follows the curve of the cheeks.
     head.oval((0,-.55,-.176),(.065,.067,.054),skin)
-    head.line([(.118*cos(t),-.482-.01*cos(t)**2,-.282-.059*sin(t))
-               for t in (i*pi/12 for i in range(13))],.017,'76282A')
-    for f,t in frames(2):
-        u = t/tau
-        blink = max(max(0, 1-abs(u-v)/.021) for v in (.18,.71))
-        eyes.key(f,scale=(1,1,1-.94*blink))
+    arc = (i*pi/12 for i in range(13))
+    if role:
+        smile.line([(.118*cos(t),-.016*cos(t)**2,.059*(1-sin(t))) for t in arc],.017,'76282A')
+        pose(role,neck,eyes,brows,smile)
+    else:
+        head.line([(.118*cos(t),-.482-.01*cos(t)**2,-.282-.059*sin(t)) for t in arc],.017,'76282A')
+        for f,t in frames(2):
+            u = t/tau
+            blink = max(max(0, 1-abs(u-v)/.021) for v in (.18,.71))
+            eyes.key(f,scale=(1,1,1-.94*blink))
     # Curled fringe, a bob at the nape, and a pleated velvet cap.
     head.oval((0,.14,.138),(.65,.55,.556),hair,n=24)
     for i in range(12):
@@ -146,14 +156,14 @@ def leg(root, side, cloth):
 
 
 class Player:
-    def __init__(self,parent,at,scale,cloth=RED,look=0,yaw=0,hat=True):
+    def __init__(self,parent,at,scale,cloth=RED,look=0,yaw=0,hat=True,role=None):
         self.body = Part('Festival guest',parent,at,(0,0,yaw),scale)
         self.root = Part('Balance',self.body,(0,0,1.04))
         self.top = Part('Doublet',self.root)
         self.head = Part('Smile',self.top,(0,0,1.347))
         contrast = DARK if cloth == GREEN else IVORY
         jacket(self.top,cloth,contrast,SKIN[look])
-        face(self.head,cloth,look,hat)
+        face(self.head,cloth,look,hat,role)
         self.arms = [arm(self.top,side,cloth,SKIN[look],contrast) for side in (-1,1)]
         self.legs = [leg(self.root,side,DARK) for side in (-1,1)]
 
