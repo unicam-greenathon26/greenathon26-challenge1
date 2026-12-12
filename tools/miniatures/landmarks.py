@@ -18,6 +18,7 @@ from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE, owl
 from scenery import stage, arch, flowers, shrub, volume, tree, PINE, WOOD, STONE, ROOF, TERRACOTTA
 from studio import save, export
 from duomo import cathedral
+from fountain import falls
 
 PALE = 'FFDFB1'
 SAND = 'EDB680'
@@ -263,7 +264,7 @@ def fontana(base):
     water = '329BA7'
     basin.cylinder((0,0,.057),1.01,.108,'D89B72',.029,n=48)
     basin.cylinder((0,0,.123),.942,.119,PALE,.033,n=48)
-    basin.cylinder((0,0,.177),.843,.037,water,.016,n=48)
+    basin.cylinder((0,0,.171),.843,.023,water,.009,n=48)
     basin.box((0,0,.206),(.42,.42,.092),bronze,.031)
     basin.turn((0,0,0),[(.211,.154),(.272,.155),(.294,.11),(.34,.093),
               (.381,.123),(.52,.077),(.665,.06),(.722,.135),(.772,.21),
@@ -279,25 +280,7 @@ def fontana(base):
     jet.turn((0,0,0),[(0,.077),(.077,.044),(.183,.034),(.248,.054),(.32,.021)],'88DEDF',12)
     for f,t in frames(2):
         jet.key(f,scale=(1,1,.97+.082*sin(9*t)+.113*cos(15*t)))
-    for i in range(9):
-        a = i*tau/9
-        basin.line([(r*cos(a),r*sin(a),.966-.763*u*u) for r,u in
-                    [(.402+.246*j/10,j/10) for j in range(11)]],.018,'59C9CE',6)
-        for radius in (.056,.096):
-            basin.line([(.648*cos(a)+radius*cos(j*tau/12),.648*sin(a)+radius*sin(j*tau/12),.2)
-                        for j in range(13)],.007,'8BE6DC',5)
-    for i in range(3):
-        drops = Part('Cascade',basin)
-        for j in range(9):
-            a = j*tau/9
-            drops.oval((cos(a),sin(a),0),(.049,.05,.058),'CBFAE9',n=8)
-        # Uniform radial speed, vertical displacement proportional to time².
-        # Sink a drop into the pool before wrapping it back into the bowl.
-        for f,t in frames(1):
-            u = ((f-1+4*i)%12)/11
-            radius = .404+.244*u
-            size = (radius,radius,.617) if 0 < u < 1 else .0001
-            drops.key(f,at=(0,0,.964-.78*u*u),scale=size)
+    falls(basin)
 
 
 def keep(wall):

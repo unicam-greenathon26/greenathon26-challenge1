@@ -20,7 +20,9 @@ SHOE = {paint(c) for c in (LEATHER, BROWN, '452729', '994D29')}
 
 @lru_cache(None)
 def recipe(piece, material, colour):
-    if piece in ('Owl blink', 'Wink', 'Blink', 'Gaze', 'Cascade', 'Jet'):
+    if piece=='Fontana' and colour in (paint('329BA7'),paint('59C9CE')):
+        return GLASS
+    if piece in ('Owl blink', 'Wink', 'Blink', 'Gaze', 'Cascade', 'Jet', 'Ripples'):
         return GLASS
     if material == 'Gilt' or piece in ('Campana', 'Battaglio', 'Tolling bell'):
         return BRASS

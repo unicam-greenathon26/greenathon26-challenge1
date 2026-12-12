@@ -106,7 +106,7 @@ def glaze():
     spray = [paint(c) for c in ('329BA7','59C9CE','88DEDF','CBFAE9','8BE6DC')]
     for part in parts:
         name = part.obj.name.split('.')[0]
-        if name not in ('Lantern','Fontana','Jet','Cascade'):
+        if name not in ('Lantern','Fontana','Jet','Cascade','Ripples'):
             continue
         lamp = name=='Lantern'
         tones = [paint('FFE798')] if lamp else spray
