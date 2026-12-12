@@ -15,6 +15,7 @@ const finishes = [
   [.86, 0, .26],   // down
   [.81, 0,   0],   // paper
   [.33, .05, 0],   // enamel
+  [.41, .18, .24], // iridescent neck feathers
 ];
 
 // Channel, tile width in local units, relief and variation in the dye.
@@ -28,6 +29,7 @@ const grain = [
   [0, .51, .0027, .23],
   [0, .67, .0011, .13],
   [0, .54, .0005, .04],
+  [0, .23, .0009, .073],
 ].map(v => new THREE.Vector4(...v));
 
 // Project in each part's own coordinates so the thread follows the elbow
@@ -48,6 +50,11 @@ const grainShader = `
   float area = dot(x,rx);
   vec3 slope = (dFdx(height)*rx + dFdy(height)*ry) * sign(area);
   normal = normalize(normal - slope/max(abs(area), 1.e-10));
+  if (vFinish.w == 9.) {
+    // At grazing angles the jade barbs turn violet and vice versa.
+    float facing = saturate(dot(normal,normalize(vViewPosition)));
+    diffuseColor.rgb = mix(diffuseColor.grb, diffuseColor.rgb, facing);
+  }
 `;
 
 export function stageFinish(reflections) {
@@ -61,16 +68,16 @@ export function stageFinish(reflections) {
     shader.uniforms.grain = { value: grain };
     shader.uniforms.stamps = { value: tile };
     const surface = `
-      flat varying vec3 vFinish;
+      flat varying vec4 vFinish;
       flat varying vec4 vGrain;
       varying vec3 vPoint;
       varying vec3 vSide;
     `;
     shader.vertexShader = surface +
-      'attribute float _finish; uniform vec3 finishes[9]; uniform vec4 grain[9];\n' +
+      'attribute float _finish; uniform vec3 finishes[10]; uniform vec4 grain[10];\n' +
       shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
-        vFinish = finishes[int(_finish)];
+        vFinish = vec4(finishes[int(_finish)], _finish);
         vGrain = grain[int(_finish)];
         vPoint = position / vGrain.y;
         vSide = normal*normal;

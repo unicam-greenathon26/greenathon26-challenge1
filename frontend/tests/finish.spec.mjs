@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('the tabletop shader draws nine distinct swatches with and without a reflection map', async ({ page }) => {
+test('the tabletop shader draws ten distinct swatches with and without a reflection map', async ({ page }) => {
   await page.route('**/api/**', route => route.abort())
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
@@ -46,7 +46,7 @@ test('the tabletop shader draws nine distinct swatches with and without a reflec
       scene.environment = room
       scene.environmentIntensity = .145
       stageFinish(room)(scene)
-      const swatches = Array.from({ length: 9 }, (_, i) => sample(i))
+      const swatches = Array.from({ length: 10 }, (_, i) => sample(i))
       const distinct = swatches.every((s,i) =>
         swatches.slice(0,i).every(other => s.some((v,j) => Math.abs(v-other[j])>2)))
       const steady = sample(0).every((v,i) => swatches[0][i]===v)
