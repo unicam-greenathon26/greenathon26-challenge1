@@ -17,7 +17,7 @@ def camerino():
     flowerbox(p,-2.27,.232,1.206)
     flowerbox(p,-1,.91,2.395)
     garland(p,(-3,0,2.49),(2.975,.06,2.62),14,.42)
-    hero = Player(p,(-.565,-1.317,.083),1.122)
+    hero = Player(p,(-.565,-1.317,.083),1.122,role='welcome')
     hero.greet()
     volume(p,(1.555,-1.227,.081),.13,BLUE,1.181)
     volume(p,(1.549,-1.223,.351),-.19,RED,1.092)
@@ -34,10 +34,10 @@ def corteo():
         casa(p,-2.445+j*1.613,1.08 if j in (1,2) else .26,1.536,2.52+j%2*.71,
              ('DC7644','F7C58F','F59266','FFCE73')[j],.245-.181*j)
     garland(p,(-3.172,.22,2.86),(3.16,.22,3.54),12,.472)
-    noble(p,(.702,-.407,.083),.933,RED,2,-.196)
-    noble(p,(-.739,-.31,.083),.93,'353350',0,.151)
-    drummer(p,(-2.154,-1.232,.083),.808,BLUE,1,.25,0)
-    drummer(p,(2.111,-1.273,.083),.847,GREEN,0,-.204,pi/2)
+    noble(p,(.702,-.407,.083),.933,RED,2,-.196,role='court-right')
+    noble(p,(-.739,-.31,.083),.93,'353350',0,.151,role='court-left')
+    drummer(p,(-2.154,-1.232,.083),.808,BLUE,1,.25,0,role='march-blue')
+    drummer(p,(2.111,-1.273,.083),.847,GREEN,0,-.204,pi/2,role='march-green')
     return dict(focus=1.48,width=9.55,azimuth=.48)
 
 
@@ -63,7 +63,8 @@ def corsa():
         x = i*.356
         p.box((x,-2.36,.096),(.349,.391,.078),(RED,IVORY,BLUE,IVORY,GREEN,IVORY)[(i+5)%6],.021)
     for j,(color,look) in enumerate([(BLUE,1),(GREEN,2),(RED,0)]):
-        run(Player(p,(0,0,0),1.032,color,look),j-1)
+        role = ('lane-left','lane-centre','lane-right')[j]
+        run(Player(p,(0,0,0),1.032,color,look,role=role),j-1)
     return dict(focus=1.578,width=9.52,azimuth=.58)
 
 
@@ -78,8 +79,8 @@ def vigilia():
         cypress(p,side*2.545,.976,2.855)
         for j in range(3):
             candle(p,side*(1.18+j*.36),-2.084+j*.127,.082,.39+.152*j)
-    drummer(p,(-1.928,-.836,.083),.952,RED,0,.553,0)
-    drummer(p,(1.951,-.862,.083),.914,BLUE,1,-.556,pi)
+    drummer(p,(-1.928,-.836,.083),.952,RED,0,.553,0,role='ember-red')
+    drummer(p,(1.951,-.862,.083),.914,BLUE,1,-.556,pi,role='ember-blue')
     bonfire(Part('Bonfire',p,(0,-1.336,0)))
     return dict(focus=1.575,width=9.6,azimuth=.104,night=True)
 
@@ -114,7 +115,7 @@ def spada():
     for j in range(3):
         p.box((0,-.942,.186+j*.191),(3.054-.336*j,1.844-.253*j,.198),'A93927',.052)
         p.box((0,-.942,.251+j*.191),(3.064-.336*j,1.883-.253*j,.047),GOLD,.018)
-    hero = Player(p,(0,-.964,.667),1.136,GREEN,0)
+    hero = Player(p,(0,-.964,.667),1.136,GREEN,0,role='winner')
     hero.greet(cheer=True)
     from scenery import shrub
     for side in (-1,1):
