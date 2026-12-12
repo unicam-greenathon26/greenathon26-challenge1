@@ -154,3 +154,44 @@ def dial(p,y,z):
         hand.oval((0,-.005,.54*length),(breadth*.46,.003,.008),GOLD,n=8)
     p.cylinder((0,y-.094,z),.022,.069,'A77039',.003,X,n=16)
     p.oval((0,y-.131,z),.016,GOLD,n=14)
+
+
+def facade(p):
+    """Stagger whole courses of lime brick around the doorway and clock."""
+    rng = Random(1503)
+    for row in range(37):
+        z = .374+row*.089
+        for col in range(-9,10):
+            x = .168*(col+.5*(row%2))
+            if abs(x)>1.595 or 1.804<z<2.244 or (abs(x)<.68 and z<1.774):
+                continue
+            if (abs(x)<.322 and 2.296<z<2.81) or x*x+(z-3.323)**2 < .312**2:
+                continue
+            if rng.random()>.39:
+                continue
+            p.box((x,-.143,z),(.159,.013,.081),
+                  rng.choice(('D99365','EEAF7E','E69E6F','E6A578','D89269')),0)
+    # Raised horizontal bands divide the recessed brick panels. The
+    # mouldings project farther at the tops of the four pilasters.
+    for side in (-1,1):
+        for z in (.576,1.574,2.489,3.319):
+            p.box((side*1.127,-.144,z),(.627,.064,.04),BAND,.003,seg=1)
+        for x in (side*.762,side*1.499):
+            for top in (1.876,3.672):
+                for i in (-1,0,1):
+                    p.box((x+.067*i,-.287,top-.177),(.026,.023,.073),
+                          'EDB680',.009,seg=1)
+                for s in (-1,1):
+                    p.cylinder((x+.087*s,-.316,top-.089),.044,.048,LIME,.007,X,n=12)
+                    p.cylinder((x+.087*s,-.336,top-.089),.021,.018,SHADE,.003,X,n=10)
+        p.box((side*.33,-.177,2.982),(.047,.088,.161),BAND,.01)
+        p.stick((side*.333,-.207,2.914),(side*.414,-.207,3.05),.023,LIME,7)
+    p.box((0,-.183,3.04),(.89,.092,.057),BAND,.011)
+    p.box((0,-.22,3.071),(.956,.042,.022),LIME,.005)
+    for r,depth,tint in ((.079,.176,BAND),(.061,.191,LIME),(.031,.208,SHADE)):
+        p.cylinder((0,-depth,2.893),r,.034,tint,.004,X,n=14)
+    # A stone step at the top of the pediment carries the finial.
+    p.box((0,-.192,4.382),(.316,.186,.075),BAND,.01)
+    p.box((0,-.198,4.426),(.173,.156,.066),LIME,.009)
+    p.turn((0,-.172,4.445),[(0,.073),(.041,.058),(.067,.041),(.099,.04)],BROWN,14)
+    p.oval((0,-.172,4.551),.045,GOLD,n=12)
