@@ -104,3 +104,16 @@ def dress(scene):
         scene.cycles.samples = 48
         scene.cycles.adaptive_threshold = .016
     return library
+
+
+def tabletop(scene, name):
+    """Style a standalone project or a still, preserving its transparent sky."""
+    if not dress(scene):
+        return
+    if name in ('vigilia','archivio'):
+        from firelight import light_wicks
+        light_wicks(scene)
+    if name == 'vigilia':
+        from firelight import light_hearth
+        light_hearth(scene)
+        bpy.data.lights['Firelight'].energy = 108

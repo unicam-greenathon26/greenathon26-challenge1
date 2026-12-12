@@ -136,8 +136,8 @@ def save(scene, name, folder, preview=False, **lens):
 def render_poster(scene, name):
     from films import PALIO
     if name in PALIO.shots:
-        from workshop import dress
-        dress(scene)
+        from workshop import tabletop
+        tabletop(scene,name)
     scene.frame_set(1)
     bpy.ops.render.render(write_still=True)
 

@@ -93,8 +93,8 @@ def portable(source, dest):
         raise ValueError(f'Missing geometry, camera or animation in {source}')
     scene.render.filepath = '//renders/' + source.stem + '-'
     if dest.parent.name == 'Sets':
-        from workshop import dress
-        dress(scene)
+        from workshop import tabletop
+        tabletop(scene,dest.stem)
     if dest.stem == 'guide':
         guide_takes(scene)
     studio_view(scene)
