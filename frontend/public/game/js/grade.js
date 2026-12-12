@@ -51,11 +51,11 @@ export const ground = (x, z) => level(along(x,z));
 
 // Shear only the horizontal footprint. Keep verticals, including trees,
 // people and lamp posts, upright as the grade changes.
-export function onGrade(matrix, offset = 0) {
+export function onGrade(matrix, offset = 0, influence = 1) {
   const m = matrix.elements;
   const u = along(m[12],m[14]);
   const grade = (level(u+.75)-level(u-.75))/1.5;
-  m[13] = offset + level(u);
-  for (const i of [0,4,8]) m[i+1] += grade*along(m[i],m[i+2]);
+  m[13] += (offset + level(u) - m[13])*influence;
+  for (const i of [0,4,8]) m[i+1] += influence*grade*along(m[i],m[i+2]);
   return matrix;
 }

@@ -173,8 +173,11 @@ export function createGuide(scene) {
         }
         pose.elements[13] += lift;
       }
+      // During the last few centimetres of landing the sheet is already
+      // narrower than the stance. Let each boot take the road slope back.
+      const grade = boot && riding ? 1 - THREE.MathUtils.smoothstep(glider.scale.x, 0, .28) : 1;
       if (boot && riding) pose.premultiply(ride.matrixWorld);
-      else onGrade(pose, pose.elements[13]-elevation);
+      if (grade) onGrade(pose, pose.elements[13]-elevation, grade);
       pose.premultiply(inverse.copy(part.parent.matrixWorld).invert());
     }
   }
