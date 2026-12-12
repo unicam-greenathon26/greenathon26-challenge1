@@ -113,6 +113,17 @@ function furnish(root, scene, edge, { at, indoors, length }) {
     const radius = { Orange: 1.74, Cypress: .85, Lantern: .36, Bench: .45, Geranium: .5 }[name];
     return { mesh, items, radius };
   });
+  const template = shadow(1, 1, .52);
+  const patches = new THREE.InstancedMesh(template.geometry.clone().rotateX(-Math.PI / 2),
+    template.material, batches.reduce((all, batch) => all + batch.items.length, 0));
+  patches.frustumCulled = false;
+  patches.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(patches);
+  const footprint = new THREE.Matrix4();
+  const dimensions = {
+    Orange: [2.4, 2.4], Cypress: [2.05, 2.05], Geranium: [1.32, 1.32],
+    Bench: [3.4, 1.62], Lantern: [1, 1],
+  };
   let px = Infinity, pz = Infinity, cx = Infinity, cz = Infinity;
   return ({ x, z }, camera) => {
     if ((px - x) ** 2 + (pz - z) ** 2 < .36 &&
@@ -123,7 +134,9 @@ function furnish(root, scene, edge, { at, indoors, length }) {
     cz = camera.z;
     // Keep objects clear of the line of sight as the camera turns a corner.
     const dx = cx - px, dz = cz - pz, lens = dx * dx + dz * dz || 1;
+    patches.count = 0;
     for (const { mesh, items, radius } of batches) {
+      const [width, depth] = dimensions[mesh.name];
       mesh.count = 0;
       for (const item of items) {
         const u = item.x - x, v = item.z - z;
@@ -134,9 +147,13 @@ function furnish(root, scene, edge, { at, indoors, length }) {
           if ((u - t * dx) ** 2 + (v - t * dz) ** 2 < (radius + .76) ** 2) continue;
         }
         mesh.setMatrixAt(mesh.count++, item.matrix);
+        footprint.makeScale(width, 1, depth).premultiply(item.matrix);
+        footprint.elements[13] = .049;
+        patches.setMatrixAt(patches.count++, footprint);
       }
       mesh.instanceMatrix.needsUpdate = true;
     }
+    patches.instanceMatrix.needsUpdate = true;
   };
 }
 

@@ -8,6 +8,7 @@ import { flyColours } from './bunting.js';
 import { dressTown, squarePaving } from './piazza.js';
 import { createGuide, WALK, RUN } from './guide.js';
 
+const ROUTE_HEIGHT = .057;
 const AUTO = 20;  // fast travel between distant landmarks along the route
 const BAY = 3.3, FLOOR = 3.1;                  // one window every BAY metres, one storey every FLOOR metres
 const PLASTER = [0xf2dfbd, 0xecc793, 0xe7b9a0, 0xd9cdbb, 0xf3e9d2, 0xdfb98a];
@@ -157,7 +158,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
         g.stroke();
       }
     }, 512);
-    ribbon(0.28, 0.057, lit({ map: inlay, side: THREE.DoubleSide }), 2.24);
+    ribbon(0.28, ROUTE_HEIGHT, lit({ map: inlay, side: THREE.DoubleSide }), 2.24);
   }
 
   // ---- houses on the real footprints ---------------------------------------------------------------
@@ -431,7 +432,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
     if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
     animate(moving ? speed : 0, dt);
-    person.position.set(p.x, 0, p.z); person.rotation.y = st.yaw;
+    person.position.set(p.x, ROUTE_HEIGHT, p.z); person.rotation.y = st.yaw;
 
     // camera: behind the direction of travel; ← → look around and it swings back when released
     if (moving || Math.abs(st.input.x) > 0.12) st.target = null;                 // walking or looking around releases the view
