@@ -3,7 +3,7 @@ from math import tau
 
 import numpy as np
 
-from finishes import CLOTH, OAK
+from finishes import CLOTH, OAK, PAPER
 from model import surface
 
 # Name, roughness, metallic, sheen, grain frequency, relief and dye strength.
@@ -78,6 +78,29 @@ def swatch(kind):
     return mat
 
 
+def fibre(mat):
+    """Fix the grain in the sheet's UV space as each fold rolls over."""
+    tree = mat.node_tree
+    link = tree.links.new
+    uv = tree.nodes.new('ShaderNodeTexCoord')
+    uv.location = (-1379,-418)
+    size = tree.nodes.new('ShaderNodeVectorMath')
+    size.location = (-1134,-418)
+    size.operation = 'MULTIPLY'
+    size.inputs[1].default_value = (4.24,2.91,1)
+    link(uv.outputs['UV'],size.inputs[0])
+    noise = tree.nodes.new('ShaderNodeTexNoise')
+    noise.location = (-839,-441)
+    noise.inputs['Scale'].default_value = SWATCHES[PAPER][4]
+    link(size.outputs[0],noise.inputs['Vector'])
+    bump = tree.nodes.new('ShaderNodeBump')
+    bump.location = (-336,-371)
+    bump.inputs['Strength'].default_value = .42
+    bump.inputs['Distance'].default_value = SWATCHES[PAPER][5]
+    link(noise.outputs['Fac'],bump.inputs['Height'])
+    link(bump.outputs['Normal'],tree.nodes['Principled BSDF'].inputs['Normal'])
+
+
 def dress(scene):
     """Expand the game's compact face codes into named, editable material slots."""
     library = {}
@@ -85,6 +108,12 @@ def dress(scene):
         if obj.type != 'MESH' or not (layer := obj.data.attributes.get('_FINISH')):
             continue
         mesh = obj.data
+        original = mesh.materials[0]
+        if original.name == 'Miniature painting':
+            if original.name not in library:
+                fibre(original)
+                library[original.name] = original
+            continue
         codes = np.empty(len(layer.data),dtype=np.float32)
         layer.data.foreach_get('value',codes)
         first = np.empty(len(mesh.polygons),dtype=np.int32)
