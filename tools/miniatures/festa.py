@@ -10,7 +10,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
-from model import Part, X, frames, reset
+from model import Part, frames, reset
 from actors import IVORY, GOLD, DARK, RED, BLUE, GREEN, SKIN, HAIR, INK, BROWN, BLUSH
 from studio import save, export
 
@@ -125,6 +125,39 @@ def guest(name, x, cloth, trim, look, style='wave'):
         head.key(f,rot=(-.141+.067*cos(t*4+look),.068*sin(t*2+look),.312*sin(t+look*1.63)))
 
 
+def standard(code, x, pair, phase):
+    """Split district colours on a pleated banner with a swinging lower edge."""
+    p = Part(code,at=(x,1.42,0))
+    p.turn((0,0,0),[(0,.292),(.086,.308),(.163,.237),(.21,.167),
+           (.473,.109),(.481,.068),(3.935,.053)],BROWN,12)
+    for h in (.298,3.456,3.885):
+        p.cylinder((0,0,h),.092 if h>2 else .163,.094,GOLD,.012,n=12)
+    p.oval((0,0,3.979),(.116,.116,.148),GOLD,n=12)
+    p.stick((-.844,-.073,3.714),(.844,-.073,3.714),.046,BROWN,10)
+    for side in (-1,1):
+        p.oval((.824*side,-.07,3.714),.086,GOLD,n=9)
+    cloth = Part('Standard',p,(0,-.116,3.71))
+    for j in range(24):
+        x1 = -.723+1.446*j/24
+        x2 = -.723+1.446*(j+1)/24
+        z1,z2 = -1.997+.687*abs(x1),-1.997+.687*abs(x2)
+        # Each panel has its own normals across the crease.
+        y2 = -.064+.062*cos(4*tau*(j+1)/24)
+        y1 = -.064+.062*cos(4*tau*j/24)
+        a,b,c,d = (x1,y1,0),(x2,y2,0),(x2,y2,z2),(x1,y1,z1)
+        tone = pair[j//12] if j not in (0,23) else GOLD
+        cloth.add([a,b,c,d],[(0,3,2,1)],tone)
+        cloth.add([(u,v+.008,w) for u,v,w in [a,b,c,d]],[(0,1,2,3)],tone)
+        cloth.stick(d,c,.025,GOLD,6)
+    for j in range(4):
+        cloth.oval((0,-.107,-2.015-j*.056),.053-j*.007,GOLD,n=8)
+    for side in (-1,1):
+        for j in range(2):
+            cloth.stick((.29*side,-.067,-.531-j*.611),(.401*side,-.076,-.531-j*.611),.022,GOLD,6)
+    for f,t in frames(4):
+        cloth.key(f,rot=(-.142+.109*cos(4*t+phase)+.029*cos(9*t+phase),.025*sin(2*t+phase),0))
+
+
 if __name__ == '__main__':
     scene = reset(6)
     guest('Rosa',-3,RED,IVORY,0)
@@ -132,5 +165,7 @@ if __name__ == '__main__':
     guest('Lia',0,BLUE,IVORY,2)
     guest('Tamburo',1.5,RED,IVORY,3,'drums')
     guest('Corte',3,'702D5D',GOLD,2,'court')
+    for i,name in enumerate(('Sossanta','DiMezzo','Muralto')):
+        standard(name,(i-1)*2.46,PAIRS[i],i*2.08)
     export(scene,'festa',HERE.parents[1]/'frontend/public/game/assets/stage',10)
-    save(scene,'festa',HERE/'renders',width=9,focus=1.03,preview='--preview' in sys.argv)
+    save(scene,'festa',HERE/'renders',width=9.7,focus=1.87,preview='--preview' in sys.argv)
