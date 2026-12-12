@@ -40,7 +40,7 @@ def foot_path(boot, t, lane, size, age):
         distance = travelled*(1-a) + (next_step-start)*a + span*(release-a)
         y += distance/size
         pitch = .633*(1-release) + .89*air*cos(pi*release)
-        lift = .397*air*(1.304-release)
+        lift = .291*air*(1.344-release)
     z, roll = roll_sole(boot, pitch, release)
     return y-roll, z+lift+.00025, pitch
 
@@ -73,7 +73,7 @@ def run(player, lane):
         # pelvis down to the reach of the more extended leg.
         reach = min(z+sqrt(.879**2-y*y-sway*sway) for y,z,_ in targets)
         hip = min(.907-.066*load,reach)
-        player.body.key(f,at=(lane*1.648,position(t,lane),ROAD))
+        player.body.key(f,at=(lane*1.692,position(t,lane),ROAD))
         player.root.key(f,at=(sway,0,hip))
         swing = cos(angle+.43)
         player.top.key(f,rot=(-.174+.037*load,.045*sin(angle),-.142*swing))

@@ -58,17 +58,17 @@ def corsa():
         shrub(p,sign*2.824,-1.73,.456)
         flowers(p,sign*2.766,-1.921,.829)
         casa(p,sign*1.947,1.126,1.54,2.982,'E76D41',-sign*.34)
-        p.cylinder((sign*2.675,.169,1.871),.053,3.664,LEATHER,n=12)
-        p.oval((sign*2.675,.169,3.72),.116,GOLD,n=12)
+        p.cylinder((sign*2.675,.697,1.871),.053,3.664,LEATHER,n=12)
+        p.oval((sign*2.675,.697,3.72),.116,GOLD,n=12)
     casa(p,0,1.77,1.82,3.456,'FFCF7F')
-    garland(p,(-2.675,.169,3.656),(2.675,.169,3.656),11,.428)
+    garland(p,(-2.675,.697,3.656),(2.675,.697,3.656),11,.428)
     treadmill(p)
     for i in range(-5,6):
         x = i*.356
         p.box((x,-2.36,.096),(.349,.391,.078),(RED,IVORY,BLUE,IVORY,GREEN,IVORY)[(i+5)%6],.021)
     for j,(color,look) in enumerate([(BLUE,1),(GREEN,2),(RED,0)]):
         role = ('lane-left','lane-centre','lane-right')[j]
-        run(Player(p,(0,0,0),1.032,color,look,role=role),j-1)
+        run(Player(p,(0,0,0),.985,color,look,role=role),j-1)
     return dict(focus=1.578,width=9.52,azimuth=.58)
 
 
