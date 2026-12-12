@@ -3,6 +3,17 @@
 const props = defineProps<{ name: string; size?: number; stroke?: number }>()
 
 const P: Record<string, string> = {
+  gamepad: '<path d="M7.3 5.5h9.4c2.8 0 4 2.8 4.7 6.7.7 4.1.5 6.3-1.5 6.3-1.6 0-3.1-3.2-4.9-3.2H9c-1.8 0-3.3 3.2-4.9 3.2-2 0-2.2-2.2-1.5-6.3.7-3.9 1.9-6.7 4.7-6.7Z"/><path d="M5.7 10.6h4m-2-2v4M15 11.6h.1m2.5-2.3h.1"/>',
+  dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="4" transform="rotate(-12 12 12)"/><path d="M7.5 9h.1m6.9-1.5h.1M12 12h.1m-2.6 4.5h.1m6.9-1.5h.1" stroke-width="2.7"/>',
+  'arrow-down': '<path d="M12 3v18m-7-7 7 7 7-7"/>',
+  'arrow-ne': '<path d="M5 19 19 5M6 5h13v13"/>',
+  'arrow-left': '<path d="M20 12H4m7-7-7 7 7 7"/>',
+  'spark': '<path d="M10 3c1.2 6.9 2.1 8 8.5 9.5C12 14 11.2 15 10 22c-1.1-7-2.2-8-8.5-9.5C7.8 11 8.9 10 10 3Z"/><path d="M19 1v6m-3-3h6"/>',
+  sun: '<circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/>',
+  sunset: '<path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 3v4M3 7l2.5 2.5M21 7l-2.5 2.5"/>',
+  moon: '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/><path d="M18 3v5m-2.5-2.5h5"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+  play: '<path d="m6 4 13 8-13 8z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
   locate: '<path d="M3.5 11.2 20 4l-7.2 16.5-2-7.3z"/>',
   'arrow-up': '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
