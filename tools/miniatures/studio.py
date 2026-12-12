@@ -108,7 +108,7 @@ def stash(label):
             action, slot = data.action, data.action_slot
             data.action = None
         else:
-            # Eyes and feather keep their original cycles in all three gaits.
+            # Eyes and feather keep their original cycles in each gait.
             first = data.nla_tracks[0].strips[0]
             action, slot = first.action, first.action_slot
         track = data.nla_tracks.new()
@@ -119,7 +119,7 @@ def stash(label):
         track.mute = label != 'idle'
 
 
-def export_tracks(file):
+def export_tracks(file, keep_static=False):
     """Export synchronized NLA actions and restore the local pivots."""
     # The NLA exporter samples intermediate poses and can leave local offsets
     # on unkeyed axes. Keep the original joint pivots for the editable file.
@@ -129,6 +129,7 @@ def export_tracks(file):
         filepath=str(file), export_format='GLB', export_animation_mode='NLA_TRACKS',
         export_animations=True, export_anim_slide_to_zero=True, export_frame_range=True,
         export_force_sampling=True,
+        export_optimize_animation_keep_anim_object=keep_static,
         export_texcoords=False, export_vertex_color='MATERIAL')
     for obj, transform in pivots.items():
         obj.matrix_basis = transform

@@ -1,4 +1,4 @@
-"""Export the festival guide with three independent Blender animation tracks."""
+"""Export the festival guide with four independent Blender animation tracks."""
 import argparse
 from math import cos, sin
 from pathlib import Path
@@ -10,7 +10,8 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 from actors import RED, Player
-from model import finish, frames, paint, parts, reset
+from glider import balance, deck, float_on_air, rest, wings
+from model import Part, finish, frames, paint, parts, reset
 from performance import stride
 from studio import studio, stash, export_tracks
 
@@ -52,17 +53,27 @@ def wardrobe():
 
 def build(output, folder, preview):
     scene = reset(4)
-    guide = Player(None,(0,0,0),.58)
+    ride = Part('Ride')
+    guide = Player(ride,(0,0,0),.58)
+    glider = deck(ride)
     breathe(guide)
+    rest(ride,glider)
     stash('idle')
     stride(guide,running=False,cycles=4,fit_soles=True)
+    rest(ride,glider)
     stash('walk')
     stride(guide,running=True,cycles=7,fit_soles=True)
+    rest(ride,glider)
     stash('run')
+    wings(glider)
+    balance(guide)
+    float_on_air(ride,glider)
+    stash('glide')
     finish(0)
     fabric = wardrobe()
     scene.frame_set(1)
-    export_tracks(output/'guide.glb')
+    # Each take holds the map at one size. Its size differs across takes.
+    export_tracks(output/'guide.glb',keep_static=True)
     scene.frame_set(9)
     studio(scene, focus=.956, width=2.32, azimuth=.3)
     camera = scene.camera
