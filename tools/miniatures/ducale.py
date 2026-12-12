@@ -86,3 +86,55 @@ def wing(p):
     for j in range(52):
         x = x0-.16+j*(w+.32)/51
         p.stick((x,-.675,11.525),(x,4.989,12.432),.113,'D77442',n=7)
+
+
+def gateway(p):
+    """Vaulted opening, projecting masonry joints and timber doors folded back."""
+    x = GATE
+    spring, r, span = 3.153, 1.475, WIDTH/2-x
+    for side in (-1,1):
+        cx = x + side*(r+span)/2
+        p.box((cx,1.671,spring/2-.06),(span-r,3.349,spring+.124),'E3AB75',.023,seg=1)
+        for i in range(7):
+            tone = [STONE,'DDB68B','F2D2A9'][i%3]
+            p.box((x+side*(r+.26),-.143,(i+.5)*spring/7),
+                  (.654 if i%2 else .544,.46,spring/7-.014),tone,.021,seg=1)
+        p.box((x+side*(r+.23),-.163,spring),(.803,.53,.19),PALE,.029,seg=1)
+        p.box((x+side*(r+.26),-.211,.243),(.773,.47,.544),SHADE,.035)
+        # Recessed doors, hinges and two rows of panels inside the passage.
+        p.box((x+side*1.419,1.02,1.507),(.15,1.464,2.994),TIMBER,.023)
+        for j in range(3):
+            p.box((x+side*1.333,1.02,.566+.923*j),(.081,1.217,.807),'8C583A',.032,seg=1)
+            p.box((x+side*1.269,1.02,.566+.923*j),(.074,1.012,.588),'714630',.021,seg=1)
+        p.oval((x+side*1.207,1.548,1.23),.089,GOLD,n=8)
+    opening_edge = arc(x,spring,r,pi,0,26)
+    p.cut([(x-span,spring), *opening_edge, (x+span,spring),
+           (x+span,10.46), (x-span,10.46)],1.683,3.368,'E7B683')
+    for j in range(15):
+        a,b = (j+.018)*pi/15, (j+.982)*pi/15
+        outer = r + (.87 if j==7 else .615-.104*(j%2))
+        shape = [*arc(x,spring,outer,a,b,2),*arc(x,spring,r-.036,b,a,2)]
+        p.cut(shape,-.153,.564 if j==7 else .431,[STONE,PALE,'EDC092'][j%3])
+    p.box((x,1.23,.035),(3.153,5.144,.125),STONE,.026,seg=1)
+    # The balcony spans the carved arch. Give its rail an actual silhouette.
+    opening(p,x,7.355,1.236,2.495)
+    for z,depth,thick,tone in [(5.816,1.082,.219,STONE),(5.96,1.294,.112,PALE)]:
+        p.box((x,-.436,z),(6.094,depth,thick),tone,.052,seg=1)
+    for z in [6.127,6.759,6.914]:
+        p.stick((x-2.833,-1.019,z),(x+2.833,-1.019,z),.036,IRON,n=7)
+        for side in (-1,1):
+            p.stick((x+side*2.833,-1.019,z),(x+side*2.833,0,z),.035,IRON,n=7)
+    for i in range(-13,14):
+        px = x+i*.218
+        p.stick((px,-1.019,5.989),(px,-1.019,6.938),.021,IRON,n=6)
+        if i%2:
+            p.oval((px,-1.019,6.492),.065,GOLD,n=6)
+    for side in (-1,1):
+        for i in range(1,5):
+            p.stick((x+side*2.833,-i*.209,5.989),(x+side*2.833,-i*.209,6.93),.024,IRON,n=6)
+        for j in range(4):
+            p.box((x+side*(2.5+.14*(j%2)),-.107,3.79+.41*j),(.474,.268,.396),STONE,.022,seg=1)
+        p.box((x+side*2.273,-.227,5.54),(.408,.688,.31),SHADE,.041,seg=1)
+    p.box((x,1.585,10.475),(6.775,4.18,.235),CLAY,.042)
+    for i in range(-11,12):
+        p.stick((x+i*.289,-.502,10.559),(x+i*.289,3.611,10.559),.107,'D47D52',n=7)
