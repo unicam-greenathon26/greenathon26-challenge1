@@ -102,3 +102,26 @@ def standards(stage):
             stage.stick((x+i*.225-.057,y,z),(x+i*.225+.057,y,z),.063,main,n=14)
         stage.oval((x-.702,y,z),.063,SUN,n=12)
         hang(stage,k,(x,y,z-.018),k*.802)
+
+
+def street_banner(index, x, y, yaw, scale=1):
+    """Hang a standard from the outside of its pole, facing the street."""
+    from model import Part
+    # The walking course orders the districts red, green, blue.
+    team = (0,2,1)[index]
+    side = -1 if x<0 else 1
+    post = Part(('Sossanta','Di Mezzo','Muralto')[index],at=(x,y,0),
+                rot=(0,0,yaw),scale=(scale*1.352,scale*1.352,scale))
+    px,z = side*.653,4.118
+    post.turn((px,0,0),[(0,.195),(.069,.207),(.143,.171),(.186,.129),
+                        (.379,.076),(.411,.042),(z+.21,.042)],LEATHER,16)
+    for h in (.279,3.8,z+.138):
+        post.cylinder((px,0,h),.064 if h>2 else .111,.083,GOLD,.011,n=16)
+    post.oval((px,0,z+.242),(.084,.084,.144),GOLD)
+    post.stick((-.717,0,z),(.717,0,z),.052,LEATHER,n=14)
+    for j in range(-2,3):
+        post.stick((j*.214-.064,0,z),(j*.214+.064,0,z),.064,teams[team][0],n=16)
+    post.oval((-side*.723,0,z),.071,SUN,n=16)
+    # Offset nearby gusts down the street so the hems lift in succession.
+    hang(post,team,(0,0,z-.02),.137*x-.29*y)
+    return post

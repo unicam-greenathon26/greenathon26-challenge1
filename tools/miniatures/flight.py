@@ -10,21 +10,14 @@ sys.path.insert(0,str(HERE))
 from actors import RED, BLUE, GREEN
 from aerial import daylight, dolly, ridges, bounce, countryside, cirrus
 from cinema import closeups, render_frames
-from festa import standard, PAIRS
 from films import FLIGHT
 from flight_path import fly, glider
 from model import reset, Part, finish
 from performance import noble, drummer
 from piazza import san_venanzio, orange, lantern, bench, bouquet
 from scenery import garland
+from silk import street_banner
 from village import Street, compass, paving, porcelain
-
-
-def banner(i,x,y,yaw,scale=1):
-    pole = standard(('Sossanta','Di Mezzo','Muralto')[i],x,PAIRS[i],i*2.08)
-    pole.obj.location.y = y
-    pole.obj.rotation_euler.z = yaw
-    pole.obj.scale = (scale,)*3
 
 
 def departure(scene):
@@ -71,7 +64,7 @@ def departure(scene):
         st.instance(bouquet,(s*9.944,-9.37,0))
         for i in range(3):
             y = -6.31-i*4.4
-            banner((i+s)%3,s*5.856,y,-s*.937,1.13)
+            street_banner((i+s)%3,s*5.856,y,-s*.937,1.13)
             drummer(None,(s*4.74,y-.994,0),.605,(RED,GREEN,BLUE)[i],(2*i+s)%4,-s*1.18,.36*i)
         noble(None,(s*2.295,-5.693,0),.68,'812E3F' if s>0 else BLUE,1 if s>0 else 2,-s*.21)
     for x1,x2 in [(-14,-7.89),(7.89,14)]:
@@ -132,9 +125,9 @@ def courtyard(scene):
         st.instance(lantern,(s*5.869,4.824,0),0,.746)
         noble(None,(s*4.122,-3.473,0),.63,'832349' if s>0 else BLUE,1 if s>0 else 2,-s*2.27)
         noble(None,(s*5.346,2.58,0),.59,'225C75' if s>0 else '602148',2 if s>0 else 0,-s*.81)
-    banner(1,2.077,5.534,-.158,1.091)
-    banner(0,-2.077,5.534,.158,1.091)
-    banner(2,9.688,-.153,-pi/2,1.138)
+    street_banner(1,1.631,5.01,-.158,1.091)
+    street_banner(0,-1.631,5.01,.158,1.091)
+    street_banner(2,9.146,-.153,-pi/2,1.138)
 
 
 def rooftops(scene):
@@ -182,7 +175,7 @@ def rooftops(scene):
         st.avenue(s*15.25,-15,5,6.06,1.226)
         for k in range(3):
             y = -11+k*9.39
-            banner(k,s*9.84,y,-s*.91,1.52)
+            street_banner(k,s*9.84,y,-s*.91,1.52)
             st.instance(lantern,(s*11.792,y-.78,0),0,1.121)
         st.instance(bench,(s*12.69,1.975,0),-s*1.57)
         st.instance(orange,(s*12.63,-.663,0),s,1.36)
@@ -238,8 +231,8 @@ def race(scene):
         st.avenue(side*10,-22,6,5.113)
         for k in range(5):
             y = -5.36-4.107*k
-            banner((k+side)%3,side*5.782,y,-side*.816,1.233)
-            st.instance(orange,(side*7.457,y-1.024,0),k,1.079)
+            street_banner((k+side)%3,side*5.782,y,-side*.816,1.233)
+            st.instance(orange,(side*8.637,y-1.024,0),k,1.079)
             st.instance(bouquet,(side*7.464,y-1.85,0),k,1.113)
     garland(Part('Festoon'),(-12.41,-5.023,8.021),(12.41,-5.023,8.021),42,.991)
 
