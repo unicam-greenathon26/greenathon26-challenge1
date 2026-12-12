@@ -1,0 +1,93 @@
+.film-open, .visit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 19px; flex: none;
+  color: var(--ink); background: var(--orange); font: 800 16px/1.1 var(--display);
+  border: none; border-radius: 100px; box-shadow: 0 3px #d77909;
+  transition: background .2s, transform .2s;
+}
+.film-open svg, .visit svg { width: 21px; height: 21px }
+.explore .film-open, .film-open[hidden] { display: none }
+.film-open:hover, .visit:hover { background: #ffce63; transform: translateY(-2px) }
+.film-open:active, .visit:active { transform: translateY(3px) }
+html:has(.cinema[open]) { overflow: hidden }
+.cinema {
+  width: min(94vw, 1160px, calc((100dvh - 190px) * 16 / 9));
+  max-width: 100%; max-height: 96dvh; padding: 0;
+  background: #0e223c; border-radius: 24px; border: 0;
+  color: var(--paper); box-shadow: 0 18px 78px #05133199; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #fffa #0e223c;
+}
+.cinema::backdrop { background: #081728c9; backdrop-filter: blur(9px) }
+.cinema[open] { animation: rise .35s ease-out both }
+.cinema header, .cinema footer {
+  display: flex; align-items: center; gap: 16px; padding: 12px 19px;
+  font: 800 17px/1.2 var(--display);
+}
+.cinema h2 { font-size: clamp(24px, 2.25vw, 34px); letter-spacing: -.037em; margin: 0 }
+.cinema .length { opacity: .76; font-size: 15px; font-variant-numeric: tabular-nums }
+.cinema .return {
+  margin-left: auto; height: 42px; width: 42px; flex: none;
+  color: var(--paper); background: #ffffff21;
+}
+.cinema .return:hover { background: #ffffff52 }
+.cinema :focus-visible { outline: 3px solid #fff2aa; outline-offset: 3px }
+.cinema video { width: 100%; display: block; aspect-ratio: 16/9; background: #061423; object-fit: contain }
+.cinema video:focus-visible { outline-offset: -3px }
+.cinema .film-error { margin: 12px 19px }
+.cinema footer { justify-content: space-between; padding-bottom: 5px }
+.cinema .visit { height: 42px; padding-inline: 16px }
+.cinema summary {
+  font: 700 16px/1.24 var(--display); cursor: pointer;
+  padding: 7px 19px 15px; width: fit-content; color: #ffda92;
+}
+.cinema ol {
+  margin: 0; padding: 0 19px 24px; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px,100%),1fr)); gap: 14px 28px;
+}
+.cinema li { border-top: 1px solid #fff3 }
+.cinema li button {
+  background: none; font: 800 17px/1.3 var(--display); text-align: left;
+  min-height: 44px; padding: 5px 0; border: none; text-decoration: underline; text-underline-offset: 3px;
+}
+.cinema li button:is(:hover,[aria-current=step]) { color: #ffcd67 }
+.cinema li p { margin: 0; font-size: 16px; line-height: 1.375; color: #d6e5f7 }
+@media (max-width: 750px), (max-aspect-ratio: 1/1), (max-height: 560px) {
+  .film-open { height: 42px; padding: 0 13px; font-size: 14px; gap: 6px }
+}
+@media (max-width: 715px) {
+  .film-open { padding: 0; width: 42px }
+  .film-open span { display: none }
+}
+@media (max-width: 600px) {
+  .cinema { border-radius: 18px }
+  .cinema header, .cinema footer { gap: 9px; font-size: 15px; padding-inline: 12px }
+  .cinema footer { align-items: center }
+  .cinema .visit { font-size: 14px; padding-inline: 12px }
+  .cinema summary { padding-inline: 12px; font-size: 15px }
+}
+@media (max-width: 415px) {
+  .top { gap: 6px }
+  .brand { gap: 5px }
+  .brand-name { font-size: 18px }
+  .film-open, .explore-top, .top .return { width: 39px; height: 39px }
+  .lang { height: 39px }
+  .lang button { width: 33px }
+}
+@media (max-width: 365px) {
+  .top .return { width: 25px; background: none; color: var(--text-color) }
+  .brand-name { font-size: 16px }
+  .cinema h2 { font-size: 21px }
+  .cinema .length { display: none }
+}
+@media (max-width: 345px) {
+  .brand { gap: 1px }
+  .top { gap: 5px }
+  .brand-name { font-size: 15px }
+  .lang button { width: 31px }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .cinema { width: min(100vw, calc(100dvh * 16 / 9)); max-height: 100dvh; border-radius: 0 }
+  .cinema header { position: absolute; z-index: 1; padding: 0; right: 12px; top: 8px }
+  .cinema .return { background: #0e223cd1 }
+  .cinema h2, .cinema .length { position: absolute; clip-path: inset(100%); pointer-events: none }
+}

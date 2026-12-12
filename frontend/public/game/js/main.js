@@ -1,4 +1,5 @@
 import { readPreference, savePreference } from './preferences.js';
+import { initCinema } from './cinema.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
@@ -120,12 +121,14 @@ if (world) {
 
 // ---------------------------------------------------------------- render
 let explore = null;                    // set once the 3D world exists (see "explore mode" below)
+const cinema = initCinema({ t, chapters: SECTIONS, goTo });
 const main = $('#story');
 const statusClass = { source: 'ok', reenactment: 'now', open: 'open' };
 
 function render() {
   const draft = $('#ask-q')?.value;
   document.documentElement.lang = lang;
+  cinema.relabel();
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('.lang').setAttribute('aria-label', t(UI.languageSwitch));
   $('.skip').textContent = t(UI.skipToContent);
