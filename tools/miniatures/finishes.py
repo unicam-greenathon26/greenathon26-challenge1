@@ -1,0 +1,59 @@
+"""Identify the surface under each swatch before ambient shadow darkens it.
+
+The tabletop uses one mesh per hinge. A scalar glTF attribute lets the
+viewer vary the finish without splitting every button into another draw.
+"""
+from functools import lru_cache
+
+import numpy as np
+from actors import BLUE, BROWN, DARK, GOLD, GREEN, IVORY, LEATHER, RED, SUN
+from model import paint
+from scenery import WOOD
+
+# In the same order as the material table in game/js/finishes.js.
+PAINT, CLOTH, BRASS, OAK, HIDE, GLASS, DOWN, PAPER, GLAZE = range(9)
+UNIFORM = {paint(c) for c in (RED, BLUE, GREEN, IVORY, DARK, '274B8D', '353350')}
+TRIM = {paint(GOLD), paint(SUN)}
+SHOE = {paint(c) for c in (LEATHER, BROWN, '452729', '994D29')}
+
+
+@lru_cache(None)
+def recipe(piece, material, colour):
+    if piece in ('Owl blink', 'Blink', 'Cascade', 'Jet'):
+        return GLASS
+    if material == 'Gilt' or piece in ('Campana', 'Battaglio', 'Tolling bell'):
+        return BRASS
+    if material == 'Enamel':
+        return GLAZE
+    if piece in ('Flight feather', 'Ostrich plume', 'Pip', 'Owl gaze'):
+        return GLAZE if colour in TRIM or colour==paint('FFA727') else DOWN
+    if piece == 'Paper ribbon':
+        return PAPER
+    if colour in TRIM:
+        return BRASS
+    if piece in ('Bunting', 'Standard', 'Grosgrain', 'Silk pleats'):
+        return CLOTH
+    if piece in ('Doublet', 'Smile', 'Sleeve', 'Hip', 'Knee', 'Cuff', 'Boot', 'Balance'):
+        if colour in UNIFORM:
+            return CLOTH
+        if colour in SHOE:
+            return HIDE
+    if piece in ('Gilt cover', 'Bound volume', 'Open book', 'Page turn'):
+        return PAPER if colour==paint(IVORY) or piece=='Page turn' else HIDE
+    if colour == paint(WOOD):
+        return OAK
+    if piece == 'Shelves':
+        return OAK if colour==paint(LEATHER) else HIDE
+    if piece == 'The archive' and colour in (paint(RED),paint('922C39')):
+        return CLOTH
+    return PAINT
+
+
+def mark_finishes(parts):
+    for part in parts:
+        if not part.points or part.finish == 'Light':
+            continue
+        name = part.obj.name.split('.')[0]
+        codes = np.array([recipe(name,part.finish,c) for c in part.colors],dtype=np.float32)
+        layer = part.obj.data.attributes.new('_FINISH', type='FLOAT', domain='POINT')
+        layer.data.foreach_set('value',codes)
