@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE))
 from model import Part, X, frames, paint, reset
 from actors import BLUE, RED, DARK, GREEN, GOLD, IVORY, BROWN, SUN
 from studio import export, light
+from scenery import candle
 
 MARBLE = 'F7DDBA'
 SAND = 'DCA777'
@@ -110,6 +111,42 @@ def chandelier(base, y):
         p.key(frame, rot=(.018*cos(t+y), .027*sin(t*2+y*.64), .045*sin(t)))
 
 
+def fabric(p, side, row, pair):
+    # A softly pleated two-colour hanging, tied at the top. The folds are
+    # actual surfaces and the tiny rotations pivot at the brass rod.
+    y = BAYS[row]
+    hanger = Part('Silk', p, (2.976*side, y, 4.782))
+    p.stick((2.29*side, y, 4.808), (3.77*side, y, 4.808), .04, BRASS)
+    p.oval((2.29*side, y, 4.808), .075, GOLD, n=10)
+    for j in range(24):
+        def hem(i):
+            return (-.546+i*.0455, .054*cos(pi*i/3), -2.493+.064*cos(pi*i/12))
+        a, b = hem(j), hem(j+1)
+        hanger.add([a, b, (b[0], b[1]*.55, .019), (a[0], a[1]*.55, .019)], [(0, 1, 2, 3)], pair[j//12])
+        hanger.stick(a, b, .025, GOLD, n=5)
+        if j%3 == 0:
+            hanger.stick(a, (a[0], a[1], a[2]-.083), .014, BRASS, n=5)
+    hanger.cylinder((0, -.081, -1.45), .212, .048, GOLD, .016, X, 16)
+    hanger.cylinder((0, -.117, -1.45), .169, .039, pair[0], .012, X, 16)
+    for i in range(6):
+        a = i*tau/6
+        hanger.oval((.095*sin(a), -.145, -1.45+.095*cos(a)), .033, IVORY, n=6)
+    for f, t in frames(6):
+        hanger.key(f, rot=(.023*sin(2*t+y), .012*cos(3*t-row), -.071*side))
+
+
+def lights(p):
+    for sign in (-1, 1):
+        for j in range(3):
+            x = sign*(1.68+.463*j)
+            h = 2.71-.48*j
+            p.turn((x, 13.02, .512), [(0, .262), (.108, .244), (.214, .075),
+                                       (h-.177, .061), (h, .19)], BRASS, 14)
+            candle(p, x, 13.02, h+.512, .43+.12*cos(j*2.7))
+        for row in range(2, 8):
+            fabric(p, sign, row, PAIRS[(row+2)%3])
+
+
 def studio(scene, folder):
     folder.mkdir(exist_ok=True, parents=True)
     data = bpy.data.cameras.new('Aisle')
@@ -146,6 +183,7 @@ if __name__ == '__main__':
         arcade(hall, side)
     vault(hall)
     sanctuary(hall, glass)
+    lights(hall)
     for y in (1.6, 8.0):
         chandelier(hall, y)
     export(scene, 'navata', HERE.parents[1]/'frontend/public/game/assets/stage', 12)
