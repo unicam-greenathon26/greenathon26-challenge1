@@ -92,6 +92,20 @@ def palazzo():
     gallery(base, 5, (0,1.335,0), 0)
     for side in (-1,1):
         gallery(base, 3, (side*2.6,-.225,0), -side*pi/2)
+        # Cutaway edges and return walls close the rear corners of the loggia.
+        base.box((side*2.93,1.678,1.56),(.735,.724,3), STONE, .044)
+        base.box((side*2.91,1.647,3.073),(.852,.821,.136), ROOF, .042)
+        base.box((side*3.036,-1.84,2.52),(.702,.127,1.063), SAND, .015)
+        base.box((side*3.067,-1.872,1.021),(.273,.196,1.899), STONE, .028)
+        for z, h in [(.211,.158),(1.322,.062),(1.91,.158),(2.984,.061)]:
+            base.box((side*3.067,-1.876,z),(.331 if z < 1.8 else .768,.221,h),TRIM,.016)
+        rosette(base,side*3.04,-1.91,2.471,.215)
+        shrub(base,side*3.48,-.852,.644)
+        shrub(base,side*3.51,.158,.775)
+        shrub(base,side*3.538,.904,.586)
+        flowers(base,side*3.523,-1.153,.793)
+        shrub(base,side*2.824,-2.005,.517)
+        flowers(base,side*2.81,-2.163,.606)
     rng = Random(468)
     for row in range(12):
         y = -2.356 + row*.306
