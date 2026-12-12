@@ -22,6 +22,12 @@ test.beforeEach(async ({ page }) => {
     const before = Scene.prototype.onBeforeRender
     Scene.prototype.onBeforeRender = function (renderer, scene, camera, ...args) {
       if (camera.fov === 26 && renderer.domElement.id === 'world') {
+        window.wing = () => {
+          const wing = scene.getObjectByName('Swallowtail')
+          wing.computeBoundingBox()
+          const centre = wing.boundingBox.getCenter(new Vector3())
+          return wing.localToWorld(centre).project(camera).toArray()
+        }
         window.project = (point) => {
           const pivot = typeof point === 'string'
             ? scene.getObjectByName(point).getWorldPosition(new Vector3())
@@ -141,4 +147,39 @@ test('the swift stays centred once the moving camera catches it, including on pa
   await centred(page,'Swift')
   await page.keyboard.press('Escape')
   await expect(page.locator('.exhibit .expand')).toBeFocused()
+})
+
+test('tap a folded wing above the oranges to follow its flight, then return to the whole tree', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page, 4)
+  const tree = page.locator('[data-view=oranges]')
+  const butterfly = page.locator('[data-view=butterfly]')
+  await tree.tap()
+  await centred(page, views.palazzo.find(view => view.key === 'oranges').at)
+  const [x,y] = await page.evaluate(() => window.wing())
+  const rect = await page.locator('#world').boundingBox()
+  await page.touchscreen.tap(rect.x + rect.width * (1+x)/2, rect.y + rect.height * (1-y)/2)
+  await expect(butterfly).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator(slider)).toHaveAttribute('max', '16')
+  await centred(page, 'Macaone')
+  await page.locator('.exhibit .motion').tap()
+  const orbit = await page.evaluate(async () => {
+    const start = window.project('Citrus001')
+    let moving = 0, drift = 0
+    for (let i=0; i<200 && moving<.3; i++) {
+      await new Promise(requestAnimationFrame)
+      const [x,y] = window.project('Macaone')
+      const [tx,ty] = window.project('Citrus001')
+      drift = Math.max(drift,Math.hypot(x,y))
+      moving = Math.max(moving,Math.hypot(tx-start[0],ty-start[1]))
+    }
+    return { moving, drift }
+  })
+  expect(orbit.drift).toBeLessThan(.0001)
+  expect(orbit.moving).toBeGreaterThan(.29)
+  await page.locator('.exhibit .motion').tap()
+  await centred(page, 'Macaone')
+  await tree.tap()
+  await expect(page.locator(slider)).toHaveAttribute('max', '6')
+  await centred(page, views.palazzo.find(view => view.key === 'oranges').at)
 })
