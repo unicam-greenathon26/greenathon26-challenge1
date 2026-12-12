@@ -187,3 +187,21 @@ test('direct links and the archive Back button return to a still without replayi
   await expect(page).toHaveURL(/#map$/)
   expect(clips).toEqual([])
 })
+
+test('small phones reach the town map even with stamps or unavailable fonts', async ({ page }) => {
+  await page.route('**/*.woff2', route => route.abort())
+  for (const [width, mode] of [[320, 'adult'], [375, 'adult'], [390, 'kids']]) {
+    await page.setViewportSize({ width, height: 768 })
+    await page.goto('/?mode=' + mode)
+    await page.evaluate(() => document.fonts.ready)
+    const nav = page.locator('.masthead')
+    const link = nav.getByRole('link', { name: 'Map', exact: true })
+    await expect(link).toBeInViewport({ ratio: 1 })
+    await expect(nav.getByRole('link', { name: 'Kids' })).toBeInViewport({ ratio: 1 })
+    if (mode === 'kids') await expect(nav.getByRole('button', { name: /My stamps/ })).toBeVisible()
+    expect(await nav.evaluate(m => m.clientHeight)).toBeLessThan(90)
+    await link.click()
+    await expect(page).toHaveURL(/#map$/)
+    await expect(page.locator('[data-site=cavour]')).toBeInViewport()
+  }
+})
