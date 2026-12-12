@@ -137,11 +137,33 @@ def stone_portal(p):
     p.box((0,-.143,-.04),(2.493,.356,.332),STONE,.016,seg=1)
 
 
+def casement(p):
+    """Square-headed street window with a pair of flowerpots on the sill."""
+    p.box((0,-.045,1.683),(1.631,.114,2.104),STONE,.022,seg=1)
+    p.box((0,-.097,1.694),(1.346,.1,1.918),'484135',.012,seg=1)
+    for i,colour in enumerate(('456068','6A8991','89A5A9')):
+        p.box((0,-.148,1.104+i*.596),(1.194,.036,.562),colour,0)
+    p.box((0,-.176,1.711),(.068,.056,1.782),FRAME,0)
+    p.box((0,-.13,2.744),(1.787,.247,.131),EDGE,.014,seg=1)
+    p.box((0,-.113,2.581),(1.587,.186,.064),SHADE,0)
+    p.box((0,-.218,.688),(1.924,.454,.164),EDGE,.019,seg=1)
+    for side in (-1,1):
+        p.box((side*.639,-.135,.542),(.162,.221,.237),STONE,.014,seg=1)
+        x = side*.414
+        p.turn((x,-.308,.77),[(0,.13),(.206,.173),(.207,.191),(.268,.19)],
+               'BD5734',n=9)
+        p.oval((x,-.313,1.047),(.243,.147,.122),'53773D',n=8)
+        for k in range(3):
+            p.oval((x+.139*(k-1),-.355,1.171+.059*sin(k+side)),
+                   (.091,.086,.084),('F04837','FFB15A','F85B43')[k],n=7)
+
+
 def workshops():
     wall = Part('Prospetti')
     opening(Part('Portone', wall, at=(-20,8,0)), True)
     brick_portal(Part('PortaVerde', wall, at=(-12,8,0)))
     stone_portal(Part('PortaNobile', wall, at=(17,12,0)))
+    casement(Part('Davanzale', wall, at=(20,12,0)))
     opening(Part('Bottega', wall, at=(-16,8,0)), False)
 
     upstairs(Part('Finestra', wall, at=(-20,8,5.08)), '416D59', closed=False)
