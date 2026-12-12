@@ -89,7 +89,20 @@ export function flyColours(scene, { at, length, edge, bannerAt, indoors }) {
   geo.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  const cloth = new THREE.MeshLambertMaterial({
+    vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+  });
+  cloth.forceSinglePass = true;
+  // Ease a pennant out as the lens passes directly under it. Reciprocal
+  // clip W gives camera depth in this perspective view. The sun still
+  // uses the complete geometry for shadows on the paving below.
+  cloth.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      diffuseColor.a *= smoothstep(3.2, 5.8, 1.0 / gl_FragCoord.w);
+      #include <opaque_fragment>
+    `);
+  };
+  const mesh = new THREE.Mesh(geo, cloth);
   mesh.receiveShadow = mesh.castShadow = true;
   scene.add(mesh);
   vertices.setUsage(THREE.DynamicDrawUsage);
