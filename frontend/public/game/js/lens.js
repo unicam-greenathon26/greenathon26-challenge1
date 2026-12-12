@@ -38,8 +38,8 @@ export const views = {
   duomo: [
     { key: 'bell', en: 'Bell', it: 'Campana', at: [-1.36, 3.62, .05], yaw: -.058, pitch: .08,
       zoom: 4.33, parts: ['Campanile', 'Campanile.001'] },
-    { key: 'pigeons', en: 'Pigeons', it: 'Piccioni', at: [.704, .37, 1.762], yaw: -.11, pitch: .22,
-      zoom: 3.37, parts: ['Piccione', 'Piccione.001'] },
+    { key: 'pigeons', en: 'Pigeons', it: 'Piccioni', at: [.76, .35, 1.874], yaw: -.042, pitch: .23,
+      zoom: 4.05, parts: ['Piccione', 'Piccione.001'] },
     pip([-1.3, .56, 1.659], 4.78),
   ],
   santamaria: [
@@ -76,6 +76,8 @@ const signs = {
 function tapped(view, part, point) {
   switch (part) {
     case 'Stonework': return point.x > 0 ? { ...view, at: [2.41, 1.32, -.77], yaw: -.29 } : view;
+    case 'Piccione': return { ...view, at: [1.32, .35, 1.68], yaw: -.38, zoom: 6 };
+    case 'Piccione.001': return { ...view, at: [.16, .33, 2.08], yaw: .45, zoom: 6 };
     case 'Campanile.001': return { ...view, at: [1.36, 3.62, .05], yaw: .058 };
     case 'Swift.001': return { ...view, track: 'Swift001' };
     case 'Citrus': return { ...view, at: [-1.91, .68, -.63], yaw: .65 };
