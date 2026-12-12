@@ -33,7 +33,7 @@ def membrane(wing,side):
         u = k/6
         bow = sin(tau*.5*u)**2
         a,b = RIM[ray], RIM[min(ray+1,16)]
-        rim = (1-.053*bow) if ray>=9 else 1-.012*bow
+        rim = (1-.044*bow) if ray>=9 else 1-.012*bow
         radius = (.046,.222,.34,.463,.52,.634,.706-.049*bow,
                   .792+.021*bow,.843,.884-.036*bow,.914+.018*bow,.947,rim)[row]
         x = radius*(a[0]*(1-u)+b[0]*u)
@@ -85,3 +85,48 @@ def ocelli(wing,side):
         for x,y,z,r,colour in ((.167,.411,.014,.071,DARK),(.17,.423,.02,.055,'FF4827'),
                                 (.181,.43,.024,.033,'FF8A2A'),(.173,.384,.029,.026,DARK)):
             wing.oval((x*side,y,-.002+face*z),(r,r*.92,.012),colour,n=12)
+
+
+def anatomy(parent=None,at=(0,0,0),scale=1):
+    body = Part('Macaone',parent,at,scale=scale)
+    # Head toward -Y, abdomen tilted down behind the flight muscles.
+    body.oval((0,.15,-.031),(.043,.195,.052),DARK,(-.229,0,0),n=14)
+    body.oval((0,-.013,.014),(.056,.116,.061),DARK,n=16)
+    body.oval((0,-.126,.018),(.057,.053,.054),DARK,n=14)
+    wings = []
+    for side in (-1,1):
+        s = side
+        body.oval((s*.038,.14,-.024),(.01,.148,.019),BUTTER,(-.204,0,0),n=9)
+        body.oval((s*.043,-.022,.028),(.014,.092,.028),CREAM,n=9)
+        body.oval((s*.041,-.137,.029),(.028,.033,.031),'162941',n=12)
+        body.oval((s*.046,-.158,.048),.006,CREAM,n=8)
+        stem = [(s*.018,-.153,.046),(s*.039,-.236,.091),
+                (s*.092,-.304,.113),(s*.177,-.351,.121),(s*.217,-.366,.122)]
+        body.line(stem,[.0034,.0037,.003,.004,.007],DARK,6)
+        body.oval(stem[-1],(.008,.015,.008),'594430',(0,0,s*.939),n=7)
+        for k in range(3):
+            y = -.067+.052*k
+            forward = (k-1)*.064
+            limb = [(s*.019,y,-.021),(s*.033,y,-.062),
+                    (s*.061,y+forward,-.049),(s*.084,y+forward,-.124),
+                    (s*.091,y+forward*1.52,-.142)]
+            body.line(limb,[.0065,.005,.006,.0035,.003],DARK,6)
+        wing = Sheet('Swallowtail',body,(s*.043,0,.033),(s*.982,0,0),6)
+        membrane(wing,s)
+        ocelli(wing,s)
+        wings.append((s,wing))
+    return body,wings
+
+
+def flutter(wings,frame,phase,strength):
+    for side,wing in wings:
+        # The outer vanes finish the stroke after the shoulder has reversed.
+        # Twist about the long axis changes sign through the return stroke.
+        def pose(station):
+            t = phase-.337*station
+            lift = .355 + strength*(.91*cos(t)+.046*sin(2*t))+.059*station
+            twist = -.11 + strength*.193*sin(t-.491)*station
+            sweep = strength*.061*cos(t-.721)
+            return (Quaternion((0,0,1),side*sweep) @ Quaternion((0,1,0),-side*lift)
+                    @ Quaternion((1,0,0),twist))
+        wing.bend(frame,[pose(i/5) for i in range(6)])
