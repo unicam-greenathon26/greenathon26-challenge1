@@ -109,7 +109,7 @@ def lamps(scene, scale):
         bounce.data.keyframe_insert(data_path='energy',frame=f)
 
 
-def glow(scene):
+def glow(scene, strength=.869, threshold=1.17, size=.164):
     # Blender 5.3 compositor stack. Keep the optical halo local to hot areas.
     group = bpy.data.node_groups.new('Candle glow','CompositorNodeTree')
     scene.compositor_effects.new('Candle glow').node_group = group
@@ -118,8 +118,8 @@ def glow(scene):
     image.location = (-428,78)
     scatter = group.nodes.new('CompositorNodeGlare')
     scatter.location = (-91,78)
-    for name,value in [('Type','Fog Glow'),('Quality','High'),('Threshold',1.17),
-                       ('Smoothness',.52),('Size',.164),('Strength',.869)]:
+    for name,value in [('Type','Fog Glow'),('Quality','High'),('Threshold',threshold),
+                       ('Smoothness',.52),('Size',size),('Strength',strength)]:
         scatter.inputs[name].default_value = value
     out = group.nodes.new('NodeGroupOutput')
     out.location = (316,78)
