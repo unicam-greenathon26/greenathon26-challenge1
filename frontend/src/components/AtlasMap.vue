@@ -20,6 +20,7 @@ const region = ref<HTMLElement>()
 const title = ref<HTMLElement>()
 const near = ref(false)
 const loaded = ref(false)
+const previous = ref('')
 const failed = ref(false)
 const moving = ref(false)
 const crossfade = ref(false)
@@ -42,6 +43,7 @@ function skip() {
 
 function orient() {
   stop()
+  previous.value = ''
   portrait.value = narrow.matches
   loaded.value = failed.value = false
 }
@@ -65,6 +67,7 @@ onBeforeUnmount(() => {
 
 async function choose(index: number) {
   const overview = !current.value
+  if (current.value && loaded.value && !moving.value) previous.value = current.value.id
   moving.value = overview && allowCamera()
   crossfade.value = !moving.value
   loaded.value = failed.value = false
@@ -84,6 +87,7 @@ async function choose(index: number) {
 async function reset() {
   if (!current.value) return
   stop()
+  previous.value = ''
   const place = current.value.id
   selected.value = -1
   await nextTick()
@@ -105,8 +109,9 @@ async function reset() {
       <div v-else class="hint"><Icon name="pin" :size="19" /> Choose a landmark for a closer look.</div>
     </header>
     <div class="relief" :class="{ portrait }">
-      <img v-if="near" :src="base + 'town.webp'" alt="Illustrated model of Camerino on its ridge" decoding="async">
+      <img v-if="near" :src="base + 'town.webp'" :alt="current ? '' : 'Illustrated model of Camerino on its ridge'" decoding="async">
       <template v-if="current">
+        <img v-if="previous && !failed" :src="base + previous + '.webp'" alt="">
         <img :key="current.id" :src="base + current.id + '.webp'" :alt="'Model of ' + current.name"
           class="detail" :class="{ loaded: loaded && (!moving || paused), crossfade }" @load="loaded = true" @error="failed = true">
         <AtlasMove v-if="moving && !paused" :src="base + current.id + '.mp4'" @finish="stop" @skip="skip" />
