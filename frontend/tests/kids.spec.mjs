@@ -148,8 +148,8 @@ test('the town walk, basilica, map and costume picker return to the original cha
   await page.locator('[data-avatar="4"]').click()
   await page.locator('.xp-place').click()
   await expect(page.locator('.xp-plan svg')).toBeVisible()
-  await expect(page.locator('[data-jump]')).toHaveCount(9)
-  await page.locator('[data-jump="8"]').click()
+  await expect(page.locator('[data-jump]')).toHaveCount(10)
+  await page.locator('[data-jump="9"]').click()
   await expect(ready).toBeAttached()
   await expect(page.locator('.xp-label')).toContainText('Rocca')
   await page.locator('.xp-exit').click()
@@ -183,14 +183,14 @@ test('pausing mid-trip settles the camera and keeps the same setting indoors and
   await expect(page.locator('.motion')).toHaveAccessibleName('Pause animation')
 })
 
-test('three landmark models support rotating, zooming and leaving at phone size', async ({ page }) => {
+test('four landmark models support rotating, zooming and leaving at phone size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(game + '#archivio')
   await page.locator('.explore-top').click()
   await page.locator('[data-avatar="1"]').click()
   const ready = page.locator('.explore .veil:not(.on)')
   await expect(ready).toBeAttached({ timeout: 10000 })
-  for (const [stop, label] of [[4, 'Palazzo Ducale'], [6, 'Santa Maria in Via'], [8, 'Rocca Borgesca']]) {
+  for (const [stop, label] of [[4, 'Palazzo Ducale'], [5, 'Camerino Cathedral'], [7, 'Santa Maria in Via'], [9, 'Rocca Borgesca']]) {
     await page.locator('.xp-place').click()
     await page.locator(`[data-jump="${stop}"]`).click()
     await expect(ready).toBeAttached()
