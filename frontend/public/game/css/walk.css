@@ -238,20 +238,26 @@
 }
 
 /* A tabletop model beside the archive. Keep the route itself on the map. */
-.explore .showcase.exhibit {
+.explore > .showcase.exhibit {
   inset: var(--header) calc(min(475px, 42vw) + var(--gutter)) 114px 1vw;
   height: auto;
 }
-.explore .showcase.exhibit .turntable { display: flex; bottom: -52px }
-.explore .showcase.exhibit .expand { display: none }
-.explore .showcase.exhibit::before { display: block }
+.explore > .showcase.exhibit .turntable {
+  top: auto; right: auto; left: 50%; bottom: -52px; transform: translateX(-50%);
+  flex-direction: row; gap: 7px; align-items: center;
+}
+.explore > .showcase.exhibit .expand { position: static }
+.explore .exhibit .turntable { display: flex }
+.explore .exhibit::before { display: block }
+.explore:has(.focus-view[open]) .xp { visibility: hidden }
+.explore:has(.exhibit) { --text-color: var(--ink) }
 .explore:has(.exhibit) .sky { background: linear-gradient(155deg, #abdef2, #fff0cc 82%) }
 @media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px) {
-  .explore .showcase.exhibit { inset: calc(var(--header) - 13px) 2vw calc(57dvh + 44px) }
-  .explore .showcase.exhibit .turntable { bottom: -40px }
-  .explore .showcase.exhibit .turntable button { min-height: 38px }
+  .explore > .showcase.exhibit { inset: calc(var(--header) - 13px) 2vw calc(57dvh + 44px) }
+  .explore > .showcase.exhibit .turntable { bottom: -40px }
+  .explore > .showcase.exhibit .turntable button { height: 38px; min-height: 38px }
 }
 @media (max-height: 465px) and (min-aspect-ratio: 1/1) {
-  .explore .showcase.exhibit { inset: 52px calc(52vw + 10px) 58px 0 }
-  .explore .showcase.exhibit .turntable { bottom: -43px }
+  .explore > .showcase.exhibit { inset: 52px calc(52vw + 10px) 58px 0 }
+  .explore > .showcase.exhibit .turntable { bottom: -43px }
 }

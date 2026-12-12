@@ -72,7 +72,8 @@ if (world) {
     world.setZoom(zoom.valueAsNumber);
   };
   $('.expand').addEventListener('click', () => {
-    $('#focus-title').textContent = t(SECTIONS[current].label);
+    $('#focus-title').textContent = stage.classList.contains('exhibit')
+      ? $('#xp-title').textContent : t(SECTIONS[current].label);
     stage.before(position);
     closeup.append(stage);
     closeup.showModal();
