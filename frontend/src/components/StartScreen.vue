@@ -359,7 +359,6 @@ h1 {
   :global(html:has(.guide:not(.still))) { scroll-behavior: smooth }
   /* Mask the rising letters at the baseline, leaving space for the flight overhead. */
   h1 { clip-path: inset(-200% -50% 0); padding: 0 .11em .04em .03em; margin-left: -.065em; margin-bottom: .07em }
-  h1 span:last-child { position: relative }
   h1 span {
     display: inline-block;
     transform-origin: 0 100%;

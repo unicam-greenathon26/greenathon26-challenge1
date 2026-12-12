@@ -60,7 +60,9 @@ const birds = [
     </div>
   </div>
   <Teleport v-if="butterfly" to="#town > span:last-child">
-    <i class="swallowtail" :class="{ moving, morning: skies[selected]?.id === 'day' }" aria-hidden="true"></i>
+    <i class="perch" aria-hidden="true">
+      <i class="swallowtail" :class="{ moving, morning: skies[selected]?.id === 'day' }"></i>
+    </i>
   </Teleport>
   <div class="playback" role="group" aria-label="Landscape playback">
     <button type="button" class="motion" :aria-label="paused ? 'Play landscape animation' : 'Pause landscape animation'"
@@ -179,9 +181,12 @@ const birds = [
   animation: over-hills 26s linear infinite -5.8s;
 }
 .flock:nth-child(2) { animation-delay: -18.8s; top: 21%; scale: .68 }
+/* Anchor a zero-width box on the letter's baseline. The round top of
+   Cormorant's o rises 13 units above its 386-unit x-height. */
+.perch { display: inline-block; vertical-align: baseline; position: relative; width: 0; height: 0 }
 .swallowtail {
-  position: absolute; pointer-events: none; left: 55%; top: 39%;
-  width: clamp(47px, .485em, 104px); aspect-ratio: 1;
+  position: absolute; pointer-events: none; left: -.184em; top: -1.034ex;
+  width: min(.5em, 104px); aspect-ratio: 1;
   translate: -50% -57.7%;
   background: url('/panorama/papilio.avif') no-repeat 0 0 / 1600% 1200%;
   animation: column calc(8s / 12) steps(16) infinite, row 8s steps(12) infinite,
