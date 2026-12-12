@@ -16,6 +16,7 @@ import { celebration, finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
 import { circling } from './swifts.js';
 import { townMap } from './town-map.js';
+import { streetClearance } from './clearance.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
 import { flyColours } from './bunting.js';
@@ -410,16 +411,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   }
 
   // ---- which points are inside a building (so the camera can stay out of walls) -----------------
-  const boxes = [...T.buildings, { p: portico }, { p: palaceWalls }].map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
-  function indoors(x, z) {
-    for (const b of boxes) {
-      if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
-      let hit = false; const p = b.p;
-      for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit;
-      if (hit) return true;
-    }
-    return false;
-  }
+  const { indoors, reach } = streetClearance([...T.buildings, { p: portico }, { p: palaceWalls }]);
 
   const members = arrangeFestival({ at, indoors, length: LENGTH, streets: T.streets, line: R, spots,
     palace: nearestOnRoute(spots.palazzo.x, spots.palazzo.z) });
@@ -502,19 +494,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const short = 1 - THREE.MathUtils.smoothstep(h, 375, 530);
     const lens = courtyard ? 60 + 10*narrow : opening ? 60 + 11*narrow + 4*short : 57;
     const far = courtyard ? 12.95 : duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
-    // Start the clearance check at the guide. At a tight turn even the
-    // first metre behind the guide can fall inside an adjoining building.
-    function clearDistance(tx, tz, limit) {
-      const sx = tz * .36, sz = -tx * .36;
-      for (let d = .66; d < limit + .35; d += .32) {
-        const x = p.x + tx * d, z = p.z + tz * d;
-        if (indoors(x, z) || indoors(x + sx, z + sz) || indoors(x - sx, z - sz)) {
-          return Math.max(.46, d - .48);
-        }
-      }
-      return limit;
-    }
-    const available = clearDistance(-Math.sin(yaw), -Math.cos(yaw), far);
+    const available = reach(p.x, p.z, yaw, far);
     st.back = st.snap || reducedMotion ? available : Math.min(available, st.back + dt * 5);
     const back = st.back;
     // Clear the guide's hat so all three performers are visible at the finish.
@@ -536,7 +516,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       // The eased camera may take a shortcut through a corner between two
       // valid poses. Clip that last leg too, especially during fast travel.
       const dx = camPos.x - p.x, dz = camPos.z - p.z, d = Math.hypot(dx, dz) || .01;
-      const visible = clearDistance(dx / d, dz / d, d);
+      const visible = reach(p.x, p.z, Math.atan2(-dx, -dz), d);
       if (visible < d) {
         camPos.x = p.x + dx * visible / d;
         camPos.z = p.z + dz * visible / d;
