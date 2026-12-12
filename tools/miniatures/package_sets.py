@@ -11,7 +11,7 @@ sys.path.insert(0,str(HERE))
 from films import PALIO, FLIGHT
 
 CHAPTERS = PALIO.shots
-INTERACTIVE = ('medal', 'spreads', 'valley', 'cumulus', 'ducale', 'swift', 'mercato', 'guide', 'pip', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
+INTERACTIVE = ('medal', 'spreads', 'valley', 'cumulus', 'ducale', 'swift', 'papilio', 'mercato', 'guide', 'pip', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
 
 
 def studio_view(scene):
