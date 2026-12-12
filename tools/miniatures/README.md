@@ -69,6 +69,14 @@ The six chapters, four landmarks and medal use nine finishes. Select a mesh in *
 
 The live stage keeps the materials on one mesh per joint. [Blender’s custom glTF attributes](https://docs.blender.org/manual/en/5.3/addons/scene_gltf2.html) carry a `_FINISH` index to the [Three.js physical material](https://threejs.org/docs/pages/MeshPhysicalMaterial.html). The thread and grain follow the moving part in its own coordinate system. The painted and metallic areas reflect a small [prefiltered lighting environment](https://threejs.org/docs/pages/MeshStandardMaterial.html) with four broad panels. A device without a renderable floating-point target uses direct light and a stronger sky fill. The cloth response follows the distinction between [sheen and specular highlights](https://google.github.io/filament/Filament.html#materialsystem/clothmodel). The tabletop key light adapts [percentage-closer soft shadows](https://developer.download.nvidia.com/shaderlibrary/docs/shadow_PCSS.pdf) to an orthographic light. The edge of a shadow softens as it falls farther from a figure.
 
+### Acting and movement
+
+The guide and Pip share one flight curve. As the owl rises, the guide looks up. The procession has a separate exchange of glances. [Andrist and colleagues on eye and head coordination](https://graphics.cs.wisc.edu/Papers/2012/APMG12a/) and [Shawn Kelly on timing a blink](https://www.animationmentor.com/blog/blink-for-a-reason-acting-advice-from-ilm-lead-animator-shawn-kelly/) informed the order of the eye, brow and head movements. Each character has its own cues in `expressions.py`.
+
+Each drumstick pivots within its player’s grip. The end reaches the head on the beat and springs up ahead of the elbow. For the mechanics see [Thom Hannum on the fulcrum](https://percussion.org/basic-snare-drum-technique-2/) and [Sofia Dahl on the rebound](https://vbn.aau.dk/ws/portalfiles/portal/65339564/Dahl_J_AST_review_submi.pdf#page=4).
+
+For the footrace, `track.py` moves the paving backwards. The toe stays with the same stone during a push and the knee bends to reach it. This constraint draws on [Kovar, Schreiner and Gleicher on foot contact](https://graphics.cs.wisc.edu/Papers/2002/KSG02/). The race and podium use 96 motion samples per second on the web to preserve the contacts between film frames. The editable projects keep the 24 fps timeline with fractional keys. The sound effects use the same staggered rhythm as the runners.
+
 ### The skyline
 
 The same swift flies in both parts of the site. On the walk the birds circle San Venanzio, the cathedral and Santa Maria in Via. They are enlarged for readability at a distance. The homepage uses a backlit Cycles pass viewed from below. It runs without a 3D engine. The pause button and night stop the flight, and reduced motion skips the sheet.
