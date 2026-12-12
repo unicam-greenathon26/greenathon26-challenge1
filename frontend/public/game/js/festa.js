@@ -33,10 +33,10 @@ export function arrangeFestival({ at, indoors, length, streets, line, spots, pal
   }
   // The banner stop is on a bend. Face all three toward the same viewpoint.
   const square = centre('Piazza dei Costanti');
-  spots.banners = { ...position(square,-4.7), y: 4.65 };
+  spots.banners = { ...position(square,5.21), y: 4.65 };
   for (let i = -1; i <= 1; i++) {
-    guest(colours[1+i], position(square,-4.7,2*i), -Math.PI/2, 1.04);
-    guest(spectators[1+i], position(square,-3.22,2*i), -Math.PI/2 + i*.27, .91);
+    guest(colours[1+i], position(square,5.21,2*i), Math.PI/2, 1.04);
+    guest(spectators[1+i], position(square,3.54,2*i), Math.PI/2 - i*.27, .91);
   }
 
   // At the finish the ground continues after the last route sample.
