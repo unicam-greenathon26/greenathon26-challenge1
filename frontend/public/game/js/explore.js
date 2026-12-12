@@ -159,11 +159,12 @@ const TXT = {
   hintKeysRoute: { en: '↑ or W to walk the route, ↓ to go back, Shift to run, ← → to look around. Enter at a marker.', it: '↑ o W per camminare, ↓ per tornare indietro, Maiusc per correre, ← → per guardarti intorno. Invio a un segnaposto.' },
   hintTouchRoute: { en: 'Push the round pad up to walk the route, down to go back. Tap a marker to walk there.', it: 'Spingi il cerchio in su per camminare, in giù per tornare indietro. Tocca un segnaposto per andarci.' },
   realTown: { en: 'Map data © OpenStreetMap contributors', it: 'Dati della mappa © OpenStreetMap contributors' },
-  townNote: { en: 'The place is where it really is. The information below comes from the archive.', it: 'Il luogo è dov’è davvero. Le informazioni qui sotto vengono dall’archivio.' },
+  townNote: { en: 'This stop follows a map of Camerino. The buildings and festival scenes are illustrated.', it: 'Questa tappa segue la mappa di Camerino. Gli edifici e le scene della festa sono illustrati.' },
   photoBasis: { en: 'Reference photo from the festival organizers', it: 'Foto di riferimento degli organizzatori' },
   photoReal: { en: 'Real photo (organizers)', it: 'Foto reale (organizzatori)' },
   noPhoto: { en: 'We have no real photo of this place yet, so only its real footprint is shown here, with no drawn front.', it: 'Non abbiamo ancora una foto reale di questo luogo: qui è mostrata solo la sua sagoma reale, senza facciata disegnata.' },
-  illustratedRoom: { en: 'Illustrated room, not a reconstruction. The information below comes from the archive.', it: 'Stanza illustrata, non una ricostruzione. Le informazioni qui sotto vengono dall’archivio.' },
+  illustratedRoom: { en: 'An artist’s view of the interior. Compare it with the festival photograph below.', it: 'Una versione artistica dell’interno. Confrontala con la fotografia della festa qui sotto.' },
+  drawnRoom: { en: 'An artist’s view of the interior. The passages below come from the archive.', it: 'Una versione artistica dell’interno. I brani qui sotto provengono dall’archivio.' },
   pickTitle: { en: 'Choose your colours', it: 'Scegli i tuoi colori' },
   pickNote: { en: 'You can change them at any time.', it: 'Puoi cambiarli in ogni momento.' },
   back: { en: 'Story', it: 'Racconto' },
@@ -450,7 +451,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   function openPanel(p) {
     const here = p.kind === 'ask' ? '' : drv.where().name;
-    const note = p.kind === 'ask' ? '' : inRoom ? TXT.illustratedRoom : drv.town ? TXT.townNote : TXT.illustrated;
+    const note = p.kind === 'ask' ? '' : inRoom ? (p.roomPhoto ? TXT.illustratedRoom : TXT.drawnRoom) : drv.town ? TXT.townNote : TXT.illustrated;
     const pic = inRoom ? p.roomPhoto : p.photo;
     const basis = !drv.town || p.kind === 'ask' ? '' : pic
       ? `<figure class="xp-src"><img src="${esc(pic)}" alt="" loading="lazy"><figcaption>${esc(t(p.drawn || inRoom ? TXT.photoBasis : TXT.photoReal))}</figcaption></figure>`
