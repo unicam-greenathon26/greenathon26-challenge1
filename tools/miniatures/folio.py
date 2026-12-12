@@ -56,17 +56,26 @@ def leaf(book, index):
     span = WIDTH*cos(skew)+HALF*abs(sin(skew))
     page = Sheet('Page turn',book,(0,0,HEIGHT),(span*cos(skew),span*sin(skew),0),RIBS)
     vertices,faces = [],[]
-    strips = 4*RIBS
-    for j in range(strips+1):
-        x = GUTTER+(WIDTH-GUTTER)*j/strips
-        for y,z in [(-HALF,THICK),(HALF,THICK),(HALF,-THICK),(-HALF,-THICK)]:
-            vertices.append((x,y,z))
-        if j<strips:
-            for k in range(4):
-                a,b = 4*j+k,4*j+(k+1)%4
-                faces.append((a,a+4,b+4,b))
-    n = 4*strips
-    faces.extend([(0,1,2,3),(n+3,n+2,n+1,n)])
+    # Enough rows to follow the oblique curl through the middle of
+    # a print, including when seen almost edge-on.
+    cols,rows = RIBS*3,12
+    stride = rows+1
+    count = (cols+1)*stride
+    for z in (THICK,-THICK):
+        for i in range(cols+1):
+            x = GUTTER+(WIDTH-GUTTER)*i/cols
+            for j in range(rows+1):
+                vertices.append((x,HALF*(2*j/rows-1),z))
+    for i in range(cols):
+        for j in range(rows):
+            k = i*stride+j
+            face = (k,k+stride,k+stride+1,k+1)
+            faces.extend([face,tuple(v+count for v in reversed(face))])
+    rim = [*range(0,count-stride,stride),*range(count-stride,count-1),
+           *range(count-1,rows,-stride),*range(rows,0,-1)]
+    for i,a in enumerate(rim):
+        b = rim[i-1]
+        faces.append((a,b,b+count,a+count))
     page.add(vertices,faces,PAPER)
     turn(page,index,skew,span)
     return page
