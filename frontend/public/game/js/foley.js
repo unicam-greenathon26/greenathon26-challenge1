@@ -133,8 +133,11 @@ export function stageSounds(id, time, dt) {
     }
   } else if (id === 'spada' && crossed(2, 1.83)) {
     playSound('cheer', .59);
-  } else if (id === 'archivio' && crossed(2, 1.77)) {
-    playSound('pages', .76);
+  } else if (id === 'archivio') {
+    // The sample peaks .30 s in, at the middle of each turn in films.LEAVES.
+    for (const apex of [16, 47.5, 96.5, 119.5]) {
+      if (crossed(6, apex/24 - .30)) playSound('pages', .76);
+    }
   } else if (id === 'duomo' && crossed(8, .86)) {
     playSound('bell', .72);
   } else if (id === 'palazzo' && crossed(8, 2)) {
