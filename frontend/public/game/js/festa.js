@@ -53,6 +53,10 @@ export function arrangeFestival({ at, indoors, length, streets, line, spots, pal
       guest(sign > 0 ? 'Corte' : 'Tamburo', position(d + 3.82, sign*2.09), facing, 1.06);
       guest('Teo', position(d + 5.47, sign*1.95), facing, .937);
     }
+    for (let i = 0; i < 4; i++) {
+      const who = spectators[(i+sign+1)%3];
+      guest(who, position(length - 14 + i*1.7, sign*1.81), facing, .81 + .136*Math.sin(i+sign));
+    }
     const race = centre('Via Roma'), parade = centre('Corso Vittorio Emanuele II');
     for (let i = 0; i < 10; i++) {
       const who = spectators[(i + 1 + sign) % 3];
@@ -62,6 +66,7 @@ export function arrangeFestival({ at, indoors, length, streets, line, spots, pal
     }
     // Smaller clusters keep the long stretches of the route inhabited.
     for (let d = 49; d < length - 8; d += 37) {
+      if ([square, palace, race, parade].some(stop => Math.abs(stop - d) < 14)) continue;
       const n = Math.round(d/37);
       const side = sign * (1.956 + .486 * Math.sin(d));
       guest(spectators[(n+sign+1)%3], position(d,side), facing, .907);

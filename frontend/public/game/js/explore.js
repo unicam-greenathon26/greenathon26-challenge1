@@ -307,8 +307,14 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     const list = TOWN_PLACES.map((m) => {
       const span = m.street && town.streets.find((x) => x.name === m.street);
       const at = m.at ?? (m.back != null ? town.length - m.back : span ? (span.from + span.to) / 2 : town.along(m.mark));
-      const here = town.pointAt(at), s = town.spots[m.mark || m.id];
-      return { ...INFO[m.id], ...m, building: null, prop: null, at, pin: s ? [s.x, s.y, s.z] : [here.x, 3.2, here.z] };
+      // Place miniature and performance buttons just ahead of the stop,
+      // including when the referenced monument is beyond the walk itself.
+      const here = town.pointAt(at);
+      const spot = m.kind === 'model' ? null : town.spots[m.mark || m.id];
+      const pin = spot ? [spot.x, spot.y, spot.z] : [
+        here.x + 3.4*Math.sin(here.yaw), m.kind === 'model' ? 4.18 : 3.32, here.z + 3.4*Math.cos(here.yaw),
+      ];
+      return { ...INFO[m.id], ...m, building: null, prop: null, at, pin };
     }).sort((a, b) => a.at - b.at);
     return {
       town: true, places: list, ready: town.ready,
@@ -316,7 +322,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       show(yes) { world.override = yes ? town.update : null; },
       nearest() { let best = null, bd = 9; for (const p of list) { const d = Math.abs(p.at - town.s); if (d < bd) { bd = d; best = p; } } return best; },
       where() { return town.where(); },
-      pin(p) { return Math.abs(p.at - town.s) > 170 ? null : town.project(p.pin[0], p.pin[1], p.pin[2]); },
+      pin(p) { return Math.abs(p.at - town.s) > 62 ? null : town.project(p.pin[0], p.pin[1], p.pin[2]); },
       pos(p) { return p.at; }, here() { return town.s; }, step: 5,
       goTo(p) { return town.walkTo(p.at); },
       map() { return town.map(list.map((p) => p.at)); },
