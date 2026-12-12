@@ -162,12 +162,58 @@ def reading_room(scene, objects):
     print(f'archive: paper error {error:.7f} m, margin {margin:.2%}',flush=True)
 
 
+def podium(scene, objects):
+    """Keep the ribbons off the face and the three standards free of each pole."""
+    from shots import direct
+    direct(scene,'spada')
+    graph = bpy.context.evaluated_depsgraph_get()
+    paper = [Surface(p) for p in parts if title(p.obj)=='Paper ribbon']
+    base = next(p for p in objects if p.name=='The Palio')
+    silk = [p for p in objects if p.name=='Standard']
+    if len(paper)!=42 or len(silk)!=3:
+        raise ValueError('Missing paper or silk')
+    for f in steps(scene,4):
+        for p in objects:
+            p.pose(graph)
+        camera = scene.camera
+        view = camera.matrix_world.inverted()
+        projection = camera.calc_matrix_camera(graph,x=1920,y=1080)
+        def project(point):
+            v = projection @ point.to_4d()
+            return np.array([v.x,v.y*9/16])/v.w
+
+        eye = view @ scene.objects['Blink'].matrix_world.translation
+        face = project(eye)
+        prior = []
+        where = f'podium frame {f:g}'
+        for p in paper:
+            if p.obj.scale.x<.005:
+                continue
+            p.pose(graph)
+            for other in objects+prior:
+                p.check(other,where)
+            prior.append(p)
+            v = view @ p.obj.matrix_world.translation
+            if v.z>eye.z-.08:
+                offset = np.linalg.norm(project(v)-face)*(-eye.z)*18/camera.data.lens
+                if offset<.81:
+                    raise ValueError(f'{where}: {p.obj.name} hides the face')
+        for p in silk:
+            # Sleeves intentionally thread over the crossbar at the top.
+            for i,_ in p.geometry().overlap(base.geometry()):
+                if max(p.xyz[v,2] for v in p.faces[i])<3.913:
+                    raise ValueError(f'{where}: snagged {p.obj.name}')
+    print(f'podium: {len(paper)} ribbons, {len(silk)} standards clear',flush=True)
+
+
 def check(name):
     scene = reset(SHOT_FRAMES//FPS)
     getattr(chapters,name)()
     finish(0)
     objects = [Surface(p) for p in parts if p.points and title(p.obj) not in EFFECTS]
     actors(scene,name,objects)
+    if name=='spada':
+        podium(scene,objects)
     if name=='archivio':
         reading_room(scene,objects)
     if name=='corsa':
