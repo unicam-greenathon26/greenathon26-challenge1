@@ -100,7 +100,10 @@ def check(name):
 
 
 if __name__ == '__main__':
+    import check_chimes
     import check_sprint
+    check_chimes.check(concert=False)
+    check_chimes.check(concert=True)
     check_sprint.check()
     for reel in SHOTS:
         check(reel)
