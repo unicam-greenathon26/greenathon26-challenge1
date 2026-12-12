@@ -14,7 +14,7 @@ def pulse(f, a, b, c, d):
 def performer(desk):
     # The perch is a second, smaller book, just clear of the turning cover.
     stack = volume(desk,(.512,2.079,.0076),-.127,'A83121',1.31)
-    perch = Part('Pip perch',stack,(0,0,.238),(0,0,.146),.85)
+    perch = Part('Pip perch',stack,(0,0,.2366),(0,0,.146),.85)
     bird,head,eyes,wings,tail = anatomy(perch)
     for f,t in frames(1):
         breath = sin(t*3-.537)
@@ -38,8 +38,9 @@ def performer(desk):
                 reach = pulse(f,111,131,153,174)
                 fan = pulse(f,114,134,153,171)
                 beat = .255*sin((f-126)*.429)*reach
-            lift = .051+.041*cos(3*t)+reach*1.41+beat
-            shoulder(arm,f,-.178+.24*reach,-side*.285*reach,-side*lift)
+            lift = .051+.041*cos(3*t)+reach*1.207+beat
+            arm.key(f,at=(side*(.302+.061*reach),0,.549-.032*reach))
+            shoulder(arm,f,-.178+.24*reach,-side*.192*reach,-side*lift)
             wrist.key(f,rot=(1.87-1.715*fan,side*(.42-.564*fan-.445*beat),
                              -side*(.268-.131*fan)))
     return bird
