@@ -454,7 +454,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
       <div class="sheet-body">
         ${drv.map ? `<div class="xp-plan">${drv.map()}
           <span>${esc(t(TXT.youAreHere))}</span>
-          <button type="button" class="xp-film" aria-haspopup="dialog" hidden>
+          <button type="button" class="xp-film" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 19 12 7 19.5Z"/></svg>
             ${esc(t(TXT.fly))} · 0:30
           </button>
