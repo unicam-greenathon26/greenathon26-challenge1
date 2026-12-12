@@ -208,13 +208,18 @@ export function askInstead(question: string) {
   else start({ question, ...lastCoords })
 }
 
-export function reset() {
+export function cancelSearch() {
   session.abort()
   session = new AbortController()
-  lastCoords = {}
   store.starting = false
-  store.startingQuestion = null
   store.searchingArchive = false
+  if (new URLSearchParams(location.search).has('story')) history.replaceState(null, '', location.pathname)
+}
+
+export function reset() {
+  cancelSearch()
+  lastCoords = {}
+  store.startingQuestion = null
   store.storyId = null
   store.reading = null
   store.place = null

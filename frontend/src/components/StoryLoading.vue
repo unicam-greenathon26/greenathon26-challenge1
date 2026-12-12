@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { store } from '../store'
+import { store, cancelSearch } from '../store'
 import Wordmark from './Wordmark.vue'
 </script>
 
 <template>
   <main class="waiting" aria-busy="true">
     <Wordmark />
+    <button type="button" @click="cancelSearch">Cancel search</button>
     <div>
       <svg class="compass" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">
         <circle cx="50" cy="50" r="44" stroke-dasharray="1 4.76" stroke-width="4" />
@@ -30,6 +31,18 @@ import Wordmark from './Wordmark.vue'
   color: #fffaf0;
 }
 .waiting :deep(.wordmark) { position: absolute; top: max(4svh,24px,env(safe-area-inset-top)); left: 5vw }
+button {
+  position: absolute; top: max(4svh,24px,env(safe-area-inset-top)); right: 5vw;
+  padding: 10px 17px; font-size: 15px; border: 1px solid #fff9; border-radius: 100px;
+}
+button:hover { background: #ffffff29 }
+@media (max-width: 430px) {
+  button { font-size: 13px; padding: 9px 13px }
+  .waiting :deep(.wordmark) { font-size: 21px }
+}
+@media (max-width: 350px) {
+  .waiting :deep(.wordmark span) { display:none }
+}
 .compass { width: clamp(52px,7vw,100px); margin: 0 auto clamp(24px,4vh,58px); color: #ffda97; animation: turn 6s ease infinite }
 h1 {
   font: 520 clamp(38px, 5.25vw, 94px)/1.01 'Cormorant Garamond Variable', Georgia, serif;

@@ -9,7 +9,7 @@ import StampsButton from './StampsButton.vue'
 
 type Coords = { lat: number; lon: number }
 
-const question = ref('')
+const question = ref(store.startingQuestion ?? '')
 const coords = ref<Coords | null>(null) // posizione condivisa per contestualizzare la domanda
 const locating = ref<'here' | null>(null)
 const geoMsg = ref('')
