@@ -113,7 +113,7 @@ test('guests keep their feet planted and the podium jump follows gravity', async
     const loader = new GLTFLoader()
     const counts = [], point = new Vector3()
     let lowest = Infinity, highest = 0, slip = 0, airborne = 0, error = 0
-    for (const id of ['camerino','corteo','spada']) {
+    for (const id of ['camerino','vigilia','corteo','spada']) {
       const { root, mixer } = playSet(await loader.loadAsync('assets/stage/' + id + '.glb'))
       const boots = [], marks = []
       const prize = id === 'spada'
@@ -150,10 +150,51 @@ test('guests keep their feet planted and the podium jump follows gravity', async
     }
     return { counts, lowest, highest, slip, airborne, error }
   })
-  expect(values.counts).toEqual([2,8,2])
+  expect(values.counts).toEqual([2,4,8,2])
   expect(values.lowest).toBeGreaterThan(0)
   expect(values.highest).toBeLessThan(.0015)
   expect(values.slip).toBeLessThan(.0006)
   expect(values.airborne).toBe(3 * 2 * 95)
   expect(values.error).toBeLessThan(.00015)
+})
+
+test('alternating sticks touch the drumheads only on their beats', async ({ page }) => {
+  const values = await page.evaluate(async () => {
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { Matrix4, Vector3 } = await import('./vendor/three.module.min.js')
+    const { playSet } = await import('./js/miniature.js')
+    const point = new Vector3(), relative = new Matrix4()
+    const result = []
+    for (const id of ['vigilia','corteo']) {
+      const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/' + id + '.glb'))
+      const sticks = [], beats = []
+      root.traverse(node => { if (node.name.startsWith('Drumstick')) sticks.push(node) })
+      let lowest = Infinity
+      for (let frame=0; frame<144; frame+=.5) {
+        mixer.setTime(frame/24)
+        root.updateMatrixWorld(true)
+        sticks.forEach((stick,i) => {
+          const drum = stick.parent.parent.parent
+          if (!drum.name.startsWith('Doublet')) throw Error('Missing drum for ' + stick.name)
+          relative.copy(drum.matrixWorld).invert().multiply(stick.matrixWorld)
+          const vs = stick.geometry.attributes.position
+          let clearance = Infinity
+          for (let j=0; j<vs.count; j++) {
+            point.fromBufferAttribute(vs,j).applyMatrix4(relative)
+            if (Math.hypot(point.x,point.z-.562) < .383) clearance = Math.min(clearance,point.y-.223)
+          }
+          if (clearance < .001) beats.push([frame,i])
+          lowest = Math.min(lowest,clearance)
+        })
+      }
+      result.push({ beats, lowest, sticks: sticks.length })
+    }
+    return result
+  })
+  for (const { sticks, lowest } of values) {
+    expect(sticks).toBe(4)
+    expect(lowest).toBeGreaterThan(0)
+  }
+  expect(values[0].beats).toEqual(Array.from({ length: 12 }, (_,i) => [[12*i,i%2],[12*i,3-i%2]]).flat())
+  expect(values[1].beats).toEqual(Array.from({ length: 24 }, (_,i) => [6*i,[0,3,1,2][i%4]]))
 })
