@@ -198,6 +198,7 @@ const TXT = {
   offline: { en: 'The archive cannot be reached right now, so there is nothing to show for this place.', it: 'In questo momento l’archivio non è raggiungibile: non c’è nulla da mostrare per questo luogo.' },
   questions: { en: 'Ask about this place', it: 'Chiedi di questo luogo' },
   questionsAny: { en: 'Ask anything about Camerino and the festival', it: 'Chiedi quello che vuoi su Camerino e la festa' },
+  fly: { en: 'Fly over Camerino', it: 'Sorvola Camerino' },
   chooseStop: { en: 'Choose a stop', it: 'Scegli una tappa' },
   youAreHere: { en: 'You are here', it: 'Sei qui' },
   places: { en: 'Places on the street', it: 'Luoghi lungo la via' },
@@ -228,7 +229,7 @@ const TOWN_PLACES = [
 ];
 const WALK_MODE = new URLSearchParams(location.search).get('walk') === 'street' ? 'street' : 'town';   // ?walk=street opens the earlier invented street
 
-export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused }) {
+export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused, openFlight }) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const narrow = () => matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px)').matches;
   let panelOpener = null, visit = 0, loading = null;
@@ -453,6 +454,10 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
       <div class="sheet-body">
         ${drv.map ? `<div class="xp-plan">${drv.map()}
           <span>${esc(t(TXT.youAreHere))}</span>
+          <button type="button" class="xp-film" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 19 12 7 19.5Z"/></svg>
+            ${esc(t(TXT.fly))} · 0:30
+          </button>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t(TXT.realTown))}</a>
         </div>` : ''}
         <ol>${places().map((p, i) => `<li><button type="button" data-jump="${i}" aria-current="${p === near ? 'location' : 'false'}">
@@ -465,6 +470,10 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
   }
   stops.addEventListener('click', (e) => {
     if (e.target === stops || e.target.closest('.sheet-close')) return stops.close();
+    if (e.target.closest('.xp-film')) {
+      stops.close();
+      return openFlight($('.xp-place'));
+    }
     const jump = e.target.closest('[data-jump]');
     if (!jump) return;
     stops.close();

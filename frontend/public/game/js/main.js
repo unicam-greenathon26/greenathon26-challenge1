@@ -392,7 +392,9 @@ function paintScene(k) {
   document.documentElement.style.setProperty('--accent', SECTIONS[k].accent);
   return bot;
 }
-explore = world ? initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused: () => paused }) : null;
+explore = world ? initExplore({
+  world, t, esc, runAsk, goTo, paintScene, isPaused: () => paused, openFlight: cinema.openFlight,
+}) : null;
 
 // ---------------------------------------------------------------- go
 const labelSounds = initSound(t);

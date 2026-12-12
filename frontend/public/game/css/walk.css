@@ -267,3 +267,14 @@
   .explore > .showcase.exhibit { inset: 52px calc(52vw + 10px) 58px 0 }
   .explore > .showcase.exhibit .turntable { bottom: -43px }
 }
+
+.xp-film:not([hidden]) {
+  display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+  font: 800 15px/1.2 var(--display); padding: 10px 15px; margin: 7px 0;
+  background: var(--ink); color: var(--paper); border-radius: 50px; border: 0;
+}
+.xp-film svg { width: 21px; height: 21px; color: var(--orange); fill: currentColor }
+.xp-film:hover { background: #2a4d6d }
+@media (min-width: 681px) {
+  .xp-plan:has(.xp-film:not([hidden])) { padding-bottom: 27px }
+}
