@@ -70,3 +70,25 @@ export function sanctuary(scene, edge, spot) {
     return { building };
   });
 }
+
+// The photograph of the university shows the palace perpendicular to
+// the cathedral. Use the open south-east edge of the mapped square and
+// set the model back so the course and both camera approaches remain clear.
+const origin = [-383.42, 235.16], corner = [-389.97, 254.02];
+const heading = Math.atan2(origin[1] - corner[1], corner[0] - origin[0]);
+const right = Math.cos(heading), out = Math.sin(heading);
+const court = (x, z) => [origin[0] + x*right + z*out, origin[1] - x*out + z*right];
+const [cx, cz] = court(10.49, -7.2);
+const [px, pz] = court(9.9, -6.68);
+export const palaceDoor = { x: px, z: pz, y: 4.12 };
+export const palaceWalls = [court(0,-7.2), court(21.1,-7.2), court(21.1,-19), court(0,-19)];
+export const forecourt = [origin, corner, court(21.1,0), ...palaceWalls.slice(2)];
+
+export function palace(scene) {
+  return onApproach(scene, 'ducale', palaceDoor, asset => {
+    const { root: building, mixer } = playSet(asset);
+    building.position.set(cx, ground(cx,cz)+.037, cz);
+    building.rotation.y = heading;
+    return { building, mixer };
+  });
+}
