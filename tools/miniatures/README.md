@@ -86,6 +86,8 @@ For the cathedral, see the city’s [building record](https://www.comune.camerin
 
 The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
 
+[Via Seneca’s outlook](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/belvedere-di-via-seneca/) inspired the layers of hills. Their profile and the day-to-evening lighting are invented. The route ends at Piazza Umberto I. The white finish stripe takes its cue from the [2024 race rules, article 6](https://www.corsaallaspada.it/wp-content/uploads/2024/12/Regolamento-Corsa-alla-Spada-2024.pdf#page=5). The carpet, planters and confetti are decorations for this version of the walk.
+
 ## Run the checks
 
 From the repository root, use a current Node installation and Playwright's browser dependencies.
