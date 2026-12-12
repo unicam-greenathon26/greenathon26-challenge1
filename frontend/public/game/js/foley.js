@@ -64,7 +64,7 @@ export function initSound(t) {
     // Keep the audio device open across dialogs. WebKit can leave resume()
     // pending after a movie takes audio focus. Fade the shared bus instead.
     const { ctx, output } = live;
-    const muted = document.hidden || !!document.querySelector('dialog[open]:not(.focus-view)');
+    const muted = document.hidden || !!document.querySelector('dialog[open]:not(.focus-view):not(.reading-room)');
     live.muted = muted;
     output.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, .009);
     if (live.hidden !== document.hidden) {
