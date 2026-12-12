@@ -5,7 +5,7 @@ const sharp = require('sharp')
 
 const renders = resolve(__dirname, 'renders')
 const stage = resolve(__dirname, '../../frontend/public/game/assets/stage')
-const reels = { film: 'film/0073.png', flight: 'flight/0042.png' }
+const reels = { film: 'film/0073.png', flight: 'flight-cover.png' }
 const sets = [
   'camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio',
   'palazzo', 'duomo', 'santamaria', 'rocca', 'guide-1', 'guide-2', 'guide-3', 'guide-4', ...Object.keys(reels),
