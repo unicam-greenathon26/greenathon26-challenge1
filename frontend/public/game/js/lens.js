@@ -55,6 +55,20 @@ const signs = {
   tower: 'M4 4h4v3h2V4h4v3h2V4h4v6H4Zm3 6L5 20h14l-2-10m-7 10v-4a2 2 0 0 1 4 0v4',
 };
 
+// A tap on the far side of the courtyard should take you to that very tree.
+function tapped(view, part) {
+  switch (part) {
+    case 'Campanile.001': return { ...view, at: [1.36, 3.62, .05], yaw: .058 };
+    case 'Swift.001': return { ...view, track: 'Swift001' };
+    case 'Citrus': return { ...view, at: [-1.91, .68, -.63], yaw: .65 };
+    case 'Citrus.002': return { ...view, at: [1.91, .68, -.63], yaw: -.65 };
+    case 'Citrus.003': return { ...view, at: [1.91, .68, 1.45], yaw: .21 };
+    case 'Loggia.001': return { ...view, at: [-2.6, 1.46, .225], yaw: .91 };
+    case 'Loggia.002': return { ...view, at: [2.6, 1.46, .225], yaw: -.91 };
+    default: return view;
+  }
+}
+
 export function detailBar(dialog, world, t, zoom, setZoom) {
   const normalLimit = zoom.max;
   let bar;
@@ -63,7 +77,8 @@ export function detailBar(dialog, world, t, zoom, setZoom) {
     const details = views[world.exhibit];
     if (!details) return false;
     zoom.max = '6';
-    const targets = Object.fromEntries(details.flatMap(view => view.parts.map(part => [part, view])));
+    const targets = Object.fromEntries(details.flatMap(view =>
+      view.parts.map(part => [part, tapped(view, part)])));
     bar = document.createElement('div');
     bar.className = 'viewpoints';
     bar.setAttribute('role', 'group');
