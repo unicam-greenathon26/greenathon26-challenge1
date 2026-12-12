@@ -298,3 +298,48 @@ body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
   .turntable .spin span, .next-label { display: none }
   .pager-btn.next { padding: 0 }
 }
+
+/* Move the live canvas into a native modal for touch inspection. */
+.turntable .expand { padding: 0; width: 44px }
+.magnification, .focus-view .expand { display: none }
+html:has(.focus-view[open]) { overflow: hidden }
+body:has(.focus-view[open]) :is(.top, .panel, .pager) { visibility: hidden }
+.focus-view, .focus-view::backdrop { background: transparent }
+.focus-view {
+  position: fixed; width: 100vw; max-width: none; height: 100dvh; max-height: none;
+  padding: 0; margin: 0; border: 0; overflow: hidden; color: var(--text-color);
+}
+.focus-view header {
+  position: relative; z-index: 4; pointer-events: none;
+  display: flex; padding-top: env(safe-area-inset-top); height: var(--header);
+  padding-inline: var(--gutter); justify-content: space-between; align-items: center;
+}
+.focus-view header button { pointer-events: auto }
+.focus-view h2 { font: 800 clamp(24px, 2.6vw, 46px)/1 var(--display); letter-spacing: -.04em }
+.focus-view .showcase { inset: 0; height: auto }
+.focus-view .showcase::before { bottom: 6%; left: 21%; width: 58% }
+.focus-view #world { touch-action: none }
+.focus-view .turntable {
+  top: auto; right: auto; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  flex-direction: row; pointer-events: auto;
+}
+.magnification { align-items: center; padding: 0 14px; color: var(--ink); background: var(--glass); border-radius: 100px; gap: 8px }
+.focus-view .magnification { display: flex }
+.magnification input { margin: 0; accent-color: var(--ink); width: min(30vw, 180px); min-height: 44px; cursor: pointer }
+@media (max-width: 600px) {
+  .focus-view .showcase::before { display: none }
+  .focus-view .spin { padding: 0; width: 44px }
+  .focus-view .spin span { display: none }
+}
+@media (max-height: 735px) and (max-width: 600px), (orientation: landscape) and (max-height: 560px) {
+  .turntable .expand { width: 40px }
+}
+@media (max-height: 735px) and (max-width: 600px) {
+  body > .showcase .turntable { flex-direction: column; align-items: start; gap: 4px; top: 0 }
+  body > .showcase .expand { position: absolute; right: 0; top: 0 }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .focus-view .turntable { bottom: max(8px,env(safe-area-inset-bottom)) }
+  .focus-view h2 { display: none }
+  .focus-view header { justify-content: flex-end }
+}

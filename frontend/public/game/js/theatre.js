@@ -35,6 +35,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let time = 0, elapsed = 0, dirty = true, paused = reducedMotion;
   let angle = .16, aim = .16, tilt = .31, targetTilt = .31, drag = null;
   let spin = null, drift = 0, sway = 0;
+  let zoom = 1, targetZoom = 1;
   let last = performance.now(), frameId, room = null;
   const loader = new GLTFLoader();
   const sets = new Map();
@@ -112,7 +113,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    distance = Math.max(7.37, 8.86 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
+    const framing = stage.closest('.focus-view') ? 9 : 7.37;
+    distance = Math.max(framing, 8.86 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
     dirty = true;
   }
 
@@ -127,7 +129,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       return;
     }
     if (!current || room) return;
-    const still = paused || document.querySelector('dialog[open]');
+    const still = paused || document.querySelector('dialog[open]:not(.focus-view)');
     if (still && !dirty) return;
     if (!still) {
       time += dt;
@@ -150,7 +152,13 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     const yaw = angle + drift;
     const pitch = tilt + sway;
     const d = distance * (1 + .067 * Math.exp(-elapsed * 5));
-    const focus = 1.69;
+    if (zoom !== targetZoom) {
+      zoom = still ? targetZoom : damp(zoom, targetZoom, 9, dt);
+      if (Math.abs(zoom - targetZoom) < .001) zoom = targetZoom;
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
+    const focus = 1.69 + .38 * (zoom - 1);
     camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), focus + d * Math.sin(pitch),
       d * Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(0, focus, 0);
@@ -168,7 +176,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     dirty = true;
   }
   canvas.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button || api.override || room) return;
+    if (event.button || api.override || room) return;
+    if (!event.isPrimary) { drag = null; return; }
     spin = null;
     aim = angle;
     targetTilt = tilt;
@@ -199,6 +208,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   // Street view shares this WebGL context. A room uses its full illustrated
   // interior as a static reference alongside the archive, outside the theatre.
   const api = {
+    setZoom(value) { targetZoom = value; dirty = true; },
     renderer, show, resize, rotate, onFrame: null, override: null,
     setPaused(value) {
       paused = value;

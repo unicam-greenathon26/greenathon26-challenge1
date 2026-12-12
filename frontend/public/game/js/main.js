@@ -41,7 +41,14 @@ function controls() {
   button.setAttribute('aria-label', label);
   button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     (paused ? '<path d="M6 4l13 8L6 20Z" fill="currentColor"/>' : '<path d="M8 5v14m8-14v14" stroke-width="3"/>') + '</svg>';
-  $('.spin span').textContent = t({ en: 'Spin', it: 'Ruota' });
+  const spin = t({ en: 'Spin', it: 'Ruota' });
+  $('.spin span').textContent = spin;
+  $('.spin').setAttribute('aria-label', spin);
+  const larger = t({ en: 'Look closer', it: 'Guarda da vicino' });
+  $('.expand').title = larger;
+  $('.expand').setAttribute('aria-label', larger);
+  $('.magnification input').setAttribute('aria-label', t({ en: 'Zoom', it: 'Ingrandimento' }));
+  $('.focus-view .return').setAttribute('aria-label', t(UI.close));
 }
 $('.motion').addEventListener('click', () => {
   paused = !paused;
@@ -50,6 +57,62 @@ $('.motion').addEventListener('click', () => {
 });
 $('.spin').addEventListener('click', () => world?.rotate(paused ? Math.PI/4 : Math.PI*2));
 $('.turntable').hidden = !world;
+if (world) {
+  const closeup = $('.focus-view');
+  const stage = $('.showcase');
+  const zoom = $('.magnification input');
+  const position = document.createComment('stage');
+  const fingers = new Map();
+  let startPinch = 0;
+  const setZoom = (value) => {
+    zoom.valueAsNumber = value;
+    world.setZoom(zoom.valueAsNumber);
+  };
+  $('.expand').addEventListener('click', () => {
+    $('#focus-title').textContent = t(SECTIONS[current].label);
+    stage.before(position);
+    closeup.append(stage);
+    closeup.showModal();
+    world.resize();
+    setZoom(innerHeight > innerWidth ? 1.3 : 1.06);
+  });
+  $('.return', closeup).addEventListener('click', () => closeup.close());
+  closeup.addEventListener('close', () => {
+    position.replaceWith(stage);
+    setZoom(1);
+    world.resize();
+    fingers.clear();
+    $('.expand').focus({ preventScroll: true });
+  });
+  zoom.addEventListener('input', () => setZoom(zoom.valueAsNumber));
+  closeup.addEventListener('keydown', (event) => {
+    if (event.key === '+' || event.key === '=') setZoom(zoom.valueAsNumber + .15);
+    else if (event.key === '-') setZoom(zoom.valueAsNumber - .15);
+    else return;
+    event.preventDefault();
+  });
+  closeup.addEventListener('wheel', (event) => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    setZoom(zoom.valueAsNumber - event.deltaY * .002);
+  }, { passive: false });
+  const pinchDistance = () => {
+    const [a, b] = fingers.values();
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+  };
+  closeup.addEventListener('pointerdown', (event) => {
+    if (event.target !== $('#world') || event.pointerType !== 'touch') return;
+    event.target.setPointerCapture(event.pointerId);
+    fingers.set(event.pointerId, event);
+    if (fingers.size === 2) startPinch = zoom.valueAsNumber / pinchDistance();
+  });
+  closeup.addEventListener('pointermove', (event) => {
+    if (!fingers.has(event.pointerId)) return;
+    fingers.set(event.pointerId, event);
+    if (fingers.size === 2) setZoom(pinchDistance() * startPinch);
+  });
+  closeup.addEventListener('lostpointercapture', (event) => fingers.delete(event.pointerId));
+}
 
 // ---------------------------------------------------------------- render
 let explore = null;                    // set once the 3D world exists (see "explore mode" below)
@@ -237,7 +300,7 @@ function goTo(i) {
   window.scrollTo({ top: stops()[k].offsetTop, behavior: 'instant' });
 }
 window.addEventListener('scroll', () => {
-  if (explore?.active()) return;
+  if (explore?.active() || $('.focus-view[open]')) return;
   const step = stops()[0].offsetHeight || innerHeight;
   const i = Math.max(0,Math.min(N-1,Math.round(scrollY/step)));
   if (i !== current) present(i);
