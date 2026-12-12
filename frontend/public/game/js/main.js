@@ -368,6 +368,11 @@ function goTo(i, refresh = false) {
   if (refresh || k !== current) present(k);
   window.scrollTo({ top: stops()[k].offsetTop, behavior: 'instant' });
 }
+// Locking the scroller for a dialog suspends scroll snapping. Keep the
+// underlying stop aligned when the device rotates under an open reader.
+window.addEventListener('resize', () => {
+  if ($('dialog[open]') && !explore?.active()) goTo(current);
+});
 window.addEventListener('scroll', () => {
   if (explore?.active() || $('dialog[open]')) return;
   const step = stops()[0].offsetHeight || innerHeight;
