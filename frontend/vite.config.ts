@@ -25,6 +25,13 @@ export default defineConfig(({ mode }) => {
   let asking = 0
   const gate: Connect.NextHandleFunction = (req, res, next) => {
     const url = req.url ?? ''
+    // Keep relative imports rooted in each static app, even on a short URL.
+    const app = url.match(/^\/(game|festival)\/?(\?.*)?$/)
+    if (app && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.writeHead(302, { Location: `/${app[1]}/index.html${app[2] ?? ''}` })
+      res.end()
+      return
+    }
     const outside =
       !!req.headers['x-forwarded-for'] || !!req.headers['cf-connecting-ip'] || !LOCAL.includes(req.socket.remoteAddress ?? '')
     const json = (status: number, body: unknown) => {
