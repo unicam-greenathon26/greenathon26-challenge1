@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { store, start, setMode } from '../store'
+import { savedOnly } from '../archive'
 import { featuredPlaces } from '../places'
 import { useApproach } from '../useApproach'
 import { paused } from '../landscape'
@@ -111,7 +112,7 @@ async function aroundMe() {
           <Icon name="spark" :stroke="1.55" :size="25" />
           <label for="question" class="sr-only">Ask a question about Camerino</label>
           <input id="question" v-model="question" type="text" autocomplete="off" enterkeyhint="go"
-            :placeholder="kids ? 'Who lived in the castle?' : 'Ask anything about Camerino…'"
+            :placeholder="savedOnly ? 'Search the Camerino archive…' : kids ? 'Who lived in the castle?' : 'Ask anything about Camerino…'"
             :disabled="store.starting" required />
           <button type="submit" :disabled="busy" aria-label="Ask" title="Ask">
             <Icon name="arrow-right" :size="25" :stroke="1.9" />
@@ -136,7 +137,8 @@ async function aroundMe() {
     </section>
     <section id="places" aria-labelledby="places-title">
       <h2 id="places-title">Where to <i>begin?</i></h2>
-      <p>Pick a question to hear a story from the local archive.</p>
+      <p v-if="savedOnly">Choose a question to explore saved notes and their sources.</p>
+      <p v-else>Pick a question to hear a story from the local archive.</p>
       <ul ref="gallery" class="windows">
         <li v-for="(p, i) of places" :key="p.name">
           <button type="button" :disabled="busy" @click="submit(p.q)">
@@ -155,7 +157,8 @@ async function aroundMe() {
       <MeetPip :game="GAME_URL" />
       <footer>
         <div>
-          <p>Answers cite local sources. If the archive can’t answer, we’ll tell you.</p>
+          <p v-if="savedOnly">This demo searches saved notes on your device. Live AI answers are off.</p>
+          <p v-else>Answers cite local sources. If the archive can’t answer, we’ll tell you.</p>
           <p>Illustrated skyline · Photography by
             <a href="https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/" target="_blank" rel="noopener">Comune di Camerino</a>
             and <a href="https://www.corsaallaspada.it/" target="_blank" rel="noopener">Corsa alla Spada e Palio</a>

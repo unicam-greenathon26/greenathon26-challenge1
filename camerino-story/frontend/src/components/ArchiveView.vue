@@ -3,7 +3,7 @@ import { backdrop } from '../landscape'
 import { linkedSite, sites } from '../atlas'
 import AtlasCredits from './AtlasCredits.vue'
 import { computed, onMounted, ref } from 'vue'
-import type { Reading } from '../archive'
+import { savedOnly, type Reading } from '../archive'
 import { featuredPlaces } from '../places'
 import { reset, start } from '../store'
 import Icon from './Icon.vue'
@@ -62,7 +62,8 @@ function submit(question = next.value) {
 
     <section aria-labelledby="archive-title">
       <h2 id="archive-title">From the <i>archive</i></h2>
-      <p class="note">Story writing is unavailable. You can still read matching entries and check their sources.</p>
+      <p v-if="savedOnly" class="note">You’re browsing saved notes. Open a source to read the full account.</p>
+      <p v-else class="note">Story writing is unavailable. You can still read matching entries and check their sources.</p>
       <article v-for="(hit, i) of reading.passages" :key="i" :style="{ '--i': i }">
         <p class="kicker">0{{ i + 1 }} &nbsp; / &nbsp; {{ hit.kind }}</p>
         <p :lang="hit.lang || undefined" class="passage">

@@ -5,4 +5,11 @@ import '@fontsource-variable/cormorant-garamond/wght-italic.css'
 import './style.css'
 import App from './App.vue'
 
-createApp(App).mount('#app')
+import { savedOnly } from './archive'
+
+// The server-side mission generator is separate from the self-contained Kids theatre.
+if (savedOnly && new URLSearchParams(location.search).get('mode') === 'kids') {
+  location.replace(import.meta.env.BASE_URL + 'game/')
+} else {
+  createApp(App).mount('#app')
+}

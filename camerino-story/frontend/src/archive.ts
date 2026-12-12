@@ -1,5 +1,7 @@
 // The same Heritage RAG search used by the street walk. Reading a passage
 // does not create an AI story, a shareable story ID or a mission.
+export const savedOnly = import.meta.env.MODE === 'pages'
+
 type SearchHit = {
   source_title?: string
   publisher?: string
@@ -26,6 +28,13 @@ export type Reading = {
 }
 
 export async function searchArchive(question: string, signal: AbortSignal): Promise<Passage[]> {
+  if (savedOnly) {
+    // Shared with the two standalone pages. Load the collection only on demand.
+    const path = import.meta.env.BASE_URL + 'guide/notes.js'
+    const notes = await import(/* @vite-ignore */ path)
+    signal.throwIfAborted()
+    return notes.lookup(question)
+  }
   const params = new URLSearchParams({ q: question, collection: 'knowledge', k: '10' })
   const response = await fetch('/api/search?' + params, { signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]) })
   if (!response.ok) throw new Error('The local archive is unavailable.')

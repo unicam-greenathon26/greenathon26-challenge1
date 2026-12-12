@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import type { Mode, Nearby, Place, Section } from './types'
 import * as api from './api'
-import { nearbyLandmark, searchArchive, type Reading } from './archive'
+import { nearbyLandmark, searchArchive, savedOnly, type Reading } from './archive'
 import { isAnswered } from './ui'
 
 export type Stamp = { key: string; name: string; date: string; missions: string[] }
@@ -23,6 +23,7 @@ function save(k: string, v: unknown) {
 }
 
 function loadMode(): Mode {
+  if (savedOnly) return 'adult'
   const q = new URLSearchParams(location.search).get('mode')
   if (q === 'kids' || q === 'adult') return q
   try {
@@ -113,6 +114,25 @@ let lastCoords: { lat?: number; lon?: number } = {}
 // returns the same story ID. Demo responses also obey this session boundary.
 let session = new AbortController()
 
+async function openArchive(p: StartParams, signal: AbortSignal) {
+  const nearby = p.question ? undefined : nearbyLandmark(p.lat, p.lon)
+  const question = p.question || nearby
+  if (!question) {
+    fail(new Error('Location stories are unavailable here. Try a question about Camerino.'), () => start(p))
+    return
+  }
+  store.searchingArchive = true
+  try {
+    const passages = await searchArchive(question, signal)
+    if (!signal.aborted) store.reading = { question, nearby, passages }
+  } catch {
+    if (signal.aborted) return
+    const message = savedOnly ? 'The saved notes could not load. Try again.'
+      : 'The guide and archive are unavailable. Try again in a moment.'
+    fail(new Error(message), () => start(p))
+  }
+}
+
 export async function start(p: StartParams) {
   if (store.starting) return
   const { signal } = session
@@ -123,6 +143,7 @@ export async function start(p: StartParams) {
   store.startingQuestion = p.question ?? null
   lastCoords = { lat: p.lat, lon: p.lon }
   try {
+    if (savedOnly) return await openArchive(p, signal)
     const r = await api.startStory(body, signal)
     if (signal.aborted) return
     if (!isAnswered(r.section)) {
@@ -140,23 +161,7 @@ export async function start(p: StartParams) {
     if (signal.aborted) return
     // Preserve the story API's normal no-answer and kids-only source rules.
     if (e instanceof api.StoryUnavailable && body.mode === 'adult') {
-      const nearby = p.question ? undefined : nearbyLandmark(p.lat, p.lon)
-      const question = p.question || nearby
-      if (question) {
-        store.searchingArchive = true
-        try {
-          const passages = await searchArchive(question, signal)
-          if (signal.aborted) return
-          store.reading = { question, nearby, passages }
-          return
-        } catch {
-          if (signal.aborted) return
-          fail(new Error('The guide and archive are unavailable. Try again in a moment.'), () => start(p))
-          return
-        }
-      }
-      fail(new Error('Location stories are unavailable here. Try a question about Camerino.'), () => start(p))
-      return
+      return await openArchive(p, signal)
     }
     fail(e, () => start(p))
   } finally {
@@ -186,6 +191,10 @@ export async function ask(question: string) {
 
 // Ricarica una storia da ?story=<id>
 export async function restore(id: string) {
+  if (savedOnly) {
+    history.replaceState(null, '', location.pathname + location.hash)
+    return
+  }
   const { signal } = session
   store.starting = true
   try {
