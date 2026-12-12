@@ -74,6 +74,10 @@ def build():
     lens(scene)
     glow(scene)
     scene.frame_end = LENGTH
+    for f,name in [(1,'The cover'),(18,'Pip points'),(31,'Lift'),
+                   (63,'Moonlight'),(84,'Bells'),(115,'The trail'),
+                   (134,'A wave'),(181,'The open town')]:
+        scene.timeline_markers.new(name,frame=f)
     scene.frame_set(1)
     return scene
 
