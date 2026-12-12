@@ -12,7 +12,68 @@ body[data-section="vigilia"] { --text-color: var(--paper); --glass: #fffdf6de }
 body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
 .spacer > div { height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always }
 #story:focus { outline: none }
-.sky { position: fixed; inset: 0; background: linear-gradient(170deg, var(--sky-top, #9cd4fa), var(--sky-bot, #fff0d0) 96%); pointer-events: none }
+/* Painted sky behind each miniature */
+@property --sky-top { syntax: '<color>'; inherits: false; initial-value: #9cd4fa }
+@property --sky-bot { syntax: '<color>'; inherits: false; initial-value: #fff0d0 }
+.sky {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(65% 70% at 63% 40%, #fff8df55, transparent 76%),
+    linear-gradient(172deg, var(--sky-top), var(--sky-bot) 93%);
+  transition: --sky-top .6s, --sky-bot .6s;
+}
+.sun {
+  position: absolute; top: 16%; left: 52%; width: clamp(72px, 8.5vw, 155px); aspect-ratio: 1;
+  background: linear-gradient(135deg, #fffcea, #ffdb86); border-radius: 50%;
+  box-shadow: 0 0 0 12px #fff3cc33, 0 0 0 33px #fff3cc20, 0 0 85px 20px #fff3cc91;
+}
+.clouds i {
+  position: absolute; width: 15vw; aspect-ratio: 2.4; left: 47%; top: 28%; opacity: .73;
+  animation: breeze 21s ease-in-out infinite alternate;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 100'%3E%3Cpath fill='%23fffefa' d='M26 99a24 24 0 0 1 4-48A34 34 0 0 1 78 30a54 54 0 0 1 100 11 31 31 0 0 1 35 17 21 21 0 0 1 4 41Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask-image: linear-gradient(white 45%, #fff3);
+}
+.clouds i:nth-child(2) { left: 89%; top: 13%; animation-delay: -12s; scale: -1.32 1.32 }
+.clouds i:nth-child(3) { left: -9%; top: 8%; scale: 1.35; animation-delay: -9s; opacity: .53 }
+.clouds i:nth-child(4) { left: 21%; top: 68%; scale: -.88 .88; animation-delay: -5s; opacity: .4 }
+.twinkles i {
+  position: absolute; top: 23%; left: 45%; width: clamp(14px, 1.6vw, 34px); aspect-ratio: .77;
+  background: #fff; clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 35%);
+  animation: glint 3.6s ease-in-out infinite alternate;
+}
+.twinkles i:nth-child(2) { left: 46%; top: 65%; width: 13px; animation-delay: -1.8s }
+.twinkles i:nth-child(3) { left: 93%; top: 38%; animation-delay: -2.6s }
+.twinkles i:nth-child(4) { left: 31%; top: 13%; width: 14px; animation-delay: -1.3s }
+.twinkles i:nth-child(5) { left: 62%; top: 11%; width: 10px; animation-delay: -2.4s }
+@keyframes glint { 0% { opacity: .17; transform: scale(.62) rotate(-8deg) } 95%,100% { opacity: .97; transform: rotate(12deg) } }
+@keyframes breeze { to { translate: 4vw -1vh } }
+.still .sky i { animation-play-state: paused }
+[data-section="vigilia"] .sky {
+  background: radial-gradient(56% 61% at 72% 54%, #ffad5827, transparent 72%),
+    linear-gradient(155deg, var(--sky-top) 16%, var(--sky-bot));
+}
+[data-section="vigilia"] .clouds { opacity: .14 }
+[data-section="vigilia"] .sun {
+  background: #fffde0; box-shadow: 0 0 0 12px #ffffff0f, 0 0 70px 20px #e2dfff4f;
+}
+[data-section="vigilia"] .sun::after {
+  content: ""; position: absolute; inset: 51% 17% 24% 58%; border-radius: 50%; background: #e8ddb56b;
+  box-shadow: -.6em -1em 0 -.16em #e8ddb56b;
+}
+.showcase::before {
+  content: ""; position: absolute; left: 13%; width: 74%; height: 11%; bottom: -2%;
+  background: radial-gradient(ellipse, #53482d44, transparent 68%); pointer-events: none;
+}
+.explore .showcase::before, .explore .sky > * { display: none }
+@media (max-aspect-ratio: 1/1) {
+  .sun { left: 12%; top: 15% }
+  .clouds i { top: 18%; left: 12%; scale: 1.93 }
+  .clouds i:nth-child(2) { left: 88%; top: 19%; scale: -2.35 2.35 }
+  .clouds i:nth-child(3) { left: 84%; top: 54%; scale: 1.7 }
+  .clouds i:nth-child(4) { left: -11%; top: 71%; scale: 2.3 }
+  .twinkles i { top: 39%; left: 10% }
+  .twinkles i:nth-child(2) { left: 88%; top: 46% }
+  .twinkles i:nth-child(4) { left: 5%; top: 23% }
+}
 
 /* Header */
 .top, .pager {
@@ -86,7 +147,7 @@ body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
   padding: 7px 12px; border-radius: 100px; background: var(--ink); color: white;
 }
 .chapter svg { color: #ffcb53; width: 18px; height: 18px }
-.panel .title { font-size: clamp(42px, min(5.2vw, 9.6dvh), 108px); line-height: .99; letter-spacing: -.055em; margin: 0 0 .34em }
+.panel .title { font-size: clamp(42px, min(5.2vw, 9.6dvh), 108px); line-height: .99; letter-spacing: -.042em; margin: 0 0 .34em }
 .panel .body {
   color: inherit; max-width: 41ch; line-height: 1.45; font-size: clamp(18px, 1.5vw, 25px);
   margin: 0 0 clamp(22px, 3.8dvh, 40px);

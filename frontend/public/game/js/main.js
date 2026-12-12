@@ -33,6 +33,7 @@ try {
 }
 
 function controls() {
+  document.body.classList.toggle('still', paused || !world);
   const button = $('.motion');
   const label = paused ? t({ en: 'Play animation', it: 'Avvia animazione' })
     : t({ en: 'Pause animation', it: 'Pausa animazione' });
