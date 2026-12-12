@@ -18,7 +18,7 @@ from cinema import device
 from coppi import clay
 from groves import groves
 from model import reset, finish
-from paving import paving
+from paving import limestone, paving
 from relief_sites import SITES, monuments
 from roofs import blocks
 from terrain import Ridge, town_data
@@ -50,12 +50,13 @@ def compose():
     s['Map'] = town['credit']
     s['Heights'] = ridge.credit
     ridge.surface()
-    paving(town, ridge)
+    piazzas = paving(town, ridge)
     roofs = blocks(town, ridge)
     monuments(ridge)
     groves(town, ridge)
     finish(0)
     clay(*roofs)
+    limestone(piazzas)
     daylight(s, 35, 91, 5.1, 'FFE0AC', .085)
     s.render.engine = 'CYCLES'
     s.render.use_persistent_data = True
