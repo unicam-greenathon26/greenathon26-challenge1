@@ -14,22 +14,30 @@ TIP = .315
 FOLDS = 14
 
 
-def panel(flag, edges, colour, height=.0, depth=.009):
+def panel(flag, edges, colour, height=.0, depth=.009, columns=8, sides=(True,True)):
     """Sew the two surfaces along a varying row of left and right edges."""
     start = len(flag.points)
-    rows = len(edges)
-    n = rows*2
+    rows, stride = len(edges),columns+1
+    n = rows*stride
     pts,faces = [],[]
     for sign in (-1,1):
         for left,right,v in edges:
-            pts.extend([(left,-height+sign*depth,-v),(right,-height+sign*depth,-v)])
-        for k in range(0,n-2,2):
-            # Clockwise in (x, v) faces the camera in (x, -z).
-            faces.append((k,k+2,k+3,k+1) if sign<0 else (k+n,k+1+n,k+3+n,k+2+n))
-    rim = [0,1] + list(range(3,n,2)) + list(range(n-2,0,-2))
-    for k,i in enumerate(rim):
-        j = rim[k-1]
-        faces.append((j+n,j,i,i+n))
+            for i in range(stride):
+                pts.append((left+(right-left)*i/columns,-height+sign*depth,-v))
+    for j in range(rows-1):
+        k = j*stride
+        for i in range(k,k+columns):
+            faces.append((i,i+stride,i+stride+1,i+1))
+            faces.append((n+i,n+i+1,n+i+stride+1,n+i+stride))
+        if sides[0]:
+            faces.append((k+n+stride,k+stride,k,k+n))
+        if sides[1]:
+            i = k+columns
+            faces.append((i+n,i,i+stride,i+n+stride))
+    for i in range(columns):
+        faces.append((i+n,i,i+1,i+n+1))
+        k = i+n-stride
+        faces.append((k+n+1,k+1,k,k+n))
     flag.add(pts,faces,colour)
     return start
 
@@ -37,14 +45,13 @@ def panel(flag, edges, colour, height=.0, depth=.009):
 def fabric(flag, main, other):
     # The hems are integral to the cloth. Match every corner across the
     # vertical stripes so the armature never opens gaps at the seams.
-    xs = [-HALF,-.502,-.471,-.455,-.416,-.39,-.35,-.3,-.25,-.2,-.18,
-          -.15,-.1,-.05,0]
-    xs += [-x for x in xs[-2::-1]]
+    xs = [-HALF,-.502,-.455,-.439,-.18,.18,.439,.455,.502,HALF]
     for i,(l,r) in enumerate(zip(xs,xs[1:])):
         band = min(i,len(xs)-2-i)
-        colour = GOLD if band in (0,3) else main if band in (1,2) or band>=10 else other
+        colour = (GOLD,main,GOLD,other,main)[band]
         rows = [(l,r,(LENGTH-TIP)*j/36) for j in range(37)]
-        index = panel(flag,rows,colour)
+        index = panel(flag,rows,colour,columns=(1,2,1,7,10)[band],
+                      sides=(i==0,i==len(xs)-2))
         for point in flag.points[index:]:
             v = -point.z/(LENGTH-TIP)
             point.z -= TIP*(1-abs(point.x)/HALF)*max(0,(v-.68)/.32)
