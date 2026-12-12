@@ -7,7 +7,7 @@ import Icon from './Icon.vue'
 defineProps<{ busy: boolean }>()
 defineEmits<{ ask: [question: string] }>()
 
-const narrow = matchMedia('(max-width: 760px)')
+const narrow = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 509px)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const portrait = ref(narrow.matches)
 const layout = computed(() => portrait.value ? 'tall' : 'wide')
@@ -16,7 +16,7 @@ const base = computed(() => '/atlas/' + layout.value + '/')
 const selected = ref(-1)
 const current = computed(() => sites[selected.value])
 const region = ref<HTMLElement>()
-const back = ref<HTMLButtonElement>()
+const title = ref<HTMLElement>()
 const near = ref(false)
 const loaded = ref(false)
 const failed = ref(false)
@@ -48,7 +48,7 @@ async function choose(index: number) {
   selected.value = (index + sites.length) % sites.length
   await nextTick()
   if (overview) {
-    back.value?.focus({ preventScroll: true })
+    title.value?.focus({ preventScroll: true })
     const bounds = region.value!.getBoundingClientRect()
     if (bounds.top < 0 || bounds.bottom > innerHeight) {
       region.value?.scrollIntoView({
@@ -71,7 +71,7 @@ async function reset() {
   <section ref="region" id="map" aria-labelledby="model-title" :class="{ still: paused }"
     @keydown.esc="reset" @keydown.left="current && choose(selected - 1)" @keydown.right="current && choose(selected + 1)">
     <header>
-      <h2 id="model-title" aria-live="polite">
+      <h2 ref="title" id="model-title" tabindex="-1" aria-live="polite">
         <template v-if="current">{{ current.name }}</template>
         <template v-else>The town in <i>miniature</i></template>
       </h2>
@@ -85,7 +85,7 @@ async function reset() {
       <template v-if="current">
         <img :key="current.id" :src="base + current.id + '.webp'" :alt="'Model of ' + current.name"
           class="detail" :class="{ loaded }" @load="loaded = true" @error="failed = true">
-        <button ref="back" class="back" type="button" @click="reset"><Icon name="arrow-left" :size="19" /> Town map</button>
+        <button class="back" type="button" @click="reset"><Icon name="arrow-left" :size="19" /> Town map</button>
         <div class="arrows">
           <button type="button" aria-label="Previous landmark" @click="choose(selected - 1)"><Icon name="chevron-left"/></button>
           <button type="button" aria-label="Next landmark" @click="choose(selected + 1)"><Icon name="chevron-right"/></button>
@@ -125,7 +125,7 @@ async function reset() {
 }
 header, .ask-map, .hint, .place, .back, .arrows, .attribution { display: flex; align-items: center }
 header { gap: 20px; justify-content: space-between; margin-bottom: clamp(24px, 2.6vw, 46px); min-height: 65px }
-h2 { font: 500 clamp(43px, 4.25vw, 76px)/1 var(--serif); letter-spacing: -.05em; text-wrap: balance }
+h2 { outline: none; font: 500 clamp(43px, 4.25vw, 76px)/1 var(--serif); letter-spacing: -.05em; text-wrap: balance }
 i { color: #985328 }
 .hint { color: #445563; font-size: clamp(14px, 1.1vw, 19px); gap: 9px }
 .hint :deep(svg) { color: #985328 }
@@ -188,7 +188,7 @@ summary { white-space: nowrap; padding: 8px 0 }
   .ask-map { font-size: 14px; gap: 6px }
   h2 { font-size: 41px }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 521px), (max-width: 509px) {
   #map { max-width: 515px; margin: auto }
   header { flex-direction: column; gap: 13px; text-align: center; justify-content: center; min-height: 96px }
   h2 { font-size: clamp(30px, 9.5vw, 52px) }
@@ -202,6 +202,22 @@ summary { white-space: nowrap; padding: 8px 0 }
   .attribution { flex-direction: column; align-items: center; text-align: center; text-wrap: balance; gap: 2px; margin-top: 17px }
   details { text-align: center }
   details[open] { max-width: 100% }
+}
+@media (min-width: 510px) and (max-width: 1000px) and (max-height: 520px) {
+  #map { padding-block: 20px; scroll-margin-top: 0 }
+  header { gap: 8px; min-height: 48px; margin-bottom: 12px }
+  h2 { font-size: clamp(24px, 4vw, 36px) }
+  .ask-map { gap: 5px; max-width: 57%; padding: 5px 5px 5px 14px; min-height: 44px; font-size: 12px }
+  .ask-map :deep(svg) { padding: 6px }
+  .place, .hint { font-size: 12px }
+  .place { padding: 8px 10px }
+  .place :deep(svg), .hint :deep(svg) { display: none }
+  .spot::before { width: 12px; height: 12px }
+  .relief { outline-offset: 3px }
+  .back, .arrows { top: 8px }
+  .back { left: 8px; font-size: 13px; padding: 0 12px; gap: 5px }
+  .arrows { right: 8px; gap: 5px }
+  .attribution { margin-top: 8px }
 }
 @media (max-width: 381px) {
   .place :deep(svg) { display: none }
