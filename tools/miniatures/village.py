@@ -185,7 +185,7 @@ def paving(center=(0,-6), size=(62,74)):
     Part('Travertine',at=(*center,-.21),finish='Paving').box((0,0,0),(*size,.42),'E4CBA8',0)
 
 
-def compass(center,radius):
+def compass(center,radius,step=0):
     """Eight pairs of stone points surrounded by rings of terra cotta."""
     star = Part('Rosa dei venti',at=(*center,0),scale=(radius,radius,1))
     star.cylinder((0,0,-.013),1,.033,'AC5F41',.004,n=128)
@@ -204,6 +204,14 @@ def compass(center,radius):
             star.cut(triangle[::sign],0,.018,tone,(0,0,.02),(-pi/2,0,0))
     star.cylinder((0,0,.023),.161,.025,'A86138',.002,n=48)
     star.cylinder((0,0,.029),.139,.021,'FFDE86',.002,n=48)
+    if step:
+        # A low curb and almost flush tesserae under the musicians' feet.
+        # Preserve the order of the colours within a millimetre of the rim.
+        star.cylinder((0,0,-step/2),.999,step,'AC5F41',0,n=128)
+        for v in star.points:
+            if v.z > 0:
+                v.z *= .02
+        star.obj.location.z = step
 
 
 def porcelain(scene):

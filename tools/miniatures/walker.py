@@ -16,9 +16,14 @@ from performance import stride
 from studio import studio, stash, export_tracks
 
 
-def breathe(actor):
+def breathe(actor, planted=False):
     for f,t in frames(3):
-        actor.root.key(f, at=(0,0,1.053+.002*cos(2*t)))
+        rise = .002*cos(2*t)
+        if planted:
+            actor.root.obj.location.z = 1.056
+            actor.top.key(f,at=(0,0,rise))
+        else:
+            actor.root.key(f, at=(0,0,1.053+rise))
         actor.top.key(f, rot=(.018*sin(2*t),.048*cos(t),.042*sin(2*t)))
         actor.head.key(f, rot=(-.154+.055*cos(2*t),.094*sin(t),.33*sin(t)))
         for side, (upper, lower) in zip((-1,1),actor.arms):

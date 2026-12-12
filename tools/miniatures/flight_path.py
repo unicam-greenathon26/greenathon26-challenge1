@@ -11,13 +11,16 @@ from soaring import perform
 from walker import breathe
 
 
+CURB = .024
+
+
 def glider(scene, size=.487, launch=1, touchdown=None):
     """The carrier follows the satchel up to release and then flies freely."""
     scene.frame_end = DURATION+1
     if launch > 1:
         bag,carrier = satchel()
-        guide = Player(None,(0,-15,.025),size/BIRD_SCALE,RED,0,pi)
-        breathe(guide)
+        guide = Player(None,(0,-15,CURB),size/BIRD_SCALE,RED,0,pi)
+        breathe(guide,planted=True)
         bag.obj.parent = guide.top.obj
         offset = Vector(anchor(scene.objects['Parchment']))
         facing = Quaternion((0,0,1),pi)
