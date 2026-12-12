@@ -149,6 +149,8 @@ Omit `--metal` for CPU rendering. Use `--projects-only` for the editable scene a
 
 `cumulus.py` builds 28 cloud formations from 156 overlapping volumes. A [panoramic camera](https://docs.blender.org/manual/en/latest/render/cycles/object_settings/cameras.html) sees all the way around the skyline, from the horizon up to 50°. Frames 1 and 193 are identical shapes lit from two sun elevations. The warm and cool sides draw on [NOAA’s explanation of cloud colour](https://www.noaa.gov/jetstream/clouds/color-of-clouds). The browser moves the cloud layer independently of the sun and blends the two renders near the finish. The lighting follows the course independently of local weather.
 
+The flight reuses these two WebPs on a curved surface about 530 metres from the square. A small rotation simulates wind. Parallax comes from the motion of the camera relative to that surface. The lighting of the buildings comes from the physical sky. `cloudbank.py` packs the two passes into the relevant projects so they also work away from the checkout.
+
 From this directory, render both passes and use the WebP command line encoder to publish them. Omit `--metal` for CPU rendering or use `--projects-only` for the editable scene alone.
 
 ```sh
