@@ -81,3 +81,28 @@ test('scene descriptions and navigation still work when playback fails', async (
   await expect(page).toHaveURL(/#archivio$/)
   await expect(page.locator('[data-go="5"]')).toBeFocused()
 })
+
+test('finishing a film leaves its last stop available until replay', async ({ page }) => {
+  await page.goto('/game/')
+  const film = page.locator('.cinema')
+  const video = film.locator('video')
+  const cover = film.locator('.reel-cover')
+  await video.evaluate(v => { v.muted = true })
+  await page.locator('.film-open').click()
+  for (const [label, final] of [['1 / 6', '6 / 6'], ['1 / 5', '5 / 5']]) {
+    if (final === '5 / 5') await film.locator('.film-switch').click()
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0)
+    await video.focus()
+    await video.evaluate(v => { v.currentTime = v.duration - .18 })
+    await expect(cover).toBeVisible()
+    await expect(cover).toBeFocused()
+    await expect(cover).toHaveAccessibleName('Watch again')
+    await expect(film.locator('.film-scene')).toContainText(final)
+    await page.keyboard.press('Enter')
+    await expect(cover).toBeHidden()
+    await expect(film.locator('.film-scene')).toContainText(label)
+    await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime > 0 && v.currentTime < 6)).toBe(true)
+  }
+  await page.keyboard.press('Escape')
+  await expect(video).not.toHaveAttribute('src')
+})
