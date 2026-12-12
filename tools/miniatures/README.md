@@ -90,6 +90,20 @@ for light in day evening; do
 done
 ```
 
+## Meet Pip below the map
+
+The eight-second pop-up invitation is a continuous Cycles shot. The near leaf holds one cathedral, three houses and two trees. Seven paper stays connect them to the turning cover. [The fold calculation](paper_fold.py) keeps each stay at a fixed length and allows for the thickness of the closed book. On frame 63 you can see both the moonlit endpaper and the rising town. On frame 134 Pip waves.
+
+The book is fictional. Camerino’s [October 2026 announcement about the future Biblioteca Valentiniana](https://www.comune.camerino.mc.it/novita/una-nuova-casa-per-i-libri-della-biblioteca-valentiniana/) inspired the reading theme. For the mechanics, see [Warwick’s paper engineering exercises](https://warwick.ac.uk/fac/sci/wmg/about/outreach/resources/paperengineering/) and the [fold diagrams by Ruiz and colleagues](https://www.comp.nus.edu.sg/~lowkl/publications/multistyle_popup_eg2014.pdf#page=4). The [Blender glare node](https://docs.blender.org/manual/en/latest/compositing/types/filter/glare.html) gives the candle and windows their soft glow.
+
+```sh
+render_project check_storybook.py
+render_project storybook.py --save --samples 96 --metal
+python3 encode_book.py --master renders/book/master.mp4
+```
+
+Omit `--metal` on CPU. Use `--projects-only` for the editable scene or `--frames 1 63 192` to sample poses. The check tests the framing, planted feet and wing clearance at 24 fps and checks the star and fourteen trailing sparks at quarter-frame intervals. The encoder needs FFmpeg, FFprobe and cwebp. It produces the two WebP stills and two silent MP4 files. The browser selects one size when the book comes into view. The open book stays still with motion paused, reduced motion, data saving or a 2G connection. Play and replay remain available by request.
+
 ## Explore the hilltop
 
 On the homepage choose **Map**, or scroll past the four photographs. Each of the six labels leads to a closer view and a question. The first selection plays a three-second Blender camera move when motion and data preferences allow. **Skip** and the two arrows go straight to stills. Opening a link such as [Piazza Cavour](../../frontend/public/atlas/wide/cavour.webp) with the site fragment `#map/cavour` also goes straight to the matching view.
@@ -143,12 +157,12 @@ Remove `--metal` for CPU rendering. The first film has 864 frames in `renders/fi
 ## Open the cut in Blender
 
 ```sh
-render_project package_sets.py --with-flight
+render_project package_sets.py --with-flight --with-book
 render_project edit.py
 render_project edit.py --film flight
 ```
 
-To build editable projects without the long final renders, use `render_project cinema.py --projects-only` and `render_project flight.py --projects-only` in place of the two full renders. Skip the encoders and film posters. Both audio files are still needed to build the edits.
+To build editable projects without the long final renders, use `render_project cinema.py --projects-only` and `render_project flight.py --projects-only` in place of the two full renders. Skip the encoders and film posters. Both audio files are still needed to build the edits. Omit `--with-book` to package the edits without `Sets/storybook.blend`.
 
 Open `Pip and the Palio.blend` or `Pip over Camerino.blend` in `renders/portable/`. The top-level scene contains [scene strips](https://docs.blender.org/manual/en/5.3/video_editing/edit/montage/strips/scene.html), fades and the packed stereo score. The playhead opens on frame 73. Return to frame 1 for the start. Use the scene selector to edit a chapter. Select the scene beginning with **00** to return to the edit. The timeline uses a Solid preview. Render a frame to see the Cycles lighting and focus. The separate **Sets**, **Shots** and **Flight** files are independent copies. Their output paths point to a relative `renders` folder.
 
