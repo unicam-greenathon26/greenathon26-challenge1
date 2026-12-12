@@ -7,19 +7,19 @@ BRASS, INK, MILK = 'F2B84A', '302A38', 'FFF0CA'
 OAK, WOOD, PALE = '693526', '9D512D', 'DB8853'
 
 
-def lettering(p, word, z):
+def lettering(p, word, z, *, y=-.339, size=.279, depth=.013, color=MILK):
     # Triangulate the built-in typeface into the brass trim, keeping the
     # whole window as a single draw. No font files travel with the set.
     curve = bpy.data.curves.new('Shop name', 'FONT')
     curve.body, curve.align_x, curve.align_y = word, 'CENTER', 'CENTER'
-    curve.size, curve.extrude, curve.space_character = .279, .013, 1.14
+    curve.size, curve.extrude, curve.space_character = size, depth, 1.14
     curve.resolution_u = 3
     label = bpy.data.objects.new('Lettering', curve)
     bpy.context.collection.objects.link(label)
     bpy.context.view_layer.update()
     shape = label.to_mesh()
     p.add([tuple(v.co) for v in shape.vertices], [tuple(f.vertices) for f in shape.polygons],
-          MILK, (0,-.339,z), X)
+          color, (0,y,z), X)
     label.to_mesh_clear()
     bpy.data.objects.remove(label,do_unlink=True)
     bpy.data.curves.remove(curve)
