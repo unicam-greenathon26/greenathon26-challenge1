@@ -83,7 +83,7 @@ def vigilia():
 
 
 def spada():
-    from math import tau, cos, sin
+    from math import acos, pi, tau, cos, sin
     from model import Part, frames, X
     from actors import GOLD, IVORY, GREEN, LEATHER
     from scenery import teams
@@ -111,7 +111,7 @@ def spada():
     for j in range(3):
         p.box((0,-.942,.186+j*.191),(3.054-.336*j,1.844-.253*j,.198),'A93927',.052)
         p.box((0,-.942,.251+j*.191),(3.064-.336*j,1.883-.253*j,.047),GOLD,.018)
-    hero = Player(p,(0,-.964,.654),1.136,GREEN,0)
+    hero = Player(p,(0,-.964,.667),1.136,GREEN,0)
     hero.greet(cheer=True)
     from scenery import shrub
     for side in (-1,1):
@@ -120,16 +120,22 @@ def spada():
     hero.top.cylinder((0,-.339,.418),.12,.038,GOLD,.018,X,24)
     for f,t in frames(1):
         seconds = ((3*t/tau+.5)%1-.5)*2
-        # A quarter second to spring, half a second aloft, then a soft landing.
-        jump = max(0, .318-4.905*seconds**2)
-        crouch = max(0,1-abs(abs(seconds)-.389)/.172)**2
-        hero.body.key(f,at=(0,-.964,.654+jump),rot=(0,0,.224*sin(t)))
-        hero.root.key(f,at=(0,0,1.055-.161*crouch))
+        # Half a second of ballistic flight. Compress on landing and rise
+        # more slowly. Let the cheering torso twist over planted shoes.
+        jump = max(0, 4.905*(.25**2-seconds**2))
+        elapsed = max(0, abs(seconds)-.25)
+        if elapsed < .126:
+            crouch = sin(pi*.5*elapsed/.126)
+        else:
+            crouch = cos(pi*.5*min(1,(elapsed-.126)/.292))**2
+        hero.body.key(f,at=(0,-.964,.667+jump))
+        hero.root.key(f,at=(0,0,1.056-.161*crouch))
+        hero.top.key(f,rot=(.02*sin(4*t)-.19*crouch,.058*cos(2*t),.105*sin(2*t)+.224*sin(t)))
         for j,((upper,lower),(thigh,shin,foot)) in enumerate(zip(hero.arms,hero.legs)):
             side = j*2-1
             upper.key(f,rot=(-.247,-side*(1.917+.418*cos(3*t)-.476*crouch),0))
             lower.key(f,rot=(-.106,-side*.291,0))
-            bend = .607*crouch**.5
+            bend = acos(1-.161*crouch/.88)
             thigh.key(f,rot=(-bend-.39*jump,-side*.48*jump,0))
             shin.key(f,rot=(2*bend+j*1.78*jump,0,0))
             foot.key(f,rot=(-bend+.33*jump,0,0))
