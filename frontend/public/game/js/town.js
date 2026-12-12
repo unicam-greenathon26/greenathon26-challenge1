@@ -491,6 +491,12 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && (st.s < 1 || st.target.x === spots.santamaria.x);
     const duomo = st.target === towers;
+    // Start with the pediment and bell tower clear of the controls, then
+    // ease back to the walking lens as the guide turns into the street.
+    const opening = arrival && st.s < 1;
+    const narrow = 1 - THREE.MathUtils.smoothstep(w/h, .47, .83);
+    const short = 1 - THREE.MathUtils.smoothstep(h, 375, 530);
+    const lens = opening ? 60 + 11*narrow + 4*short : 57;
     const far = duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
     // Start the clearance check at the guide. At a tight turn even the
     // first metre behind the guide can fall inside an adjoining building.
@@ -511,7 +517,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const arrivalLift = THREE.MathUtils.smoothstep(st.s, LENGTH - 6, LENGTH);
     const up = (duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45 + arrivalLift;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
-    desAt.set(p.x + Math.sin(yaw) * lead, duomo ? 4.35 : arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
+    const aim = opening ? 3.38 + .13*narrow - .15*short : duomo ? 4.35 : arrival ? 3.05 : 1.8;
+    desAt.set(p.x + Math.sin(yaw) * lead, aim, p.z + Math.cos(yaw) * lead);
     desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
     // Track the local pitch with a gentle lead instead of pitching the
     // horizon through every grade change in a single frame.
@@ -519,6 +526,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     desPos.y += elevation + .58*(ground(desPos.x,desPos.z)-elevation);
     const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
     st.snap = false;
+    camera.fov += (lens - camera.fov) * a;
     camPos.lerp(desPos, a); camAt.lerp(desAt, a);
     if (a < 1) {
       // The eased camera may take a shortcut through a corner between two
