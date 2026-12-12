@@ -38,6 +38,13 @@ def hearth(p):
                '352127',12,basis)
 
     coals = Part('Coals',p,finish='Light')
+    # Charred core under the leaning logs, with glowing fissures between
+    # the layers. Its upper rim supports their narrow ends.
+    for i,r in enumerate([.469,.41,.327,.278,.235]):
+        z = .111+i*.116
+        p.turn((0,0,z),[(-.057,r-.02),(.004,r+.013),(.051,r)],'402426',14,pleat=.076)
+        coals.turn((0,0,z),[(.024,r-.036),(.06,r),(.092,r-.06)],
+                   'FF5E0A' if i%2 else 'EA2907',14,pleat=.12)
     for j in range(65):
         r = .652*((j+.5)/65)**.5
         a = j*2.39996
