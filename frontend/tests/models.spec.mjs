@@ -65,21 +65,40 @@ test('street landmarks load on approach, preserve the stage shadows and respect 
     const { Scene } = await import('./vendor/three.module.min.js')
     const { shadow } = await import('./js/contact.js')
     const { welcomeCrowds } = await import('./js/festa.js')
-    const { cathedral, entrance, sanctuary } = await import('./js/landmarks.js')
+    const { cathedral, palace, sanctuary } = await import('./js/landmarks.js')
+    const { entrance, palaceDoor } = await import('./js/cavour.js')
     const scene = new Scene()
     const sample = shadow(1, 1, .5)
     const plane = sample.geometry.attributes.position
     const before = plane.array.slice()
     const people = welcomeCrowds(scene, [{ x: 0, z: 0, design: 'Rosa', yaw: 0, scale: 1, radius: .5 }])
     const square = cathedral(scene)
+    const court = palace(scene)
     const church = sanctuary(scene, { mx: 0, mz: 0, nx: 0, nz: 1 }, { x: 0, z: 0 })
     square(0, entrance)
+    court(0, palaceDoor)
     church(0, { x: 0, z: 0 })
     await people
     const find = name => scene.getObjectByName(name)
-    for (let i = 0; i < 100 && !(find('Campana') && find('Santuario')); i++) {
+    for (let i = 0; i < 100 && !(find('Campana') && find('Santuario') && find('CorteDucale')); i++) {
       await new Promise(resolve => setTimeout(resolve, 30))
     }
+    const gate = find('CorteDucale')
+    const folds = []
+    gate.traverse(part => {
+      if (/^(Festival rose|Pleat|Damask|Weighted tip)/.test(part.userData.name)) folds.push(part)
+    })
+    const still = () => {
+      const pose = folds.map(part => part.quaternion.clone())
+      return () => pose.filter((angle, i) => angle.equals(folds[i].quaternion)).length
+    }
+    const beforeBreeze = still()
+    court(.67, palaceDoor)
+    const moving = folds.length - beforeBreeze()
+    const afterBreeze = still()
+    court(0, palaceDoor)
+    const held = afterBreeze()
+    court(.1, { x: 0, z: 0 })
     const bell = find('Campana')
     const rest = bell.quaternion.clone()
     square(.62, entrance)
@@ -89,12 +108,16 @@ test('street landmarks load on approach, preserve the stage shadows and respect 
     const paused = pose.equals(bell.quaternion)
     square(.1, { x: 0, z: 0 })
     return {
+      moving, held, leftCourt: !gate.parent.visible,
       stable: before.every((v, i) => plane.array[i] === v),
       swung, paused, hidden: !find('Duomo').visible, sanctuary: !!find('Santuario'),
       tabletop: !!find('Pip') || !!find('Piccione'),
     }
   })
-  expect(result).toEqual({ stable: true, swung: true, paused: true, hidden: true, sanctuary: true, tabletop: false })
+  expect(result).toEqual({
+    moving: 8, held: 8, leftCourt: true,
+    stable: true, swung: true, paused: true, hidden: true, sanctuary: true, tabletop: false,
+  })
 })
 
 test('crossing the line triggers one short celebration that can be paused and replayed', async ({ page }) => {
