@@ -35,6 +35,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   key.shadow.mapSize.setScalar(small ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -5.3, right: 5.3, bottom: -5.3, top: 5.3, near: .5, far: 22 });
   key.shadow.camera.updateProjectionMatrix();
+  const bounds = key.shadow.camera;
+  key.shadow.radius = .112 * (bounds.far - bounds.near) / (bounds.right - bounds.left);
   key.shadow.normalBias = .009;
   key.shadow.bias = -.00032;
   scene.add(hemisphere, key, edge, fire);

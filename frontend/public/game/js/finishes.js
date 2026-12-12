@@ -1,3 +1,4 @@
+import { penumbra } from './penumbra.js';
 import { grainTile } from './grain.js';
 import * as THREE from '../vendor/three.module.min.js';
 
@@ -75,6 +76,7 @@ export function stageFinish(reflections) {
         vSide = normal*normal;
       `);
     shader.fragmentShader = surface + 'uniform sampler2D stamps;\n' + shader.fragmentShader
+      .replace('#include <shadowmap_pars_fragment>', penumbra)
       .replace('#include <normal_fragment_maps>', grainShader)
       .replace('#include <metalnessmap_fragment>', `
         float metalnessFactor = vFinish.y;
