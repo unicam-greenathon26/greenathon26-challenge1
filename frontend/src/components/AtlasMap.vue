@@ -148,10 +148,10 @@ async function reset() {
             vector-effect="non-scaling-stroke" />
         </svg>
         <button v-for="(p, index) of labels" :key="p.id" :data-site="p.id" type="button"
-          :style="{ left: p.x + '%', top: p.y + '%' }" @click="choose(index)">
+          :style="{ gridColumn: p.x + ' / span 2', gridRow: p.y + ' / span 2' }" @click="choose(index)">
           <span class="place">{{ p.name }} <Icon name="arrow-ne" :size="15" /></span>
           <span class="spot" aria-hidden="true"
-            :style="{ marginLeft: (p.dotX - p.x) + 'cqw', marginTop: (p.dotY - p.y) + 'cqh' }" />
+            :style="{ left: p.dotX + '%', top: p.dotY + '%' }" />
         </button>
       </template>
     </div>
@@ -181,7 +181,11 @@ i { color: #985328 }
 }
 .ask-map:hover :deep(svg) { transform: rotate(45deg) }
 .relief {
-  position: relative; container-type: size; isolation: isolate; overflow: hidden;
+  position: relative; isolation: isolate; overflow: hidden;
+  /* A two-cell span centres each caption on a whole percentage. Keeping
+     buttons static lets every dot use the map as its containing block. */
+  display: grid;
+  grid-template: repeat(100, minmax(0,1fr)) / repeat(100, minmax(0,1fr));
   border-radius: 5px; width: 100%; aspect-ratio: 11 / 5; background: #d7cdaf;
   outline: 1px solid #bc976e99; outline-offset: 6px;
 }
@@ -190,7 +194,7 @@ img, .threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 .threads { stroke: var(--ivory); stroke-width: 1.75; filter: drop-shadow(0 1px 2px #2c2018b3) }
 .relief button { cursor: pointer; font-weight: 570; min-height: 44px }
 [data-site] {
-  position: absolute; translate: -50% -50%; border-radius: 32px; white-space: nowrap;
+  place-self: center; width: max-content; z-index: 1; border-radius: 32px; white-space: nowrap;
   font-size: clamp(13px, 1.02vw, 18px); letter-spacing: -.014em;
 }
 .place, .back, .arrows button, .problem {
@@ -199,7 +203,7 @@ img, .threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 }
 .place { padding: .76em 1em .76em 1.25em; gap: .57em; line-height: 1.3 }
 .spot {
-  position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid;
+  position: absolute; translate: -50% -50%; display: grid;
   place-items: center; width: 32px; height: 32px;
 }
 .spot::before {
