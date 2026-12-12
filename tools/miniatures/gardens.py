@@ -60,9 +60,77 @@ def hedge(p):
               .48*i, 6)
 
 
+def box_border(p):
+    """Three metres of clipped box and a pale limestone edging."""
+    p.box((0,0,.033), (3.08,1.79,.235), '7B5237', .058, seg=1)
+    for i, count, offset, length in [(0,6,.884,3.21), (1,3,1.52,1.606)]:
+        for sign in (-1, 1):
+            for j in range(count):
+                d = ((j+.5)/count-.5)*length
+                xy = (d,offset*sign) if not i else (offset*sign,d)
+                p.box((*xy,.035), (length/count-.005,.181,.299),
+                      ('D49E77','E0B68A','F4CA99')[(j+i+sign)%3],
+                      .021, (0,0,i*tau/4), 1)
+            xy = (0,.662*sign) if not i else (1.318*sign,0)
+            start = len(p.points)
+            p.box((*xy,.313), (2.976 if not i else 1.26,.356,.47),
+                  '3B743F', .127, (0,0,i*tau/4), 2)
+            for k in range(start,len(p.points)):
+                if p.points[k].z > .43:
+                    p.colors[k] = paint('86AF4B' if p.points[k].z < .51 else 'ADC853')
+
+
+def roses(p):
+    box_border(p)
+    for i in range(5):
+        h = .829 + .143*cos(2.59*i)
+        x = (i-2)*.479
+        crown(p, (x,0,h-.297), (.363,.507,.488), '164F3E', '77A443', .6*i, 7)
+        for k in range(5):
+            a = k*tau/5 + i*2.39
+            r = .097+.025*sin(i*3+k)
+            blossom = (x+.213*cos(a),.33*sin(a),h+.064+.026*cos(3*a))
+            rot = (.88*-sin(a),.68*cos(a),a)
+            colour = ('C82035','FF4655') if i%2 else ('E95263','FFA595')
+            p.turn(blossom, [(-.88*r,.41*r),(-.18*r,r),(.34*r,.95*r),
+                             (.52*r,.87*r)], colour[0], 7, rot)
+            p.oval(blossom, (.82*r,.81*r,.91*r), colour[1], rot, n=6)
+        p.oval((x,0,h+.164),.101,'FFDDD0', n=7)
+
+
+def lavender(p):
+    for i in range(3):
+        x,y = .44*cos(i*2.39),.265*sin(i*2.39)
+        crown(p, (x,y,.083), (.557,.47,.343), '164E42', '7CA880', 2*i, 7)
+        for j in range(12):
+            t = j*2.4
+            reach = (j/11)**.5
+            top = (x+.514*reach*cos(t), y+.436*reach*sin(t), .73-.29*reach+.06*cos(3*j+i))
+            p.stick((x,y,.146), top, .016, '75A05B', n=4)
+            p.oval(top, (.058,.058,.158), ('6945AB','B78BEA','9264DF')[(i+j)%3],
+                   (-.65*reach*sin(t),.67*reach*cos(t),t), n=5)
+
+
+def poppies(p):
+    for i in range(8):
+        a = i*2.4
+        d = (i/7)**.5
+        x,y = .67*d*cos(a),.45*d*sin(a)
+        h = .303+.18*cos(4*a)
+        crown(p, (x,y,.041), (.216,.162,.183), '3C6D33','A9C34D', a, 5)
+        p.stick((x*.8,y*.8,0), (x,y,h), .015, '568539', n=4)
+        bud = (x,y,h)
+        p.turn(bud, [(-.037,.044),(.023,.116),(.059,.122)],
+               'FF5635' if i%3 else 'FFDA6E', 7, (.37*sin(a),.36*cos(a),a))
+        p.oval(bud,.067, '642839' if i%3 else 'F89E17', n=5)
+
+
 def garden():
     grove = Part('Giardino', at=(0, 7, 0))
     oak(Part('Quercia', grove, (-14, 0, 0)))
     pine(Part('Pino', grove, (14, 0, 0)))
     spire(Part('Cipresso', grove, (21, 0, 0)))
     hedge(Part('Siepe', grove, (19, -4.5, 0)))
+    roses(Part('Roseto', grove, (-17, -4.7, 0)))
+    lavender(Part('Lavanda', grove, (-13, -4.7, 0)))
+    poppies(Part('Papaveri', grove, (-11, -4.7, 0)))
