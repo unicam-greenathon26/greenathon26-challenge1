@@ -4,6 +4,7 @@ import { allowMotionClip, paused, selected, skies, reducedMotion, reducedData, c
 export function useSkyMotion(visible: Ref<boolean>) {
   const clouds = ref(false)
   const swifts = ref(false)
+  const butterfly = ref(false)
   const moving = ref(false)
 
   function update() {
@@ -12,7 +13,9 @@ export function useSkyMotion(visible: Ref<boolean>) {
     // altogether when a tab opens on a still view or away from the sky.
     if (!moving.value) return
     clouds.value = true
-    if (skies[selected.value]?.id !== 'night') swifts.value = true
+    const sky = skies[selected.value]?.id
+    if (sky !== 'night') swifts.value = true
+    if (sky === 'day') butterfly.value = true
   }
 
   watch([visible, paused, selected], update)
@@ -25,5 +28,5 @@ export function useSkyMotion(visible: Ref<boolean>) {
     for (const pref of [reducedMotion, reducedData, connection]) pref?.removeEventListener?.('change', update)
     document.removeEventListener('visibilitychange', update)
   })
-  return { clouds, swifts, moving }
+  return { clouds, swifts, butterfly, moving }
 }

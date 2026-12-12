@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '../papilio-path.css'
 import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useApproach } from '../useApproach'
 import { useSkyMotion } from '../useSkyMotion'
@@ -11,7 +12,7 @@ import Icon from './Icon.vue'
 
 const { wanted, pending, previous, failed, choose, loaded, unavailable } = useVista()
 const visible = ref(false)
-const { clouds, swifts, moving } = useSkyMotion(visible)
+const { clouds, swifts, butterfly, moving } = useSkyMotion(visible)
 const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()
 const nearby = useApproach(stage, 320)
@@ -58,6 +59,9 @@ const birds = [
       }"></i>
     </div>
   </div>
+  <Teleport v-if="butterfly" to="#town > span:last-child">
+    <i class="swallowtail" :class="{ moving, morning: skies[selected]?.id === 'day' }" aria-hidden="true"></i>
+  </Teleport>
   <div class="playback" role="group" aria-label="Landscape playback">
     <button type="button" class="motion" :aria-label="paused ? 'Play landscape animation' : 'Pause landscape animation'"
       :title="paused ? 'Play animation' : 'Pause animation'" @click="paused = !paused">
@@ -175,6 +179,18 @@ const birds = [
   animation: over-hills 26s linear infinite -5.8s;
 }
 .flock:nth-child(2) { animation-delay: -18.8s; top: 21%; scale: .68 }
+.swallowtail {
+  position: absolute; pointer-events: none; left: 55%; top: 39%;
+  width: clamp(47px, .485em, 104px); aspect-ratio: 1;
+  translate: -50% -57.7%;
+  background: url('/panorama/papilio.avif') no-repeat 0 0 / 1600% 1200%;
+  animation: column calc(8s / 12) steps(16) infinite, row 8s steps(12) infinite,
+    swallowtail-flight 8s linear infinite;
+  opacity: 0; transition: opacity .55s;
+  filter: drop-shadow(0 1px 2px rgb(22 25 36 / .24));
+}
+.swallowtail.morning { opacity: 1 }
+.swallowtail:not(.moving), .swallowtail:not(.morning) { animation-play-state: paused }
 .swift {
   position: absolute; aspect-ratio: 1;
   background: url('/panorama/swift.webp') no-repeat 0 0 / 1600% 1200%;
@@ -250,7 +266,7 @@ const birds = [
   .playback { left: auto; right: calc(var(--edge) + 138px); transform: none; bottom: calc(var(--bottom) + 4px) }
 }
 @media (prefers-reduced-motion: reduce) {
-  .motion, .flocks, .lights, .falling-star { display: none }
+  .motion, .flocks, .lights, .falling-star, .swallowtail { display: none }
   .panorama, .landscape { animation: none !important }
 }
 </style>
