@@ -2,17 +2,20 @@ import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
 import { mountFacades } from './facades.js';
+import { gardens } from './gardens.js';
 import { lineFinish } from './finish.js';
 import { lightStreet } from './lanterns.js';
 import { shadow } from './contact.js';
 
 // The front of the church faces along the footprint's outward normal.
 // Use the same named positions for the drawing fallback and HTML markers.
-export async function dressTown({ scene, spots, markEdges, route }) {
+export async function dressTown({ scene, spots, markEdges, town, squares, route }) {
   const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/piazza.glb'));
   const templates = root.getObjectByName('Prospetti');
   templates?.removeFromParent();
-  root.getObjectByName('Giardino')?.removeFromParent();
+  const grove = root.getObjectByName('Giardino');
+  grove?.removeFromParent();
+  const plant = grove && gardens(scene, grove, town, squares);
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
   const showFacades = templates && mountFacades(scene, templates, route, edge);
@@ -34,6 +37,7 @@ export async function dressTown({ scene, spots, markEdges, route }) {
   return (dt, distance, point, camera, sunset) => {
     showFurniture(point, camera.position);
     showFacades?.(camera);
+    plant?.(camera);
     lights(sunset, camera);
     root.visible = distance < 175;
     if (root.visible && dt) {

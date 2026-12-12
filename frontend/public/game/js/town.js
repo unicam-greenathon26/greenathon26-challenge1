@@ -78,6 +78,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   function nearestOnRoute(x, z) { let best = 0, bd = 1e18; R.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; best = i; } }); return CUM[best]; }
 
   // ---- ground: grass, cobbled streets from the real street lines, paved squares ------------------
+  const squares = [...T.squares, portico, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)];
   const cobble = paint(512, (g, S) => {           // one picture = 3 m of small square setts
     g.fillStyle = '#7f766a'; g.fillRect(0, 0, S, S);
     const n = 17, c = S / n;
@@ -124,7 +125,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       }
       grain(g, S, S, 1200, ['rgba(70,60,48,0.08)', 'rgba(255,252,244,0.10)'], 2.5);
     });
-    for (const sq of [...T.squares, portico, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)]) {
+    for (const sq of squares) {
       const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
       const u = g.attributes.uv, p2 = g.attributes.position;
       for (let i = 0; i < u.count; i++) u.setXY(i, p2.getX(i) / 4, p2.getY(i) / 4);
@@ -402,7 +403,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const updateDuomo = cathedral(scene);
   const updateSanctuary = sanctuary(scene, markEdges.santamaria, spots.santamaria);
   let updatePiazza;
-  const piazza = dressTown({ scene, spots, markEdges, route: { at, indoors, length: LENGTH, members, walls } })
+  const piazza = dressTown({ scene, spots, markEdges, town: T, squares, route: { at, indoors, length: LENGTH, members, walls } })
     .then((update) => { updatePiazza = update; })
     .catch((error) => {
       console.warn('Using illustrations for the square.', error);
