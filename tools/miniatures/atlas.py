@@ -34,12 +34,12 @@ LAYOUT = {
 }
 CLOSE = {
     # point on the grid, focus above grade, bearing, elevation, scale
-    'venanzio': (42,-11,11, -66,36,102),
+    'venanzio': (41,-11,9, -64,36,107),
     'domenico': (-135,24,7, 45,45,138),
-    'cavour': (-398,-214,12, -14,33,96),
+    'cavour': (-398,-215,10, -14,34,106),
     'francesco': (-611,-271,10, 26,35,122),
-    'santamaria': (-770,-650,11, 87,35,85),
-    'rocca': (-798,-752,9, 43,31,86),
+    'santamaria': (-769,-650,9, 94,35,89),
+    'rocca': (-798,-755,9, 43,35,83),
 }
 
 
@@ -114,7 +114,7 @@ def flyin(s, ridge, layout, site):
         camera.keyframe_insert(data_path='rotation_euler', frame=first+i)
         lens.ortho_scale = scale
         lens.keyframe_insert(data_path='ortho_scale', frame=first+i)
-        lens.dof.aperture_fstop = aperture*(.235/aperture)**u
+        lens.dof.aperture_fstop = aperture*(.065/aperture)**u
         lens.dof.keyframe_insert(data_path='aperture_fstop', frame=first+i)
     return camera
 
