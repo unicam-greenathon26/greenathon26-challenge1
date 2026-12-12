@@ -144,6 +144,14 @@ export function createStreet({ renderer, canvas, isPaused = () => false, route, 
       speed = (st.input.run ? RUN : WALK) * (mag < 0.5 ? 0.6 : 1);
       if (Math.abs(angDiff(want, st.yaw)) < 1.3) moving = true;
       if (Math.abs(angDiff(want, st.camYaw)) < 2.3) st.camYaw += angDiff(st.yaw, st.camYaw) * Math.min(1, dt * 1.5);   // walking toward the camera does not spin it
+    } else if (st.auto && reducedMotion) {
+      const { x, z, face, done } = st.auto;
+      st.x = x;
+      st.z = z;
+      if (face != null) st.yaw = st.camYaw = face;
+      st.snap = true;
+      st.auto = null;
+      done(true);
     } else if (st.auto) {
       const a = st.auto;
       let dx = a.x - st.x, dz = a.z - st.z;
@@ -211,8 +219,7 @@ export function createStreet({ renderer, canvas, isPaused = () => false, route, 
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
     /** Walk to a point by itself; resolves true on arrival, false if the visitor took over. */
     walkTo(x, z, face = null) {
-      st.auto && st.auto.done(false);
-      if (isPaused()) { st.x = x; st.z = z; if (face != null) st.yaw = st.camYaw = face; st.snap = true; return Promise.resolve(true); }
+      st.auto?.done(false);
       return new Promise((done) => { st.auto = { x, z, face, done }; });
     },
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },

@@ -436,7 +436,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       speed = (st.input.run ? RUN : WALK) * Math.sign(iy);
     } else if (st.auto) {
       const d = st.auto.s - st.s;
-      if (Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(AUTO, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
+      if (reducedMotion) st.snap = true;
+      if (!reducedMotion && Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(AUTO, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
       else { const a = st.auto; st.auto = null; st.s = a.s; a.done(true); }
     }
     if (speed) st.s = Math.max(0, Math.min(LENGTH, st.s + speed * dt));
@@ -515,7 +516,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       st.auto = null;
     },
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
-    walkTo(s) { st.auto && st.auto.done(false); if (isPaused()) { st.s = s; st.snap = true; return Promise.resolve(true); } return new Promise((done) => { st.auto = { s, done }; }); },
+    walkTo(s) {
+      st.auto?.done(false);
+      return new Promise((done) => { st.auto = { s, done }; });
+    },
     setTint,
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
     /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */
