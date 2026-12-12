@@ -61,9 +61,51 @@ def opening(p, entrance):
         p.box((0,-.127,.171),(1.43,.234,.227),STONE,.013,seg=1)
 
 
+def masonry(p, spring, r, width, count, palette, depth):
+    """Individual wedge stones, alternating with narrow mortar joints."""
+    arch(p,0,-.015,0,2*(r+width),spring+r+width,SHADE)
+    for i in range(count):
+        a,b = (i+.033)*pi/count, (i+.967)*pi/count
+        outer = r+width
+        p.cut([(v*cos(t),spring+v*sin(t)) for v,t in
+               ((r,a),(outer,a),(outer,b),(r,b))],
+              -.09,depth,palette[i%len(palette)])
+
+
+def brick_portal(p):
+    """A little arched entrance with brick piers and a green boarded door."""
+    r, spring = .849,2.053
+    def crown(x):
+        return spring+(r*r-x*x)**.5-.017
+
+    brick = ('B86546','D9875F','CC7754','BD6E4A','DF8859')
+    masonry(p,spring,r,.205,27,brick,.165)
+    arch(p,0,-.046,0,2*r,spring+r,'123631')
+    for s in (-1,1):
+        for i in range(13):
+            p.box((s*(r+.095),-.103,.079+i*.158),(.204,.167,.147),
+                  brick[(i+s)%len(brick)],0)
+        p.box((s*(r+.097),-.131,2.002),(.287,.254,.118),STONE,.013,seg=1)
+        p.box((s*(r+.097),-.126,.193),(.259,.249,.404),SHADE,.014,seg=1)
+        # Each plank meets the underside of the brick arch.
+        for j in range(5):
+            x1,x2 = sorted((s*(j*.168+.009),s*((j+1)*.168-.005)))
+            p.cut([(x1,.08),(x2,.08),(x2,crown(x2)),(x1,crown(x1))],
+                  -.089,.052,('2B6960','34766A','326D61')[j%3])
+        for z in (.416,1.86):
+            p.box((s*.449,-.138,z),(.718,.066,.059),'173A35',.007,seg=1)
+            for x in (.141,.39,.643):
+                p.oval((s*x,-.178,z),(.026,.015,.026),'C58D48',n=6)
+        p.box((s*.432,-.143,1.249),(.495,.058,.493),'21574F',.029,(0,pi/4,0),seg=1)
+        p.box((s*.432,-.174,1.249),(.377,.041,.377),'41826C',.019,(0,pi/4,0),seg=1)
+        p.oval((s*.112,-.16,.986),(.057,.048,.077),HONEY,n=7)
+    p.box((0,-.143,-.04),(2.18,.356,.332),STONE,.016,seg=1)
+
+
 def workshops():
     wall = Part('Prospetti')
     opening(Part('Portone', wall, at=(-20,8,0)), True)
+    brick_portal(Part('PortaVerde', wall, at=(-12,8,0)))
     opening(Part('Bottega', wall, at=(-16,8,0)), False)
 
     upstairs(Part('Finestra', wall, at=(-20,8,5.08)), '416D59', closed=False)
