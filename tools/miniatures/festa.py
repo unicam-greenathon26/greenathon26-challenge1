@@ -10,7 +10,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
-from model import Part, frames, reset
+from model import Part, frames, linear, reset
+from percussion import between_hits, stroke
 from actors import IVORY, GOLD, DARK, RED, BLUE, GREEN, SKIN, HAIR, INK, BROWN, BLUSH
 from studio import save, export
 
@@ -70,7 +71,7 @@ def drum(p, tone):
                 (.296*cos(b),y+.296*sin(b),z-z1),.012,IVORY,5)
 
 
-def guest(name, x, cloth, trim, look, style='wave', phase=0, follow=None):
+def guest(name, x, cloth, trim, look, style='wave', phase=0, follow=None, beats=()):
     p = Part(name, at=(x,0,0))
     skin = SKIN[look]
     for side in (-1,1):
@@ -107,9 +108,14 @@ def guest(name, x, cloth, trim, look, style='wave', phase=0, follow=None):
             tip = (-side*.177,-.057,-.483)
             hand.stick((.092*side,.021,-.207),tip,.019,BROWN,7)
             hand.oval(tip,.036,GOLD,n=8)
-        for f,t in frames(2):
+        cues = beats[int(side>0)::2] if style=='drums' else ()
+        for f,t in frames(1 if cues else 2):
             wave = .5+.5*cos(t*2+.938*look+phase)
-            if style == 'drums':
+            if cues:
+                position = between_hits(f,cues)
+                a.key(f,rot=(-.583-.246*stroke(position,False),-side*.113,0))
+                hand.key(f,rot=(-1.418-.389*stroke(position,True),0,0))
+            elif style == 'drums':
                 # At the low pose the 36 mm tip just touches the drumhead
                 # at z=.990. At full lift it stays in front of the face.
                 lift = .5+.5*side*cos(6*t)
@@ -121,6 +127,8 @@ def guest(name, x, cloth, trim, look, style='wave', phase=0, follow=None):
             else:
                 a.key(f,rot=(-.124-.092*wave,-side*.328,0))
                 hand.key(f,rot=(-.672-.198*wave,side*.141,0))
+        if cues:
+            linear([a,hand])
     for f,t in frames(3):
         pan = follow(f) if follow else .312*sin(t+look*1.63)
         head.key(f,rot=(-.141+.067*cos(t*4+look+phase),.068*sin(t*2+look+phase),pan))

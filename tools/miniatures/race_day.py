@@ -4,7 +4,7 @@ from random import Random
 
 from actors import RED, GREEN, BLUE, IVORY, GOLD, Player
 from festa import guest, PAIRS
-from films import FPS, SHOT_FRAMES, stagger, strikes, STRIDES
+from films import FPS, SHOT_FRAMES, stagger, street_beats, strikes, STRIDES
 from footrace import CYCLE, STANCE, running_pose, stride_path
 from model import Part, linear
 
@@ -72,6 +72,7 @@ def watch(x,y,yaw,delay):
 def audience():
     rng = Random(1584)
     reactions = Random(642)
+    beats = street_beats('race')
     for side in (-1,1):
         for i in range(15):
             style = 'court' if i in (0,6,9,13) else 'drums' if i%4==0 else 'wave'
@@ -85,7 +86,7 @@ def audience():
             y = -4.74-i*1.407+.178*side*arm
             yaw = -side*rng.uniform(1.122,1.743)
             follow = watch(x,y,yaw,reactions.uniform(-3,6))
-            person = guest('Applause',x,cloth,trim,look,style,reactions.random()*tau,follow)
+            person = guest('Applause',x,cloth,trim,look,style,reactions.random()*tau,follow,beats)
             person.obj.location.y = y
             person.obj.rotation_euler.z = yaw
             size = rng.uniform(.886,1.115)
