@@ -28,7 +28,10 @@ export function townMap(data, line, here, stops) {
 export function mapPreview(dialog) {
   const marker = dialog.querySelector('.walk-focus');
   const label = marker.querySelector('text');
+  let preview;
   function show(button) {
+    if (button === preview) return;
+    preview = button;
     if (!button || button.matches('[aria-current="location"]')) {
       marker.setAttribute('opacity','0');
       return;
@@ -42,7 +45,13 @@ export function mapPreview(dialog) {
   for (const button of dialog.querySelectorAll('[data-jump]')) {
     button.addEventListener('focus', () => show(button));
     button.addEventListener('blur', () => show(null));
-    button.addEventListener('pointerenter', () => show(button));
-    button.addEventListener('pointerleave', () => show(dialog.querySelector('[data-jump]:focus-visible')));
+    // Tabbing scrolls the list under a stationary mouse. Only real
+    // pointer movement should override that keyboard preview.
+    button.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'touch') show(button);
+    });
+    button.addEventListener('pointerleave', () => {
+      if (preview === button) show(dialog.querySelector('[data-jump]:focus-visible'));
+    });
   }
 }
