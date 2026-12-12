@@ -44,13 +44,13 @@ def dance():
         n = f-1
         at,q,air = flight(n)
         beat = ease((n-31)/16)*ease((160-n)/17)
-        phase = 2*t+tau*16*min(1,max(0,(n-33)/126))+.26*sin(5*t)
+        phase = 3*t+tau*16*min(1,max(0,(n-33)/126))+.26*sin(5*t)
         at.z += -SOLE+.053*air*sin(phase-.73)
         body.key(f,at=at)
         q.make_compatible(body.obj.rotation_quaternion)
         body.obj.rotation_quaternion = q
         body.obj.keyframe_insert(data_path='rotation_quaternion',frame=f)
-        flutter(wings,f,phase,.171+.303*beat+.445*air,.927-.334*air-.064*beat)
+        flutter(wings,f,phase,.238+.236*beat+.445*air,.88-.334*air-.017*beat)
         tuck(pairs,f,ease((n-45)/11)*ease((144-n)/11))
         drink(tube,f,0)
     return body
@@ -93,3 +93,31 @@ def follow(scene,body):
         x,y,_ = axis@at/FIELD
         path.append([round(x,6),round(-y,6)])
     return path
+
+
+def publish(folder,tile):
+    scene,body = portrait()
+    folder.mkdir(exist_ok=True,parents=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    scene.render.filepath = '//renders/garden-'
+    scene.frame_set(1)
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder/'papilio.blend'),compress=True)
+    path = follow(scene,body)
+    out = folder/'papilio'
+    out.mkdir(exist_ok=True)
+    (out/'path.json').write_text(json.dumps(path))
+    scene.render.resolution_x = scene.render.resolution_y = tile
+    scene.render.use_persistent_data = True
+    scene.cycles.use_denoising = False
+    for frame in range(1,len(path)):
+        scene.frame_set(frame)
+        scene.render.filepath = str(out/f'{frame:03}.png')
+        bpy.ops.render.render(write_still=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--studio', type=Path, default=HERE/'renders')
+    parser.add_argument('--tile', type=int, default=136)
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    publish(args.studio.resolve(),args.tile)
