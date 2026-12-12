@@ -454,6 +454,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
 
   // ---- state and one step of time ---------------------------------------------------------------
   const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, cam: at(0).yaw, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
+  let dockHeight = 0;
   const camPos = new THREE.Vector3(), camAt = new THREE.Vector3(), desPos = new THREE.Vector3(), desAt = new THREE.Vector3();
   const diff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
@@ -541,6 +542,15 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     st.cox += (st.ox - st.cox) * a; st.coy += (st.oy - st.coy) * a;
     camera.position.copy(camPos); camera.lookAt(camAt);
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
+    // Keep both boots above the controls even with a long label, safe-area
+    // inset or deep change of grade. Project the stable ground anchor so
+    // the camera doesn't bounce in time with the walk cycle.
+    if (dockHeight && !st.oy && !st.ox) {
+      camera.updateMatrixWorld();
+      const bottom = (1 - v.copy(person.position).project(camera).y) * .5 * h;
+      const hidden = bottom + dockHeight + 10 - h;
+      if (hidden > 0) camera.setViewOffset(w, h, st.cox * w, st.coy * h + hidden, w, h);
+    }
     // Let visitors keep walking while ambient motion is paused.
     const elapsed = reducedMotion ? 0 : dt;
     const distance = spots.bonfire ? Math.hypot(spots.bonfire.x - p.x, spots.bonfire.z - p.z) : Infinity;
@@ -578,6 +588,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       return new Promise((done) => { st.auto = { s, done }; });
     },
     setTint,
+    setDock(height) { dockHeight = height; },
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
     /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */
     lookAt(x, z) {

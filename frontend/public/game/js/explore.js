@@ -325,7 +325,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
       return { ...INFO[m.id], ...m, building: null, prop: null, at, pin };
     }).sort((a, b) => a.at - b.at);
     return {
-      town: true, places: list, ready: town.ready,
+      town: true, places: list, ready: town.ready, setDock: town.setDock,
       reset() { town.place(0); town.setOffset(0, 0); },
       show(yes) { world.override = yes ? town.update : null; },
       nearest() { let best = null, bd = 9; for (const p of list) { const d = Math.abs(p.at - town.s); if (d < bd) { bd = d; best = p; } } return best; },
@@ -406,6 +406,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
 
   function measurePins() {
     // Read sizes together only when the label, font or viewport changes.
+    const dock = $('.xp-hud').getBoundingClientRect();
+    drv?.setDock?.(dock.height ? window.innerHeight - dock.top : 0);
     pins = [...pinsEl.children].map((button, i) => ({
       button, place: places()[i], half: button.offsetWidth / 2,
     }));
