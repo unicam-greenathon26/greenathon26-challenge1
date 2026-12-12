@@ -179,6 +179,8 @@ async function aroundMe() {
 .masthead, nav, .family, .nav-link, .region, .question, .shortcuts, .shortcuts button, .scroll-to {
   display: flex; align-items: center;
 }
+/* Match the measured x-height of Cormorant during the font swap. */
+.masthead :deep(.wordmark) { font-size-adjust: .386 }
 .masthead { justify-content: space-between; padding-top: max(3.9svh, 25px, env(safe-area-inset-top)); gap: 12px }
 nav { font-size: 15px; font-weight: 500; gap: clamp(24px, 2.8vw, 55px) }
 .nav-link { gap: 6px; min-height: 44px; position: relative; text-shadow: 0 1px 5px #15263e55 }
@@ -200,6 +202,7 @@ nav { font-size: 15px; font-weight: 500; gap: clamp(24px, 2.8vw, 55px) }
 .region::after { content: ''; width: 66px; height: 1px; background: currentColor; opacity: .8 }
 h1 {
   font: 500 clamp(90px, 12.35vw, 245px)/.98 var(--serif);
+  font-size-adjust: .386;
   letter-spacing: -.051em; margin: .035em 0 .11em -.035em;
 }
 .intro { font-size: clamp(18px, 1.44vw, 26px); max-width: 35ch; text-wrap: pretty; line-height: 1.48; letter-spacing: -.012em; text-shadow: 0 2px 6px #091c3188 }
