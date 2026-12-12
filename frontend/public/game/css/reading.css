@@ -75,8 +75,7 @@ html:has(.reading-room[open]) { overflow: hidden }
   .reading-room .book-next:hover { background: #ffe4a3; color: var(--ink) }
 }
 @media (max-aspect-ratio: 4/5) {
-  .reading-room[open] { grid-template-rows: auto minmax(154px, 1fr) auto 1fr; align-items: end }
-  .book-stage { max-height: 69vw; margin-bottom: 1dvh }
+  .reading-room[open] { grid-template-rows: auto minmax(162px, 1fr) auto minmax(64px,.42fr) }
   .book-notes { width: min(88vw, 470px) }
   .reading-room footer { align-self: start; padding-top: 3dvh }
 }
@@ -84,6 +83,7 @@ html:has(.reading-room[open]) { overflow: hidden }
   .reading-room header { gap: 9px }
   .reading-room header button { min-width: 44px; height: 44px; width: 44px }
   .reading-room footer { display: flex; gap: 7px }
+  .reading-room[open] { gap: 6px }
   .reading-room .book-next { padding: 0 16px; gap: 6px }
   .book-pages button { min-width: 32px }
 }
