@@ -4,7 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
-import { cathedral, entrance, portico, towers } from './duomo.js';
+import { cathedral, entrance, portico, towers } from './landmarks.js';
 import { horizon } from './horizon.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';

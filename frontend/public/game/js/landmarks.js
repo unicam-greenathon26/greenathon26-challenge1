@@ -16,10 +16,27 @@ export const entrance = { x: x + 1.76 * nx, z: z + 1.76 * nz, y: 7.64 };
 export const towers = { x: x - 3.14 * nx, z: z - 3.14 * nz };
 export const portico = [local(-12.4, 1.6), local(12.4, 1.6), local(12.4, -16.2), local(-12.4, -16.2)];
 
-export function cathedral(scene) {
-  let requested = false, bellTower;
+function onApproach(scene, id, centre, prepare) {
+  let requested = false, set;
   async function load() {
-    const asset = await new GLTFLoader().loadAsync('assets/stage/duomo.glb');
+    const asset = await new GLTFLoader().loadAsync(`assets/stage/${id}.glb`);
+    set = prepare(asset);
+    scene.add(set.building);
+  }
+  return (dt, point) => {
+    const nearby = (point.x - centre.x) ** 2 + (point.z - centre.z) ** 2 < 195 ** 2;
+    if (nearby && !requested) {
+      requested = true;
+      load().catch(error => console.warn(`Using the mapped ${id} only.`, error));
+    }
+    if (!set) return;
+    set.building.visible = nearby;
+    if (nearby && dt) set.mixer?.update(dt);
+  };
+}
+
+export function cathedral(scene) {
+  return onApproach(scene, 'duomo', entrance, asset => {
     // Keep only the architecture and bell tracks. The owl, plinth and
     // foreground pigeons stay in the tabletop view.
     const building = asset.scene.getObjectByName('Duomo');
@@ -35,18 +52,6 @@ export function cathedral(scene) {
     choir.castShadow = choir.receiveShadow = true;
     choir.position.set(0, 1.18, -2.39);
     building.add(choir);
-    scene.add(building);
-    bellTower = { building, mixer };
-  }
-
-  return (dt, point) => {
-    const nearby = (point.x - x) ** 2 + (point.z - z) ** 2 < 195 ** 2;
-    if (nearby && !requested) {
-      requested = true;
-      load().catch(error => console.warn('Using the mapped cathedral only.', error));
-    }
-    if (!bellTower) return;
-    bellTower.building.visible = nearby;
-    if (nearby && dt) bellTower.mixer.update(dt);
-  };
+    return { building, mixer };
+  });
 }
