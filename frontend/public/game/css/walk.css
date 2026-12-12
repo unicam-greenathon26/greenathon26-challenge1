@@ -160,6 +160,10 @@
 .xp-details:focus-visible { outline-offset: -3px }
 .xp-details .eyebrow { font-size: 13px; color: #875124; margin-bottom: 5px }
 .xp-details .btn.primary { color: white; border: 0; background: var(--ink) }
+.xp-guide {
+  display: inline-block; padding-block: 9px; font-size: 15px; font-weight: 700;
+  color: #804018; text-decoration: underline; text-underline-offset: 3px;
+}
 .xp-details .q:hover { background: #fff1cd }
 .explore .room-image {
   inset: var(--header) auto 4vh 3vw; width: 49vw;

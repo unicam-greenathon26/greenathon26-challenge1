@@ -165,6 +165,8 @@ const TXT = {
   model: { en: 'See model', it: 'Vedi modello' },
   modelShort: { en: 'Model', it: 'Modello' },
   returnRoute: { en: 'Back to the route', it: 'Torna al percorso' },
+  modelTitle: { en: 'Camerino in miniature', it: 'Camerino in miniatura' },
+  readCity: { en: 'City guide in Italian', it: 'Guida del Comune' },
   landmark: { en: 'A storybook model inspired by the landmark. The archive passages below describe the real place.', it: 'Un modellino ispirato al monumento. I brani dell’archivio qui sotto descrivono il luogo reale.' },
   modelControl: { en: '3D model. Drag or use the arrow keys to rotate.', it: 'Modello 3D. Trascina o usa le frecce per ruotare.' },
   illustratedRoom: { en: 'An artist’s view of the interior. Compare it with the festival photograph below.', it: 'Una versione artistica dell’interno. Confrontala con la fotografia della festa qui sotto.' },
@@ -214,11 +216,11 @@ const TOWN_PLACES = [
   { id: 'bonfire', kind: 'look', at: 24, photo: photo('falo-2026'), drawn: true },
   { id: 'banners', kind: 'look', street: 'Piazza dei Costanti', photo: photo('palio') },
   { id: 'race', kind: 'look', street: 'Via Roma', photo: photo('corsa-mathias-zagaglia') },
-  { id: 'palazzo', kind: 'model', room: { model: 'palazzo' }, mark: 'palazzo' },
+  { id: 'palazzo', kind: 'model', room: { model: 'palazzo', reference: 'palazzo-ducale' }, mark: 'palazzo' },
   { id: 'procession', kind: 'look', street: 'Corso Vittorio Emanuele II', photo: photo('signori-di-camerino') },
-  { id: 'santamaria', kind: 'model', room: { model: 'santamaria' }, mark: 'santamaria', back: 42 },
+  { id: 'santamaria', kind: 'model', room: { model: 'santamaria', reference: 'santuario-di-santa-maria-in-via' }, mark: 'santamaria', back: 42 },
   { id: 'sword', kind: 'look', back: 14, photo: photo('vincitore-2026'), drawn: true },
-  { id: 'rocca', kind: 'model', room: { model: 'rocca' }, mark: 'rocca', back: 0, photo: photo('rocca-borgesca-podium') },
+  { id: 'rocca', kind: 'model', room: { model: 'rocca', reference: 'rocca-borgesca' }, mark: 'rocca', back: 0, photo: photo('rocca-borgesca-podium') },
 ];
 const WALK_MODE = new URLSearchParams(location.search).get('walk') === 'street' ? 'street' : 'town';   // ?walk=street opens the earlier invented street
 
@@ -511,8 +513,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
 
   function openPanel(p) {
-    const here = p.kind === 'ask' ? '' : drv.where().name;
     const exhibit = inRoom && p.kind === 'model';
+    const here = p.kind === 'ask' ? '' : exhibit ? t(TXT.modelTitle) : drv.where().name;
     const note = p.kind === 'ask' ? '' : exhibit ? TXT.landmark
       : inRoom ? (p.roomPhoto ? TXT.illustratedRoom : TXT.drawnRoom) : drv.town ? TXT.townNote : TXT.illustrated;
     const pic = inRoom && !exhibit ? p.roomPhoto : p.photo;
@@ -533,6 +535,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       ${here ? `<p class="eyebrow">${esc(here)}</p>` : ''}
       <h2 class="title" id="xp-title">${esc(t(p.label))}</h2>
       ${note ? `<p class="fine xp-note">${esc(t(note))}</p>` : ''}
+      ${exhibit ? `<a class="xp-guide" target="_blank" rel="noopener" href="https://turismo.comune.camerino.mc.it/luogo/${esc(p.room.reference)}/">${esc(t(TXT.readCity))} <span aria-hidden="true">↗</span></a>` : ''}
       ${basis}
       ${p.query ? `<h3>${esc(t(TXT.fromArchive))}</h3><div class="xp-hits" aria-live="polite"><p class="notice busy">${esc(t(TXT.searching))}</p></div>` : ''}
       <h3>${esc(t(p.kind === 'ask' ? TXT.questionsAny : TXT.questions))}</h3>
