@@ -6,7 +6,7 @@ import bpy
 from model import block, paint
 
 # Value of the heat field and its radiance across the flame.
-SPECTRUM = [(0,'000000'),(.117,'CA1B05'),(.41,'FF5E0A'),(.74,'FF9515'),(1,'FFDD57')]
+SPECTRUM = [(0,'000000'),(.128,'C74103'),(.4,'FF8607'),(.709,'FFB22A'),(1,'FFE483')]
 
 
 def flame_shader():
@@ -57,7 +57,7 @@ def flame_shader():
         t = tau*(f-1)/144
         clock.outputs[0].default_value = -2*t+.123*sin(3*t)+.07*cos(7*t)
         clock.outputs[0].keyframe_insert('default_value',frame=f)
-    phase = arithmetic('MULTIPLY_ADD',-2238,23,'Climbing wave',z,1.063,clock.outputs[0])
+    phase = arithmetic('MULTIPLY_ADD',-2238,23,'Climbing wave',z,.768,clock.outputs[0])
     vertical = arithmetic('SINE',-2036,13,'Along the flame',phase)
     round_trip = arithmetic('COSINE',-2036,-186,'Across the flame',phase)
     lookup = node('CombineXYZ',-1823,147,'Fold height')
@@ -65,14 +65,14 @@ def flame_shader():
         link(src,port)
     noise = node('TexNoise',-1613,111,'Hot eddies')
     noise.noise_dimensions = '4D'
-    for k,value in [('Scale',2.693),('Detail',2.427),('Roughness',.513),('Distortion',.407),
+    for k,value in [('Scale',2.514),('Detail',2.427),('Roughness',.513),('Distortion',.407),
                     ('Vector',lookup.outputs[0]),('W',round_trip)]:
         plug(value,noise.inputs[k])
 
     # Disturb the centre line before measuring distance to the tapered core.
     offset = arithmetic('SUBTRACT',-1366,54,'Centre turbulence',noise.outputs['Color'],
                         (.5,.5,.5),vector=True)
-    warp = arithmetic('MULTIPLY',-1162,62,'Sideways movement',offset,(.793,.861,0),vector=True)
+    warp = arithmetic('MULTIPLY',-1162,62,'Sideways movement',offset,(.655,.721,0),vector=True)
     xy = arithmetic('MULTIPLY',-1601,381,'Cross section',coords,(1,1,0),vector=True)
     radial = arithmetic('ADD',-949,233,'Folded section',xy,warp,vector=True)
     radius = arithmetic('LENGTH',-745,223,'Radius',radial,vector=True)
@@ -85,7 +85,7 @@ def flame_shader():
     power = arithmetic('MULTIPLY',143,163,'Flame profile',above,3.91)
     power.node.use_clamp = True
     hue = ramp(351,112,'From red edges to a golden heart',SPECTRUM,power)
-    glow = arithmetic('MULTIPLY',651,14,'Firelight',hue,(17.,13.,8.),vector=True)
+    glow = arithmetic('MULTIPLY',651,14,'Firelight',hue,(14.68,16.,8.),vector=True)
     opacity = arithmetic('MULTIPLY',649,249,'Extinction',power,(3.12,3.61,4.33),vector=True)
     volume = node('VolumeCoefficients',899,263,'Glowing vapour')
     plug(opacity,volume.inputs['Absorption Coefficients'])
