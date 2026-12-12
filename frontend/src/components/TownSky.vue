@@ -109,6 +109,9 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
   .landscape img { object-position: 85% 34% }
   .shade { background: linear-gradient(180deg,#071d36aa, transparent 26%, #071b31c9 62%, #071729be 100%) }
 }
+@media (max-aspect-ratio: 6/5) and (max-height: 780px) {
+  .shade { background: linear-gradient(180deg, #071d36aa, transparent 20%, #071b31c9 52%, #071729be 100%) }
+}
 @media (max-width: 700px) {
   .daylight > span { display: none }
   .times { --side: 40px; padding: 3px }

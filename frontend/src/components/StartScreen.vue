@@ -274,6 +274,16 @@ h1 {
 
   .shortcuts { gap: 10px }
 }
+/* Reserve the playback row even when a short viewport also shows the mission switch. */
+@media (max-aspect-ratio: 6/5) and (max-height: 780px) {
+  .welcome { padding-top: 12svh; padding-bottom: max(80px, calc(var(--bottom) + 60px)) }
+  h1 { font-size: min(22vw, 18svh) }
+}
+@media (max-aspect-ratio: 6/5) and (max-height: 600px) {
+  .welcome { padding-top: 7svh }
+  .intro { font-size: 16px; line-height: 1.38 }
+  .question { margin-top: 16px }
+}
 @media (min-aspect-ratio: 6/5) and (max-width: 780px) {
   h1 { font-size: 14vw }
   .welcome { padding-top: 32px; padding-bottom: 90px; margin-left: 0 }
