@@ -93,5 +93,7 @@ def check(name):
 
 
 if __name__ == '__main__':
+    import check_sprint
+    check_sprint.check()
     for reel in SHOTS:
         check(reel)
