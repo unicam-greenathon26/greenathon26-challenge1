@@ -16,10 +16,12 @@ test('the town is silent on arrival and releases its audio when out of view', as
     const stop = AudioBufferSourceNode.prototype.stop
     AudioBufferSourceNode.prototype.stop = function (time) {
       this.fade = time - this.context.currentTime
+      window.fades.push(this.fade)
       return stop.call(this, time)
     }
     const start = AudioBufferSourceNode.prototype.start
     window.voices = []
+    window.fades = []
     AudioBufferSourceNode.prototype.start = function (...args) {
       this.addEventListener('ended', () => window.voices.splice(window.voices.indexOf(this), 1))
       window.voices.push(this)
@@ -52,8 +54,13 @@ test('the town is silent on arrival and releases its audio when out of view', as
   await expect.poll(voices).toEqual([])
   await page.evaluate(() => scrollTo(0, 0))
   await expect.poll(voices).toEqual(singleLoop)
+  await page.getByRole('button', { name: 'Morning', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => window.fades.at(-1))).toBeCloseTo(1.15, 1)
   await sound.click()
   await expect.poll(voices).toEqual([])
+  for (const fade of await page.evaluate(() => window.fades.slice(-2))) {
+    expect(fade).toBeCloseTo(.18, 1)
+  }
   expect(requests).toEqual(['day.mp3', 'night.mp3'])
 })
 
