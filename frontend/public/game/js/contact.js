@@ -31,7 +31,7 @@ export function shadow(width, length, opacity) {
 // directional shadow still follows the light. This one follows the soles.
 export function footlights(root, chapter) {
   const level = { corsa: .232, spada: .672 }[chapter] ?? .09;
-  const book = { camerino: .619, palazzo: .447, duomo: .213, rocca: .213, santamaria: .22 }[chapter] ?? 1.015;
+  const book = { camerino: .63, archivio: 1.017, palazzo: .447, duomo: .213, rocca: .213, santamaria: .22 }[chapter] ?? 1.015;
   const contacts = [];
   function follow(part, ground, width, length, height, opacity) {
     const disc = shadow(width, length, opacity);

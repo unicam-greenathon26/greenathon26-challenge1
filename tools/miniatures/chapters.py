@@ -6,6 +6,14 @@ from scenery import (stage, garden, casa, cathedral, tree, cypress, garland,
                      flowerbox, volume)
 
 
+def stack(base, surface, books):
+    """Align the bound covers, which extend from -.006 to +.234 in book units."""
+    for x, y, yaw, color, size in books:
+        volume(base,(x,y,surface+.006*size),yaw,color,size)
+        surface += .24*size
+    return surface
+
+
 def camerino():
     p = stage('Camerino')
     garden(p)
@@ -19,9 +27,8 @@ def camerino():
     garland(p,(-3,0,2.49),(2.975,.06,2.62),14,.42)
     hero = Player(p,(-.565,-1.317,.083),1.122,role='welcome')
     hero.greet()
-    volume(p,(1.555,-1.227,.081),.13,BLUE,1.181)
-    volume(p,(1.549,-1.223,.351),-.19,RED,1.092)
-    owl(p,(1.56,-1.2,.613),1.12)
+    top = stack(p,.083,[(1.555,-1.227,.13,BLUE,1.181),(1.549,-1.223,-.19,RED,1.092)])
+    owl(p,(1.56,-1.2,top+.0045),1.12)
     return dict(focus=1.65,width=9.6,azimuth=.24)
 
 
@@ -191,12 +198,11 @@ def archivio():
                 for offset in (.16,.857):
                     shelf.box((x,-.311,z+height*offset+.037),(.174,.011,.035),GOLD,0)
     for i in (-1,1):
-        volume(p,(i*2.652,-1.053,.052),i*.25,BLUE if i==1 else GREEN,1.21)
-        volume(p,(i*2.61,-1.077,.324),i*-.07,RED)
-        candle(p,i*2.56,-1.049,.541,1.151)
-    volume(p,(0,.246,.13),.18,LEATHER,1.952)
-    volume(p,(0,.139,.588),-.154,RED,1.712)
-    owl(p,(0,0,.987),1.713)
+        height = stack(p,.05,[(i*2.652,-1.053,i*.25,BLUE if i==1 else GREEN,1.21),
+                              (i*2.61,-1.077,i*-.07,RED,1)])
+        candle(p,i*2.56,-1.049,height,1.151)
+    top = stack(p,.136,[(0,.246,.18,LEATHER,1.952),(0,.139,-.154,RED,1.712)])
+    owl(p,(0,0,top+.0068),1.713)
     book = Part('Open book',p,(0,-1.61,.426),(.367,0,0))
     book.cylinder((0,0,0),.142,1.53,LEATHER,.012,X)
     for side in (-1,1):
