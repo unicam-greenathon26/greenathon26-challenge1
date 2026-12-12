@@ -147,7 +147,7 @@ test('the town walk, basilica, map and costume picker return to the original cha
   await expect(page.locator('[data-avatar="2"]')).toHaveAttribute('aria-pressed', 'true')
   await page.locator('[data-avatar="4"]').click()
   await page.locator('.xp-place').click()
-  await expect(page.locator('.xp-plan svg')).toBeVisible()
+  await expect(page.locator('.xp-plan .walk-map')).toBeVisible()
   await expect(page.locator('[data-jump]')).toHaveCount(10)
   await page.locator('[data-jump="9"]').click()
   await expect(ready).toBeAttached()
