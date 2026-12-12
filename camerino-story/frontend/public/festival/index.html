@@ -62,7 +62,7 @@
   const sw = document.querySelector('.mode');
   sw.addEventListener('click', () => {
     sw.setAttribute('aria-checked', 'false');
-    setTimeout(() => { location.href = '/'; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+    setTimeout(() => { location.href = '../'; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
   });
   window.addEventListener('pageshow', () => sw.setAttribute('aria-checked', 'true'));   // coming back with the browser's Forward button
 })();

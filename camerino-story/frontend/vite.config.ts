@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
@@ -56,8 +58,26 @@ export default defineConfig(({ mode }) => {
     configurePreviewServer: (server) => void server.middlewares.use(gate),
   }
 
+  // Vite copies both standalone experiences verbatim. Mark only their deployed
+  // copies so they never send questions to a server on the shared Pages domain.
+  const pages: Plugin = {
+    name: 'camerino-pages',
+    apply: 'build',
+    async writeBundle({ dir }) {
+      if (!dir) throw new Error('Missing output directory for Pages')
+      for (const app of ['game', 'festival']) {
+        const path = join(dir, app, 'index.html')
+        const html = await readFile(path, 'utf8')
+        const marked = html.replace('<html ', '<html data-archive="saved" ')
+        if (html === marked) throw new Error('Missing HTML root in ' + app)
+        await writeFile(path, marked)
+      }
+      await writeFile(join(dir, '.nojekyll'), '')
+    },
+  }
+
   return {
-    plugins: [vue(), tailwindcss(), gatePlugin],
+    plugins: [vue(), tailwindcss(), gatePlugin, mode === 'pages' && pages],
     server: {
       // indirizzi dei tunnel pubblici da cui il sito può essere aperto (vale anche per `vite preview`)
       allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.app', '.ngrok.dev', '.trycloudflare.com', '.lhr.life'],

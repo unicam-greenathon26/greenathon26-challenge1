@@ -3,7 +3,7 @@ import { backdrop } from '../landscape'
 import { linkedSite, sites } from '../atlas'
 import AtlasCredits from './AtlasCredits.vue'
 import { computed, onMounted, ref } from 'vue'
-import type { Reading } from '../archive'
+import { savedOnly, type Reading } from '../archive'
 import { featuredPlaces } from '../places'
 import { reset, start } from '../store'
 import Icon from './Icon.vue'
@@ -11,6 +11,7 @@ import Wordmark from './Wordmark.vue'
 
 const props = defineProps<{ reading: Reading }>()
 const places = featuredPlaces()
+const atlas = import.meta.env.BASE_URL + 'atlas/'
 const mapURL = linkedSite() >= 0 ? location.href : null
 
 function goBack() {
@@ -41,8 +42,8 @@ function submit(question = next.value) {
   <main class="reading">
     <div class="cover">
       <picture v-if="model">
-        <source media="(max-width: 830px) and (min-aspect-ratio: 1/1)" :srcset="'/atlas/wide/' + model.id + '.webp'">
-        <img :src="'/atlas/tall/' + model.id + '.webp'" :alt="'Illustrated model of ' + model.name">
+        <source media="(max-width: 830px) and (min-aspect-ratio: 1/1)" :srcset="atlas + 'wide/' + model.id + '.webp'">
+        <img :src="atlas + 'tall/' + model.id + '.webp'" :alt="'Illustrated model of ' + model.name">
       </picture>
       <img v-else :src="photo?.img ?? backdrop" :alt="photo?.alt ?? ''" :class="photo?.pos" />
       <header>
@@ -61,7 +62,8 @@ function submit(question = next.value) {
 
     <section aria-labelledby="archive-title">
       <h2 id="archive-title">From the <i>archive</i></h2>
-      <p class="note">Story writing is unavailable. You can still read matching entries and check their sources.</p>
+      <p v-if="savedOnly" class="note">You’re browsing saved notes. Open a source to read the full account.</p>
+      <p v-else class="note">Story writing is unavailable. You can still read matching entries and check their sources.</p>
       <article v-for="(hit, i) of reading.passages" :key="i" :style="{ '--i': i }">
         <p class="kicker">0{{ i + 1 }} &nbsp; / &nbsp; {{ hit.kind }}</p>
         <p :lang="hit.lang || undefined" class="passage">

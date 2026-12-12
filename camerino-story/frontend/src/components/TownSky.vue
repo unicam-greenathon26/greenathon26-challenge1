@@ -5,7 +5,7 @@ import { useApproach } from '../useApproach'
 import { useSkyMotion } from '../useSkyMotion'
 import { useVista } from '../useVista'
 import { useSoundscape } from '../soundscape'
-import { skies, selected, paused } from '../landscape'
+import { skies, selected, paused, skyImage } from '../landscape'
 import HillsideAir from './HillsideAir.vue'
 import HillsideLights from './HillsideLights.vue'
 import Icon from './Icon.vue'
@@ -38,7 +38,7 @@ const birds = [
   <div ref="stage" class="panorama" :class="[skies[selected]?.id, { paused, offscreen: !visible }]" aria-hidden="true">
     <div class="landscape">
       <template v-for="(sky, i) of skies" :key="sky.id">
-        <img v-if="nearby && wanted.has(i)" :src="'/panorama/' + sky.id + '.webp'" alt="" fetchpriority="high"
+        <img v-if="nearby && wanted.has(i)" :src="skyImage(sky.id)" alt="" fetchpriority="high"
           :class="{ lit: i === selected, previous: i === previous }"
           @load="loaded($event, i)" @error="unavailable(i)" />
       </template>

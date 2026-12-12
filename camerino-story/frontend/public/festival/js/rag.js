@@ -2,6 +2,8 @@
 // The RAG is still being worked on, so this file is the ONLY place that knows its response shape,
 // and it reads every field defensively: a renamed or missing field degrades the display, it never throws.
 
+import { savedOnly, savedLabels, savedNotes } from '../../guide/edition.js';
+
 const ASK_PATH = '/api/ask';
 const STATS_PATH = '/api/stats';
 const ASK_MODE = 'auto';              // the RAG's own default: it picks its generator (LLM or verbatim quotes)
@@ -33,6 +35,7 @@ export const ASK_UI = {
   openFull: { en: 'Open the full tool', it: 'Apri lo strumento completo' },
   labelNote: { en: 'A label describes the evidence in this archive. Green means supported by the cited source, not proven true. Red means not established here, not false.', it: 'L’etichetta descrive le prove in questo archivio. Verde vuol dire sostenuto dalla fonte citata, non dimostrato vero. Rosso vuol dire non accertato qui, non falso.' },
   grey: { en: 'Not a factual claim', it: 'Non è un’affermazione di fatto' },
+  ...(savedOnly ? savedLabels : {}),
 };
 
 const STATUS = { GREEN: 'green', ORANGE: 'orange', RED: 'red', GREY: 'grey' };
@@ -79,6 +82,7 @@ export function normalize(raw) {
 }
 
 export async function ask(question) {
+  if (savedOnly) return { notes: await savedNotes(question) };
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
@@ -94,6 +98,7 @@ export async function ask(question) {
 
 /** true when the RAG answers and reports itself ready. */
 export async function isLive() {
+  if (savedOnly) return false;
   try {
     const res = await fetch(STATS_PATH, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return false;
@@ -104,5 +109,6 @@ export async function isLive() {
 
 /** Address of the RAG's own interface, for the "open the full tool" link. */
 export async function ragBase() {
+  if (savedOnly) return null;
   try { const res = await fetch('/rag.json', { signal: AbortSignal.timeout(3000) }); return res.ok ? (await res.json()).base || null : null; } catch { return null; }
 }

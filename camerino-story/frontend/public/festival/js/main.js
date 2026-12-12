@@ -1,6 +1,7 @@
 import { createWorld } from './world3d.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
+import { savedOnly, notesHtml } from '../../guide/edition.js';
 
 // Each stop shows one real image turned into a 3D scene (assets/photos3d). `subject` is the point of the image
 // the camera keeps in view (0..1 across, 0..1 down); `card` is the side of the screen the text card sits on.
@@ -77,7 +78,7 @@ function render() {
           <p class="tool-name">${esc(t(TOOL.name))}</p>
           <a class="btn tool-open" href="${esc(toolUrl)}" target="_blank" rel="noopener"${!toolUrl || toolUrl === '#' ? ' hidden' : ''}>${esc(t(ASK_UI.openFull))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
-        <p class="tool-pitch">${esc(t(TOOL.pitch))}</p>
+        <p class="tool-pitch">${esc(t(ASK_UI.pitch ?? TOOL.pitch))}</p>
         <form class="ask" autocomplete="off">
           <label class="vh" for="ask-q">${esc(t(ASK_UI.inputLabel))}</label>
           <input id="ask-q" name="q" type="text" maxlength="300" required placeholder="${esc(t(ASK_UI.placeholder))}">
@@ -121,6 +122,7 @@ const srcLine = (x) => `<li><b>${esc(x.title)}</b>${x.publisher && x.publisher !
 
 function answerHtml(q, res) {
   const head = `<p class="asked"><span>${esc(t(ASK_UI.yourQuestion))}</span>${esc(q)}</p>`;
+  if (res.notes) return head + notesHtml(res.notes, t, esc, srcLine);
   if (!res.claims.length && !res.answer) return head + `<p class="notice">${esc(t(ASK_UI.empty))}</p>`;
   const mode = `<p class="fine">${esc(t(res.quoted ? ASK_UI.quoted : ASK_UI.generated))}${!res.quoted && res.model ? ` (${esc(res.model)})` : ''}</p>`;
   const body = res.claims.length
@@ -154,8 +156,8 @@ async function runAsk(q, k = null) {
   if (!sheet.open) sheet.showModal();
   let html;
   try {
-    html = answerHtml(q, await ask(q));
-    setLive('on');
+    html = savedOnly && k != null ? savedHtml(q, k) : answerHtml(q, await ask(q));
+    if (!savedOnly) setLive('on');
   } catch (err) {
     console.warn('Ask the Archive: live request failed.', err);
     html = k != null ? savedHtml(q, k) : `<p class="asked"><span>${esc(t(ASK_UI.yourQuestion))}</span>${esc(q)}</p><p class="notice">${esc(t(ASK_UI[err.kind] || ASK_UI.failed))}</p>`;

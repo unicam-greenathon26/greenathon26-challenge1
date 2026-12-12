@@ -26,7 +26,7 @@ export function useSoundscape(sky: () => string | undefined, inView: Ref<boolean
   }
 
   async function decode(audio: AudioContext, name: string) {
-    const response = await fetch('/panorama/' + name + '.mp3')
+    const response = await fetch(import.meta.env.BASE_URL + 'panorama/' + name + '.mp3')
     if (!response.ok) throw new Error('Missing soundscape')
     return audio.decodeAudioData(await response.arrayBuffer())
   }
