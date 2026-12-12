@@ -290,24 +290,43 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     };
     const flat = (q) => [q[0] / TILE, q[2] / TILE];
     for (const b of T.buildings) {
-      const p = b.p, n = p.length, h = b.h;
+      const p = b.p, n = p.length;
+      // One horizontal roof per footprint. Fit the bottom of each bay
+      // separately to the paving so a long street can climb underneath it.
+      const base = Math.max(...p.map(([x,z]) => ground(x,z)));
+      const h = base + b.h;
       let area2 = 0, cx = 0, cz = 0;
       for (let i = 0; i < n; i++) { const a = p[i], c = p[(i + 1) % n]; area2 += a[0] * c[1] - c[0] * a[1]; cx += a[0]; cz += a[1]; }
       cx /= n; cz /= n;
       const out = area2 > 0 ? 1 : -1;                           // which side of each edge is outside
       col.set(PLASTER[b.k % PLASTER.length]); if (b.mark) col.set(0xf6e6c4);
-      const g0 = h < GROUND + 1.6 ? h : GROUND, floors = Math.max(1, Math.round((h - g0) / FLOOR));
+      const g0 = b.h < GROUND + 1.6 ? b.h : GROUND;
+      const floors = Math.max(1, Math.round((b.h - g0) / FLOOR));
       for (let i = 0; i < n; i++) {
         const a = p[i], c = p[(i + 1) % n], dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
         if (len < 0.3) continue;
         const bays = Math.max(1, Math.round(len / BAY)), nx = out * dz / len, nz = -out * dx / len;
         const u0 = Math.floor(rnd() * 4) / 4, w0 = Math.floor(rnd() * 2) / 2;                  // start on a different bay of the picture each time
         if (b.mark !== 'basilica' && b.mark !== 'santamaria') walls.push({
-          a, dx, dz, nx, nz, len, bays, h, g0, floors, colour: b.k,
+          a, dx, dz, nx, nz, len, bays, h: b.h, base, g0, floors, colour: b.k,
           start: u0*4, upper: w0*2, palace: b.mark === 'palazzo',
         });
-        panel(lo, a, c, -0.2, g0, nx, nz, out > 0, u0, u0 + bays / 4, 1, 0.8, 1);     // starts just below the paving, so no gap shows under the wall
-        if (h > g0) panel(hi, a, c, g0, h, nx, nz, out > 0, w0, w0 + bays / 2, floors, 1, 1);
+        let left = a;
+        for (let j = 0; j < bays; j++) {
+          const right = [a[0]+dx*(j+1)/bays, a[1]+dz*(j+1)/bays];
+          const floor = ground((left[0]+right[0])/2, (left[1]+right[1])/2);
+          const u = u0+j/4, v = w0+j/2;
+          const extra = Math.max(0, Math.floor((base-floor)/FLOOR));
+          const sill = base+g0-extra*FLOOR;
+          panel(lo, left, right, floor-.36, floor+g0, nx, nz, out>0, u, u+.25, 1, .77, 1);
+          // The lower plaster band spans any change in street level.
+          if (sill > floor+g0+.0001) {
+            panel(hi, left, right, floor+g0, sill, nx, nz, out>0, v, v+.5, .164, .94, 1);
+          }
+          if (extra) panel(hi, left, right, sill, base+g0, nx, nz, out>0, v, v+.5, extra, 1, 1);
+          left = right;
+        }
+        if (b.h > g0) panel(hi, a, c, base+g0, h, nx, nz, out>0, w0, w0+bays/2, floors, 1, 1);
         // paving beside the wall and around its corner, so houses stand on stone, not on grass
         const A = [a[0], a[1]], B = [c[0], c[1]], C = [c[0] + nx * APRON, c[1] + nz * APRON], D = [a[0] + nx * APRON, a[1] + nz * APRON];
         const S = [[a[0] - APRON, a[1] - APRON], [a[0] + APRON, a[1] - APRON], [a[0] + APRON, a[1] + APRON], [a[0] - APRON, a[1] + APRON]];
