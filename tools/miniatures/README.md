@@ -4,6 +4,8 @@
 
 Open **Kids mode** from the homepage. Pick **Watch film** for *Pip and the Palio* or choose **Walk the town** and a costume to follow the course. On phones, use the play triangle and gamepad. Arrow keys, a drag or **Spin** turn the tabletop. **Look closer** opens a zoomable view. Pausing also stops idle movement on the walk. The town map opens from the street name.
 
+Use the speaker button for the interactive sounds. It starts off. The drum hits, page turns, running feet and wing beats follow the animation clock. Pausing motion leaves the background music and ambience available. The switch follows you into the town. Opening the film, an archive sheet or the map quiets the game mix. Closing the page releases the audio.
+
 The film follows the festival from the first bonfire to the finish, then visits the archive. Each scene links back to a live, rotatable miniature. Captions describe the music and sounds. The English and Italian scene guides describe the action and also work if the film cannot play. Browsers fetch the movie only on a play request.
 
 The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 15 binary glTF files contain 18 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
@@ -56,6 +58,7 @@ python3 -m venv renders/audio
 renders/audio/bin/python -m pip install numpy scipy
 renders/audio/bin/python score.py renders/score.wav
 renders/audio/bin/python ambience.py
+renders/audio/bin/python soundbank.py
 render_project cinema.py --width 1920 --samples 48 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
 npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
@@ -78,6 +81,8 @@ Open `renders/portable/Pip and the Palio.blend`. The top-level scene contains si
 
 Every shot has a moving camera, focus distance and aperture. The camera markers switch lenses at the cut. Keys extend just beyond each cut so [Cycles motion blur](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html) samples the intended movement. The interactive version uses [Three.js AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) on the same poses. The audio scripts synthesize the melody, bells, percussion, wind, birds, movement and page sounds from scratch.
 
+The interactive sounds use a separate stereo mix. `soundbank.py` writes `foley.mp3` and `foley.json` together. The client decodes once per listening session and [plays individual cues by offset](https://developer.mozilla.org/en-US/docs/Web/API/AudioBufferSourceNode/start). Short pads allow the encoder to preserve the looping edges of the breeze, fire and water. The browser [suspends the audio context](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/suspend) when the tab is hidden.
+
 ## Research and artistic choices
 
 The goal is to help visitors recognize a place and choose a story. The homepage borrows the idea of a single immersive work from [Numiko’s 2026 museum and gallery review](https://numiko.com/insights/best-museum-and-gallery-websites-2026). The illustrated sky changes with the selected light. Its ambience only starts on request, following [Web Audio playback guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). Motion can be paused on the homepage, in the theatre and on the walk. The approach follows [W3C guidance on moving content](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide). The movie uses the browser’s native player with [WebVTT captions](https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API/Web_Video_Text_Tracks_Format).
@@ -87,6 +92,8 @@ The festival association’s [three districts](https://www.corsaallaspada.it/i-t
 The municipal references cover [San Venanzio](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/), [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/), [Santa Maria in Via](https://turismo.comune.camerino.mc.it/luogo/santuario-di-santa-maria-in-via/) and [Rocca Borgesca](https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/).
 
 For the cathedral, see the city’s [building record](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/cattedrale/) and [guide to Piazza Cavour](https://turismo.comune.camerino.mc.it/luogo/piazza-cavour/). The street version reuses the five arches, both towers and bell tracks from the tabletop model. It fits the front to the edge of the square in the map. The street façades use ten modular designs for doors, shutters, stonework and other details, informed by [photographs of the corso](https://www.ansa.it/sisma_ricostruzione/photogallery/2021/02/27/dopo-oltre-4-anni-dal-sisma-riaperto-a-camerino-corso-principale_672cbf7f-e705-4838-8d2b-31c52ad5f61c.html).
+
+The [university’s botanical garden](https://sma.unicam.it/it/orto-botanico) and the [gardens of the Rocca](https://www.comune.camerino.mc.it/tipi_luogo/giardino/) inspired the greenery. Blender supplies four low-poly tree and hedge designs. A mask of the map keeps the new groves clear of roads, buildings, paving and the camera path. The planting and species are artistic choices.
 
 The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
 
