@@ -104,15 +104,17 @@ def guest(name, x, cloth, trim, look, style='wave'):
         hand.oval((0,0,-.252),(.093,.085,.101),skin,n=9)
         hand.oval((-side*.063,-.059,-.236),.045,skin,n=7)
         if style == 'drums':
-            tip = (-side*.237,-.057,-.483)
+            tip = (-side*.177,-.057,-.483)
             hand.stick((.092*side,.021,-.207),tip,.019,BROWN,7)
             hand.oval(tip,.036,GOLD,n=8)
         for f,t in frames(2):
             wave = .5+.5*cos(t*2+.938*look)
             if style == 'drums':
-                lift = .5+.5*side*cos(6*t+.23)
+                # At the low pose the 36 mm tip just touches the drumhead
+                # at z=.990. At full lift it stays in front of the face.
+                lift = .5+.5*side*cos(6*t)
                 a.key(f,rot=(-.583-.246*lift,-side*.113,0))
-                hand.key(f,rot=(-1.528-.91*lift,0,0))
+                hand.key(f,rot=(-1.42-.389*lift,0,0))
             elif style == 'wave' and ((look%2 and side<0) or (not look%2 and side>0)):
                 a.key(f,rot=(-.14,-side*(.446+.956*wave),-.113*side))
                 hand.key(f,rot=(-.13,-side*(.859+.33*wave+.472*wave*cos(t*11)),0))
