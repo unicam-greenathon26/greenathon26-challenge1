@@ -472,6 +472,12 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     /** distance along the route of the point nearest to a named place */
     along(key) { const q = spots[key]; return q ? nearestOnRoute(q.x, q.z) : 0; },
     place(s) { st.s = s; st.auto = null; st.snap = true; },
+    stop() {
+      st.input.x = st.input.y = 0;
+      st.input.run = false;
+      st.auto?.done(false);
+      st.auto = null;
+    },
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
     walkTo(s) { st.auto && st.auto.done(false); if (reducedMotion) { st.s = s; st.snap = true; return Promise.resolve(true); } return new Promise((done) => { st.auto = { s, done }; }); },
     setTint,

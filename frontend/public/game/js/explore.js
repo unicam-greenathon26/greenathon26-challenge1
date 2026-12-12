@@ -274,6 +274,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       pin(p) { return Math.abs(p.pin[2] - street.z) > 30 ? null : street.project(p.pin[0], p.pin[1], p.pin[2]); },
       pos(p) { return -p.stand[1]; }, here() { return -street.z; }, step: 1.2,
       goTo(p) { return street.walkTo(p.stand[0], p.stand[1], p.face); },
+      stop: street.stop,
       setInput(x, y, run) { street.setInput(x, y, run); }, setOffset(ox, oy) { street.setOffset(ox, oy); }, setTint(c) { street.setTint(c); },
       skyIndex() { return street.segment < 4 ? 0 : street.segment < 10 ? 3 : 4; }, setSky(hex) { street.setSky(hex); },
     };
@@ -300,6 +301,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       pin(p) { return Math.abs(p.at - town.s) > 170 ? null : town.project(p.pin[0], p.pin[1], p.pin[2]); },
       pos(p) { return p.at; }, here() { return town.s; }, step: 5,
       goTo(p) { return town.walkTo(p.at); },
+      stop: town.stop,
       setInput(x, y, run) { town.setInput(x, y, run); }, setOffset(ox, oy) { town.setOffset(ox, oy); }, setTint(c) { town.setTint(c); },
       skyIndex() { const f = town.s / town.length; return f < 0.34 ? 0 : f < 0.85 ? 3 : 4; }, setSky(hex) { town.setSky(hex); },
       focus(p) { if (p && p.pin) town.lookAt(p.pin[0], p.pin[2]); else town.lookAt(null); },
@@ -414,7 +416,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     const p = near;
     if (busy || panelFor || !p) return;
     busy = true;
-    drv.setInput(0, 0);
+    stopMoving();
     if (p.kind === 'enter') {
       veil.classList.add('on'); await wait(260);
       try {
@@ -543,7 +545,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     on = false; root.hidden = true; panelFor = null; panel.hidden = true; inRoom = false;
     root.classList.remove('in-room');
     world.closeRoom(); world.onFrame = null;
-    if (drv) { drv.setInput(0, 0); drv.show(false); }
+    stopMoving();
+    drv?.show(false);
     world.override = null;
     document.body.classList.remove('explore');
     document.documentElement.style.overflow = '';
@@ -557,7 +560,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
   const keys = new Set();
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
-  const pushKeys = () => drv && !inRoom && drv.setInput((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0), keys.has('run'));
+  const pushKeys = () => drv && !busy && !panelFor && !inRoom && drv.setInput((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0), keys.has('run'));
   document.addEventListener('keydown', (e) => {
     if (!on || document.querySelector('dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
@@ -575,7 +578,13 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (e.key === 'Shift') keys.delete('run'); else if (KEY[e.code]) keys.delete(KEY[e.code]);
     if (on) pushKeys();
   });
-  window.addEventListener('blur', () => { keys.clear(); drv?.setInput(0, 0); });
+  function stopMoving() {
+    keys.clear();
+    stickId = null;
+    stick.firstElementChild.style.transform = '';
+    drv?.stop();
+  }
+  window.addEventListener('blur', stopMoving);
 
   // on-screen walking pad for touch screens
   let stickId = null;
@@ -604,8 +613,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (el.classList.contains('xp-act')) return act();
     if (el.classList.contains('xp-close')) return closePanel();
     if (el.classList.contains('xp-exit')) return close();
-    if (el.classList.contains('xp-who')) return pick.showModal();
-    if (el.classList.contains('xp-any')) { if (busy) return; if (panelFor === GENERAL) return closePanel(); (panelFor ? closePanel() : Promise.resolve()).then(() => { drv.setInput(0, 0); panelFor = GENERAL; frame(); openPanel(GENERAL); }); }
+    if (el.classList.contains('xp-who')) { stopMoving(); return pick.showModal(); }
+    if (el.classList.contains('xp-any')) { if (busy) return; if (panelFor === GENERAL) return closePanel(); (panelFor ? closePanel() : Promise.resolve()).then(() => { stopMoving(); panelFor = GENERAL; frame(); openPanel(GENERAL); }); }
   });
   root.addEventListener('submit', (e) => {
     const f = e.target.closest('form.xp-ask'); if (!f) return;

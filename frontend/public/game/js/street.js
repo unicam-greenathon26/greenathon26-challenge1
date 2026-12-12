@@ -201,6 +201,12 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
     /** index of the named street segment the person is standing in */
     get segment() { return Math.max(0, Math.min(route.length - 1, Math.floor(-st.z / SEG))); },
     place(x, z, yaw = Math.PI) { st.x = x; st.z = z; st.yaw = st.camYaw = yaw; st.auto = null; st.snap = true; clampPos(); },
+    stop() {
+      st.input.x = st.input.y = 0;
+      st.input.run = false;
+      st.auto?.done(false);
+      st.auto = null;
+    },
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
     /** Walk to a point by itself; resolves true on arrival, false if the visitor took over. */
     walkTo(x, z, face = null) {

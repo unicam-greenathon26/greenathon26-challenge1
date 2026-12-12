@@ -101,6 +101,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     const dt = clamp((now - last) / 1000, 0, .09);
     last = now;
     if (api.override) {
+      if (document.querySelector('dialog[open]')) return;
       api.override(dt);
       api.onFrame?.();
       dirty = true;
