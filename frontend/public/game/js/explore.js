@@ -566,7 +566,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
       if (!res.ok) { box.innerHTML = `<p class="notice">${esc(t(TXT.offline))}</p>`; return; }
       if (!res.hits.length) { box.innerHTML = `<p class="notice">${esc(t(TXT.nothing))}</p>`; return; }
       box.innerHTML = `<ol class="hits">${res.hits.map((h) => `
-        <li><p>${esc(h.text)}</p>
+        <li><p lang="${esc(h.lang)}">${esc(h.text)}</p>
           ${h.flags.length ? `<p class="flags">${h.flags.map((f) => `<span>${esc(f)}</span>`).join('')}</p>` : ''}
           <p class="src"><b>${esc(h.title)}</b>${h.publisher && h.publisher !== h.title ? ` · ${esc(h.publisher)}` : ''}${h.url ? ` <a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(t(ASK_UI.viewSourceShort))}</a>` : ''}</p></li>`).join('')}</ol>
         <p class="fine">${esc(t(TXT.relevance))}</p>`;

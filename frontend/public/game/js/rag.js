@@ -115,15 +115,21 @@ export async function search(query, lang) {
     const raw = await res.json();
     const L = lang === 'it' ? 'it' : 'en';
     const seen = new Set();
-    const hits = arr(raw?.hits).map((h) => ({
-      text: str(h.text).slice(0, 380) + (str(h.text).length > 380 ? '…' : ''),
-      title: str(h.source_title || h.source_id), publisher: str(h.publisher), url: safeUrl(h.url),
-      lang: str(h.lang), score: Number(h.scores?.rerank) || 0,
-      flags: arr(h.epistemic).map((f) => ASK_UI.flags[str(f)]?.[L]).filter(Boolean).slice(0, 3),
-    })).filter((h) => h.text && !seen.has(h.text) && seen.add(h.text));
-    const strong = hits.filter((h) => h.score >= 0.2);
-    const pool = (strong.length ? strong : hits).sort((a, b) => (b.lang === L) - (a.lang === L) || b.score - a.score);
-    return { ok: true, hits: pool.slice(0, 3) };
+    // Prefer a passage in the reader's language when relevance is close.
+    // A passing mention in a programme should not outrank a catalogue entry.
+    const rank = h => h.score + (h.lang === L ? .10 : 0);
+    const hits = arr(raw?.hits)
+      .filter(h => h && !arr(h.epistemic).some(f => f === 'scene_text' || f === 'asset_note'))
+      .map(h => ({
+        text: str(h.text).slice(0, 380) + (str(h.text).length > 380 ? '…' : ''),
+        title: str(h.source_title || h.source_id), publisher: str(h.publisher), url: safeUrl(h.url),
+        lang: str(h.lang), score: Number(h.scores?.rerank) || 0,
+        flags: arr(h.epistemic).map(f => ASK_UI.flags[str(f)]?.[L]).filter(Boolean).slice(0, 3),
+      }))
+      .filter(h => h.text && h.title && h.score >= .30)
+      .sort((a, b) => rank(b) - rank(a))
+      .filter(h => !seen.has(h.text) && seen.add(h.text));
+    return { ok: true, hits: hits.slice(0, 3) };
   } catch { return { ok: false, hits: [] }; }
 }
 
