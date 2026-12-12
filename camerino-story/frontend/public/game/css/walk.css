@@ -1,0 +1,317 @@
+/* A single row leaves the square visible, including on small phones. */
+.explore .brand, .explore .skip { display: none }
+.explore .lang { margin-left: auto; background: #fffcf2ef }
+.xp {
+  --side: var(--gutter);
+  --low: calc(env(safe-area-inset-bottom) + 22px);
+  --raised: 0 2px 3px #162a520f, 0 9px 24px -8px #2b253b50;
+}
+.xp-top {
+  position: absolute; z-index: 1;
+  left: var(--side); top: env(safe-area-inset-top);
+  height: calc(var(--header) - env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 9px;
+}
+.xp-top .btn {
+  white-space: nowrap; justify-content: center;
+  font: 800 16px var(--display); padding: 0 18px;
+  min-height: 48px; border: 0; border-radius: 999px;
+  background: #fffcf2f5; box-shadow: var(--raised);
+}
+.xp-top .xp-exit, .xp-top .btn:hover, .xp-top .btn[aria-expanded=true] { color: white; background: var(--ink) }
+.xp-top .xp-exit:hover { color: var(--ink); background: var(--orange) }
+.xp-top .xp-motion, .xp-top .xp-sound, .xp-top .xp-help { width: 48px; padding: 0 }
+.xp-motion svg, .xp-sound svg, .xp-help svg { width: 24px; height: 24px }
+.xp-top .xp-sound[aria-pressed=true] { color: var(--ink); background: var(--orange) }
+.explore:has(.exhibit) :is(.xp-motion, .xp-sound) { display: none }
+.xp-help span { display: none }
+.xp-who .swatch {
+  width: 19px; height: 19px; border-radius: 100%; background: var(--accent);
+  box-shadow: inset 1px 2px 1px #ffffff42, inset 0 -3px 1px #162a5236;
+}
+.xp-hint, .xp-tip, .xp-about {
+  position: absolute; margin: 0; color: var(--ink);
+  background: #fffcf2ea; border-radius: 999px; line-height: 1.25;
+}
+.xp-hint {
+  z-index: 1; left: var(--side); top: calc(var(--header) - 3px);
+  max-width: min(calc(100vw - var(--side) * 2), 435px);
+  padding: 16px 21px; border-radius: 20px; font-size: 17px;
+  line-height: 1.45; box-shadow: var(--raised); background: var(--paper);
+}
+.xp-tip {
+  right: var(--side); bottom: var(--low); padding: 7px 14px;
+  font-size: 14px; font-weight: 700; white-space: pre;
+}
+.xp-about { left: var(--side); bottom: var(--low); font-size: 12px; max-width: 32ch; padding: 6px 11px }
+.xp-about a { color: inherit; text-decoration: none }
+.xp-about a:hover { text-decoration: underline }
+.xp.in-room .xp-about, .xp.in-room .xp-tip, .xp.in-room .xp-help { display: none }
+@media (pointer: coarse), (max-width: 1170px) { .xp-tip { display: none } }
+@media (max-width: 1280px) {
+  .xp-about { bottom: env(safe-area-inset-bottom); left: 0; border-radius: 0 9px 0 0; padding: 3px 7px; font-size: 11px; max-width: none }
+}
+@media (max-width: 860px), (max-height: 560px) {
+  .xp-top { gap: 6px }
+  .xp-top .btn { padding: 0; width: 42px; min-height: 42px }
+  .xp-top .btn svg { width: 21px; height: 21px }
+  .xp-top .btn span { display: none }
+  .xp-hint { font-size: 16px }
+}
+@media (max-width: 408px) {
+  .xp-top { gap: 4px }
+  .xp-top .btn { width: min(42px, (92vw - 106px) / 6); min-height: 0; aspect-ratio: 1 }
+}
+
+/* The stop name, action and previous/next controls form a single dock. */
+.xp-hud {
+  position: absolute; bottom: var(--low); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 8px;
+  max-width: calc(100vw - 24px); border-radius: 40px;
+  background: #162e49fa; color: white; box-shadow: var(--raised), 0 4px #0e2239;
+  font-family: var(--display);
+}
+.xp-place { min-width: 13em; max-width: 18em; line-height: 1.14; padding: 0 11px }
+.xp-where { display: block; font-size: 12px; font-weight: 700; color: #b7d7f0; margin-bottom: 3px; letter-spacing: .075em; text-transform: uppercase }
+.xp-label { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.018em; text-wrap: balance }
+.xp-hud .pager-btn {
+  flex: none; width: 48px; min-width: 0; height: 48px;
+  box-shadow: none; color: white; background: #ffffff19;
+}
+.xp-hud .pager-btn:disabled { opacity: .33 }
+.xp-hud .pager-btn:not(:disabled):hover { background: #ffffff36 }
+.xp-hud .xp-act {
+  justify-content: center; min-height: 48px; padding: 0 18px; font-size: 16px; font-weight: 800;
+  border: none; border-radius: 999px; background: var(--orange); color: var(--ink); white-space: nowrap;
+}
+.xp-hud .xp-act:hover { background: #ffd273 }
+.xp-act span + span { display: none }
+.xp-hud button:focus-visible { outline-color: white }
+.xp-stick {
+  position: absolute; left: var(--side); bottom: calc(var(--low) + 82px);
+  display: none; place-items: center; touch-action: none; -webkit-user-select: none; user-select: none;
+  border: 2px solid #fff9; background: #fff8; width: clamp(88px, 13dvh, 123px); aspect-ratio: 1;
+  border-radius: 50%; box-shadow: inset 0 0 0 9px #fff3, var(--raised);
+}
+.xp-stick i { width: 44%; aspect-ratio: 1; background: var(--ink); border-radius: 50%; box-shadow: 0 3px 0 #071726; pointer-events: none }
+@media (pointer: coarse) { .xp-stick { display: grid } }
+@media (max-width: 1280px) {
+  .xp { --low: calc(env(safe-area-inset-bottom) + 24px) }
+}
+@media (max-width: 860px), (max-height: 560px) {
+  .xp-hud { gap: 4px; padding: 6px; width: min(475px, 96vw); max-width: none }
+  .xp-hud .pager-btn { width: 44px; height: 44px }
+  .xp-place { flex: 1; min-width: 0; padding: 0 6px }
+  .xp-label { font-size: 16px; line-height: 1.1 }
+  .xp-where { font-size: 11px; letter-spacing: .04em }
+  .xp-hud .xp-act { font-size: 15px; padding: 0 12px; min-height: 44px }
+}
+@media (max-width: 470px), (max-height: 500px) {
+  .xp-where { display: none }
+  .xp-act span:first-child { display: none }
+  .xp-act span + span { display: inline }
+  .xp-label { font-size: clamp(14px, 4.1vw, 17px) }
+}
+@media (max-height: 465px) and (min-width: 640px) {
+  .xp-stick { bottom: var(--low) }
+  .xp-hud { max-width: calc(100vw - 2 * var(--side) - 196px) }
+}
+
+.xp-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.pin {
+  position: absolute; left: 0; top: 0; translate: -50% -50%; visibility: hidden; pointer-events: auto;
+  display: flex; align-items: center; gap: 8px; padding: 5px 15px 5px 5px;
+  color: var(--ink); background: var(--paper); border: none; border-radius: 100px;
+  font: 800 15px var(--display); white-space: nowrap; box-shadow: var(--raised);
+}
+.pin::after {
+  content: ''; position: absolute; bottom: -7px; left: calc(50% - 9px);
+  border-top: 9px solid var(--paper); border-inline: 9px solid transparent;
+}
+.pin i { border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: white; width: 35px; height: 35px }
+.pin i svg { width: 20px; height: 20px }
+.pin.is-here i { background: var(--orange); color: var(--ink) }
+.pin:hover i, .pin:focus-visible i { background: var(--accent) }
+.pin-start { padding: 5px }
+.pin-start span { display: none }
+@media (max-width: 680px), (max-height: 490px) {
+  .pin { padding: 5px }
+  .pin span { display: none }
+}
+
+/* An independent reading area keeps the exit reachable at any scroll depth. */
+.xp:has(.xp-panel:not([hidden])) :is(.xp-hud,.xp-tip,.xp-stick,.xp-help,.xp-hint,.xp-pins) { display: none }
+.xp-panel {
+  position: absolute; top: var(--header); right: var(--side); bottom: var(--low);
+  width: min(475px, 42vw); max-height: none; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  color: var(--ink); background: var(--paper);
+  animation: rise .3s ease-out both;
+}
+.xp-panel::before { display: none }
+.xp-panel .xp-close {
+  flex-shrink: 0; align-self: flex-start; min-height: 44px;
+  margin: 8px 12px 4px; background: transparent; padding: 4px 11px;
+  color: var(--ink); font: 800 16px var(--display); border: none; border-radius: 999px;
+}
+.xp-panel .xp-close:hover { background: #e9e9dc }
+.xp-details {
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 6px clamp(19px, 2vw, 29px) 25px; overflow-wrap: anywhere;
+}
+.xp-details:focus-visible { outline-offset: -3px }
+.xp-details .eyebrow { font-size: 13px; color: #875124; margin-bottom: 5px }
+.xp-details .btn.primary { color: white; border: 0; background: var(--ink) }
+.xp-guide {
+  display: inline-block; padding-block: 9px; font-size: 15px; font-weight: 700;
+  color: #804018; text-decoration: underline; text-underline-offset: 3px;
+}
+.xp-details .q:hover { background: #fff1cd }
+.explore .room-image {
+  inset: var(--header) auto 4vh 3vw; width: 49vw;
+  height: calc(96dvh - var(--header)); object-fit: contain;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px) {
+  .xp-panel { top: 43dvh; left: 10px; right: 10px; width: auto }
+  .xp.in-room .xp-panel { bottom: calc(10px + env(safe-area-inset-bottom)) }
+  .explore .room-image {
+    inset: var(--header) 2vw auto; width: 96vw;
+    height: calc(42dvh - var(--header));
+  }
+}
+@media (max-height: 465px) and (min-aspect-ratio: 1/1) {
+  .xp-panel { width: 52vw; right: 10px; bottom: 10px }
+  .xp-panel .xp-close { margin-top: 2px }
+  .explore .room-image { width: 40vw }
+}
+
+.explore .showcase.inside::after {
+  content: ''; pointer-events: none; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 38% 50%, transparent 48%, #2d140a30);
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px) {
+  .explore .showcase.inside { height: 47dvh }
+  .explore .showcase.inside::after {
+    background: linear-gradient(transparent 88%, #162e4938);
+  }
+}
+
+.xp-place {
+  text-align: left; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; color: white; border: 0; background: transparent; min-height: 44px;
+}
+.xp-place svg { width: 21px; height: 21px; stroke-width: 1.65; color: #ffce6c }
+.xp-place:hover .xp-label { text-decoration: underline; text-underline-offset: 3px }
+.xp-stops .sheet-head h2::before { background: var(--orange) }
+.xp-stops .sheet-body:has(.xp-plan) {
+  display: grid; grid-template-columns: minmax(0, .96fr) 1.04fr; gap: 21px;
+}
+.xp-plan {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;
+  border-radius: 20px; background: #e1ece0; position: relative; gap: 6px;
+}
+.walk-map { width: 100%; height: auto }
+.walk-line { stroke-dasharray: 1; animation: map-trace 1.4s ease both }
+@keyframes map-trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+.xp-plan span { font-size: 15px; font-weight: 700 }
+.xp-plan span::before {
+  content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid currentColor; margin-right: 7px; background: var(--orange);
+}
+.xp-plan a { color: inherit; font-size: 12px; text-align: center; text-wrap: balance }
+.xp-terrain { text-align: center; padding-inline: 14px; font-size: 12px; line-height: 1.45 }
+.xp-terrain summary { padding: 6px; cursor: pointer; text-decoration: underline }
+.xp-terrain p { margin: 8px 0 0 }
+.xp-plan:has(.xp-terrain[open]) .walk-map { max-height: 184px }
+.xp-stops ol { list-style: none; padding: 0; margin: 0 }
+.xp-stops li button {
+  display: flex; width: 100%; align-items: center; gap: 12px; padding: 9px;
+  border: none; background: transparent; font: 800 17px var(--display);
+  text-align: left; border-radius: 12px;
+}
+.xp-stops li span {
+  display: grid; place-items: center; border-radius: 50%; flex: none;
+  width: 34px; height: 34px; background: #f0ebdc; font-size: 16px;
+}
+.xp-stops li svg { margin-left: auto }
+.xp-stops li button[aria-current=location] { background: var(--ink); color: white }
+.xp-stops li button[aria-current=location] span { color: var(--ink); background: var(--orange) }
+.xp-stops li button:hover { background: #ffe8ac; color: var(--ink) }
+@media (max-width: 680px) {
+  .xp-stops .sheet-body:has(.xp-plan) { display: block }
+  .xp-stops .sheet-body { padding-inline: 14px }
+  .xp-plan { gap: 2px; padding: 9px; margin-bottom: 10px }
+  .xp-plan a { font-size: 11px }
+  .walk-map { height: 135px }
+  .xp-place { gap: 6px }
+  .xp-place svg { width: 18px; height: 18px }
+}
+
+/* A tabletop model beside the archive. Keep the route itself on the map. */
+.explore > .showcase.exhibit {
+  inset: var(--header) calc(min(475px, 42vw) + var(--gutter)) 114px 1vw;
+  height: auto;
+}
+.explore > .showcase.exhibit .turntable {
+  top: auto; right: auto; left: 50%; bottom: -52px; transform: translateX(-50%);
+  flex-direction: row; gap: 7px; align-items: center;
+}
+.explore > .showcase.exhibit .expand { position: static }
+.explore .exhibit .turntable { display: flex }
+.explore .exhibit::before { display: block }
+.explore:has(.focus-view[open]) .xp { visibility: hidden }
+.explore:has(.exhibit) { --text-color: var(--ink) }
+.explore:has(.exhibit) .sky { background: linear-gradient(155deg, #abdef2, #fff0cc 82%) }
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px) {
+  .explore > .showcase.exhibit { inset: calc(var(--header) - 13px) 2vw calc(57dvh + 44px) }
+  .explore > .showcase.exhibit .turntable { bottom: -40px }
+  .explore > .showcase.exhibit .turntable button { height: 38px; min-height: 38px }
+}
+@media (max-height: 465px) and (min-aspect-ratio: 1/1) {
+  .explore > .showcase.exhibit { inset: 52px calc(52vw + 10px) 58px 0 }
+  .explore > .showcase.exhibit .turntable { bottom: -43px }
+}
+
+.xp-film:not([hidden]) {
+  display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+  font: 800 15px/1.2 var(--display); min-height: 44px; padding: 10px 15px; margin: 7px 0;
+  background: var(--ink); color: var(--paper); border-radius: 50px; border: 0;
+}
+.xp-film svg { width: 21px; height: 21px; color: var(--orange); fill: currentColor }
+.xp-film:hover { background: #2a4d6d }
+@media (min-width: 681px) {
+  .xp-plan { padding-block: 12px }
+}
+
+.still .walk-line { animation: none }
+
+/* Keep the flight and position beside the list on a short, wide phone.
+   Opening the credit lets the whole panel scroll, including the text. */
+@media (min-width: 550px) and (max-height: 690px) {
+  .xp-stops { max-height: calc(100dvh - 16px) }
+  .xp-stops .sheet-head { padding: 8px 14px }
+  .xp-stops .sheet-head h2::before { display: none }
+  .xp-stops .sheet-body:has(.xp-plan) {
+    display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+    gap: 12px; padding: 0 12px 10px;
+  }
+  .xp-plan {
+    align-self: start; padding: 6px; margin: 0; gap: 2px;
+    position: sticky; top: 0;
+  }
+  .xp-plan:has(.xp-terrain[open]) { position: relative }
+  .xp-plan .walk-map { height: clamp(68px, 100dvh - 243px, 292px) }
+  .xp-plan .xp-film { margin: 1px 0; padding: 8px 10px; font-size: 14px }
+  .xp-plan span { font-size: 14px }
+  .xp-plan a, .xp-terrain summary { font-size: 11px }
+  .xp-terrain { padding-inline: 5px }
+  .xp-stops li button { font-size: 15px; padding: 7px; gap: 9px }
+  .xp-stops li span { width: 31px; height: 31px }
+  .xp-stops li svg { flex: none }
+}
+
+.walk-focus { pointer-events: none; font: 800 72px/1 var(--display) }
+body:not(.still) .walk-focus {
+  transition: transform .31s cubic-bezier(.22,.85,.39,1), opacity .14s ease;
+}
+.xp-stops li button:focus-visible { outline: 3px solid #b73326; outline-offset: -3px }

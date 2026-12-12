@@ -14,53 +14,46 @@ const byN = (n: number) => props.cites.find((c) => c.n === n)!
 </script>
 
 <template>
-  <article class="flex gap-3.5 sm:gap-4">
-    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink">
-      <Icon :name="kind.icon" :size="20" />
-    </span>
-    <div class="min-w-0 flex-1">
-      <p class="text-[12px] font-semibold uppercase tracking-[0.06em] text-brand">{{ kind.label }}</p>
-      <h3 class="mt-0.5 text-[19px] font-semibold leading-snug tracking-[-0.015em] text-balance">
-        {{ card.title }}
-      </h3>
-      <p class="mt-1.5 max-w-[65ch] text-[17px] leading-[1.6] text-ink-2 text-pretty">
-        {{ card.body }}
-        <span v-for="n in nums" :key="n" class="cite relative inline-block align-[1px]">
-          <button
-            type="button"
-            class="ml-1 inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-[12px] font-semibold tnum transition-colors"
-            :class="active === n ? 'bg-brand text-white' : 'bg-brand-soft text-brand-ink hover:bg-[#cfe9dd]'"
-            :aria-label="`Source ${n}: ${byN(n).title}, ${byN(n).domain}`"
-            @click="emit('cite', n)"
-          >
-            {{ n }}
-          </button>
-          <span
-            role="tooltip"
-            class="tip pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 w-64 -translate-x-1/2 rounded-xl bg-ink px-3 py-2.5 text-left text-[13px] leading-snug text-white shadow-[0_10px_30px_-8px_rgb(0_0_0/0.4)]"
-          >
-            <span class="line-clamp-2 block font-semibold">{{ byN(n).title }}</span>
-            <span class="mt-0.5 block text-white/70">{{ byN(n).domain }}</span>
-          </span>
-        </span>
-      </p>
-    </div>
+  <article class="answer">
+    <p class="category"><Icon :name="kind.icon" :size="19" :stroke="1.7" /> {{ kind.label }}</p>
+    <h3>{{ card.title }}</h3>
+    <p class="text">
+      {{ card.body }}
+      <button
+        v-for="n in nums" :key="n" type="button" class="cite tnum" :class="{ active: active === n }"
+        :title="byN(n).title + ' · ' + byN(n).domain"
+        :aria-label="`Source ${n}: ${byN(n).title}, ${byN(n).domain}`"
+        @click="emit('cite', n)"
+      >{{ n }}</button>
+    </p>
   </article>
 </template>
 
 <style scoped>
-.tip {
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition:
-    opacity 0.15s ease,
-    transform 0.25s var(--ease-out-expo);
+.answer { overflow-wrap: anywhere; min-width: 0 }
+.category {
+  display: flex; align-items: center; gap: 10px;
+  color: #885224; font-size: 12px; font-weight: 650;
+  letter-spacing: .14em; text-transform: uppercase;
 }
-@media (hover: hover) {
-  .cite:hover .tip,
-  .cite:has(:focus-visible) .tip {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+h3 {
+  color: #102a3c; margin-top: 12px;
+  font: 610 clamp(32px, 2.8vw, 52px)/1.07 'Cormorant Garamond Variable', Georgia, serif;
+  letter-spacing: -.036em; text-wrap: balance;
+}
+.text {
+  max-width: 64ch; margin-top: 14px; color: #283f4d;
+  font-size: clamp(17px, 1.24vw, 21px); line-height: 1.59; text-wrap: pretty;
+}
+.cite {
+  display: inline-grid; place-items: center; margin-left: 5px;
+  border-radius: 50%; width: 26px; height: 26px; vertical-align: 2px;
+  background: #e9ddc9; color: #61401f; font-size: 13px; font-weight: 650;
+  transition: background .2s, color .2s, transform .2s;
+}
+.cite:hover, .cite.active { background: #173144; color: white; transform: translateY(-2px) }
+@media (max-width: 650px) {
+  .text { margin-top: 12px }
+  .cite { width: 29px; height: 29px; vertical-align: 1px }
 }
 </style>

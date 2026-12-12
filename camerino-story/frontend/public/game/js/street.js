@@ -2,13 +2,14 @@
 // illustrated buildings standing along both sides. The street is a schematic straight line that
 // follows the ORDER of the twelve streets and squares in the 2026 race rules; it is not a map.
 // Narrow where the rules name a "via", open where they name a "piazza".
+import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
+import { createGuide, WALK, RUN } from './guide.js';
 
 export const SEG = 12;                       // length of one named street segment
-const WALK = 2.7, RUN = 6.4, TURN = 9;
+const TURN = 9;
 
-export function createStreet({ renderer, canvas, reducedMotion = false, route, buildings, props, halfAt, squares = [], bannerAt }) {
+export function createStreet({ renderer, canvas, isPaused = () => false, route, buildings, props, halfAt, squares = [], bannerAt }) {
   const LENGTH = route.length * SEG;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdcecf5, 28, 110);
@@ -110,35 +111,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
   }
 
   // ---- the person -------------------------------------------------------------------------------
-  const person = new THREE.Group(); person.visible = false; person.scale.setScalar(1.18); scene.add(person);
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.03; person.add(shadow);
-  let mixer = null, current = null, tint = '#C8372D';
-  const skinMats = [], actions = {};
-  const ready = new GLTFLoader().loadAsync('vendor/models/Xbot.glb').then((gltf) => {
-    const model = gltf.scene;
-    model.traverse((o) => {
-      if (!o.isMesh) return;
-      o.frustumCulled = false;
-      o.material = o.material.clone();
-      if (/Joints/i.test(o.material.name)) o.material.color.set(0x2a2422); else skinMats.push(o.material);
-      o.material.roughness = 0.75; o.material.metalness = 0;
-    });
-    person.add(model);
-    mixer = new THREE.AnimationMixer(model);
-    for (const clip of gltf.animations) if (['idle', 'walk', 'run'].includes(clip.name)) actions[clip.name] = mixer.clipAction(clip);
-    play('idle', 0);
-    setTint(tint);
-    person.visible = true;
-  });
-  function play(name, fade = 0.25) {
-    const next = actions[name];
-    if (!next || next === current) return;
-    next.reset().setEffectiveWeight(1).fadeIn(fade).play();
-    if (current) current.fadeOut(fade);
-    current = next;
-  }
-  function setTint(hex) { tint = hex; skinMats.forEach((m) => m.color.set(hex)); }
+  const { person, ready, setTint, animate } = createGuide(scene);
 
   // ---- state ------------------------------------------------------------------------------------
   const st = { x: 0, z: -3, yaw: Math.PI, camYaw: Math.PI, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
@@ -155,6 +128,8 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
   }
 
   function update(dt) {
+    ambience('street');
+    const reducedMotion = isPaused();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w !== st.vw || h !== st.vh) { st.vw = w; st.vh = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const portrait = w / h < 0.85;
@@ -168,9 +143,17 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
       const fx = Math.sin(st.camYaw), fz = Math.cos(st.camYaw);                 // camera forward on the ground
       const want = Math.atan2(fx * iy - fz * ix, fz * iy + fx * ix);            // forward*iy + right*ix
       st.yaw += angDiff(want, st.yaw) * Math.min(1, dt * TURN);
-      speed = (st.input.run || mag > 0.92 ? RUN : WALK) * (mag < 0.5 ? 0.6 : 1);
+      speed = (st.input.run ? RUN : WALK) * (mag < 0.5 ? 0.6 : 1);
       if (Math.abs(angDiff(want, st.yaw)) < 1.3) moving = true;
       if (Math.abs(angDiff(want, st.camYaw)) < 2.3) st.camYaw += angDiff(st.yaw, st.camYaw) * Math.min(1, dt * 1.5);   // walking toward the camera does not spin it
+    } else if (st.auto && reducedMotion) {
+      const { x, z, face, done } = st.auto;
+      st.x = x;
+      st.z = z;
+      if (face != null) st.yaw = st.camYaw = face;
+      st.snap = true;
+      st.auto = null;
+      done(true);
     } else if (st.auto) {
       const a = st.auto;
       let dx = a.x - st.x, dz = a.z - st.z;
@@ -203,8 +186,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
       } else { st.auto = null; a.done(true); }
     }
     if (moving) { st.x += Math.sin(st.yaw) * speed * dt; st.z += Math.cos(st.yaw) * speed * dt; clampPos(); }
-    play(moving ? (speed > WALK * 1.6 ? 'run' : 'walk') : 'idle');
-    if (mixer) mixer.update(reducedMotion && !moving ? 0 : dt);
+    animate(moving ? speed : 0, dt, reducedMotion);
     person.position.set(st.x, 0, st.z); person.rotation.y = st.yaw;
 
     // --- camera: behind and above the person
@@ -230,11 +212,16 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
     /** index of the named street segment the person is standing in */
     get segment() { return Math.max(0, Math.min(route.length - 1, Math.floor(-st.z / SEG))); },
     place(x, z, yaw = Math.PI) { st.x = x; st.z = z; st.yaw = st.camYaw = yaw; st.auto = null; st.snap = true; clampPos(); },
+    stop() {
+      st.input.x = st.input.y = 0;
+      st.input.run = false;
+      st.auto?.done(false);
+      st.auto = null;
+    },
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
     /** Walk to a point by itself; resolves true on arrival, false if the visitor took over. */
     walkTo(x, z, face = null) {
-      st.auto && st.auto.done(false);
-      if (reducedMotion) { st.x = x; st.z = z; if (face != null) st.yaw = st.camYaw = face; st.snap = true; return Promise.resolve(true); }
+      st.auto?.done(false);
       return new Promise((done) => { st.auto = { x, z, face, done }; });
     },
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Section } from '../types'
 import { store, ask } from '../store'
 import { addressLine, citations, orderedCards, sectionImages } from '../ui'
@@ -7,10 +7,9 @@ import AnswerBlock from './AnswerBlock.vue'
 import SourcesRail from './SourcesRail.vue'
 import MissionCard from './MissionCard.vue'
 import NearbyList from './NearbyList.vue'
-import BackdropCarousel from './BackdropCarousel.vue'
+import StorySpread from './StorySpread.vue'
 import Icon from './Icon.vue'
 
-// Una scena a tutto schermo: le foto della risposta fanno da sfondo, le card stanno sopra.
 const props = defineProps<{ section: Section; first: boolean; last: boolean }>()
 
 const cites = computed(() => citations(props.section))
@@ -24,6 +23,7 @@ const directions = computed(() =>
 
 const active = ref<number | null>(null)
 let t: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(t))
 function lightUp(n: number) {
   active.value = n
   clearTimeout(t)
@@ -32,89 +32,69 @@ function lightUp(n: number) {
 </script>
 
 <template>
-  <section class="relative isolate" :aria-label="section.question ?? 'The story of this place'">
-    <!-- lo sfondo resta fermo mentre si scorrono le card della scena -->
-    <div class="absolute inset-0 -z-10">
-      <div class="sticky top-0 h-dvh">
-        <BackdropCarousel :images="images" />
+  <StorySpread :images="images" :aria-label="title">
+    <template #heading>
+      <p class="eyeline">
+        <template v-if="showPlace && section.question">
+          <Icon name="pin" :size="17" /> Near {{ store.place!.name }}
+        </template>
+        <template v-else>
+          <img src="/camerino.svg" alt="" width="31" height="28" /> Camerino Story
+        </template>
+      </p>
+      <component :is="first ? 'h1' : 'h2'" :class="{ long: title.length > 78 }">{{ title }}</component>
+      <div v-if="showPlace && !section.question" class="location">
+        <span><Icon name="pin" :size="16" />{{ addressLine(store.place!.name, store.place!.display_name) }}</span>
+        <a v-if="directions" :href="directions" target="_blank" rel="noopener">
+          <Icon name="directions" :size="16" /> Directions
+        </a>
       </div>
-    </div>
+    </template>
 
-    <div class="mx-auto flex min-h-dvh max-w-[1200px] flex-col justify-end px-4 pb-28 pt-32 sm:px-8 sm:pb-32">
-      <header class="max-w-[30ch] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.45)]">
-        <p v-if="showPlace && section.question" class="mb-3 flex items-center gap-1.5 text-[15px] font-medium text-white/85">
-          <Icon name="pin" :size="16" />
-          Near {{ store.place!.name }}
-        </p>
-        <h2 class="text-[clamp(2rem,5.5vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.035em] text-balance">
-          {{ title }}
-        </h2>
-        <div v-if="showPlace && !section.question" class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-white/85">
-          <span class="flex items-center gap-1.5"><Icon name="pin" :size="16" />{{ addressLine(store.place!.name, store.place!.display_name) }}</span>
-          <a
-            v-if="directions"
-            :href="directions"
-            target="_blank"
-            rel="noopener"
-            class="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-semibold text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/25 [text-shadow:none]"
-          >
-            <Icon name="directions" :size="16" />
-            Directions
-          </a>
-        </div>
-      </header>
+    <AnswerBlock
+      v-for="(card, i) of cards" :key="card.position + card.title"
+      class="chapter rise" :style="{ animationDelay: i * 95 + 'ms' }"
+      :card="card" :cites="cites" :active="active" @cite="lightUp"
+    />
+    <MissionCard v-if="store.mode === 'kids' && section.mission" :mission="section.mission" class="mt-8" />
+    <SourcesRail v-if="cites.length" class="chapter" :cites="cites" :active="active" />
+    <NearbyList v-if="first && store.nearby.length" class="chapter" />
 
-      <div class="mt-7 grid gap-3 sm:gap-4" :class="cards.length > 1 ? 'lg:grid-cols-[1.15fr_1fr]' : 'lg:max-w-[720px]'">
-        <article
-          v-for="(c, n) in cards"
-          :key="c.position + c.title"
-          class="card rise rounded-[24px] p-5 sm:p-6"
-          :class="cards.length === 3 && n === 0 ? 'lg:row-span-2' : ''"
-          :style="{ animationDelay: `${n * 90}ms` }"
-        >
-          <AnswerBlock :card="c" :cites="cites" :active="active" @cite="lightUp" />
-        </article>
-      </div>
-
-      <div class="mt-3 grid gap-3 sm:mt-4 sm:gap-4" :class="first && store.nearby.length && cites.length ? 'lg:grid-cols-2' : ''">
-        <div v-if="cites.length" class="card rounded-[24px] p-5">
-          <SourcesRail :cites="cites" :active="active" />
-        </div>
-        <div v-if="first && store.nearby.length" class="card rounded-[24px] p-5">
-          <NearbyList />
-        </div>
-      </div>
-
-      <MissionCard v-if="store.mode === 'kids' && section.mission" :mission="section.mission" class="mt-3 sm:mt-4 lg:max-w-[720px]" />
-
-      <div v-if="last && section.suggested_questions.length" class="mt-8">
-        <h3 class="text-[13px] font-semibold text-white/80 [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">Ask next</h3>
-        <ul class="mt-2.5 flex flex-wrap gap-2">
-          <li v-for="q in section.suggested_questions" :key="q">
-            <button
-              type="button"
-              class="group flex items-center gap-2 rounded-full bg-white/90 py-2.5 pl-4 pr-3 text-left text-[15px] font-medium text-ink shadow-[0_6px_20px_-8px_rgb(0_0_0/0.5)] backdrop-blur-xl transition-colors hover:bg-white disabled:opacity-50"
-              :disabled="!!store.pendingQuestion"
-              @click="ask(q)"
-            >
-              <span class="text-pretty">{{ q }}</span>
-              <Icon name="plus" :size="16" class="shrink-0 text-brand transition-transform duration-300 group-hover:rotate-90" />
-            </button>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
+    <section v-if="last && section.suggested_questions.length" class="chapter next">
+      <h3>Ask next</h3>
+      <ul>
+        <li v-for="q in section.suggested_questions" :key="q">
+          <button type="button" :disabled="!!store.pendingQuestion" @click="ask(q)">
+            <span>{{ q }}</span>
+            <Icon name="arrow-ne" :size="19" />
+          </button>
+        </li>
+      </ul>
+    </section>
+  </StorySpread>
 </template>
 
 <style scoped>
-/* card in sovraimpressione: quasi opaca, così il testo si legge su qualsiasi foto */
-.card {
-  background: rgb(255 255 255 / 0.92);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.6) inset,
-    0 18px 48px -20px rgb(0 0 0 / 0.55);
+.eyeline, .location, .location span, .location a, .next button { display: flex; align-items: center }
+.eyeline {
+  color: #ffda97; font-size: 12px; font-weight: 600; letter-spacing: .16em;
+  text-transform: uppercase; margin-bottom: 17px; gap: 12px;
 }
+.location { flex-wrap: wrap; gap: 14px; margin-top: 15px; font-size: 15px }
+.location span, .location a { gap: 7px }
+.location a { border: 1px solid #fff9; border-radius: 24px; padding: 9px 14px; font-weight: 550 }
+.location a:hover { background: #ffffff24 }
+.chapter:not(:first-child) {
+  margin-top: clamp(26px,2.4vw,52px); padding-top: clamp(26px,2.4vw,52px);
+  border-top: 1px solid #d5ccba;
+}
+.next h3 { font-size: 19px; font-weight: 650; margin-bottom: 9px }
+.next button {
+  justify-content: space-between; gap: 13px; width: 100%; padding: 11px 0;
+  font-size: 17px; font-weight: 500; text-align: left;
+}
+.next button:hover { color: #944822 }
+.next button span { min-width: 0 }
+.next button svg { flex: none; transition: transform .3s var(--ease-out-expo) }
+.next button:hover svg { transform: translate(2px,-2px) }
 </style>

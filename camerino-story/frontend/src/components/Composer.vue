@@ -14,11 +14,12 @@ function send() {
 </script>
 
 <template>
-  <div class="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-10">
+  <div class="composer">
     <form
-      class="pointer-events-auto mx-auto flex h-14 max-w-[720px] items-center gap-2 rounded-full border border-white/60 bg-paper/95 pl-5 pr-2 shadow-[0_14px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur-xl transition-[border-color,box-shadow] focus-within:border-brand"
+      class="field"
       @submit.prevent="send"
     >
+      <Icon name="spark" :stroke="1.65" :size="22" />
       <label for="ask-input" class="sr-only">Ask another question</label>
       <input
         id="ask-input"
@@ -31,13 +32,35 @@ function send() {
       />
       <button
         type="submit"
-        class="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white transition-colors hover:bg-brand-strong disabled:bg-well-2 disabled:text-ink-3"
+        class="send"
         :disabled="!q.trim() || !!store.pendingQuestion"
         aria-label="Send question"
       >
         <span v-if="store.pendingQuestion" class="h-4 w-4 animate-spin rounded-full border-2 border-ink-3/40 border-t-ink-3" />
-        <Icon v-else name="arrow-up" :size="20" :stroke="2.2" />
+        <Icon v-else name="arrow-right" :size="20" :stroke="2.2" />
       </button>
     </form>
   </div>
 </template>
+
+<style scoped>
+.composer {
+  position: fixed; inset: auto 0 0 var(--cover-width); pointer-events: none; z-index: 20;
+  padding: 40px clamp(36px,6vw,108px) max(26px,env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #fcf8eef9 52%);
+}
+.field {
+  display: flex; align-items: center; gap: 14px; max-width: 780px; margin: auto;
+  padding: 8px 8px 8px 21px; border: 1px solid #b6aa95; border-radius: 40px;
+  pointer-events: auto; color: #102a3c; background: #fffdf6;
+  box-shadow: 0 8px 24px #4335211a;
+}
+.field:focus-within { outline: 2px solid #9a5d27; outline-offset: 3px }
+.send { display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; flex: none; background: #ffd37f; transition: background .25s }
+.send:not(:disabled):hover { background: #ffbd51 }
+.send:disabled { background: #f0e5d4 }
+@media (max-width: 860px) {
+  .composer { left: 0; padding: 33px max(env(safe-area-inset-left), 15px) max(15px,env(safe-area-inset-bottom)) }
+  .field { gap: 8px; padding: 6px 6px 6px 16px }
+}
+</style>

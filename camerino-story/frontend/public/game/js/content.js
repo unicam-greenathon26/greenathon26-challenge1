@@ -38,8 +38,8 @@ export const SECTIONS = [
     eyebrow: { en: 'Camerino · every May', it: 'Camerino · ogni maggio' },
     title: { en: 'Run through the heart of the city', it: 'Correre nel cuore della città' },
     body: {
-      en: 'Each May, Camerino becomes a Renaissance stage. Scroll to follow the festival, from the first candle to the sword.',
-      it: 'Ogni maggio Camerino diventa un palcoscenico rinascimentale. Scorri per seguire la festa, dal primo cero alla spada.',
+      en: 'Each May, Camerino celebrates the Corsa alla Spada e Palio. Follow Pip the owl from the first candle to the finish line.',
+      it: 'Ogni maggio Camerino festeggia la Corsa alla Spada e Palio. Segui Pip, il gufo, dal primo cero al traguardo.',
     },
     tags: [
       { en: 'Since 1982', it: 'Dal 1982' },
@@ -402,11 +402,11 @@ export const SECTIONS = [
     id: 'archivio',
     accent: '#2A2422',
     label: { en: 'The Archive', it: 'L’Archivio' },
-    eyebrow: { en: 'Our Greenathon project', it: 'Il nostro progetto Greenathon' },
-    title: { en: 'Curious? Ask the archive.', it: 'Curiosi? Chiedete all’archivio.' },
+    eyebrow: { en: 'The archive', it: 'L’archivio' },
+    title: { en: 'Ask Pip the owl', it: 'Chiedi a Pip' },
     body: {
-      en: 'Every fact on this page shows its source. Our AI guide works the same way: it answers from official documents and tells you how solid the evidence is.',
-      it: 'Ogni fatto di questa pagina mostra la sua fonte. La nostra guida AI fa lo stesso: risponde dai documenti ufficiali e dice quanto è solida la prova.',
+      en: 'What else would you like to know? Our AI guide checks the archive and shows you the sources.',
+      it: 'Cos’altro vuoi sapere? La nostra guida con intelligenza artificiale cerca nell’archivio e ti mostra le fonti.',
     },
     tags: [
       { en: 'Official sources only', it: 'Solo fonti ufficiali' },
@@ -555,7 +555,7 @@ export const UI = {
     it: 'Un prototipo studentesco per Greenathon Twenty26, AI × Patrimonio culturale, Università di Camerino. Non è una pagina ufficiale dell’Associazione Corsa alla Spada e Palio.',
   },
   reducedMotionNote: {
-    en: 'Motion is reduced on your device, so the scenes are shown as still pictures.',
-    it: 'Sul tuo dispositivo le animazioni sono ridotte, quindi le scene sono mostrate come immagini fisse.',
+    en: 'The animations start paused on this device.',
+    it: 'Le animazioni partono in pausa su questo dispositivo.',
   },
 };

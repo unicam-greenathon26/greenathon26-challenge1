@@ -73,19 +73,6 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* scroller orizzontale senza barra */
-.rail {
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-}
-.rail::-webkit-scrollbar {
-  display: none;
-}
-.rail > * {
-  scroll-snap-align: start;
-}
-
 /* scheletro: un riflesso che scorre */
 .shimmer {
   background: linear-gradient(90deg, var(--color-well) 0%, var(--color-well-2) 40%, var(--color-well) 80%);
