@@ -1,3 +1,4 @@
+import { grainTile } from './grain.js';
 import * as THREE from '../vendor/three.module.min.js';
 
 // Indexed by the Blender _FINISH attribute (tools/miniatures/finishes.py).
@@ -15,21 +16,66 @@ const finishes = [
   [.33, .05, 0],   // enamel
 ];
 
+// Channel, tile width in local units, relief and variation in the dye.
+const grain = [
+  [0, .74, .0019, .145],
+  [1, .51, .0031, .23],
+  [0, .46, .0003, .04],
+  [2, .96, .0034, .44],
+  [3, .62, .0028, .26],
+  [0, .42, 0,     0],
+  [0, .51, .0027, .23],
+  [0, .67, .0011, .13],
+  [0, .54, .0005, .04],
+].map(v => new THREE.Vector4(...v));
+
+// Project in each part's own coordinates so the thread follows the elbow
+// and the grain stays on the revolving plinth. Blend across rounded edges.
+const grainShader = `
+  vec3 weight = vSide * vSide;
+  weight /= dot(weight,vec3(1.));
+  vec4 layers = texture2D(stamps,vPoint.zy)*weight.x
+              + texture2D(stamps,vPoint.xz)*weight.y
+              + texture2D(stamps,vPoint.xy)*weight.z;
+  float dye = layers[int(vGrain.x)] - .52;
+  float height = dye * vGrain.z;
+  diffuseColor.rgb *= 1. + dye*vGrain.w;
+  // Convert height derivatives into a surface gradient in view space.
+  vec3 x = -dFdx(vViewPosition);
+  vec3 y = -dFdy(vViewPosition);
+  vec3 rx = cross(y,normal), ry = cross(normal,x);
+  float area = dot(x,rx);
+  vec3 slope = (dFdx(height)*rx + dFdy(height)*ry) * sign(area);
+  normal = normalize(normal - slope/max(abs(area), 1.e-10));
+`;
+
 export function stageFinish(reflections) {
+  const tile = grainTile();
   const values = finishes.map(([r, metal, sheen]) => new THREE.Vector3(r, reflections ? metal : metal*.5, sheen));
   const coating = new THREE.MeshPhysicalMaterial({
     name: 'Tabletop', vertexColors: true, sheen: 1, sheenRoughness: .68,
   });
   coating.onBeforeCompile = shader => {
     shader.uniforms.finishes = { value: values };
-    const surface = 'flat varying vec3 vFinish;\n';
+    shader.uniforms.grain = { value: grain };
+    shader.uniforms.stamps = { value: tile };
+    const surface = `
+      flat varying vec3 vFinish;
+      flat varying vec4 vGrain;
+      varying vec3 vPoint;
+      varying vec3 vSide;
+    `;
     shader.vertexShader = surface +
-      'attribute float _finish; uniform vec3 finishes[9];\n' +
+      'attribute float _finish; uniform vec3 finishes[9]; uniform vec4 grain[9];\n' +
       shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
         vFinish = finishes[int(_finish)];
+        vGrain = grain[int(_finish)];
+        vPoint = position / vGrain.y;
+        vSide = normal*normal;
       `);
-    shader.fragmentShader = surface + shader.fragmentShader
+    shader.fragmentShader = surface + 'uniform sampler2D stamps;\n' + shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', grainShader)
       .replace('#include <metalnessmap_fragment>', `
         float metalnessFactor = vFinish.y;
         roughnessFactor = vFinish.x;
