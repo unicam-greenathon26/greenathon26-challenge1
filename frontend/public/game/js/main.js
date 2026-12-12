@@ -1,3 +1,4 @@
+import { readPreference, savePreference } from './preferences.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
@@ -18,7 +19,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = matchMedia('(max-width: 860px), (pointer: coarse)').matches;
 const N = SECTIONS.length;
 
-let lang = localStorage.getItem('lang') || ((navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en');
+const storedLanguage = readPreference('lang');
+let lang = ['it', 'en'].includes(storedLanguage) ? storedLanguage : ((navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en');
 const t = (o) => (o && (o[lang] ?? o.en)) || '';
 
 // ---------------------------------------------------------------- world
@@ -316,7 +318,7 @@ document.addEventListener('keydown', (event) => {
 
 // ---------------------------------------------------------------- events
 $('.brand').addEventListener('click', () => {
-  try { localStorage.setItem('camerino-mode', 'adult'); } catch { /* private browsing */ }
+  savePreference('camerino-mode', 'adult');
 });
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-explore],[data-go],[data-open],[data-q],[data-lang],.pager .pager-btn,a[href^="#"]');
@@ -325,7 +327,7 @@ document.addEventListener('click', (e) => {
   if (el.dataset.go != null) return goTo(Number(el.dataset.go));
   if (el.dataset.open) return openSheet(el.dataset.open, Number(el.dataset.i));
   if (el.dataset.q != null) { const k = Number(el.dataset.q); return runAsk(t(TOOL.examples[k].q), k); }
-  if (el.dataset.lang) { lang = el.dataset.lang; localStorage.setItem('lang', lang); return render(); }
+  if (el.dataset.lang) { lang = el.dataset.lang; savePreference('lang', lang); return render(); }
   if (el.closest('.pager')) return goTo(el.classList.contains('next') ? (current + 1) % N : current - 1);
   const id = el.getAttribute('href').slice(1);
   const idx = SECTIONS.findIndex((s) => s.id === id);

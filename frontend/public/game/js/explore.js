@@ -1,3 +1,4 @@
+import { readPreference, savePreference } from './preferences.js';
 // Explore mode: steer a walking person down the festival street, walk up to a building, go inside
 // and ask the archive. The street, the buildings and the rooms are illustrations. Everything shown
 // in the side panel comes from the RAG (passages with their sources, and checked answers).
@@ -218,7 +219,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const narrow = () => window.innerWidth / window.innerHeight < 0.85;
   let drv = null, on = false, busy = false, panelFor = null, inRoom = false, near = null, sky = -1;
-  let avatarId = Number(localStorage.getItem('avatar')) || 0;
+  let avatarId = AVATARS.find((a) => a.id === Number(readPreference('avatar')))?.id || 0;
 
   const root = document.createElement('div');
   root.className = 'xp'; root.hidden = true;
@@ -485,7 +486,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   // ------------------------------------------------------------------ start / stop
   function choose(id) {
-    avatarId = id; localStorage.setItem('avatar', String(id));
+    avatarId = id; savePreference('avatar', String(id));
     root.style.setProperty('--accent', avatar().color);
     drv?.setTint(avatar().color);
     [...pick.querySelectorAll('[data-avatar]')].forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.avatar) === id)));
