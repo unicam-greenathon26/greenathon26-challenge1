@@ -14,10 +14,9 @@ const profile = [
 
 export const cuts = profile.map(([along]) => along);
 export const along = (x, z) => -.8*x + .6*z;
-const scale = 0;
 const grades = profile.map(([u, h], i) => {
   const end = profile[i+1];
-  return end ? scale * (end[1]-h)/(end[0]-u) : 0;
+  return end ? (end[1]-h)/(end[0]-u) : 0;
 });
 
 function interval(u) {
@@ -32,7 +31,7 @@ function interval(u) {
 
 export function level(u) {
   const i = interval(u);
-  return i < 0 ? 0 : scale*profile[i][1] + grades[i]*(u-cuts[i]);
+  return i < 0 ? 0 : profile[i][1] + grades[i]*(u-cuts[i]);
 }
 export const ground = (x, z) => level(along(x,z));
 
