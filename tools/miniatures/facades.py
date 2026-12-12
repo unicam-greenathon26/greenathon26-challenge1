@@ -159,21 +159,23 @@ def casement(p):
 
 
 def workshops():
-    wall = Part('Prospetti')
-    opening(Part('Portone', wall, at=(-20,8,0)), True)
-    brick_portal(Part('PortaVerde', wall, at=(-12,8,0)))
-    stone_portal(Part('PortaNobile', wall, at=(17,12,0)))
-    casement(Part('Davanzale', wall, at=(20,12,0)))
-    opening(Part('Bottega', wall, at=(-16,8,0)), False)
+    # Display the complete kit in front of the trees in the editable project.
+    # The walk uses the individual meshes and places them against each wall.
+    wall = Part('Prospetti',at=(-17,-8,0))
+    opening(Part('Portone', wall, at=(-6.4,0,0)), True)
+    opening(Part('Bottega', wall, at=(-3.2,0,0)), False)
+    brick_portal(Part('PortaVerde', wall))
+    casement(Part('Davanzale', wall, at=(3.2,0,0)))
+    stone_portal(Part('PortaNobile', wall, at=(6.4,0,0)))
 
-    upstairs(Part('Finestra', wall, at=(-20,8,5.08)), '416D59', closed=False)
-    upstairs(Part('Persiane', wall, at=(-16,8,5.08)), '6D4836', closed=True)
-    upstairs(Part('PalazzoWindow', wall, at=(-12,8,5.08)), None, closed=False)
-    balcony(Part('Balcone', wall, at=(-20,8,4.14)))
-    sconce(Part('Applique', wall, at=(-18,8,3.98)))
-    ledge(Part('Fascia', wall, at=(-20,8,3.58)))
-    ledge(Part('Cornice', wall, at=(-20,8,7.36)), eaves=True)
-    pier(Part('Parasta', wall, at=(-10,8,0)))
+    upstairs(Part('Finestra', wall, at=(-6.4,0,5.08)), '416D59', closed=False)
+    upstairs(Part('Persiane', wall, at=(-3.2,0,5.08)), '6D4836', closed=True)
+    upstairs(Part('PalazzoWindow', wall, at=(0,0,5.08)), None, closed=False)
+    balcony(Part('Balcone', wall, at=(-6.4,0,4.14)))
+    sconce(Part('Applique', wall, at=(-4.8,0,3.98)))
+    ledge(Part('Fascia', wall, at=(-6.4,0,3.58)))
+    ledge(Part('Cornice', wall, at=(-6.4,0,6.45)), eaves=True)
+    pier(Part('Parasta', wall, at=(4.8,0,0)))
 
 
 def upstairs(p, colour, closed):
