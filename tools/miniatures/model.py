@@ -157,6 +157,25 @@ class Part:
         self.normals = normals
 
 
+def curves(obj):
+    """The procedural sets key one action slot on each moving piece."""
+    from bpy_extras.anim_utils import action_get_channelbag_for_slot
+    anim = obj.animation_data
+    if anim and anim.action:
+        bag = action_get_channelbag_for_slot(anim.action, anim.action_slot)
+        if bag:
+            yield from bag.fcurves
+
+
+def linear(parts):
+    """Follow sampled poses without overshooting a contact between samples."""
+    for part in parts:
+        for curve in curves(part.obj):
+            for point in curve.keyframe_points:
+                point.interpolation = 'LINEAR'
+            curve.update()
+
+
 def surface(name):
     if (material := bpy.data.materials.get(name)):
         return material
