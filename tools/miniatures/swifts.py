@@ -110,7 +110,7 @@ def main():
     scene = reset(8)
     animate(*anatomy())
     export(scene,'swift',args.glb,0)
-    save(scene,'swift',args.studio,args.preview,width=.56,focus=0,azimuth=.33)
+    save(scene,'swift',args.studio,args.preview,width=.445,focus=0,azimuth=.89,elevation=1.7,macro=True)
 
 
 if __name__ == '__main__':

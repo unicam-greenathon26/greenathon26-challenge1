@@ -21,12 +21,12 @@ def light(name, pos, color, watts, size, target):
     obj.rotation_euler = (Vector(target)-Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
 
 
-def studio(scene, focus=1.65, width=9.6, azimuth=.15, night=False):
+def studio(scene, focus=1.65, width=9.6, azimuth=.15, night=False, elevation=.68, macro=False):
     data = bpy.data.cameras.new('Portrait lens')
     camera = bpy.data.objects.new('Portrait lens', data)
     scene.collection.objects.link(camera)
     target = (0, 0, focus)
-    camera.location = (azimuth*width, -1.95*width, focus+.68*width)
+    camera.location = (azimuth*width, -1.95*width, focus+elevation*width)
     camera.rotation_euler = (Vector(target)-camera.location).to_track_quat('-Z', 'Y').to_euler()
     data.lens = 74
     data.clip_end = 200
@@ -46,10 +46,12 @@ def studio(scene, focus=1.65, width=9.6, azimuth=.15, night=False):
     scene.world = bpy.data.worlds.new('Skylight')
     scene.world.color = (.09,.12,.28) if night else (.68,.75,.91)
     k = (width/9.6)**2
+    # Match the angular size of the softboxes for life-sized small subjects.
+    box = width/9.6 if macro else 1
     pos = lambda x,y,z: (width*x/9.6, width*y/9.6, focus+width*z/9.6)
-    light('Sun', pos(-5,-6,8), 'A7BBFF' if night else 'FFE2B8', k*(370 if night else 1350), 4.5, target)
-    light('Fill', pos(5,-3,4), '97C1FF', k*(220 if night else 470), 5, target)
-    light('Edge', pos(2,4,5), 'C9CDFF' if night else 'FFDA94', k*(760 if night else 1080), 3, target)
+    light('Sun', pos(-5,-6,8), 'A7BBFF' if night else 'FFE2B8', k*(370 if night else 1350), 4.5*box, target)
+    light('Fill', pos(5,-3,4), '97C1FF', k*(220 if night else 470), 5*box, target)
+    light('Edge', pos(2,4,5), 'C9CDFF' if night else 'FFDA94', k*(760 if night else 1080), 3*box, target)
     if (fire := bpy.data.materials.get('Light')):
         # Let the painted flame emit light without reflecting the fill lamps.
         nodes = fire.node_tree.nodes
