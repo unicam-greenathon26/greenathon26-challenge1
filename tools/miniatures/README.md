@@ -125,6 +125,14 @@ NODE_PATH="$PWD/renders/node_modules" node folio_print.cjs
 render_project build.py --preview archivio
 ```
 
+### In the palace courtyard
+
+The potted trees are an imagined extension of [Camerino’s botanical garden](https://sma.unicam.it/it/orto-botanico) into the [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/). [Sweet orange blossoms and foliage](https://www.rhs.org.uk/plants/55274/citrus-sinensis/details) informed the new planting. The ivory glaze, cobalt and yellow frieze draw on [Italian maiolica](https://www.metmuseum.org/fr/essays/maiolica-in-the-renaissance).
+
+The visitor is a swallowtail. I traced its paired tail shapes, scalloped blue markings and orange spots with coloured polygons, referring to the [Marche university field guide, p. 38](https://www.ortobotanico.univpm.it/sites/www.ortobotanico.univpm.it/files/ortobotanico/Pubblicazioni/Quaderni%20della%20Selva/Farfalle_OrtoBotanico_SelvaGallignano_web.pdf#page=38) and [the regional species entry](https://www.lavalledelmetauro.it/contenuti/funghi-flora-fauna/scheda/2451.html). Its size and timing are exaggerated to read from across the courtyard.
+
+Six bones in each wing let the tips lag behind the roots and change angle through each stroke. [Butterfly flight research](https://pmc.ncbi.nlm.nih.gov/articles/PMC10807088/) informed the flexible surface. The flight leads into a [flower approach and landing](https://www.sciencedirect.com/science/article/pii/S2214574520301188). All three pairs of feet lower before the [coiled proboscis](https://pmc.ncbi.nlm.nih.gov/articles/PMC4040413/) unfurls. Run `render_project check_blossom.py` to check the moving meshes, foot placement and reach to the flower at 96 samples per second.
+
 ### The skyline
 
 The same swift flies in both parts of the site. On the walk the birds circle San Venanzio, the cathedral and Santa Maria in Via. They are enlarged for readability at a distance. The homepage uses a backlit Cycles pass viewed from below. It runs without a 3D engine. The pause button and night stop the flight, and reduced motion skips the sheet.
