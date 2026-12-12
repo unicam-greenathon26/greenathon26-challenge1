@@ -7,7 +7,7 @@ import bpy
 import numpy as np
 
 from gardens import oak, pine, spire
-from model import Part
+from model import Part, paint
 from paving import path
 from terrain import CENTRE
 
@@ -90,5 +90,14 @@ def groves(town, ridge):
         cloud.instance_type = 'VERTS'
         tree = Part(kind.__name__.title(), rot=(0,0,rng.random()*tau), scale=(size*1.35, size*1.35, size*1.1))
         kind(tree)
+        # Warm, smaller crowns break up larger stands of blue-green evergreens.
+        tint = {1:'D6992C', 1.3:'BDC14A', 1.6:'7DA756', 1.9:'45947A'}[size]
+        if kind == pine:
+            tint = {1:'8AB353', 1.3:'287D65', 1.6:'598643', 1.9:'35665C'}[size]
+        if kind != spire:
+            for i, leaf in enumerate(tree.colors):
+                if leaf[1] > leaf[0]:
+                    level = min(1.,leaf[1]*1.6)
+                    tree.colors[i] = tuple(.32*a+.68*level*b for a,b in zip(leaf,paint(tint)))
         tree.obj.parent = cloud
     print('Garden instances:', sum(map(len, beds.values())), flush=True)
