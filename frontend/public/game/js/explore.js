@@ -162,7 +162,11 @@ const TXT = {
   townNote: { en: 'This stop follows a map of Camerino. The buildings and festival scenes are illustrated.', it: 'Questa tappa segue la mappa di Camerino. Gli edifici e le scene della festa sono illustrati.' },
   photoBasis: { en: 'Reference photo from the festival organizers', it: 'Foto di riferimento degli organizzatori' },
   photoReal: { en: 'Real photo (organizers)', it: 'Foto reale (organizzatori)' },
-  noPhoto: { en: 'We have no real photo of this place yet, so only its real footprint is shown here, with no drawn front.', it: 'Non abbiamo ancora una foto reale di questo luogo: qui è mostrata solo la sua sagoma reale, senza facciata disegnata.' },
+  model: { en: 'See model', it: 'Vedi modello' },
+  modelShort: { en: 'Model', it: 'Modello' },
+  returnRoute: { en: 'Back to the route', it: 'Torna al percorso' },
+  landmark: { en: 'A storybook model inspired by the landmark. The archive passages below describe the real place.', it: 'Un modellino ispirato al monumento. I brani dell’archivio qui sotto descrivono il luogo reale.' },
+  modelControl: { en: '3D model. Drag or use the arrow keys to rotate.', it: 'Modello 3D. Trascina o usa le frecce per ruotare.' },
   illustratedRoom: { en: 'An artist’s view of the interior. Compare it with the festival photograph below.', it: 'Una versione artistica dell’interno. Confrontala con la fotografia della festa qui sotto.' },
   drawnRoom: { en: 'An artist’s view of the interior. The passages below come from the archive.', it: 'Una versione artistica dell’interno. I brani qui sotto provengono dall’archivio.' },
   pickTitle: { en: 'Choose your colours', it: 'Scegli i tuoi colori' },
@@ -195,9 +199,10 @@ const TXT = {
   chooseStop: { en: 'Choose a stop', it: 'Scegli una tappa' },
   youAreHere: { en: 'You are here', it: 'Sei qui' },
   places: { en: 'Places on the street', it: 'Luoghi lungo la via' },
-  loading: { en: 'Getting the street ready…', it: 'Preparo la via…' },
+  loading: { en: 'Setting the scene…', it: 'Preparo la scena…' },
 };
 const ICON = {
+  model: '<path d="M12 2 3 7v10l9 5 9-5V7L12 2zM3 7l9 5 9-5M12 12v10"/>',
   enter: '<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M4 21h16M14 12h.01"/>',
   look: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
 };
@@ -209,11 +214,11 @@ const TOWN_PLACES = [
   { id: 'bonfire', kind: 'look', at: 24, photo: photo('falo-2026'), drawn: true },
   { id: 'banners', kind: 'look', street: 'Piazza dei Costanti', photo: photo('palio') },
   { id: 'race', kind: 'look', street: 'Via Roma', photo: photo('corsa-mathias-zagaglia') },
-  { id: 'palazzo', kind: 'look', mark: 'palazzo' },
+  { id: 'palazzo', kind: 'model', room: { model: 'palazzo' }, mark: 'palazzo' },
   { id: 'procession', kind: 'look', street: 'Corso Vittorio Emanuele II', photo: photo('signori-di-camerino') },
-  { id: 'santamaria', kind: 'look', mark: 'santamaria', back: 42 },
+  { id: 'santamaria', kind: 'model', room: { model: 'santamaria' }, mark: 'santamaria', back: 42 },
   { id: 'sword', kind: 'look', back: 14, photo: photo('vincitore-2026'), drawn: true },
-  { id: 'rocca', kind: 'look', mark: 'rocca', back: 0, photo: photo('rocca-borgesca-podium') },
+  { id: 'rocca', kind: 'model', room: { model: 'rocca' }, mark: 'rocca', back: 0, photo: photo('rocca-borgesca-podium') },
 ];
 const WALK_MODE = new URLSearchParams(location.search).get('walk') === 'street' ? 'street' : 'town';   // ?walk=street opens the earlier invented street
 
@@ -479,8 +484,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (busy || panelFor || !p) return;
     busy = true;
     stopMoving();
-    if (p.kind === 'enter') {
-      veil.classList.add('on'); await wait(260);
+    if (p.kind === 'enter' || p.kind === 'model') {
+      veil.classList.add('on', 'loading'); await wait(260);
       if (id !== visit) return;
       try {
         await world.showRoom(p.room);
@@ -495,7 +500,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     }
     panelFor = p; frame(); openPanel(p);
     if (!inRoom) drv.focus?.(p);                              // turn to face the place you are looking at
-    veil.classList.remove('on');
+    veil.classList.remove('on', 'loading');
     busy = false;
   }
 
@@ -507,18 +512,22 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   function openPanel(p) {
     const here = p.kind === 'ask' ? '' : drv.where().name;
-    const note = p.kind === 'ask' ? '' : inRoom ? (p.roomPhoto ? TXT.illustratedRoom : TXT.drawnRoom) : drv.town ? TXT.townNote : TXT.illustrated;
-    const pic = inRoom ? p.roomPhoto : p.photo;
-    const basis = !drv.town || p.kind === 'ask' ? '' : pic
-      ? `<figure class="xp-src"><img src="${esc(pic)}" alt="" loading="lazy"><figcaption>${esc(t(p.drawn || inRoom ? TXT.photoBasis : TXT.photoReal))}</figcaption></figure>`
-      : `<p class="notice">${esc(t(TXT.noPhoto))}</p>`;
+    const exhibit = inRoom && p.kind === 'model';
+    const note = p.kind === 'ask' ? '' : exhibit ? TXT.landmark
+      : inRoom ? (p.roomPhoto ? TXT.illustratedRoom : TXT.drawnRoom) : drv.town ? TXT.townNote : TXT.illustrated;
+    const pic = inRoom && !exhibit ? p.roomPhoto : p.photo;
+    const basis = !drv.town || !pic ? ''
+      : `<figure class="xp-src"><img src="${esc(pic)}" alt="" loading="lazy"><figcaption>${esc(t(p.drawn || (inRoom && !exhibit) ? TXT.photoBasis : TXT.photoReal))}</figcaption></figure>`;
+    if (exhibit) {
+      world.renderer.domElement.setAttribute('aria-label', t(p.label) + '. ' + t(TXT.modelControl));
+    }
     const opening = panel.hidden;
     if (opening) panelOpener = document.activeElement;
     panel.hidden = false;
     panel.innerHTML = `
       <button type="button" class="btn xp-close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M11 5l-7 7 7 7"/></svg>
-        ${esc(t(inRoom ? TXT.leave : TXT.close))}
+        ${esc(t(exhibit ? TXT.returnRoute : inRoom ? TXT.leave : TXT.close))}
       </button>
       <div class="xp-details" tabindex="0">
       ${here ? `<p class="eyebrow">${esc(here)}</p>` : ''}
@@ -560,6 +569,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       if (id !== visit) return;
       busy = false;
       world.closeRoom(); drv.show(true); inRoom = false;
+      world.renderer.domElement.setAttribute('aria-label', t(drv.town ? TXT.exploreTown : TXT.explore));
       root.classList.remove('in-room');
       veil.classList.remove('on');
     }
