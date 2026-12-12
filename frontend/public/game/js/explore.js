@@ -193,8 +193,6 @@ const ICON = {
   enter: '<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M4 21h16M14 12h.01"/>',
   look: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
 };
-const FIGURE = '<svg viewBox="0 0 48 96" aria-hidden="true" class="figure"><circle cx="24" cy="12" r="9"/><path d="M12 30a12 12 0 0 1 24 0v26h-6v34h-5V60h-2v30h-5V56h-6z"/></svg>';
-
 // ---- the real town: the same places at their real positions, each with the real photo it rests on ----
 const INFO = Object.fromEntries(PLACES.map((p) => [p.id, p]));
 const photo = (name) => `assets/photos/${name}.jpg`;
@@ -310,8 +308,9 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     veil.firstElementChild.textContent = t(TXT.loading);
     pinsEl.setAttribute('aria-label', t(TXT.places));
     pinsEl.innerHTML = places().map((p, i) => `<button type="button" class="pin pin-${p.kind}" data-place="${i}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[p.kind]}</svg></i><span>${esc(t(p.label))}</span></button>`).join('');
-    pick.innerHTML = `<div class="sheet-head"><h2 id="xp-pick-title">${esc(t(TXT.pickTitle))}</h2></div>
-      <div class="sheet-body"><div class="avatars">${AVATARS.map((a) => `<button type="button" class="avatar-choice" data-avatar="${a.id}" style="--accent:${a.color}" aria-pressed="${a.id === avatarId}">${FIGURE}<span>${esc(t(a.name))}</span></button>`).join('')}</div>
+    pick.innerHTML = `<div class="sheet-head"><h2 id="xp-pick-title">${esc(t(TXT.pickTitle))}</h2>
+      <button class="sheet-close" type="button" aria-label="${esc(t({en:'Close', it:'Chiudi'}))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sheet-body"><div class="avatars">${AVATARS.map((a) => `<button type="button" class="avatar-choice" data-avatar="${a.id}" style="--accent:${a.color}" aria-pressed="${a.id === avatarId}"><img src="assets/stage/guide-${a.id}.webp" width="270" height="400" loading="lazy" alt=""><span>${esc(t(a.name))}</span></button>`).join('')}</div>
       <p class="fine">${esc(t(TXT.pickNote))}</p></div>`;
     hud(true);
     if (panelFor) openPanel(panelFor);
@@ -541,7 +540,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   pick.addEventListener('click', (e) => {
     const b = e.target.closest('[data-avatar]');
     if (b) { const first = !on; choose(Number(b.dataset.avatar)); pick.close(); if (first) start(); }
-    else if (e.target === pick) pick.close();
+    else if (e.target === pick || e.target.closest('.sheet-close')) pick.close();
   });
   window.addEventListener('resize', () => { if (on && drv) frame(); });
 

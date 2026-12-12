@@ -184,12 +184,13 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .xp-stick i { width: 50px; height: 50px; border-radius: 50%; background: var(--ink); pointer-events: none; }
 @media (pointer: coarse) { .xp-stick { display: grid; } }
 .xp.in-room .xp-pins, .xp.in-room .xp-stick, .xp.in-room .xp-hint, .xp.in-room .xp-prev, .xp.in-room .xp-next, .xp.in-room .xp-any { display: none; }
-.avatar-choice .figure { width: 64px; height: 128px; fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
 .veil.on { opacity: 1; }
 .xp-pick { border-top: 0; }
 .avatars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .avatar-choice { display: grid; justify-items: center; gap: 8px; padding: 14px 8px 12px; border-radius: 18px; border: 3px solid var(--line); background: #fff; font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; }
-.avatar-choice img { height: 150px; width: auto; max-width: 100%; object-fit: contain; }
+.avatar-choice img { height: 150px; width: auto; max-width: 100%; object-fit: contain; transition: transform .24s ease; }
+.avatar-choice:hover img { transform: translateY(-5px) rotate(4deg); }
+.avatar-choice { background: linear-gradient(white 8%, color-mix(in srgb, var(--accent) 11%, white)); }
 .avatar-choice:hover, .avatar-choice[aria-pressed="true"] { border-color: var(--accent); }
 @media (min-width: 861px) { .explore .xp-about { max-width: 46ch; } }
 @media (max-width: 860px) {
