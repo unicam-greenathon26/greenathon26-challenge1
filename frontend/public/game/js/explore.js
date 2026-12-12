@@ -367,11 +367,10 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (p.kind === 'enter') {
       veil.classList.add('on'); await wait(260);
       try {
-        world.explore.start(0, [0.5, 0.5]);
-        await world.explore.enterRoom(p.room, [0.5, 0.8]);
+        await world.showRoom(p.room);
         drv.show(false); inRoom = true;
         root.classList.add('in-room');
-      } catch (err) { console.warn('Room picture failed to load.', err); world.explore.stop(); }
+      } catch (err) { console.warn('Room picture failed to load.', err); world.closeRoom(); }
     }
     panelFor = p; frame(); openPanel(p);
     if (!inRoom) drv.focus?.(p);                              // turn to face the place you are looking at
@@ -382,7 +381,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   // slide the picture away from the panel: it sits on the right on wide screens, at the bottom on phones
   function frame() {
     const ox = panelFor && !narrow() ? 0.17 : 0, oy = panelFor && narrow() ? 0.2 : 0;
-    if (inRoom) world.explore.look(1, ox, oy); else drv.setOffset(ox, oy);
+    if (!inRoom) drv.setOffset(ox, oy);
   }
 
   function openPanel(p) {
@@ -428,7 +427,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     panelFor = null; panel.hidden = true;
     if (inRoom) {
       veil.classList.add('on'); await wait(240);
-      world.explore.stop(); drv.show(true); inRoom = false;
+      world.closeRoom(); drv.show(true); inRoom = false;
       root.classList.remove('in-room');
       veil.classList.remove('on');
     }
@@ -454,6 +453,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       await drv.ready;
     } catch (err) {
       console.warn('The walk could not be started.', err);
+      drv = null;
+      return close();
     }
     if (!on) return;
     drv.setTint(avatar().color);
@@ -475,7 +476,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (!on) return;
     on = false; root.hidden = true; panelFor = null; panel.hidden = true; inRoom = false;
     root.classList.remove('in-room');
-    world.explore.stop(); world.onFrame = null;
+    world.closeRoom(); world.onFrame = null;
     if (drv) { drv.setInput(0, 0); drv.show(false); }
     world.override = null;
     document.body.classList.remove('explore');

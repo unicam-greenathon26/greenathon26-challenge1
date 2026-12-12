@@ -1,22 +1,18 @@
-import { createWorld } from './world.js';
+import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
 import { initExplore } from './explore.js';
 
-// Where the camera dives on each illustration (0..1 across, 0..1 down) and the sky behind it.
-const SCENE = {
-  camerino: { focus: [0.45, 0.45], zoom: 0.8, sky: ['#A9D3F0', '#FBE7C6'] },
-  vigilia:  { focus: [0.5, 0.56],  sky: ['#34306A', '#F0976A'] },
-  corteo:   { focus: [0.5, 0.58],  sky: ['#F6CF93', '#FDF0D8'] },
-  corsa:    { focus: [0.5, 0.56],  sky: ['#7FC3EF', '#E9F5FB'] },
-  spada:    { focus: [0.5, 0.42],  sky: ['#F2A65A', '#FCE3BC'] },
-  archivio: { focus: [0.5, 0.55],  sky: ['#D9C7A3', '#FBF2DF'] },
+const skies = {
+  camerino: ['#9CD4FA', '#FFF0D0'], vigilia: ['#263562', '#955470'],
+  corteo: ['#FBD18F', '#FFEBD7'], corsa: ['#87D9E7', '#EAF8CF'],
+  spada: ['#F8B477', '#FFF0BE'], archivio: ['#CED1F8', '#FCEDDA'],
 };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clamp01 = (t) => Math.min(1, Math.max(0, t));
+
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = matchMedia('(max-width: 860px), (pointer: coarse)').matches;
@@ -26,26 +22,33 @@ let lang = localStorage.getItem('lang') || ((navigator.language || 'en').toLower
 const t = (o) => (o && (o[lang] ?? o.en)) || '';
 
 // ---------------------------------------------------------------- world
-const scenes = SECTIONS.map((s) => ({
-  small: `assets/scenes/${s.id}-m.webp`, large: `assets/scenes/${s.id}.webp`, depth: `assets/scenes/${s.id}-depth.png`,
-  ...SCENE[s.id],
-}));
+let current = 0;
+let paused = reduced;
 let world = null;
 try {
-  world = createWorld($('#world'), scenes, { reducedMotion: reduced, small });
+  world = createTheatre($('#world'), SECTIONS, { reducedMotion: reduced, small });
 } catch (err) {
-  console.warn('3D view unavailable, showing still pictures instead.', err);
+  console.warn('3D view unavailable, showing the Cycles renders.', err);
   document.body.classList.add('no-gl');
-  $('.stills').innerHTML = SECTIONS.map((s) => `<img src="assets/scenes/${s.id}-m.webp" alt="" data-i="${SECTIONS.indexOf(s)}">`).join('');
 }
 
-// timeline in viewport-heights of scroll (mirrors world.js so the page still works without WebGL)
-const PH = world ? world.phases : { DIVE: 1, HOLD: 0.9, HOP: 1.15 };
-const marks = world ? world.marks : SECTIONS.map((_, i) => { const d = i * (PH.DIVE + PH.HOLD + PH.HOP); return { dive: d, hold: d + PH.DIVE, hop: d + PH.DIVE + PH.HOLD, end: d + PH.DIVE + PH.HOLD + (i < N - 1 ? PH.HOP : 0) }; });
-const length = marks[N - 1].hop;
-const stops = marks.map((m) => m.hold + PH.HOLD * 0.3);
-stops[0] = 0;                                   // the hero greets you before any scrolling
-document.documentElement.style.setProperty('--len', length);
+function controls() {
+  const button = $('.motion');
+  const label = paused ? t({ en: 'Play animation', it: 'Avvia animazione' })
+    : t({ en: 'Pause animation', it: 'Pausa animazione' });
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    (paused ? '<path d="M6 4l13 8L6 20Z" fill="currentColor"/>' : '<path d="M8 5v14m8-14v14" stroke-width="3"/>') + '</svg>';
+  $('.spin span').textContent = t({ en: 'Spin', it: 'Ruota' });
+}
+$('.motion').addEventListener('click', () => {
+  paused = !paused;
+  world?.setPaused(paused);
+  controls();
+});
+$('.spin').addEventListener('click', () => world?.rotate(paused ? Math.PI/4 : Math.PI*2));
+$('.turntable').hidden = !world;
 
 // ---------------------------------------------------------------- render
 let explore = null;                    // set once the 3D world exists (see "explore mode" below)
@@ -60,7 +63,7 @@ function render() {
   $('.brand-name').textContent = t(UI.brand);
   $('.rail').setAttribute('aria-label', t(UI.navAriaLabel));
   $('.hint span').textContent = t(UI.scrollHint);
-  $('.loader span').textContent = t(UI.loading);
+  controls();
   $('.next-label').textContent = lang === 'it' ? 'Avanti' : 'Next';
   $('.pager .prev').setAttribute('aria-label', lang === 'it' ? 'Tappa precedente' : 'Previous stop');
   $('.sheet-close').setAttribute('aria-label', t(UI.close));
@@ -104,9 +107,8 @@ function render() {
         ${reduced && i === 0 ? `<p class="fine">${esc(t(UI.reducedMotionNote))}</p>` : ''}
       </div>
     </section>`;
-  }).join('') + '<div class="spacer" aria-hidden="true"></div>';
-  lastActive = -2;
-  paint(disp, true);
+  }).join('') + '<div class="spacer" aria-hidden="true">' + '<div></div>'.repeat(N) + '</div>';
+  present(current);
   const xb = $('.explore-top'); if (xb) { xb.hidden = !explore; $('span', xb).textContent = explore ? explore.label() : ''; }
   explore?.relabel();
 }
@@ -201,85 +203,64 @@ function openSheet(kind, i) {
 $('.sheet-close').addEventListener('click', () => sheet.close());
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
 
-// ---------------------------------------------------------------- scroll → camera + copy
-const unit = () => Math.max(1, (document.documentElement.scrollHeight - window.innerHeight) / length);
-let target = 0, disp = 0, lastActive = -2, lastT = performance.now();
-
-const mixHex = (a, b, k) => {
-  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
-  const ch = (s) => Math.round(((pa >> s) & 255) + (((pb >> s) & 255) - ((pa >> s) & 255)) * k);
-  return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
-};
-const smooth = (k) => k * k * (3 - 2 * k);
-
-function paint(u, force) {
-  // which section, and how far through the hop to the next one
-  let i = 0; while (i < N - 1 && u >= marks[i].end) i++;
-  const hop = i < N - 1 ? smooth(clamp01((u - marks[i].hop) / PH.HOP)) : 0;
-  const a = SCENE[SECTIONS[i].id].sky, b = SCENE[SECTIONS[Math.min(N - 1, i + 1)].id].sky;
-  const top = mixHex(a[0], b[0], hop), bot = mixHex(a[1], b[1], hop);
-  const sky = $('.sky');
-  sky.style.setProperty('--sky-top', top); sky.style.setProperty('--sky-bot', bot);
-  world?.setSky(mixHex(top, bot, 0.55));
-  world?.setProgress(u);
-
-  let active = -1;
-  $$('.panel').forEach((p, k) => {
-    const from = k === 0 ? -9 : marks[k].dive + PH.DIVE * 0.5;
-    const to = k === N - 1 ? 1e9 : marks[k].hop + PH.HOP * 0.1;
-    const o = reduced ? (u >= from && u <= to ? 1 : 0) : smooth(clamp01((u - from) / 0.24)) * smooth(clamp01((to - u) / 0.2));
-    p.style.opacity = o.toFixed(3);
-    p.style.setProperty('--shift', `${((1 - o) * 18).toFixed(1)}px`);
-    const on = o > 0.5;
-    p.classList.toggle('is-on', on);
-    if (on) active = k;
+// Every stop has a scroll snap point. No blank halfway states between chapters.
+function present(i) {
+  current = i;
+  const s = SECTIONS[i];
+  paintScene(i);
+  document.body.dataset.section = s.id;
+  $('.poster').src = 'assets/stage/' + s.id + '.webp';
+  $('.poster').alt = world ? '' : t(s.label);
+  $('#world').setAttribute('aria-label', t(s.label) + t({ en: ' in 3D. Drag or use left and right arrows to rotate. Home resets the view.',
+    it: ' in 3D. Trascina o usa le frecce per ruotare. Home ripristina la vista.' }));
+  world?.show(i);
+  $$('.panel').forEach((panel, k) => {
+    panel.classList.toggle('is-on', k === i);
+    panel.inert = k !== i;
+    if (k === i) $('.card', panel).scrollTop = 0;
   });
-  $$('.stills img').forEach((im, k) => { im.style.opacity = k === i ? 1 : 0; });
+  $$('.rail button').forEach((b, k) => {
+    b.classList.toggle('is-on', k === i);
+    b.setAttribute('aria-current', k === i ? 'step' : 'false');
+  });
+  $('.pager .prev').disabled = i === 0;
+  $('.pager .next').hidden = i === N-1;
+  $('.note').hidden = i !== N-1;
+  $('.note').textContent = t(UI.footer);
+  document.body.classList.toggle('scrolled', !!i);
+}
 
-  const near = active >= 0 ? active : (hop > 0.5 ? i + 1 : i);
-  if (near !== lastActive || force) {
-    lastActive = near;
-    $$('.rail button').forEach((b, k) => { b.classList.toggle('is-on', k === near); b.setAttribute('aria-current', k === near ? 'step' : 'false'); });
-    document.documentElement.style.setProperty('--accent', SECTIONS[near].accent);
-    document.body.dataset.section = SECTIONS[near].id;
-    const note = $('.note'); note.hidden = near !== N - 1; note.textContent = note.hidden ? '' : t(UI.footer);   // the corner note only carries the footer, on the last stop
-    $('.pager .prev').disabled = near === 0;
-    $('.pager .next').hidden = near === N - 1;
+const stops = () => $$('.spacer > div');
+function goTo(i) {
+  const k = Math.max(0,Math.min(N-1,i));
+  if (k !== current) present(k);
+  window.scrollTo({ top: stops()[k].offsetTop, behavior: 'instant' });
+}
+window.addEventListener('scroll', () => {
+  if (explore?.active()) return;
+  const step = stops()[0].offsetHeight || innerHeight;
+  const i = Math.max(0,Math.min(N-1,Math.round(scrollY/step)));
+  if (i !== current) present(i);
+}, { passive:true });
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || explore?.active() || $('dialog[open]') ||
+      event.target.closest('input,textarea,select') || event.metaKey || event.altKey || event.ctrlKey) return;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    goTo(current + (event.key === 'ArrowRight' ? 1 : -1));
   }
-  document.body.classList.toggle('scrolled', u > 0.12);
-}
-
-function tick(now) {
-  requestAnimationFrame(tick);
-  if (explore?.active()) { lastT = now; return; }        // the avatar drives the camera, not the scroll position
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-  target = Math.min(length, Math.max(0, window.scrollY / unit()));
-  let next;
-  if (reduced) {
-    let i = 0; while (i < N - 1 && target >= marks[i].hop + PH.HOP * 0.5) i++;
-    next = Math.max(stops[i], marks[i].hold + PH.HOLD * 0.3);
-  } else {
-    next = disp + (target - disp) * (1 - Math.exp(-dt * 6.5));
-    if (Math.abs(next - target) < 0.0004) next = target;
-  }
-  if (next !== disp) { disp = next; paint(disp); }
-}
-
-function goTo(i, instant) {
-  i = Math.min(N - 1, Math.max(0, i));
-  window.scrollTo({ top: Math.round(stops[i] * unit()), behavior: instant || reduced ? 'auto' : 'smooth' });
-}
+});
 
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-explore],[data-go],[data-open],[data-q],[data-lang],.pager .pager-btn,a[href^="#"]');
   if (!el) return;
-  if (el.dataset.explore != null) return explore?.open(Math.max(0, lastActive));
+  if (el.dataset.explore != null) return explore?.open(current);
   if (el.dataset.go != null) return goTo(Number(el.dataset.go));
   if (el.dataset.open) return openSheet(el.dataset.open, Number(el.dataset.i));
   if (el.dataset.q != null) { const k = Number(el.dataset.q); return runAsk(t(TOOL.examples[k].q), k); }
   if (el.dataset.lang) { lang = el.dataset.lang; localStorage.setItem('lang', lang); return render(); }
-  if (el.closest('.pager')) return goTo(lastActive + (el.classList.contains('next') ? 1 : -1));
+  if (el.closest('.pager')) return goTo(current + (el.classList.contains('next') ? 1 : -1));
   const id = el.getAttribute('href').slice(1);
   const idx = SECTIONS.findIndex((s) => s.id === id);
   if (idx >= 0) { e.preventDefault(); goTo(idx); }
@@ -290,30 +271,14 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   runAsk(f.q.value);
 });
-// keyboard users tabbing into a card that is off-stage bring its scene on stage
-main.addEventListener('focusin', (e) => {
-  const p = e.target.closest('.panel');
-  if (p && !p.classList.contains('is-on')) goTo(Number(p.dataset.i), true);
-});
-if (!small && !reduced) {
-  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') world?.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
-}
-let lastW = innerWidth;
-window.addEventListener('resize', () => {
-  if (small && innerWidth === lastW) return;       // phone URL bar showing/hiding: ignore
-  lastW = innerWidth; world?.resize(); paint(disp, true);
-});
-window.addEventListener('orientationchange', () => setTimeout(() => { lastW = innerWidth; world?.resize(); paint(disp, true); }, 250));
-
 // ---------------------------------------------------------------- explore mode (avatar)
 function paintScene(k) {
-  const [top, bot] = SCENE[SECTIONS[k].id].sky;
+  const [top, bot] = skies[SECTIONS[k].id];
   const sky = $('.sky');
   sky.style.setProperty('--sky-top', top); sky.style.setProperty('--sky-bot', bot);
-  const haze = mixHex(top, bot, 0.55);
-  world?.setSky(haze);
+
   document.documentElement.style.setProperty('--accent', SECTIONS[k].accent);
-  return haze;
+  return bot;
 }
 explore = world ? initExplore({ world, t, esc, runAsk, goTo, paintScene, sceneLabel: (k) => t(SECTIONS[k].label) }) : null;
 
@@ -323,9 +288,7 @@ isLive().then((ok) => setLive(ok ? 'on' : 'off'));
 ragBase().then((base) => { if (base && (!TOOL.url || TOOL.url === '#')) { toolUrl = base + '/'; const a = $('.tool-open'); if (a) { a.href = toolUrl; a.hidden = false; } } });
 const start = SECTIONS.findIndex((s) => s.id === location.hash.slice(1));
 if (start > 0) goTo(start, true);
-const dbg = new URLSearchParams(location.search).get('u');     // ?u=3.2 jumps straight to a point on the flight (for checking seams)
-if (dbg != null) { window.scrollTo(0, Number(dbg) * unit()); disp = Number(dbg); paint(disp, true); }
-requestAnimationFrame(tick);
-const done = () => document.body.classList.add('ready');
-(world ? world.ready : Promise.resolve()).then(done, done);
-setTimeout(done, 7000);
+window.addEventListener('hashchange', () => {
+  const i = SECTIONS.findIndex((s) => s.id === location.hash.slice(1));
+  if (i >= 0) goTo(i);
+});

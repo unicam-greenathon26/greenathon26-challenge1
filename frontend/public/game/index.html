@@ -7,17 +7,24 @@
 <meta name="description" content="Fly through Camerino and its May festival, the Corsa alla Spada e Palio, then ask the archive: an AI guide that answers only from official sources.">
 <meta name="theme-color" content="#FFF7EA">
 <link rel="preload" href="vendor/bricolage-grotesque-vf-latest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/scenes/camerino-m.webp" as="image">
+<link rel="preload" href="assets/stage/camerino.webp" as="image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFF7EA'/%3E%3Crect x='7' y='7' width='5' height='18' rx='1.5' fill='%23C8372D'/%3E%3Crect x='13.5' y='7' width='5' height='18' rx='1.5' fill='%232F7FC1'/%3E%3Crect x='20' y='7' width='5' height='18' rx='1.5' fill='%232F8F5B'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theatre.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <a class="skip" href="#story" data-ui="skipToContent">Skip to the story</a>
 
 <div class="sky" aria-hidden="true"></div>
-<canvas id="world" aria-hidden="true"></canvas>
-<div class="stills" aria-hidden="true"></div>
+<div class="showcase">
+  <img class="poster" alt="" src="assets/stage/camerino.webp">
+  <canvas id="world" tabindex="0" role="img"></canvas>
+  <div class="turntable" hidden>
+    <button class="motion" type="button"></button>
+    <button class="spin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-3 1-5 2-5 4 0 3 4 5 10 5s10-2 10-5c0-2-2-3-5-4"/><path d="m9 14 3 3-3 3"/></svg><span></span></button>
+  </div>
+</div>
 
 <header class="top">
   <a class="brand" href="#camerino" aria-label="Corsa alla Spada e Palio, Camerino">
@@ -52,7 +59,7 @@
   <div class="sheet-body"></div>
 </dialog>
 
-<div class="loader" role="status"><span></span></div>
+
 <noscript><p class="noscript">This page needs JavaScript to fly the camera through Camerino.</p></noscript>
 <script type="module" src="js/main.js"></script>
 <script>

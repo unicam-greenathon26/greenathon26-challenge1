@@ -70,7 +70,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   async function show(i) {
     if (i === index) return;
     index = i;
-    stage.classList.remove('live');
+    stage.classList.remove('playing');
     if (current) scene.remove(current.root);
     current = null;
     const set = await load(i);
@@ -133,7 +133,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     camera.lookAt(0, focus, 0);
     if (fire.visible) fire.intensity = 9 + 1.6 * Math.sin(14*time) + 1.14 * Math.cos(27*time);
     renderer.render(scene, camera);
-    if (dirty) stage.classList.add('live');
+    if (dirty) stage.classList.add('playing');
     dirty = false;
   }
 
