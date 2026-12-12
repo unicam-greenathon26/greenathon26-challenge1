@@ -139,3 +139,14 @@ def watch(book,site,scale):
             wink = gesture(n,172,184,4) if side==winking else 0
             eyelid(eye,lashes[i],f,side,1-blink*(1-wink))
     linear([pivot,*feet])
+
+
+def perch(base,site,scale,ground,volumes):
+    from scenery import volume
+    # Stack from the actual cover bounds. The rolled edge of the binding
+    # extends a little below the nominal origin.
+    for x,y,yaw,colour,size in volumes:
+        book = volume(base,(x,y,0),yaw,colour,size)
+        book.obj.location.z = ground+.00038-size*min(v.z for v in book.points)
+        ground = book.obj.location.z+size*max(v.z for v in book.points)
+    watch(book,site,scale)
