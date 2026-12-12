@@ -1,9 +1,10 @@
 // The walkable town, built from real data: Camerino's street layout and building footprints come
 // from OpenStreetMap, and the red line is the race route traced through the official list of
-// streets (2026 rules). The houses are drawn in a simple animated style on those real footprints.
+// streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
+import { walkingLine } from './route.js';
 import { flyColours } from './bunting.js';
 import { dressTown, squarePaving } from './piazza.js';
 import { createGuide, WALK, RUN } from './guide.js';
@@ -16,7 +17,8 @@ const ROOF = [0xc9764a, 0xb9603a, 0xd0855a];
 
 export async function createTown({ renderer, canvas, reducedMotion = false, bannerAt, fronts = [], props = [] }) {
   const T = await fetch('assets/town/town.json').then((r) => r.json());
-  const R = T.route, CUM = T.cum, LENGTH = T.length;
+  const { points: R, distances: CUM, step } = walkingLine(T);
+  const LENGTH = T.length;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
   const camera = new THREE.PerspectiveCamera(57, 1, 0.3, 600);
@@ -60,7 +62,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   // ---- the route as a curve: position and direction at s metres ---------------------------------
   function at(s) {
     s = Math.max(0, Math.min(LENGTH, s));
-    let i = 1; while (i < CUM.length - 1 && CUM[i] < s) i++;
+    const i = Math.max(1, Math.min(CUM.length - 1, Math.ceil(s / step)));
     const a = R[i - 1], b = R[i], k = (s - CUM[i - 1]) / Math.max(0.001, CUM[i] - CUM[i - 1]);
     return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) };
   }
