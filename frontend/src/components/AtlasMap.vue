@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { plan, sites } from '../atlas'
+import clips from '../atlas-clips.json'
 import { paused } from '../landscape'
 import Icon from './Icon.vue'
 import AtlasMove from './AtlasMove.vue'
 
-const props = defineProps<{ busy: boolean; animate?: boolean }>()
+defineProps<{ busy: boolean }>()
 defineEmits<{ ask: [question: string] }>()
 
 const narrow = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 509px)')
@@ -28,7 +29,7 @@ let approach: IntersectionObserver | undefined
 
 function allowCamera() {
   const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  return !!props.animate && !reduced.matches && !paused.value && !net?.saveData
+  return !reduced.matches && !paused.value && !net?.saveData
     && !net?.effectiveType?.endsWith('2g') && !matchMedia('(prefers-reduced-data: reduce)').matches
 }
 
@@ -68,7 +69,7 @@ onBeforeUnmount(() => {
 async function choose(index: number) {
   const overview = !current.value
   if (current.value && loaded.value && !moving.value) previous.value = current.value.id
-  moving.value = overview && allowCamera()
+  moving.value = overview && allowCamera() && clips.includes(layout.value + '/' + sites[index]?.id)
   crossfade.value = !moving.value
   loaded.value = failed.value = false
   selected.value = (index + sites.length) % sites.length
