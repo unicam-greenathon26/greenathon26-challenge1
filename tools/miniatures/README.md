@@ -14,7 +14,7 @@ Use the speaker button for the interactive sounds. It starts off. The drum hits,
 
 Each film has captions for the music and sounds. The English and Italian scene guides describe the action and also work if playback fails. The player fetches each movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 18 binary glTF files contain 21 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 19 binary glTF files contain 22 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -32,6 +32,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `navata` | The basilica interior | The gathering, chandeliers and candles |
 | `mercato` | Four festival shops | Moving signs and awnings above a sweet shop, florist, bookshop and pasta stand |
 | `festa` | The street cast | Banners and spectators in staggered groups |
+| `ducale` | The palace gate | Two embroidered banners with linked folds over the arch |
 | `palazzo` | Palazzo Ducale | Pip in the courtyard |
 | `duomo` | Camerino Cathedral | A pair of swinging bells and two pigeons |
 | `santamaria` | Santa Maria in Via | Swifts above the church |
@@ -56,6 +57,7 @@ render_project navata.py
 render_project festa.py
 render_project medal.py --preview
 render_project mercato.py --preview
+render_project ducale.py --preview
 render_project landmarks.py --preview palazzo duomo santamaria rocca
 ```
 
@@ -152,6 +154,8 @@ The goal is to help visitors recognize a place and choose a story. The homepage 
 The festival association’s [three districts](https://www.corsaallaspada.it/i-terzieri/) and [drummers](https://www.corsaallaspada.it/i-gruppi/tamburini-emma-magini/) informed the banner colours and performances. The guide, owl, choreography and podium result are fictional. The score is original. The miniatures are interpretations of the architecture, with simplified proportions, invented details and visual shortcuts for small screens. Visitor information and photographs remain separate from the illustrated views.
 
 The municipal references cover [San Venanzio](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/), [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/), [Santa Maria in Via](https://turismo.comune.camerino.mc.it/luogo/santuario-di-santa-maria-in-via/) and [Rocca Borgesca](https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/).
+
+An [archival view of the university](https://atlas.landscapefor.eu/images/atlas/camerino/immagini/universita_anni50.jpg) guided the proportions of the palace façade, the rows of windows and the balcony over the gate. The arch frames a glimpse of the [Palazzo Ducale courtyard](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/). I set the front back from an open edge of the mapped square to leave room for the walk. The lower wing, stone parapet and rose banners are invented for this scene. The underlying map is unchanged.
 
 For the cathedral, see the city’s [building record](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/cattedrale/) and [guide to Piazza Cavour](https://turismo.comune.camerino.mc.it/luogo/piazza-cavour/). The street version reuses the five arches, both towers and bell tracks from the tabletop model. It fits the front to the edge of the square in the map. The street façades use thirteen modular designs for doors, shutters, stonework and other details, informed by [photographs of the corso](https://www.ansa.it/sisma_ricostruzione/photogallery/2021/02/27/dopo-oltre-4-anni-dal-sisma-riaperto-a-camerino-corso-principale_672cbf7f-e705-4838-8d2b-31c52ad5f61c.html).
 
