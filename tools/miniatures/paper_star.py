@@ -6,6 +6,7 @@ from mathutils import Vector
 from binding import STOPS, line_y
 from model import Part, frames
 from paper_fold import ease
+from paper_pip import pulse
 from paper_light import emission, point
 
 
@@ -91,6 +92,8 @@ def wake(desk):
             motion = trace(f-lag)-trace(f)
             size = (.017 if i%4 else .035)*(1-lifetime)**.626
             size *= ease((f-12-lag)/11)*ease(motion.length/(.093*lag))
+            # The turning board displaces the oldest flecks upward at takeoff.
+            lift = .181*pulse(f,23,33,38,47)
             pos = trace(f-lag)+lifetime*Vector((.064*cos(i*17+t*4),
-                -.032,.081+.051*cos(i*9+t*5)))
+                -.032,lift+.081+.051*cos(i*9+t*5)))
             p.key(f,at=pos,rot=(-.41,.4*sin(i+t*6),0),scale=max(.00001,size))
