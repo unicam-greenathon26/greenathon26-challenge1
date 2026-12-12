@@ -5,16 +5,17 @@ const sharp = require('sharp')
 
 const renders = resolve(__dirname, 'renders')
 const stage = resolve(__dirname, '../../frontend/public/game/assets/stage')
+const reels = { film: 'film/0073.png', flight: 'flight/0042.png' }
 const sets = [
   'camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio',
-  'palazzo', 'duomo', 'santamaria', 'rocca', 'guide-1', 'guide-2', 'guide-3', 'guide-4', 'film',
+  'palazzo', 'duomo', 'santamaria', 'rocca', 'guide-1', 'guide-2', 'guide-3', 'guide-4', ...Object.keys(reels),
 ]
 
 async function poster(name, verify) {
   if (!sets.includes(name)) throw new Error('Unknown set ' + name)
   const file = resolve(stage, name + '.webp')
-  const film = name === 'film'
-  const source = sharp(resolve(renders, film ? 'film/0073.png' : name + '.png'))
+  const film = reels[name]
+  const source = sharp(resolve(renders, film || name + '.png'))
   if (film) source.resize(960)
   const bytes = await source.webp({ quality: film ? 86 : 90 }).toBuffer()
   if (verify) {
