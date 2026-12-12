@@ -19,7 +19,7 @@ from paper_pip import performer, pulse
 from paper_print import sky
 from paper_stage import table, lantern, rooftops
 from paper_town import town
-from paper_star import guide_star
+from paper_star import guide_star, wake
 
 SCALE = .23
 LENGTH = 192
@@ -65,6 +65,7 @@ def build():
     town(pages)
     performer(desk)
     guide_star(desk,SCALE)
+    wake(desk)
     finish(0)
     surfaces(scene)
     lamps(scene,SCALE)

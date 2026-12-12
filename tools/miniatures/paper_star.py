@@ -72,3 +72,25 @@ def guide_star(desk,scale):
         glint.keyframe_insert(data_path='location',frame=f)
         glint.data.energy = .069*amount*(radius/.079)**2
         glint.data.keyframe_insert(data_path='energy',frame=f)
+
+
+def wake(desk):
+    """Short-lived sparks retain the star's earlier positions as they drift up."""
+    emission('Honey',7.8)
+    for i in range(1,15):
+        p = Part('Spark',desk,finish='Honey')
+        p.obj.visible_shadow = False
+        p.obj.visible_diffuse = False
+        if i%4==0:
+            sparkle(p)
+        else:
+            p.oval((0,0,0),1,'FF982B' if i%2 else 'FFCE61',n=8)
+        lifetime = i/15
+        lag = .543*i
+        for f,t in frames(1):
+            motion = trace(f-lag)-trace(f)
+            size = (.017 if i%4 else .035)*(1-lifetime)**.626
+            size *= ease((f-12-lag)/11)*ease(motion.length/(.093*lag))
+            pos = trace(f-lag)+lifetime*Vector((.064*cos(i*17+t*4),
+                -.032,.081+.051*cos(i*9+t*5)))
+            p.key(f,at=pos,rot=(-.41,.4*sin(i+t*6),0),scale=max(.00001,size))
