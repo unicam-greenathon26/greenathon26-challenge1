@@ -234,31 +234,10 @@ def flowerbox(p,x,y,z):
 
 
 def basilica(base):
-    # The four columns and single campanile of San Venanzio.
-    p = Part('San Venanzio',base,(0,1.14,.043))
-    p.box((0,.584,1.378),(3.778,1.28,2.669),STONE,.047)
-    p.box((1.31,.751,2.143),(.914,.849,4.228),LIMESTONE,.055)
-    for z in (3.218,4.118,4.234):
-        p.box((1.31,.751,z),(1.095,1.03,.123),CREAM,.021)
-    arch(p,1.31,.307,3.346,.498,.625,INK,CREAM)
-    p.turn((1.31,.763,4.251),[(0,.47),(.19,.328),(.238,.111)],ROOF,16)
-    p.stick((1.31,.76,4.485),(1.31,.76,4.731),.023,GOLD)
-    p.stick((1.222,.76,4.652),(1.402,.76,4.652),.019,GOLD)
-    for j in range(3):
-        p.box((0,-.327,.066+j*.135),(4.34-j*.204,1.54-j*.234,.159),CREAM,.026)
-        arch(p,(j-1)*1.233,-.084,.433,.672,1.556,WOOD,CREAM)
-    for j in range(4):
-        x = (j-1.5)*1.2
-        p.turn((x,-.638,0),[(.365,.218),(.56,.211),(.594,.166),(2.423,.141),
-                             (2.47,.183),(2.511,.215)],IVORY,20)
-        p.box((x,-.638,2.575),(.459,.421,.152),CREAM,.017)
-    p.box((0,-.2,2.738),(4.369,1.656,.257),CREAM,.041)
-    p.cut([(-2.282,2.8),(2.282,2.8),(0,3.767)],0,1.99,STONE,(0,-.1,0))
-    p.box((0,-1.092,2.829),(4.617,.176,.129),IVORY)
-    for sign in (-1,1):
-        p.stick((sign*2.293,-1.094,2.836),(0,-1.094,3.793),.086,IVORY)
-    p.stick((0,-1.044,3.782),(0,-1.044,4.196),.029,GOLD)
-    p.stick((-.127,-1.044,4.064),(.127,-1.044,4.064),.029,GOLD)
+    # Use the same carved doorway, rose window and six-column portico
+    # as the street, with the back wall shortened to fit the oval stage.
+    from piazza import san_venanzio
+    san_venanzio(Part('San Venanzio',base,(0,.974,.083),scale=(.235,.187,.219)))
 
 
 def flame(p,at,size,color,v):
