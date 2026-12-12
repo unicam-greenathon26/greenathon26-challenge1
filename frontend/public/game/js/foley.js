@@ -127,9 +127,9 @@ export function stageSounds(id, time, dt) {
     if (crossed(.5)) playSound('drum', .81);
     if (id === 'corteo' && crossed(.5, .25)) playSound('rim', .64);
   } else if (id === 'corsa') {
-    // The runners share nine strides per scene, 2.1 radians apart.
+    // Heel strikes eight film frames apart, staggered by five per lane.
     for (let lane = -1; lane <= 1; lane++) {
-      if (crossed(1/3, -lane*2.1/(3*Math.PI))) playSound('step' + (lane+1), lane ? .32 : .68);
+      if (crossed(8/24, -lane*5/24)) playSound('step' + (lane+1), lane ? .32 : .68);
     }
   } else if (id === 'spada' && crossed(2, 1.83)) {
     playSound('cheer', .59);
