@@ -79,6 +79,8 @@ For the footrace, `track.py` moves the paving backwards. The toe stays with the 
 
 The Santa Maria shot reverses that setup. A runner travels over a stationary carpet, with an opposite arm swing and a small upper-body turn inspired by [research on arm swing and torso rotation](https://pubmed.ncbi.nlm.nih.gov/39900823/). The 11 cycles in six seconds are an animation choice. `films.strikes` provides the timing for both feet. `check_sprint.py` compares the subdivided boot geometry with the finish stripe and checks the impact poses for all three runners against the 66 audio cues.
 
+The crowd tracks the runner in the red cap, turning and waving at slightly different times. The six drummers by the basilica wait for four accents. At Santa Maria a second group plays twenty faster beats. `films.drum_slots` drives both performances and the original score. `check_flight.py` runs `check_festival.py` to compare each stick with the moving drumhead every quarter of a frame.
+
 On the approach to Piazza Cavour, `clay_roof.py` lays small tapered covers over flat pans. The open ends show at the eaves. The course lengths, overlap and profile draw on [ANDIL’s drawings of traditional roof coverings](https://www.cottocusimano.com/Resources/schede-prodotto/andil-coppi.pdf#page=21) and [an Italian terracotta catalogue](https://www.fbm.it/public/images/documentazione/cataloghi/coperture_2024.pdf#page=32). The model varies the colours across the slope. Neighbouring houses share a roof edge and reuse meshes of the same size and glaze.
 
 At the Rocca, each of nine spouts sends a parabolic stream into the pool. The cross-section narrows as the water accelerates, following [the continuity relation](https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics). Separate beads suggest [the breakup of a jet](https://ocw.mit.edu/courses/18-357-interfacial-phenomena-fall-2010/04759cfc15c79928ca9f72a18b3864dd_MIT18_357F10_lec_all.pdf#page=44). Two shape keys carry an outward wave from each impact. These are animated approximations. The tabletop scales the film set down by a factor of 3.27 and preserves the timing.
@@ -103,7 +105,7 @@ Each standard in the podium scene has a connected chain of fourteen bones. A sma
 
 The embroidery is an original interpretation of the festival’s descriptions. [Sossanta](https://www.corsaallaspada.it/i-terzieri/terziero-di-sossanta/) has a white dove and three hills. [Muralto](https://www.corsaallaspada.it/i-terzieri/terziero-di-muralto/) has a sheaf of wheat. [Di Mezzo](https://www.corsaallaspada.it/i-terzieri/terziero-di-mezzo/) has a log tied around the middle and a green ribbon.
 
-The confetti alternates the fluttering and tumbling patterns seen in [falling plates](https://ecommons.cornell.edu/entities/publication/06483654-e7b8-4900-8922-42bc3b6c7bfa). A vertical drag model and hand-timed lateral motion keep the paper clear of the performer.
+The confetti alternates the fluttering and tumbling patterns seen in [falling plates](https://ecommons.cornell.edu/entities/publication/06483654-e7b8-4900-8922-42bc3b6c7bfa). A vertical drag model and hand-timed lateral motion keep the paper clear of the performer. At the street finish, `confetti.burst` launches two fans of 78 bent strips. It checks the closest approach between each pair along their linear keyframe segments. The flight check tests the assembled meshes for collisions and casts rays from the camera to all eight pupils during the shower.
 
 ### The book in the archive
 
