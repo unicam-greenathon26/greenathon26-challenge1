@@ -8,7 +8,12 @@ import Icon from './Icon.vue'
 const visible = ref(true)
 const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()
-const observer = new IntersectionObserver(([entry]) => { visible.value = !!entry?.isIntersecting })
+// Scrolling to #places can leave a fraction of a CSS pixel at the fold.
+// Treat that as out of view for both the soundscape and the moving details.
+const threshold = .01
+const observer = new IntersectionObserver(([entry]) => {
+  visible.value = (entry?.intersectionRatio ?? 0) >= threshold
+}, { threshold })
 onMounted(() => { if (stage.value) observer.observe(stage.value) })
 onBeforeUnmount(() => observer.disconnect())
 
