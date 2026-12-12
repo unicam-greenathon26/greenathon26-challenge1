@@ -246,3 +246,58 @@ test('Pip blinks on landing, winks once, and both feet meet the cover', async ({
   expect(values.highest).toBeLessThan(.001)
   expect(values.flight).toBeGreaterThan(.45)
 })
+
+test('the 3D fire moves, holds when paused and loops seamlessly on both quality settings', async ({ page }) => {
+  const values = await page.evaluate(async () => {
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { PerspectiveCamera, Scene, WebGLRenderer } = await import('./vendor/three.module.min.js')
+    const { playSet } = await import('./js/miniature.js')
+    const { bonfire } = await import('./js/bonfire.js')
+    const camera = new PerspectiveCamera(38, 1, .1, 25)
+    camera.position.set(1,2.1,5.3)
+    camera.lookAt(0,1.56,0)
+    const renderer = new WebGLRenderer()
+    const size = 128
+    renderer.setSize(size,size)
+    const gl = renderer.getContext()
+    const scene = new Scene()
+    const loader = new GLTFLoader()
+    const samples = []
+    for (const small of [true,false]) {
+      const { root, mixer } = playSet(await loader.loadAsync('assets/stage/vigilia.glb'))
+      bonfire(root,mixer,small)
+      const volume = root.getObjectByName('Updraft')
+      // Isolate the animated shader from the lit logs and flying sparks.
+      scene.add(volume)
+      function sample(t) {
+        mixer.setTime(t)
+        renderer.render(scene,camera)
+        const pixels = new Uint8Array(size*size*4)
+        gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+        return pixels.filter((_,k) => !(k%4))
+      }
+      const start = sample(0)
+      function delta(data) {
+        return start.filter((x,i) => Math.abs(x-data[i]) > 5).length
+      }
+      samples.push({
+        sections: volume.geometry.instanceCount,
+        calls: renderer.info.render.calls,
+        lit: start.filter(x => x>120).length,
+        held: delta(sample(0)), moved: delta(sample(.51)), seam: delta(sample(6)),
+      })
+      scene.remove(volume)
+      volume.geometry.dispose()
+      volume.material.uniforms.eddies.value.dispose()
+      volume.material.dispose()
+    }
+    renderer.dispose()
+    return samples
+  })
+  expect(values.map(v => v.sections)).toEqual([28,44])
+  for (const sample of values) {
+    expect(sample).toMatchObject({ calls: 1, held: 0, seam: 0 })
+    expect(sample.lit).toBeGreaterThan(600)
+    expect(sample.moved).toBeGreaterThan(380)
+  }
+})
