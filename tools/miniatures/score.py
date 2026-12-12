@@ -9,6 +9,8 @@ import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
+from films import FPS, LEAVES
+
 RATE = 48000
 PI = np.pi
 TAU = np.pi*2
@@ -22,7 +24,8 @@ def play(when, mono, gain, pan=0):
     if length <= 0:
         return
     angle = (pan+1)*PI/4
-    mix[start:start+length] += (gain*mono[:length])[:,None]*[np.cos(angle),np.sin(angle)]
+    gains = np.column_stack((np.cos(angle),np.sin(angle)))
+    mix[start:start+length] += (gain*mono[:length])[:,None]*gains[:length]
 
 
 def seconds(n):
@@ -177,11 +180,15 @@ def foley():
     for t0 in (24,26,28):
         for n,note in enumerate([86,90,93]):
             chime(t0+.073*n,note,.021,(n-1)*.44)
-    for start in (30.04,31.12,33.12,35.12):
+    # Centre the rustle on the apex of each curl. Move the sound from the
+    # right page to the left on the way out and back as the leaves return.
+    for middle in sorted((p[j]+p[j+1])*.5 for p in LEAVES for j in (0,2)):
+        start = 30+middle/FPS-.263
         t = seconds(.526)
         level = .87*np.sin(PI*t/.526)**3+.26*np.sin(PI*t/.526)**.8
         wave = .59*hiss(t,360,1950)+.41*hiss(t,2150,7990)
-        play(start,wave*level,.022,-.25)
+        pan = (.5-t/.526)*(.92 if middle<72 else -.92)
+        play(start,wave*level,.022,pan)
 
 
 def master(path,gain_db=0):

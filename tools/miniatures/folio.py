@@ -7,6 +7,7 @@ from mathutils import Quaternion
 
 from actors import GOLD, IVORY, LEATHER, RED
 from expressions import smooth
+from films import LEAVES
 from flex import Sheet
 from model import frames, Part, X
 from scenery import WOOD
@@ -20,11 +21,10 @@ RIBS = 20
 PITCH = .0095
 THICK = .003
 PAPER = 'FFFAEF'
-CUTS = ((2,30,106,133),(34,61,83,110))
 
 
 def progress(n, leaf):
-    a,b,c,d = CUTS[leaf]
+    a,b,c,d = LEAVES[leaf]
     return smooth((n-a)/(b-a))-smooth((n-c)/(d-c))
 
 

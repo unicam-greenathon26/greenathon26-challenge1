@@ -4,6 +4,9 @@ from dataclasses import dataclass
 FPS = 24
 SHOT_FRAMES = FPS*6
 
+# Zero-based start/stop pairs for turning each leaf over and bringing it back.
+LEAVES = ((2,30,106,133),(34,61,83,110))
+
 
 @dataclass(frozen=True)
 class Film:
