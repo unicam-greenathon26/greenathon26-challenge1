@@ -91,3 +91,28 @@ html:has(.cinema[open]) { overflow: hidden }
   .cinema .return { background: #0e223cd1 }
   .cinema h2, .cinema .length { position: absolute; clip-path: inset(100%); pointer-events: none }
 }
+
+/* Keep the film visible beside the descriptions on wider screens. */
+@media (min-width: 930px) and (min-height: 610px) {
+  .cinema:has(details[open]) { width: min(94vw, 1330px, calc((100dvh - 160px) * 16 / 9 + 340px)) }
+  .cinema article:has(details[open]) { display: grid; grid-template-columns: minmax(0, 1fr) 340px }
+  .cinema header { grid-column: 1 / -1 }
+  .cinema video, .cinema .film-error, .cinema footer { grid-column: 1 }
+  .cinema:has(details[open]) footer { padding-bottom: 16px }
+  .cinema details[open] {
+    grid-area: 2 / 2 / 5 / 3; min-height: 0; overflow-y: auto;
+    contain: size; scrollbar-width: thin; border-left: 1px solid #fff2;
+  }
+  .cinema details[open] summary {
+    width: 100%; position: sticky; top: 0; background: #0e223c; padding-top: 11px;
+  }
+  .cinema li { scroll-margin-block: 48px 6px }
+}
+@media (max-width: 929px) and (min-height: 541px) {
+  .cinema header { position: sticky; top: 0; background: #0e223c; z-index: 1 }
+  .cinema ol {
+    max-height: max(12rem, calc(96dvh - 53vw - 194px));
+    overflow-y: auto; scrollbar-width: thin;
+    background: #0a1c32;
+  }
+}
