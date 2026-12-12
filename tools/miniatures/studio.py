@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-from model import finish, paint
+from model import finish, paint, restore_mobile_paint
 
 
 def light(name, pos, color, watts, size, target):
@@ -74,6 +74,7 @@ def export(scene, name, output, ao=10):
         export_nla_strips_merged_animation_name=name, export_vertex_color='ACTIVE',
         export_frame_range=True, export_animations=True, export_texcoords=False,
         export_force_sampling=True, export_bake_animation=True)
+    restore_mobile_paint()
     with file.open('rb') as f:
         f.seek(12)
         length, kind = struct.unpack('<I4s', f.read(8))

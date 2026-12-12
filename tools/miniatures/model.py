@@ -222,20 +222,39 @@ def finish(samples=10):
             continue
         glaze = np.ones((len(part.points),4),dtype=np.float32)
         glaze[:,:3] = part.colors
-        if samples and bvh and not part.mobile and part.finish != 'Light':
-            m = part.obj.matrix_world
-            transform = m.to_3x3().inverted_safe().transposed()
+        if samples and part.finish != 'Light':
+            # Treat a rigid animated part as its own occluder. Its highlights
+            # move but the shadow under a cap or between curls stays put.
+            if part.mobile:
+                geometry = BVHTree.FromPolygons(part.points,part.faces)
+                transform = Matrix.Identity(4)
+                radius, offset, strength = .328, .0037, .74
+            else:
+                geometry = bvh
+                transform = part.obj.matrix_world
+                radius, offset, strength = .65, .008, .63
+            normals = transform.to_3x3().inverted_safe().transposed()
             for i, vertex in enumerate(part.points):
-                axis = (transform @ Vector(part.normals[i])).normalized()
-                start = m @ vertex + axis*.008
+                axis = (normals @ Vector(part.normals[i])).normalized()
+                start = transform @ vertex + axis*offset
                 orientation = axis.to_track_quat('Z','Y').to_matrix()
                 shaded = 0.
                 for d in directions:
-                    distance = bvh.ray_cast(start, orientation @ d, .65)[3]
+                    distance = geometry.ray_cast(start, orientation @ d, radius)[3]
                     if distance is not None:
-                        shaded += 1 - distance/.65
-                glaze[i,:3] *= 1 - .63*shaded/samples
+                        shaded += 1 - distance/radius
+                glaze[i,:3] *= 1 - strength*shaded/samples
         layer = mesh.color_attributes.new(name='Glaze', type='BYTE_COLOR', domain='POINT')
         layer.data.foreach_set("color", glaze.ravel())
         mesh.color_attributes.active_color = layer
+    bpy.context.view_layer.update()
+
+
+def restore_mobile_paint():
+    # Cycles computes these shadows physically when rendering the film.
+    for part in parts:
+        if part.mobile and part.points:
+            glaze = np.ones((len(part.points),4),dtype=np.float32)
+            glaze[:,:3] = part.colors
+            part.obj.data.color_attributes['Glaze'].data.foreach_set("color", glaze.ravel())
     bpy.context.view_layer.update()
