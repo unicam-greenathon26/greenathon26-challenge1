@@ -215,7 +215,14 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   })
   function openLink() {
     const key = new URLSearchParams(location.search).get('film')
-    if (key === 'flight' || key === 'palio') open(key === 'flight' ? flight : palio, button, true)
+    if (key !== 'flight' && key !== 'palio') return
+    open(key === 'flight' ? flight : palio, button, true)
+    // Initial fragment navigation can clear focus after the dialog opens.
+    if (location.hash) window.addEventListener('load', () => {
+      if (dialog.open && !cover.hidden && document.activeElement === document.body) {
+        cover.focus({ preventScroll: true })
+      }
+    }, { once: true })
   }
   return { relabel, openLink, openFlight: opener => open(flight, opener) }
 }
