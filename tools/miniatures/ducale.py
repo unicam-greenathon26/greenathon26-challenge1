@@ -238,3 +238,29 @@ def standard(p, side):
             lag = .841*(i+1)
             angle = .152*cos(wave-lag) + .106*sin(5*t+side-1.6*lag)
             joint.key(f,rot=(angle,.036*sin(4*t-lag),.046*cos(wave-lag)))
+
+
+def palace():
+    p = Part('CorteDucale')
+    wing(p)
+    gateway(p)
+    corridor(p)
+    detailing(p)
+    for side in (-1,1):
+        standard(p,side)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--glb', type=Path, default=HERE.parents[1]/'frontend/public/game/assets/stage')
+    parser.add_argument('--studio', type=Path, default=HERE/'renders')
+    parser.add_argument('--preview', action='store_true')
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    scene = reset(8)
+    palace()
+    export(scene,'ducale',args.glb,12)
+    save(scene,'ducale',args.studio,args.preview,width=26.8,focus=5.54,azimuth=.189,elevation=.264)
+
+
+if __name__ == '__main__':
+    main()
