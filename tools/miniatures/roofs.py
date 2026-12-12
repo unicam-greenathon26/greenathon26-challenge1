@@ -1,5 +1,5 @@
 """Lime plaster walls and pitched clay roofs from the town footprints."""
-from math import atan2, hypot
+from math import atan2, hypot, pi
 from random import Random
 
 import numpy as np
@@ -7,6 +7,7 @@ import numpy as np
 from model import Part
 from paving import path, tiles
 from relief_sites import SITES
+from scenery import arch
 
 PLASTER = ('F6D6A7', 'E5AD77', 'FFEBBF', 'F3B183', 'F4C398', 'FBDFB5')
 CLAY = ('BB502F', 'D56639', 'BA583D', 'D4784F', 'A44C39', 'CA5633', 'E38250')
@@ -71,6 +72,9 @@ def blocks(town, ridge):
             x,y,z = pitched[np.argmax(pitched[:,2])]
             details.box((x,y,z+.45), (1.45,1.45,2.4), 'FED19F', 0)
             details.box((x,y,z+1.73), (1.9,1.9,.45), '884539', 0)
+        if building.get('mark') in ('basilica','santamaria') or [-349.34,149.74] in building['p']:
+            clerestory(points, top, sign)
+            continue
         panes = rng.choice(('78513D', '59614B', '415757', '876348'))
         for i, (x, y) in enumerate(points):
             a, b = points[(i+1)%count]
@@ -107,3 +111,26 @@ def blocks(town, ridge):
                     if length/windows > 3.2 and trim.random()<.78:
                         for side in (-1,1):
                             trim_box(h, (.54,.31,1.91), panes, .985*side)
+
+
+def clerestory(points, top, area):
+    """High arched lights in the church walls in place of domestic windows."""
+    for (x,y),(a,b) in zip(points,points[1:]+points[:1]):
+        width = hypot(a-x,b-y)
+        bays = int(width/6)
+        if not bays:
+            continue
+        angle = atan2(b-y,a-x) + (pi if area<0 else 0)
+        flank = Part('Clerestory',at=((a+x)/2,(b+y)/2,top),rot=(0,0,angle))
+        flank.box((0,-.08,-1.37), (width,.61,.43), 'FFE7B7', .045)
+        for i in range(bays):
+            u = width*((i+.5)/bays-.5)
+            arch(flank,u,-.11,-7.2,2.52,4.76,'324F5A','FFE8C5')
+            flank.box((u,-.18,-4.87), (.14,.21,4.64), 'CD9669', 0)
+            for h in (-5.85,-4.09):
+                flank.box((u,-.18,h), (2.43,.21,.15), 'CD9669', 0)
+            flank.box((u,-.18,-7.42), (3.17,.77,.39), 'FFF3D1', .045)
+            if i:
+                pilaster = u-width/(2*bays)
+                flank.box((pilaster,-.23,-7.25), (1.1,.69,12.17), 'EEC599', .06)
+                flank.box((pilaster,-.29,-1.88), (1.33,.79,.43), 'FFE9C0', .045)
