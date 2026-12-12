@@ -78,3 +78,63 @@ export function lineFinish(place, end) {
   place('Lantern', ...spot(-3.87, -5.77), end.yaw, 1.15);
   place('Geranium', ...spot(4.14, -3.24), end.yaw, 1.08);
 }
+
+// Short, finite bursts on crossing the line. A second visit is armed only
+// after walking away. All the paper travels in one instanced draw.
+export function celebration(scene, end) {
+  const count = 132;
+  const paper = new THREE.PlaneGeometry(.097, .185, 1, 2);
+  const corners = paper.attributes.position;
+  for (let i = 0; i < corners.count; i++) {
+    corners.setZ(i, Math.abs(corners.getY(i)) * .34);
+  }
+  paper.computeVertexNormals();
+  const shower = new THREE.InstancedMesh(paper, new THREE.MeshStandardMaterial({
+    metalness: .12, roughness: .49, side: THREE.DoubleSide,
+    emissive: 0x321321, emissiveIntensity: .24,
+  }), count);
+  shower.name = 'Coriandoli';
+  shower.visible = shower.frustumCulled = false;
+  shower.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  shower.position.set(end.x, .08, end.z);
+  shower.rotation.y = end.yaw;
+  scene.add(shower);
+  const colors = [0xffc241, 0x39b98b, 0xff6945, 0xffe189, 0x5badff, 0xfffaf0];
+  const pose = new THREE.Object3D();
+  const rand = i => (Math.sin(i * 35.67) * 2477.33 % 1 + 1) % 1;
+  const pieces = Array.from({ length: count }, (_, i) => {
+    shower.setColorAt(i, new THREE.Color(colors[(i + Math.floor(i / 6)) % colors.length]));
+    return {
+      start: .19 + .51 * rand(i) + (i % 3 ? 0 : .72),
+      height: 4.86 + 3.42 * rand(i + 245), speed: 1.53 + rand(i + 513),
+      dx: .96 + 5.32 * rand(i + 148), dz: 4.12 * rand(i + 1317) - 1.38,
+      spin: 3.18 + 5.3 * rand(i + 307),
+    };
+  });
+  let elapsed = 0;
+  return (dt, remaining) => {
+    if (remaining > 6) {
+      shower.visible = false;
+      elapsed = 0;
+    }
+    if (!dt || (!elapsed && remaining > 1.7) || elapsed > 7) return;
+    elapsed += dt;
+    shower.visible = elapsed <= 7;
+    pieces.forEach(({ start, height, speed, dx, dz, spin }, i) => {
+      const t = elapsed - start, side = i % 2 ? 1 : -1;
+      if (t <= 0) pose.scale.setScalar(0);
+      else {
+        const flight = 1 - Math.exp(-2.28 * t);
+        const turn = spin * t + i;
+        const y = .74 + height * flight - speed * t;
+        pose.position.set(side * (3.99 - dx * flight) + .21 * Math.sin(turn),
+          Math.max(0, y), .45 + dz * flight + .22 * Math.cos(turn * .7));
+        pose.rotation.set(turn * .42, turn * side, Math.cos(turn) + turn * .76);
+        pose.scale.setScalar(THREE.MathUtils.smoothstep(y, .02, .44));
+      }
+      pose.updateMatrix();
+      shower.setMatrixAt(i, pose.matrix);
+    });
+    shower.instanceMatrix.needsUpdate = true;
+  };
+}

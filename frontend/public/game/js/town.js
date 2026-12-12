@@ -5,7 +5,7 @@
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
-import { finishSquare } from './finish.js';
+import { celebration, finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
@@ -411,6 +411,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     });
 
   const updateSky = horizon(scene, sun, fill);
+  const celebrate = celebration(scene, at(LENGTH));
 
   // ---- the person -------------------------------------------------------------------------------
   const { person, ready, setTint, animate } = createGuide(scene);
@@ -499,6 +500,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45, sunset);       // most of the shadow box lies ahead, where the view is
     updatePiazza?.(elapsed, st.s, p, camera, sunset);
     updateCrowds?.(elapsed, p, camPos);
+    celebrate(elapsed, LENGTH - st.s);
     updateDuomo(elapsed, p);
     updateSanctuary(elapsed, p);
     if (elapsed) flutter?.(elapsed);
