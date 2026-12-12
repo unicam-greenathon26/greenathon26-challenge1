@@ -27,7 +27,7 @@ def lettering(p, word, z):
 
 def stall(name, colour, x):
     p = Part(name, at=(x,0,0))
-    p.box((0,-.14,.056),(2.43,.662,.176),'CCA47F',.029,seg=1)
+    p.box((0,-.424,-.042),(2.43,.948,.374),'CCA47F',.029,seg=1)
     p.box((0,-.209,1.598),(2.224,.156,3.051),OAK,.033,seg=1)
     p.box((0,-.298,1.489),(1.953,.045,2.079),'59312E',0)
     # Backlit recesses in three shades of honey under the shelves.

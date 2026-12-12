@@ -39,7 +39,8 @@ def opening(p, entrance):
     for j in range(1,8):
         t = pi*j/8
         p.stick((0,-.096,spring),(r*cos(t),-.096,spring+r*sin(t)),.018, 'BF8B5C', n=5)
-    p.box((0,-.152,.043), (2*r+.35,.36,.13), STONE, .017, seg=1)
+    # Extend the stone below the door to meet sloping paving on both sides.
+    p.box((0,-.152,-.041), (2*r+.35,.36,.34), STONE, .017, seg=1)
     if entrance:
         for i in (-1,1):
             x = i*r/2
@@ -161,5 +162,5 @@ def pier(p):
     for j in range(8):
         p.box((0,-.076,.22+j*.45),(.526 if j%2 else .437,.155,.438),
               ('E6BE94','ECCCA3','F6D6AD')[j%3],.019,seg=1)
-    p.box((0,-.114,.144),(.6,.232,.283),SHADE,.018,seg=1)
+    p.box((0,-.114,.084),(.6,.232,.403),SHADE,.018,seg=1)
     p.box((0,-.101,3.422),(.628,.204,.166),STONE,.012,seg=1)
