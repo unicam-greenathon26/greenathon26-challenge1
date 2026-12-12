@@ -1,0 +1,82 @@
+"""Layered terracotta pans, tapered covers and ridge caps for the flight film."""
+from math import atan, cos, hypot, pi, sin
+from random import Random
+
+import bpy
+import numpy as np
+
+from model import paint, surface
+
+
+def half_roof(width, length, tint):
+    """One reusable slope of overlapping pans and tapered cover tiles."""
+    name = f'Coppi {width:.3f}x{length:.3f} {tint}'
+    if mesh := bpy.data.meshes.get(name):
+        return mesh
+    columns = round(width/.257)
+    rows = round(length/.37)
+    dx = width/columns
+    pitch = length/rows
+    rng = Random(name)
+    points,faces,colours,smooth = [],[],[],[]
+    base = np.array(paint(tint))
+
+    def tile(x,start,end,profile):
+        # The uphill end fits under the next course. Each lip sits
+        # two centimetres proud, so a real shadow follows the edge.
+        n = len(points)
+        count = len(profile)
+        cap = count>4
+        for y,span,rise in [(start,.073,.105),(end,.092,.127)]:
+            for u,v in profile:
+                points.append((x+(span*u if cap else u),y,rise+(span*v if cap else v)))
+        hue = rng.choice(('B9502C','E48552','CD6541','AC482C','E7A270'))
+        glaze = base*.53+np.array(paint(hue))*.47
+        colours.extend([(*glaze,1)]*(count*2))
+        for i in range(count):
+            a,b = n+i,n+(i+1)%count
+            faces.append((a,b,b+count,a+count))
+            smooth.append(cap and i not in (count//2-1,count-1))
+        for j in range(count//2-1):
+            a,b = n+j,n+count-1-j
+            faces.extend([(a,b,b-1,a+1),(a+count,a+1+count,b-1+count,b+count)])
+            smooth.extend([False,False])
+
+    crown = [(-cos(i*pi/8),.9*sin(i*pi/8)) for i in range(9)]
+    cover = crown+[(u*.84,v*.83) for u,v in reversed(crown)]
+    pan = [(-dx/2,0),(dx/2,0),(dx/2,-.018),(-dx/2,-.018)]
+    for row in range(rows):
+        start,end = pitch*row-.065,pitch*(row+1)+.019
+        for col in range(columns):
+            x = dx*(col+.5-columns/2)
+            tile(x,start,end,pan)
+            if col:
+                tile(x-.5*dx,start,end+.011,cover)
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(points,[],faces)
+    mesh.update()
+    mesh.materials.append(surface('Paint'))
+    channel = mesh.color_attributes.new(name='Glaze',type='FLOAT_COLOR',domain='POINT')
+    channel.data.foreach_set('color',np.asarray(colours,dtype='f').ravel())
+    mesh.polygons.foreach_set('use_smooth',np.asarray(smooth,dtype=bool))
+    return mesh
+
+
+def tiles(parent, width, centre, depth, height, tint, step, rise):
+    length = hypot(step,rise)
+    run = half_roof(width,length,tint)
+    slope = atan(rise/step)
+    for yaw in (0,pi):
+        face = bpy.data.objects.new('Coppi',run)
+        bpy.context.scene.collection.objects.link(face)
+        face.parent = parent.obj
+        face.location = centre,depth/2,height+rise
+        face.rotation_euler = -slope,0,yaw
+    count = round(width/.402)
+    pitch = width/count
+    for j in range(count):
+        x = centre+pitch*(j+.5-count/2)
+        start = -pitch/2
+        end = pitch/2+(.072 if j<count-1 else 0)
+        parent.turn((x,depth/2,height+rise+.149),[(start,.149),(start+.012,.154),
+                    (end-.01,.125),(end,.114)],'D97846' if j%3 else tint,12,(0,pi/2,0))
