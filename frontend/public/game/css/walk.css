@@ -309,3 +309,9 @@
   .xp-stops li span { width: 31px; height: 31px }
   .xp-stops li svg { flex: none }
 }
+
+.walk-focus { pointer-events: none; font: 800 72px/1 var(--display) }
+body:not(.still) .walk-focus {
+  transition: transform .31s cubic-bezier(.22,.85,.39,1), opacity .14s ease;
+}
+.xp-stops li button:focus-visible { outline: 3px solid #b73326; outline-offset: -3px }

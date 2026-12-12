@@ -3,6 +3,7 @@ import { readPreference, savePreference } from './preferences.js';
 // and ask the archive. The street, the buildings and the rooms are illustrations. Everything shown
 // in the side panel comes from the RAG (passages with their sources, and checked answers).
 import { search, ASK_UI } from './rag.js';
+import { mapPreview } from './town-map.js';
 import { createStreet, SEG } from './street.js';
 
 // The twelve streets and squares of the 2026 race, in the order given by the official rules
@@ -473,6 +474,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button></li>`).join('')}</ol>
       </div>`;
+    if (drv.map) mapPreview(stops);
     stops.showModal();
     stops.querySelector('[aria-current="location"]')?.focus({ preventScroll: true });
   }
