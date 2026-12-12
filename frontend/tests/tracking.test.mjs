@@ -45,3 +45,17 @@ test('the full course keeps room behind the guide, including between surveyed st
     }
   }
 })
+
+test('looking around in narrow lanes brings the view closer without swinging into buildings', () => {
+  for (let i = 1; i < points.length; i++) {
+    const [x,z] = points[i-1], [u,v] = points[i]
+    for (const t of [.25,.5,.75,1]) {
+      const s = (i-1+t)*step
+      for (const pan of [-1,-.8,-.4,-.2,.2,.4,.8,1]) {
+        const { back, yaw } = view(s,pan)
+        const space = reach(x + (u-x)*t, z + (v-z)*t, yaw, 10)
+        assert.ok(back >= 4.19 && back <= space + 1e-6, 'pan at ' + s)
+      }
+    }
+  }
+})
