@@ -320,6 +320,8 @@ if __name__ == '__main__':
     parser.add_argument('--samples',type=int,default=48)
     parser.add_argument('--replace',action='store_true')
     parser.add_argument('--save',action='store_true')
+    parser.add_argument('--projects-only',action='store_true',
+                        help='Save the editable scenes without rendering the frames')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     for chapter in args.scenes or SHOTS:
         if chapter not in SHOTS:

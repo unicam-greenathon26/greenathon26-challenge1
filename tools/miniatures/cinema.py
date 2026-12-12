@@ -173,10 +173,12 @@ def render_frames(scene,name,args,order):
         raise ValueError('Expected shot frames between 1 and 144')
     dest = args.out.resolve()
     dest.mkdir(exist_ok=True,parents=True)
-    if args.save:
+    if args.save or args.projects_only:
         scene.render.filepath = '//renders/'+name+'-'
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=str(dest/(name+'.blend')),relative_remap=False,compress=True)
+    if args.projects_only:
+        return
     for frame in frames:
         number = order.index(name)*SHOT_FRAMES+frame
         target = dest/f'{number:04d}.png'
@@ -201,6 +203,8 @@ if __name__ == '__main__':
     parser.add_argument('--samples',type=int,default=48)
     parser.add_argument('--replace',action='store_true')
     parser.add_argument('--save',action='store_true')
+    parser.add_argument('--projects-only',action='store_true',
+                        help='Save the editable scenes without rendering the frames')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     for chapter in args.scenes or SHOTS:
         if chapter not in SHOTS:
