@@ -3,6 +3,7 @@
 // streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import { stoneMaps } from './stone.js';
 import { wallShade } from './masonry.js';
 import { FLOOR } from './facades.js';
 import { drape, paving } from './drape.js';
@@ -63,7 +64,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const loader = new THREE.TextureLoader();
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const tex = (url) => new Promise((res, rej) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; res(t); }, undefined, rej));
-  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  let seed = 61556191; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const paint = (size, draw, height = size) => { const c = document.createElement('canvas'); c.width = size; c.height = height; draw(c.getContext('2d'), size, height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; return t; };
   // small irregular marks that make a flat colour read as stone, plaster or grass; drawn again across the edges so the picture tiles
   const grain = (g, w, h, count, colours, max = 3) => {
@@ -88,18 +89,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   // ---- ground: grass, cobbled streets from the real street lines, paved squares ------------------
   const surface = paving();
   const squares = [...T.squares, portico, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)];
-  const cobble = paint(512, (g, S) => {           // one picture = 3 m of small square setts
-    g.fillStyle = '#7f766a'; g.fillRect(0, 0, S, S);
-    const n = 17, c = S / n;
-    for (let row = 0; row < n; row++) {
-      const tones = Array.from({ length: n }, () => { const v = 148 + rnd() * 44, warm = rnd() * 12; return `rgb(${Math.round(v + warm + 5)},${Math.round(v + 1)},${Math.round(v - 12)})`; });
-      for (let col = -1; col < n; col++) {
-        g.fillStyle = tones[(col + n) % n];
-        g.beginPath(); g.roundRect(col * c + (row % 2 ? c / 2 : 0) + 1.3, row * c + 1.3 + rnd(), c - 2.8 - rnd() * 1.4, c - 2.8 - rnd() * 1.4, 4 + rnd() * 3); g.fill();
-      }
-    }
-    grain(g, S, S, 900, ['rgba(60,52,44,0.10)', 'rgba(255,250,240,0.10)'], 2);
-  });
+  const cobble = stoneMaps(false, maxAniso);
   {
     const grass = paint(256, (g, S) => {
       g.fillStyle = '#86a05c'; g.fillRect(0, 0, S, S);
@@ -124,22 +114,14 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    lay(new THREE.Mesh(surface.add(drape(geo), .02), lit({ map: cobble, side: THREE.DoubleSide })));
-    const slabs = paint(512, (g, S) => {          // one picture = 4 m of stone slabs laid in rows
-      g.fillStyle = '#9b8f7d'; g.fillRect(0, 0, S, S);
-      const cols = 8, rows = 12, cw = S / cols, rh = S / rows;
-      for (let row = 0; row < rows; row++) {
-        const tones = Array.from({ length: cols }, () => { const v = 176 + rnd() * 30; return `rgb(${Math.round(v + 8)},${Math.round(v + 2)},${Math.round(v - 14)})`; });
-        for (let col = -1; col < cols; col++) { g.fillStyle = tones[(col + cols) % cols]; g.fillRect(col * cw + (row % 2 ? cw / 2 : 0) + 1, row * rh + 1, cw - 2, rh - 2); }
-      }
-      grain(g, S, S, 1200, ['rgba(70,60,48,0.08)', 'rgba(255,252,244,0.10)'], 2.5);
-    });
+    lay(new THREE.Mesh(surface.add(drape(geo), .02), lit({ ...cobble, side: THREE.DoubleSide })));
+    const slabs = stoneMaps(true, maxAniso);
     for (const sq of squares) {
       const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
       const u = g.attributes.uv, p2 = g.attributes.position;
       for (let i = 0; i < u.count; i++) u.setXY(i, p2.getX(i) / 4, p2.getY(i) / 4);
       g.rotateX(-Math.PI/2);
-      const m = lay(new THREE.Mesh(drape(g), lit({ map: slabs, side: THREE.DoubleSide })));
+      const m = lay(new THREE.Mesh(drape(g), lit({ ...slabs, side: THREE.DoubleSide })));
       m.position.y = .035;
       surface.add(m.geometry, m.position.y);
     }
@@ -187,6 +169,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const walls = [];
   const markEdges = {};                       // for each named place: the wall that faces the route
   {
+    // A separate seed keeps the shop bays stable as the lawn changes.
+    seed = 266659562;
     const plaster = (g, w, h) => {               // white wall with faint streaks and blotches; the house colour is multiplied in
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
       grain(g, w, h, Math.round(w * h / 300), ['rgba(90,70,50,0.03)', 'rgba(255,255,255,0.5)', 'rgba(120,100,80,0.025)'], 5);
@@ -379,7 +363,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       if (d === pv) surface.add(drape(g), -.03);
       const m = lay(new THREE.Mesh(g, mat)); m.castShadow = casts; return m;
     };
-    mesh(pv, lit({ map: cobble }), false);
+    mesh(pv, lit(cobble), false);
     wallShade(scene, walls);
     mesh(lo, lit({ map: streetLevel, vertexColors: true }));
     mesh(hi, lit({ map: facade, vertexColors: true }));
