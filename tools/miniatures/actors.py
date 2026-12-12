@@ -92,7 +92,7 @@ def face(head, cloth, look, hat=True, role=None):
                            (.598,.71,.64,-.093,.138),(.68,.53,.49,-.12,.19),(.735,.28,.31,-.13,.23),
                            (.742,.08,.08,-.12,.27)],cloth,40,pleat=.015)
         head.oval((-.12,.27,.745),(.091,.091,.045),GOLD)
-        plume(head,side=-1 if role=='lane-left' else 1)
+        plume(head,side=-1 if role in ('lane-left','march-blue') else 1)
     else:
         head.turn((0,0,0),[(.339,.67,.614),(.428,.676,.626)],GOLD,36)
         for k in range(12):

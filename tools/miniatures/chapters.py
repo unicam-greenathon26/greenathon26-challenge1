@@ -40,8 +40,8 @@ def corteo():
     garland(p,*ends,12,.472)
     noble(p,(.702,-.656,.083),.933,RED,2,-.196,role='court-right')
     noble(p,(-.739,-.577,.083),.93,'353350',0,.151,role='court-left')
-    drummer(p,(-2.154,-1.232,.083),.808,BLUE,1,.25,0,role='march-blue')
-    drummer(p,(2.111,-1.273,.083),.847,GREEN,0,-.204,pi/2,role='march-green')
+    drummer(p,(-2.303,-1.299,.083),.808,BLUE,1,.25,0,role='march-blue')
+    drummer(p,(2.292,-1.329,.083),.847,GREEN,0,-.204,pi/2,role='march-green')
     return dict(focus=1.48,width=9.55,azimuth=.48)
 
 
@@ -82,10 +82,10 @@ def vigilia():
     for side in (-1,1):
         cypress(p,side*2.545,.976,2.855)
         for j in range(3):
-            candle(p,side*(1.18+j*.36),-2.084+j*.127,.082,.39+.152*j)
+            candle(p,side*(1.076+j*.365),-2.21+j*.088,.082,.39+.152*j)
     drummer(p,(-1.928,-1.043,.083),.952,RED,0,.553,0,role='ember-red')
     drummer(p,(1.951,-1.127,.083),.914,BLUE,1,-.556,pi,role='ember-blue')
-    bonfire(Part('Bonfire',p,(0,-1.336,0)))
+    bonfire(Part('Bonfire',p,(0,-1.336,.032)))
     return dict(focus=1.575,width=9.6,azimuth=.104,night=True)
 
 
