@@ -40,7 +40,7 @@ def foot_path(boot, t, lane, size, age):
         distance = travelled*(1-a) + (next_step-start)*a + span*(release-a)
         y += distance/size
         pitch = .633*(1-release) + .89*air*cos(pi*release)
-        lift = .291*air*(1.344-release)
+        lift = .246*air*(1.344-release)
     z, roll = roll_sole(boot, pitch, release)
     return y-roll, z+lift+.00025, pitch
 

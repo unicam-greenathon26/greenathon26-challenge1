@@ -58,10 +58,10 @@ def corsa():
         shrub(p,sign*2.824,-1.73,.456)
         flowers(p,sign*2.766,-1.921,.829)
         casa(p,sign*1.947,1.126,1.54,2.982,'E76D41',-sign*.34)
-        p.cylinder((sign*2.675,.697,1.871),.053,3.664,LEATHER,n=12)
-        p.oval((sign*2.675,.697,3.72),.116,GOLD,n=12)
+        p.cylinder((sign*2.675,.845,1.871),.053,3.664,LEATHER,n=12)
+        p.oval((sign*2.675,.845,3.72),.116,GOLD,n=12)
     casa(p,0,1.77,1.82,3.456,'FFCF7F')
-    garland(p,(-2.675,.697,3.656),(2.675,.697,3.656),11,.428)
+    garland(p,(-2.675,.845,3.656),(2.675,.845,3.656),11,.428)
     treadmill(p)
     for i in range(-5,6):
         x = i*.356

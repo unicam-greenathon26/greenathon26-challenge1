@@ -19,12 +19,12 @@ BLUSH = ['F48068', 'B45340', 'E67559', '8C4036']
 HAIR = [CHESTNUT, '291C25', '9C4521', '331F25']
 
 
-def plume(parent, side=1, color=IVORY):
+def plume(parent, side=1, color=IVORY, sweep=1):
     feather = Part('Ostrich plume', parent, (side*.48,-.41,.4))
     points = []
     for i in range(13):
         f = i/12
-        pt = (side*(.29*f+.33*f*f),.22*f,1.14*f-.69*f*f)
+        pt = (side*(.29*f+.33*f*f)*sweep,.22*f,1.14*f-.69*f*f)
         points.append(pt)
         if i not in (0,12):
             feather.oval(pt, (.079*sin(pi*f)**.55,.044,.138*sin(pi*f)**.36),
@@ -92,7 +92,8 @@ def face(head, cloth, look, hat=True, role=None):
                            (.598,.71,.64,-.093,.138),(.68,.53,.49,-.12,.19),(.735,.28,.31,-.13,.23),
                            (.742,.08,.08,-.12,.27)],cloth,40,pleat=.015)
         head.oval((-.12,.27,.745),(.091,.091,.045),GOLD)
-        plume(head,side=-1 if role in ('lane-left','march-blue') else 1)
+        plume(head,side=-1 if role in ('lane-left','march-blue') else 1,
+              sweep=.72 if role=='lane-centre' else 1)
     else:
         head.turn((0,0,0),[(.339,.67,.614),(.428,.676,.626)],GOLD,36)
         for k in range(12):
