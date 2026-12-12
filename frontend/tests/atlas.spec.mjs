@@ -102,3 +102,64 @@ test('map questions use the story mode and keep the kids-only archive rule', asy
     expect(searches).toBe(1)
   }
 })
+
+test('only the chosen camera plays, then yields to its sharp still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const media = new Set()
+  page.on('request', r => { if (r.url().endsWith('.mp4')) media.add(new URL(r.url()).pathname) })
+  await page.goto('/')
+  await open(page)
+  const map = page.locator('#map')
+  expect(media.size).toBe(0)
+  await map.locator('[data-site=cavour]').click()
+  const movie = map.locator('video')
+  await expect(movie).toHaveClass('playing')
+  await expect.poll(() => movie.evaluate(v => v.currentTime)).toBeGreaterThan(.12)
+  const data = await movie.evaluate(v => [v.muted,v.playsInline,v.duration,v.videoWidth,v.videoHeight])
+  expect(data).toEqual([true,true,3,1584,720])
+  await expect(movie).toHaveCount(0, { timeout: 7000 })
+  await expect(map.locator('.detail.loaded')).toHaveAttribute('src', '/atlas/wide/cavour.webp')
+  await map.getByRole('button', { name: 'Next landmark' }).click()
+  await expect(map.locator('.detail.loaded')).toHaveAttribute('src', '/atlas/wide/francesco.webp')
+  expect([...media]).toEqual(['/atlas/wide/cavour.mp4'])
+})
+
+test('camera loading can be skipped, interrupted or refused without losing the place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await open(page)
+  const map = page.locator('#map')
+  const film = map.locator('video')
+  for (const action of ['skip','reduce','error','rotate']) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    if (action === 'error') await page.route('**/cavour.mp4', r => r.abort(), { times: 1 })
+    await map.locator('[data-site=cavour]').click()
+    if (action === 'skip') await map.getByRole('button', { name: 'Skip the camera move' }).click()
+    if (action === 'reduce') {
+      await expect(film).toHaveClass('playing')
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+    }
+    if (action === 'rotate') {
+      await expect(film).toHaveClass('playing')
+      await page.setViewportSize({ width: 390, height: 844 })
+    }
+    await expect(film).toHaveCount(0)
+    await expect(map.locator('.detail.loaded')).toHaveAttribute('src',
+      action === 'rotate' ? '/atlas/tall/cavour.webp' : '/atlas/wide/cavour.webp')
+    await map.locator('.back').click()
+  }
+})
+
+test('data saving leaves only the still and the question', async ({ page }) => {
+  const movies = []
+  page.on('request', r => { if (r.url().endsWith('.mp4')) movies.push(r.url()) })
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await open(page)
+  await page.locator('[data-site=cavour]').click()
+  await expect(page.locator('#map .detail.loaded')).toBeVisible()
+  await expect(page.locator('#map .ask-map')).toBeEnabled()
+  expect(movies).toEqual([])
+})
