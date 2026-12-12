@@ -44,7 +44,17 @@ def gallery(base, bays, at, yaw, open_back=False):
     """Through arches, including the actual reveals and the space behind."""
     g = Part('Loggia', base, at, (0,0,yaw))
     width = bays*1.04
-    if not open_back:
+    if open_back:
+        # Keep the central bay open as a passage. The transverse braces
+        # on either side terminate in masonry, just as on the closed wings.
+        span = width/2-.394
+        for sign in (-1,1):
+            g.box((sign*(.469+span/2),.586,1.58),(span,.245,3.04),'D48A59',.022)
+            g.box((sign*.478,.452,.717),(.12,.173,1.203),TRIM,.013)
+        edge = arc(0,1.275,.423,pi,0)
+        g.cut([(-.516,1.275),*edge,(.516,1.275),(.516,3.1),(-.516,3.1)],.59,.231,'D48A59')
+        g.line([(x,.45,z) for x,z in edge],.06,TRIM)
+    else:
         g.box((0,.586,1.58), (width+.18,.245,3.04), 'D48A59', .032)
     g.box((0,.233,2.503), (width+.18,.576,1.21), PALE, .015)
     g.box((0,.236,3.089), (width+.276,.857,.098), ROOF, .02)
@@ -84,7 +94,7 @@ def gallery(base, bays, at, yaw, open_back=False):
         g.box((x,-.119,2.51),(.047,.079,.709),TRIM,.008,seg=1)
         g.box((x,-.119,2.638),(.489,.079,.045),TRIM,.008,seg=1)
         g.box((x,-.111,2.152),(.636,.171,.067),TRIM,.012,seg=1)
-        if i % 2 and not open_back:
+        if i % 2 and (not open_back or abs(x) > .5):
             arch(g,x,.443,.123,.45,.887,WOOD,STONE)
 
 
