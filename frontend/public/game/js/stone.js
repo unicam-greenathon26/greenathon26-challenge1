@@ -12,7 +12,7 @@ export function stoneMaps(wide, anisotropy) {
   const depth = wide ? 1.14 : 1.82;
   let seed = wide ? 7248 : 3612;
   const rnd = () => (seed = seed*16807%2147483647)/2147483647;
-  const paint = new Uint8Array(size*size*4), normal = new Uint8Array(paint.length);
+  const paint = new Uint8Array(size*size*4);
   const relief = new Float32Array(size*size);
   for (let r = 0; r < rows; r++) {
     // Stretch a few stones in each row. Meet the first joint exactly.
@@ -54,9 +54,17 @@ export function stoneMaps(wide, anisotropy) {
     }
   }
 
+  return reliefMaps(paint, relief, size, size, anisotropy);
+}
+
+// Both dimensions must be powers of two. Data textures start with the
+// bottom row, so positive V is upward on masonry and along the paving.
+export function reliefMaps(paint, relief, width, height, anisotropy) {
+  const index = (x,y) => (y & (height - 1))*width + (x & (width - 1));
+  const normal = new Uint8Array(paint.length);
   // Central differences wrap on both axes, including across half joints.
-  for (let j = 0; j < size; j++) {
-    for (let i = 0; i < size; i++) {
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
       const dx = relief[index(i-1,j)] - relief[index(i+1,j)];
       const dy = relief[index(i,j-1)] - relief[index(i,j+1)];
       const scale = 127/Math.sqrt(4 + dx*dx + dy*dy);
@@ -68,7 +76,7 @@ export function stoneMaps(wide, anisotropy) {
     }
   }
   function tile(data, colorSpace) {
-    const t = new THREE.DataTexture(data, size, size);
+    const t = new THREE.DataTexture(data, width, height);
     t.colorSpace = colorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.generateMipmaps = true;
