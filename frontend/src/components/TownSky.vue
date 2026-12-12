@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from 'vue'
+import { useSkyMotion } from '../useSkyMotion'
 import { useVista } from '../useVista'
 import { useSoundscape } from '../soundscape'
 import { skies, selected, paused } from '../landscape'
@@ -8,7 +9,8 @@ import HillsideLights from './HillsideLights.vue'
 import Icon from './Icon.vue'
 
 const { wanted, pending, previous, failed, choose, loaded, unavailable } = useVista()
-const visible = ref(true)
+const visible = ref(false)
+const { clouds, swifts, moving } = useSkyMotion(visible)
 const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()
 // Scrolling to #places can leave a fraction of a CSS pixel at the fold.
@@ -36,9 +38,9 @@ const birds = [
           @load="loaded($event, i)" @error="unavailable(i)" />
       </template>
       <HillsideLights class="sky-pass" />
-      <HillsideAir class="sky-pass" :visible="visible" />
+      <HillsideAir v-if="clouds" class="sky-pass" :class="{ moving }" />
     </div>
-    <div class="flocks">
+    <div v-if="swifts" class="flocks" :class="{ moving }">
       <div v-for="group of 2" :key="group" class="flock">
         <i v-for="([x, y, w, phase], i) of birds" :key="i" class="swift"
           :style="{ left: x + 'vmax', top: y + 'vmax', width: w + 'px', '--phase': -phase + 's' }"></i>
@@ -226,7 +228,7 @@ const birds = [
   @keyframes horizon { to { transform: translateY(28%) scale(1.12) } }
 }
 .panorama:is(.paused, .offscreen) * { animation-play-state: paused }
-.night .flock, .night .swift, .day .lights i { animation-play-state: paused }
+.flocks:not(.moving) *, .night .flock, .night .swift, .day .lights i { animation-play-state: paused }
 @media (max-width: 700px) {
   .daylight { gap: 6px }
   .playback button { height: 36px; width: 36px }

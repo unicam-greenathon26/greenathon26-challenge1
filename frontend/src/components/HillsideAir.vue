@@ -1,11 +1,4 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { allowMotionClip, paused, reducedMotion, reducedData, connection } from '../landscape'
-
-const props = defineProps<{ visible: boolean }>()
-const loaded = ref(false)
-const moving = ref(false)
-
 // The painting, the lights and the silhouette share an 880-unit view.
 // Keep the cloud deck behind the cypresses, belfries and tiled roofs.
 function contour(edge: [number, number][]) {
@@ -37,27 +30,10 @@ const ridges = {
     [221,350], [239,354], [252,351], [268,348], [311,337], [337,319], [337,0],
   ]),
 }
-
-function update() {
-  moving.value = props.visible && !document.hidden && allowMotionClip()
-  // Keep the layer in place when paused. Don't fetch it for a still visit.
-  if (moving.value) loaded.value = true
-}
-
-watch([paused, () => props.visible], update)
-onMounted(() => {
-  for (const pref of [reducedMotion, reducedData, connection]) pref?.addEventListener?.('change', update)
-  document.addEventListener('visibilitychange', update)
-  update()
-})
-onBeforeUnmount(() => {
-  for (const pref of [reducedMotion, reducedData, connection]) pref?.removeEventListener?.('change', update)
-  document.removeEventListener('visibilitychange', update)
-})
 </script>
 
 <template>
-  <div v-if="loaded" class="air" :class="{ moving }">
+  <div class="air">
     <div class="depth" :style="{ clipPath: skyline }">
       <i class="cirrus"></i>
       <i class="silk"></i>
