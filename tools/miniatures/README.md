@@ -65,7 +65,7 @@ The function above uses Bash or Zsh. Use `render_project build.py --preview vigi
 
 ### Light and materials
 
-The six chapters, four landmarks and medal use nine finishes. Select a mesh in **Sets** and open Material Properties to change the linen, clay, brass, leather, oak, paper, down, enamel or glass. These are native Cycles nodes. Solid view shows the underlying Glaze colour. Use Render Image for the surface texture, reflections and rounded silhouettes.
+The six chapters, four landmarks and medal use ten finishes. Select a mesh in **Sets** and open Material Properties to change the linen, clay, brass, leather, oak, paper, down, enamel, glass or iridescent plumage. These are native Cycles nodes. Solid view shows the underlying Glaze colour. Use Render Image for the surface texture, reflections and rounded silhouettes.
 
 The live stage keeps the materials on one mesh per joint. [Blender’s custom glTF attributes](https://docs.blender.org/manual/en/5.3/addons/scene_gltf2.html) carry a `_FINISH` index to the [Three.js physical material](https://threejs.org/docs/pages/MeshPhysicalMaterial.html). The thread and grain follow the moving part in its own coordinate system. The painted and metallic areas reflect a small [prefiltered lighting environment](https://threejs.org/docs/pages/MeshStandardMaterial.html) with four broad panels. A device without a renderable floating-point target uses direct light and a stronger sky fill. The cloth response follows the distinction between [sheen and specular highlights](https://google.github.io/filament/Filament.html#materialsystem/clothmodel). The tabletop key light adapts [percentage-closer soft shadows](https://developer.download.nvidia.com/shaderlibrary/docs/shadow_PCSS.pdf) to an orthographic light. The edge of a shadow softens as it falls farther from a figure.
 
@@ -124,6 +124,10 @@ npm install --prefix renders --no-save --package-lock=false sharp@0.35.6 fontkit
 NODE_PATH="$PWD/renders/node_modules" node folio_print.cjs
 render_project build.py --preview archivio
 ```
+
+### Pigeons in Piazza Cavour
+
+Select **Pigeons** to see both birds, or tap one for a closer view. Each bird pauses twice on the way down to a grain. The choreography is slowed down for the miniature, following [observations of the two aiming pauses](https://pubmed.ncbi.nlm.nih.gov/27885041/). The [wing and tail bands](https://www.allaboutbirds.org/guide/Rock_Pigeon/id) are modelled in relief. The jade and violet neck feathers swap colours with the viewing angle, a simplified interpretation of [measurements of pigeon iridescence](https://pubmed.ncbi.nlm.nih.gov/17279948/).
 
 ### Following the swifts
 
