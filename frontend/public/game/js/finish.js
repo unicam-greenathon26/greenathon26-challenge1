@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { playSound } from './foley.js';
 
 function local(end) {
   const x = Math.sin(end.yaw), z = Math.cos(end.yaw);
@@ -118,6 +119,7 @@ export function celebration(scene, end) {
       elapsed = 0;
     }
     if (!dt || (!elapsed && remaining > 1.7) || elapsed > 7) return;
+    if (!elapsed) playSound('cheer');
     elapsed += dt;
     shower.visible = elapsed <= 7;
     pieces.forEach(({ start, height, speed, dx, dz, spin }, i) => {

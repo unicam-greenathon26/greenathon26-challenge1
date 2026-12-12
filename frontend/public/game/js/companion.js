@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { playSound } from './foley.js';
 
 const { smoothstep } = THREE.MathUtils;
 const tau = 2 * Math.PI;
@@ -28,7 +29,10 @@ export function mountPip(person, doublet, { scene, animations }) {
       dt = 0;
     }
     const running = Math.min(1, speedRatio);
+    const prior = progress;
     progress = THREE.MathUtils.clamp(progress + dt * (speedRatio ? 1.24 : -1.08), 0, 1);
+    if (prior < .14 && progress >= .14) playSound('wings', .76);
+    if (prior > .77 && progress <= .77) playSound('wings', .5);
     time = (time + dt) % 8;
     const flap = smoothstep(progress, 0, .45);
     idle.setEffectiveWeight(1 - flap);

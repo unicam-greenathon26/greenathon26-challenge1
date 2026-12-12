@@ -1,6 +1,7 @@
 // The articulated guide shares its costume and proportions with the book scenes.
 import * as THREE from '../vendor/three.module.min.js';
 import { mountPip } from './companion.js';
+import { playSound } from './foley.js';
 import { shadow } from './contact.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
@@ -22,6 +23,7 @@ export function createGuide(scene) {
   patch.position.y = .04;
   person.add(patch);
 
+  let contact = 0;
   let mixer, current, fly, tint = '#D2382E';
   const actions = {};
   const fabrics = new Set();
@@ -61,6 +63,7 @@ export function createGuide(scene) {
     const pace = Math.abs(speed);
     const gait = !pace ? 'idle' : pace < 2.2 ? 'walk' : 'run';
     const action = actions[gait];
+    const firstStep = pace && current === actions.idle;
     if (action !== current) {
       action.reset().setEffectiveWeight(1).play();
       if (gait !== 'idle' && current !== actions.idle) {
@@ -72,8 +75,16 @@ export function createGuide(scene) {
       current = action;
     }
     if (pace) action.timeScale = THREE.MathUtils.clamp(pace / speedAtNormalRate[gait], .48, 1.8);
+    // Each four-second take has four walking or seven running strides.
+    // Read contact from the clip so it follows speed changes and reversals.
+    const stepsPerSecond = action === actions.walk ? 2 : 3.5;
+    const before = Math.floor(action.time * stepsPerSecond);
     // Finish a blend into idle before freezing a reduced-motion pose.
     mixer.update(reducedMotion && !pace && action.time >= .2 ? 0 : dt);
+    if (pace && dt && (firstStep || before !== Math.floor(action.time * stepsPerSecond))) {
+      playSound('step' + contact, gait === 'walk' ? .64 : .81);
+      contact = (contact + 1) % 4;
+    }
     fly?.(pace / RUN, dt, reducedMotion);
   }
   return { person, setTint, ready, animate };
