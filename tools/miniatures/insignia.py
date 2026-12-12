@@ -1,5 +1,5 @@
 """Small reliefs stitched onto the three festival standards."""
-from math import cos, sin, tau
+from math import cos, sin
 
 from actors import BLUE, BROWN, GOLD, GREEN, INK, IVORY, LEATHER, RED, SUN
 from shopfront import lettering
@@ -16,12 +16,19 @@ def patch(flag, x, v, w, h, colour, angle=0, level=.052):
     flag.oval((x,-level,-v),(w,.014,h),colour,(0,angle,0),n=14)
 
 
-def sossanta(flag):
+def sossanta(flag, panel):
     # Three sunlit hills and a white dove coming in to land.
     for i in (-1,1,0):
-        v = .945+.069*abs(i)
-        patch(flag,i*.138,v,.102,.127,OCHRE if i else GOLD,level=.05 if i else .062)
-        patch(flag,i*.138-.03,v-.057,.023,.043,SUN,-.21,.066 if i else .076)
+        centre = i*.123
+        top = .814+.08*abs(i)
+        rows = []
+        for j in range(10):
+            u = j/9
+            half = .012+.097*(1-(1-u)**1.37)**.5
+            rows.append((centre-half,centre+half,top+(1.057-top)*u))
+        panel(flag,rows,OCHRE if i else GOLD,.049 if i else .064,.011,7)
+        stitch(flag,[(centre-.068,top+.094),(centre-.046,top+.052),(centre-.021,top+.034)],
+               [.007,.012,.008],SUN,.06 if i else .078)
     for i in (0,1):
         stitch(flag,[(-.09+.068*i,.723),(-.072+.068*i,.817),(-.11+.068*i,.837)],
                .014,GOLD)
@@ -81,7 +88,7 @@ def embroidery(flag, index, panel):
             return -w,w,v
         panel(flag,[row(j/26) for j in range(27)],color,.018+k*.014,.008,20)
     if index == 0:
-        sossanta(flag)
+        sossanta(flag,panel)
     elif index == 1:
         muralto(flag)
     else:
