@@ -117,6 +117,6 @@ def binding(desk):
         for j in range(3):
             hinge.cylinder((side*(1.193-j*.154),0,-.013),.022,.076,GOLD,.004,Y)
     near = stack(hinge,-1)
-    stack(hinge,1)
+    far = stack(hinge,1)
     route(near)
-    return hinge
+    return hinge,far
