@@ -202,7 +202,7 @@ function render() {
     return `
     <section class="panel${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
       <div class="card">
-        <p class="eyebrow"><span class="chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-6 8 4 15-1v10c-7 5-9-5-15 1" /></svg>${i+1} / ${N}</span>${esc(t(s.eyebrow))}${read}</p>
+        <p class="eyebrow"><span class="chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1c6-6 8 4 15-1v10c-7 5-9-5-15 1" /></svg>${i+1} / ${N}</span><span class="stop-label">${esc(t(s.eyebrow))}</span>${read}</p>
         <${H} class="title" id="t-${s.id}">${esc(t(s.title))}</${H}>
         <p class="body">${esc(t(s.body))}</p>
         ${tool}

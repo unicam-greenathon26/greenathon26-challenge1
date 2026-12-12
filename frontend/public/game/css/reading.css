@@ -160,3 +160,16 @@ html:has(.reading-room[open]) { overflow: hidden }
 @media (orientation: landscape) and (max-height: 640px), (min-aspect-ratio: 19/10) {
   .reading-room[open]::before, .reading-room[open]::after { mask-image: linear-gradient(90deg, black, #0008 53%, transparent 70%) }
 }
+
+/* The archive column also narrows beside the scene on landscape phones. */
+.panel.is-last .card { container-type: inline-size }
+@container (max-width: 344px) {
+  .panel.is-last .eyebrow { gap: 8px; font-size: 11px }
+  .read-book { font-size: 14px; padding: 0 10px }
+}
+@container (max-width: 280px) {
+  .panel.is-last .stop-label { display: none }
+}
+@container (max-width: 210px) {
+  .read-book svg, .panel.is-last .chapter svg { display: none }
+}
