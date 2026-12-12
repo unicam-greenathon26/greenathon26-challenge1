@@ -4,10 +4,9 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
-import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
+import { createGuide, WALK, RUN } from './guide.js';
 
-const WALK = 5.5, RUN = 13, AUTO = 20;         // metres per second: brisk, so 1.3 km stays a short visit
-const WALK_CLIP = 1.9, RUN_CLIP = 5.6, JOG = 3.2;   // ground speed the walk and run animations cover at normal pace, and where one hands over to the other
+const AUTO = 20;  // fast travel between distant landmarks along the route
 const BAY = 3.3, FLOOR = 3.1;                  // one window every BAY metres, one storey every FLOOR metres
 const PLASTER = [0xf2dfbd, 0xecc793, 0xe7b9a0, 0xd9cdbb, 0xf3e9d2, 0xdfb98a];
 const ROOF = [0xc9764a, 0xb9603a, 0xd0855a];
@@ -371,24 +370,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   tintHills();
 
   // ---- the person -------------------------------------------------------------------------------
-  const person = new THREE.Group(); person.visible = false; person.scale.setScalar(1.15); scene.add(person);
-  // the sun draws the person's real shadow; this faint patch only darkens the ground right under the feet
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.08; person.add(shadow);
-  let mixer = null, current = null, tint = '#C8372D';
-  const skin = [], actions = {};
-  const play = (name, fade = 0.25) => { const nx = actions[name]; if (!nx || nx === current) return; nx.reset().setEffectiveWeight(1).fadeIn(fade).play(); current && current.fadeOut(fade); current = nx; };
-  const ready = new GLTFLoader().loadAsync('vendor/models/Xbot.glb').then((gltf) => {
-    gltf.scene.traverse((o) => {
-      if (!o.isMesh) return;
-      o.frustumCulled = false; o.castShadow = true; o.material = o.material.clone(); o.material.roughness = 0.75; o.material.metalness = 0;
-      if (/Joints/i.test(o.material.name)) o.material.color.set(0x2a2422); else skin.push(o.material);
-    });
-    person.add(gltf.scene);
-    mixer = new THREE.AnimationMixer(gltf.scene);
-    for (const clip of gltf.animations) if (['idle', 'walk', 'run'].includes(clip.name)) actions[clip.name] = mixer.clipAction(clip);
-    play('idle', 0); skin.forEach((m) => m.color.set(tint)); person.visible = true;
-  });
+  const { person, ready, setTint, animate } = createGuide(scene, reducedMotion);
 
   // ---- which points are inside a building (so the camera can stay out of walls) -----------------
   const boxes = T.buildings.map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
@@ -414,7 +396,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     const iy = st.input.y;
     if (Math.abs(iy) > 0.12) {
       st.auto && st.auto.done(false); st.auto = null;
-      speed = (st.input.run || Math.abs(iy) > 0.92 ? RUN : WALK) * Math.sign(iy);
+      speed = (st.input.run ? RUN : WALK) * Math.sign(iy);
     } else if (st.auto) {
       const d = st.auto.s - st.s;
       if (Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(AUTO, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
@@ -424,11 +406,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
     const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
     if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
-    // The pace of the legs follows the ground speed, so the feet do not slide: a walk below a jog, a run above it.
-    const pace = Math.abs(speed), gait = !moving ? 'idle' : pace < JOG ? 'walk' : 'run';
-    play(gait);
-    if (moving && actions[gait]) actions[gait].timeScale = gait === 'walk' ? Math.min(1.7, Math.max(0.8, pace / WALK_CLIP)) : Math.min(1.45, Math.max(0.8, pace / RUN_CLIP));
-    if (mixer) mixer.update(reducedMotion && !moving ? 0 : dt);
+    animate(moving ? speed : 0, dt);
     person.position.set(p.x, 0, p.z); person.rotation.y = st.yaw;
 
     // camera: behind the direction of travel; ← → look around and it swings back when released
@@ -469,7 +447,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     place(s) { st.s = s; st.auto = null; st.snap = true; },
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
     walkTo(s) { st.auto && st.auto.done(false); if (reducedMotion) { st.s = s; st.snap = true; return Promise.resolve(true); } return new Promise((done) => { st.auto = { s, done }; }); },
-    setTint(hex) { tint = hex; skin.forEach((m) => m.color.set(hex)); },
+    setTint,
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
     /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */
     lookAt(x, z) { st.target = x == null ? null : { x, z }; },

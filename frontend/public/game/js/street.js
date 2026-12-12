@@ -3,10 +3,10 @@
 // follows the ORDER of the twelve streets and squares in the 2026 race rules; it is not a map.
 // Narrow where the rules name a "via", open where they name a "piazza".
 import * as THREE from '../vendor/three.module.min.js';
-import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
+import { createGuide, WALK, RUN } from './guide.js';
 
 export const SEG = 12;                       // length of one named street segment
-const WALK = 2.7, RUN = 6.4, TURN = 9;
+const TURN = 9;
 
 export function createStreet({ renderer, canvas, reducedMotion = false, route, buildings, props, halfAt, squares = [], bannerAt }) {
   const LENGTH = route.length * SEG;
@@ -110,35 +110,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
   }
 
   // ---- the person -------------------------------------------------------------------------------
-  const person = new THREE.Group(); person.visible = false; person.scale.setScalar(1.18); scene.add(person);
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.03; person.add(shadow);
-  let mixer = null, current = null, tint = '#C8372D';
-  const skinMats = [], actions = {};
-  const ready = new GLTFLoader().loadAsync('vendor/models/Xbot.glb').then((gltf) => {
-    const model = gltf.scene;
-    model.traverse((o) => {
-      if (!o.isMesh) return;
-      o.frustumCulled = false;
-      o.material = o.material.clone();
-      if (/Joints/i.test(o.material.name)) o.material.color.set(0x2a2422); else skinMats.push(o.material);
-      o.material.roughness = 0.75; o.material.metalness = 0;
-    });
-    person.add(model);
-    mixer = new THREE.AnimationMixer(model);
-    for (const clip of gltf.animations) if (['idle', 'walk', 'run'].includes(clip.name)) actions[clip.name] = mixer.clipAction(clip);
-    play('idle', 0);
-    setTint(tint);
-    person.visible = true;
-  });
-  function play(name, fade = 0.25) {
-    const next = actions[name];
-    if (!next || next === current) return;
-    next.reset().setEffectiveWeight(1).fadeIn(fade).play();
-    if (current) current.fadeOut(fade);
-    current = next;
-  }
-  function setTint(hex) { tint = hex; skinMats.forEach((m) => m.color.set(hex)); }
+  const { person, ready, setTint, animate } = createGuide(scene, reducedMotion);
 
   // ---- state ------------------------------------------------------------------------------------
   const st = { x: 0, z: -3, yaw: Math.PI, camYaw: Math.PI, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
@@ -168,7 +140,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
       const fx = Math.sin(st.camYaw), fz = Math.cos(st.camYaw);                 // camera forward on the ground
       const want = Math.atan2(fx * iy - fz * ix, fz * iy + fx * ix);            // forward*iy + right*ix
       st.yaw += angDiff(want, st.yaw) * Math.min(1, dt * TURN);
-      speed = (st.input.run || mag > 0.92 ? RUN : WALK) * (mag < 0.5 ? 0.6 : 1);
+      speed = (st.input.run ? RUN : WALK) * (mag < 0.5 ? 0.6 : 1);
       if (Math.abs(angDiff(want, st.yaw)) < 1.3) moving = true;
       if (Math.abs(angDiff(want, st.camYaw)) < 2.3) st.camYaw += angDiff(st.yaw, st.camYaw) * Math.min(1, dt * 1.5);   // walking toward the camera does not spin it
     } else if (st.auto) {
@@ -203,8 +175,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
       } else { st.auto = null; a.done(true); }
     }
     if (moving) { st.x += Math.sin(st.yaw) * speed * dt; st.z += Math.cos(st.yaw) * speed * dt; clampPos(); }
-    play(moving ? (speed > WALK * 1.6 ? 'run' : 'walk') : 'idle');
-    if (mixer) mixer.update(reducedMotion && !moving ? 0 : dt);
+    animate(moving ? speed : 0, dt);
     person.position.set(st.x, 0, st.z); person.rotation.y = st.yaw;
 
     // --- camera: behind and above the person
