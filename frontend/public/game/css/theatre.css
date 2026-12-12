@@ -45,7 +45,7 @@ body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
 /* A clear interaction area for the animated sets */
 .showcase {
   position: fixed; z-index: 3;
-  inset: calc(var(--header) - 26px) 2vw calc(var(--footer) + 35px) 43vw;
+  inset: calc(var(--header) - 26px) 2vw calc(var(--footer) + 49px) 43vw;
 }
 .showcase #world, .poster {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
@@ -56,7 +56,7 @@ body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
 .showcase.playing #world, .explore .showcase #world { opacity: 1 }
 .showcase.playing .poster, .explore .poster { opacity: 0; pointer-events: none }
 .showcase:not(.playing) .turntable, .explore .turntable, .no-gl #world { display: none }
-.turntable { position: absolute; left: 50%; transform: translateX(-50%); bottom: -34px; display: flex; gap: 7px }
+.turntable { position: absolute; left: 50%; transform: translateX(-50%); bottom: -46px; display: flex; gap: 7px }
 .turntable button { font: 800 15px var(--display); padding: 0 16px; min-height: 44px }
 .turntable svg { width: 21px; height: 21px }
 .turntable .motion { padding: 0; width: 44px }
@@ -182,12 +182,11 @@ body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
   :root { --gutter: 5vw; --stage: clamp(165px, 40dvh, 48vw + 18dvh) }
   .showcase { inset: calc(var(--header) - 6px) 0 auto; height: var(--stage) }
   .explore .showcase { height: 100dvh }
-  .turntable { left: auto; right: var(--gutter); bottom: 6px; transform: none; flex-direction: column; gap: 7px }
-  .turntable .spin { width: 40px; padding: 0 }
-  .turntable .spin span, .next-label { display: none }
+  .turntable { bottom: -34px }
+  .next-label { display: none }
   .pager-btn.next { padding: 0 }
   .panel {
-    inset: calc(var(--header) + var(--stage)) var(--gutter) var(--footer);
+    inset: calc(var(--header) + var(--stage) + 38px) var(--gutter) var(--footer);
     width: auto; align-items: center; text-align: center;
   }
   .panel .eyebrow, .panel .actions { justify-content: center }
@@ -210,6 +209,12 @@ body[data-section="vigilia"] :focus-visible { outline-color: #facd63 }
 }
 @media (max-height: 735px) and (max-width: 600px) {
   :root { --stage: 35dvh; --footer: calc(66px + env(safe-area-inset-bottom)) }
+  .showcase { inset-inline: 5vw }
+  .turntable { left: -1vw; right: -1vw; top: 10px; bottom: auto; transform: none; justify-content: space-between; pointer-events: none }
+  .turntable button { pointer-events: auto }
+  .turntable .spin { width: 40px; padding: 0 }
+  .turntable .spin span { display: none }
+  .panel { top: calc(var(--header) + var(--stage)) }
   .panel .title { font-size: 28px }
   .panel .body { font-size: 16px; margin-bottom: 10px }
   .panel .actions .btn { padding: 8px 11px; font-size: 14px }
