@@ -202,3 +202,26 @@ def cirrus():
                        (16,8.52*r,6.12*r),'E4E5EA',n=11)
         cloud.key(1,at=(x,y,z))
         cloud.key(145,at=(x+4.72,y,z))
+
+
+def sunset(scene):
+    """Amber sun and rosy sky in camera. Keep the indirect light less saturated."""
+    daylight(scene,10.43,7.53,5.61,'FFAA60',.157)
+    tree = scene.world.node_tree
+    sky = next(n for n in tree.nodes if n.type == 'TEX_SKY')
+    sky.sun_rotation = radians(-7.53)
+    sky.air_density = 1.24
+    sky.aerosol_density = 3.54
+    sky.sun_disc = True
+    sky.sun_size = radians(3.21)
+    sky.sun_intensity = .002
+    sky.location = (-724,100)
+    rays = tree.nodes.new('ShaderNodeLightPath')
+    rays.location = (-746,694)
+    tint = tree.nodes.new('ShaderNodeMixRGB')
+    tint.location = (-372,256)
+    tint.blend_type = 'MULTIPLY'
+    tint.inputs[2].default_value = (*paint('FFAC7F'),1)
+    tree.links.new(rays.outputs['Is Camera Ray'],tint.inputs[0])
+    tree.links.new(sky.outputs[0],tint.inputs[1])
+    tree.links.new(tint.outputs[0],tree.nodes['Background'].inputs[0])
