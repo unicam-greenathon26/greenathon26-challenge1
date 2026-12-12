@@ -83,6 +83,18 @@ npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node swift_web.cjs
 ```
 
+### Across the valley
+
+The homepage has two wispy layers above the skyline and three slower banks of mist in front of the distant hills. The [Met Office guide to microclimates](https://www.metoffice.gov.uk/binaries/content/assets/metofficegovuk/pdf/research/library-and-archive/library/publications/factsheets/factsheet_14-microclimates_2023.pdf#page=8) informed how the thicker fog settles between ridges. Each of the 83 containers in `valley.blend` has a turbulent [scattering density](https://docs.blender.org/manual/en/5.3/render/shader_nodes/shader/volume_coefficients.html). Use Render Image to see the two transparent strips. The browser uses only the alpha channel of frame 1. It colours and moves each layer independently, masking it behind the buildings and trees in the painting.
+
+```sh
+render_project valley.py --metal
+ffmpeg -v error -y -i renders/valley.png -frames:v 1 -vf 'format=rgba,scale=1536:384:flags=lanczos,lutrgb=r=0:g=0:b=0' -pix_fmt rgba renders/veil.png
+cwebp -q 70 -alpha_q 70 -m 6 renders/veil.png -o ../../frontend/public/panorama/air.webp
+```
+
+Omit `--metal` for CPU rendering. Use `--projects-only` for the editable scene alone.
+
 ### Sky over the street
 
 `cumulus.py` builds 28 cloud formations from 156 overlapping volumes. A [panoramic camera](https://docs.blender.org/manual/en/latest/render/cycles/object_settings/cameras.html) sees all the way around the skyline, from the horizon up to 50°. Frames 1 and 193 are identical shapes lit from two sun elevations. The warm and cool sides draw on [NOAA’s explanation of cloud colour](https://www.noaa.gov/jetstream/clouds/color-of-clouds). The browser moves the cloud layer independently of the sun and blends the two renders near the finish. The lighting follows the course independently of local weather.
