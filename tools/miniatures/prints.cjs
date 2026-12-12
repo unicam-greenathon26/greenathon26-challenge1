@@ -139,4 +139,64 @@ function drum() {
     + at(300, 368, around(0, 0, -9, drum)) + sticks
 }
 
-module.exports = { town, districts, eve, drum }
+function racer(x, y, colour, skin, hair, s) {
+  const arms = 'M-44 24L-33-4L-3 0L21 23L45 4'
+  const strides = 'M-49 61L-12 71L0 33L41 49L22 82'
+  return at(x, y,
+    line(strides, ink, 26) + line(strides, paper, 18)
+    + shape('M-65 59Q-68 53-61 49L-43 54L-45 67L-65 77Z', umber, ink, 3)
+    + shape('M10 80L28 75L43 91L8 91Z', umber, ink, 3)
+    + shape('M-13 13L15 21L29 32L21 53L3 48L1 58L-25 52Z', colour, ink, 4)
+    + line(arms, ink, 25) + line(arms, colour, 18)
+    + disk(-44, 26, 10, skin, ink, 3) + disk(46, 3, 10, skin, ink, 3)
+    + shape('M-19-7L10-10L17 23L-26 19Z', colour, ink, 3)
+    + line('M-22 13L12 17', gold, 6)
+    + line('M-14-2Q-8 9 10 2', white, 5)
+    + disk(7, -34, 30, skin, ink, 4)
+    + shape('M-24-23C-49-58-6-88 30-58L34-48Q25-39 6-46L-9-33L-7-25Z', hair, ink, 4)
+    + shape('M-14-48L-51-53L-42-67L-63-70Q-43-81-11-55Z', colour, ink, 3)
+    + line('M-25-49Q-1-59 32-52', colour, 10) + line('M-26-48Q-1-58 33-51', gold, 3)
+    + disk(-16, -24, 9.5, skin, ink, 3) + oval(23, -35, 4.5, 6, ink)
+    + disk(14, -25, 4, coral) + line('M23-20Q26-15 33-20', umber, 3.2), s)
+}
+
+function race() {
+  return box(0, 0, 600, 600, air) + sun(300, 204, 39)
+    + valley() + houses(45, 332, 13)
+    + box(0, 379, 600, 130, flax) + line('M89 399H513M89 449H513M89 475H513', paper, 6)
+    + pair(s => group(`translate(300 0) scale(${s} 1)`,
+      line('M0 233Q90 245 197 187', umber, 3)
+      + repeat(6, i => at(14 + i * 31, 233 - 1.21 * i - 1.29 * i * i,
+        around(0, 0, -i * 4.3, shape('M-12 0H12L0 28Z', [leaf, coral, lapis][i % 3], ink, 2))))))
+    + oval(176, 409, 63, 8, blush) + oval(291, 445, 83, 8, blush) + oval(421, 410, 66, 8, blush)
+    + racer(176, 323, lapis, '#bd714c', ink, .94)
+    + racer(421, 324, leaf, '#fbae76', umber, .94)
+    + racer(290, 336, carmine, '#f5925d', '#693629', 1.18)
+}
+
+function owl() {
+  const tawny = '#b85925'
+  const face = '#fff2d6'
+  const eye = disk(0, 0, 52, gold, umber, 4) + disk(0, 0, 43, ink)
+    + disk(-11, -16, 11, white) + disk(20, 6, 5, paper)
+  const feathers = pair(s => group(`translate(300 0) scale(${s} 1)`,
+    shape('M76 376Q126 378 156 332Q172 337 150 369Q167 367 175 358Q177 377 156 394Q181 383 175 397Q159 438 74 436Z', umber, ink, 4)
+    + shape('M93 388Q118 398 150 378Q136 409 98 411L140 413Q122 432 84 421Z', tawny)
+    + shape('M62 226Q86 190 120 190Q128 215 107 257Z', umber, ink, 4)))
+  return night() + disk(300, 312, 140, lapis, gold, 3)
+    + line('M138 462Q310 454 422 466L512 443', umber, 24)
+    + pair(s => group(`translate(300 0) scale(${s} 1)`,
+      shape('M95 461Q105 431 147 433Q149 454 95 461Z', leaf, laurel, 3)
+      + star(152, 300, 22) + star(176, 262, 12)))
+    + feathers + oval(300, 378, 102, 91, tawny, ink, 5)
+    + oval(300, 392, 80, 68, face)
+    + repeat(3, i => at(270 + i * 30, 409, shape('M-10-11Q0 0 10-11Q12 2 0 7Q-12 2-10-11Z', gold)))
+    + pair(s => repeat(3, i => oval(300 + s * (27 + i * 19), 454 + 3 * (i % 2), 10, 14, gold, umber, 3)))
+    + oval(300, 289, 139, 102, tawny, ink, 5)
+    + pair(s => oval(300 + 57 * s, 293, 71, 81, face))
+    + pair(s => at(300 + 57 * s, 293, eye + oval(s * 22, 57, 15, 7, blush)))
+    + shape('M282 342Q300 310 318 342L300 367Z', gold, umber, 3.5)
+    + star(300, 222, 19, honey)
+}
+
+module.exports = { town, districts, eve, drum, race, owl }
