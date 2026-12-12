@@ -188,10 +188,11 @@ def countryside():
 
 def sunset(scene):
     """Amber sun and rosy sky in camera. Keep the indirect light less saturated."""
-    daylight(scene,10.43,7.53,5.61,'FFAA60',.157)
+    bearing = 15.27
+    daylight(scene,10.43,bearing,5.61,'FFAA60',.157)
     tree = scene.world.node_tree
     sky = next(n for n in tree.nodes if n.type == 'TEX_SKY')
-    sky.sun_rotation = radians(-7.53)
+    sky.sun_rotation = radians(-bearing)
     sky.air_density = 1.24
     sky.aerosol_density = 3.54
     sky.sun_disc = True
