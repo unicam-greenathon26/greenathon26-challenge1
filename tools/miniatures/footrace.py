@@ -60,28 +60,33 @@ def solve(limb, target, hip, sway, frame):
     boot.key(frame,rot=foot.to_euler())
 
 
+def running_pose(player, f, age, targets):
+    """Solve both legs as a pair, with the opposite arm leading each step."""
+    angle = tau*age/CYCLE
+    load = cos(2*angle-tau*STANCE/CYCLE)
+    sway = -.024*cos(angle-pi*STANCE/CYCLE)
+    # Keep a little flex in the knee at full extension by bringing the
+    # pelvis down to the reach of the more extended leg.
+    reach = min(z+sqrt(.879**2-y*y-sway*sway) for y,z,_ in targets)
+    hip = min(.907-.066*load,reach)
+    player.root.key(f,at=(sway,0,hip))
+    swing = cos(angle+.43)
+    player.top.key(f,rot=(-.174+.037*load,.045*sin(angle),-.142*swing))
+    player.head.key(f,rot=(-.026-.049*load,.038*swing,.175*swing))
+    for j,(limb,(upper,lower)) in enumerate(zip(player.legs,player.arms)):
+        solve(limb,targets[j],hip,sway,f)
+        side = j*2-1
+        arm = -side*swing
+        upper.key(f,rot=(.635*arm+.365,-side*.383,.11*side))
+        lower.key(f,rot=(-1.281+.162*arm,0,0))
+
+
 def run(player, lane):
     size = player.body.obj.scale.x
     for f,t in samples():
         age = (f-1+5*lane)%CYCLE
-        angle = tau*age/CYCLE
-        load = cos(2*angle-tau*STANCE/CYCLE)
-        sway = -.024*cos(angle-pi*STANCE/CYCLE)
         targets = [foot_path(boot,t,lane,size,(age+j*CYCLE/2)%CYCLE)
                    for j,(_,_,boot) in enumerate(player.legs)]
-        # Keep a little flex in the knee at full extension by bringing the
-        # pelvis down to the reach of the more extended leg.
-        reach = min(z+sqrt(.879**2-y*y-sway*sway) for y,z,_ in targets)
-        hip = min(.907-.066*load,reach)
         player.body.key(f,at=(lane*1.692,position(t,lane),ROAD))
-        player.root.key(f,at=(sway,0,hip))
-        swing = cos(angle+.43)
-        player.top.key(f,rot=(-.174+.037*load,.045*sin(angle),-.142*swing))
-        player.head.key(f,rot=(-.026-.049*load,.038*swing,.175*swing))
-        for j,(limb,(upper,lower)) in enumerate(zip(player.legs,player.arms)):
-            solve(limb,targets[j],hip,sway,f)
-            side = j*2-1
-            arm = -side*swing
-            upper.key(f,rot=(.635*arm+.365,-side*.383,.11*side))
-            lower.key(f,rot=(-1.281+.162*arm,0,0))
+        running_pose(player,f,age,targets)
     linear([player.root, *(part for leg in player.legs for part in leg)])
