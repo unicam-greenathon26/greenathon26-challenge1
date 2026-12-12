@@ -127,11 +127,15 @@ render_project build.py --preview archivio
 
 ### Following the swifts
 
+The four interactive landmark exports share identical byte ranges between [glTF buffer views](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#buffers-and-buffer-views). The geometry, material codes and joint samples keep their original precision. The editable Blender files remain independent.
+
 Open **Santa Maria in Via** from the walking map and choose **Look closer**. **Swift** follows one of the two birds over the ridge tiles, around the belfry and back across the clock. Select the other bird to follow its flight. **Clock** brings the dial into view. The browser sets its two Blender hands from the device clock in the `Europe/Rome` time zone. They freeze with the miniature and show the local time again when motion resumes.
 
 The tabletop is an imagined festival view before 2016. I used [the municipal description](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/santuario-di-santa-maria-in-via/), [a study from Università Politecnica delle Marche, chapter 4](https://tesi.univpm.it/retrieve/565cbbea-78a3-4e19-88d6-46b21ef61498/tesi%20.pdf#page=50) and [photographs of the façade, Roman dial and domed belfry](https://www.romeartlover.it/Camerino.html). The octagonal shaft, brick courses, pilasters and finial draw on those references. The less visible sides are freely interpreted to fit the model. The level of detail varies with the camera distance in the film, map and interactive view.
 
 ### In the palace courtyard
+
+Choose **Palazzo Ducale** on the walking map, open the model, then choose **Look closer** and **Butterfly**. A tap on a moving wing also takes you there. Drag to orbit the insect, zoom up to 16×, or choose **All** to pull back. The camera moves along a path inspired by [van Wijk and Nuij](https://vanwijk.win.tue.nl/zptvcg.pdf). It travels farther from the model while panning between distant details, then closes in. Pausing motion makes these moves instantaneous.
 
 The potted trees are an imagined extension of [Camerino’s botanical garden](https://sma.unicam.it/it/orto-botanico) into the [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/). [Sweet orange blossoms and foliage](https://www.rhs.org.uk/plants/55274/citrus-sinensis/details) informed the new planting. The ivory glaze, cobalt and yellow frieze draw on [Italian maiolica](https://www.metmuseum.org/fr/essays/maiolica-in-the-renaissance).
 
