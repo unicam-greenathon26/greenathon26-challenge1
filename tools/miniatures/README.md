@@ -72,3 +72,25 @@ render_project edit.py
 Open `renders/portable/Pip and the Palio.blend`. The top-level scene contains six [scene strips](https://docs.blender.org/manual/en/5.3/video_editing/edit/montage/strips/scene.html), fades and the packed stereo score. The playhead opens on frame 73. Return to frame 1 for the start. Use the scene selector to edit any chapter, then return to **00 Pip and the Palio** for the full cut. The timeline uses a Solid preview. Render a frame to see the Cycles lighting and focus. The separate **Sets** and **Shots** files are independent copies. Their output paths point to a relative `renders` folder.
 
 Every shot has a moving camera, focus distance and aperture. The camera markers switch lenses at the cut. Keys extend just beyond each cut so [Cycles motion blur](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html) samples the intended movement. The interactive version uses [Three.js AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) on the same poses. The audio scripts synthesize the melody, bells, percussion, wind, birds, movement and page sounds from scratch.
+
+## Research and artistic choices
+
+The goal is to help visitors recognize a place and choose a story. The homepage borrows the idea of a single immersive work from [Numiko’s 2026 museum and gallery review](https://numiko.com/insights/best-museum-and-gallery-websites-2026). The illustrated sky changes with the selected light. Its ambience only starts on request, following [Web Audio playback guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices). Motion can be paused on the homepage, in the theatre and on the walk. The approach follows [W3C guidance on moving content](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide). The movie uses the browser’s native player with [WebVTT captions](https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API/Web_Video_Text_Tracks_Format).
+
+The festival association’s [three districts](https://www.corsaallaspada.it/i-terzieri/) and [drummers](https://www.corsaallaspada.it/i-gruppi/tamburini-emma-magini/) informed the banner colours and performances. The guide, owl, choreography and podium result are fictional. The score is original. The miniatures are interpretations of the architecture, with simplified proportions, invented details and visual shortcuts for small screens. Visitor information and photographs remain separate from the illustrated views.
+
+The municipal references cover [San Venanzio](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/), [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/), [Santa Maria in Via](https://turismo.comune.camerino.mc.it/luogo/santuario-di-santa-maria-in-via/) and [Rocca Borgesca](https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/). The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
+
+## Run the checks
+
+From the repository root, use a current Node installation and Playwright's browser dependencies.
+
+```sh
+cd frontend
+npm ci
+npx playwright install --no-shell chromium webkit
+npm test
+npm run test:ui
+```
+
+The browser tests build the production bundle and start a local preview. They check the normal and reduced-motion journeys, archive and story fixtures, all animation clips, keyboard and touch-sized layouts, WebGL fallback and video playback. For a different running server use `CAMERINO_TEST_URL`. The movie tests require H.264 and AAC support in the test browsers.
