@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { Matrix4, PlaneGeometry, Vector3 } from '../public/game/vendor/three.module.min.js'
-import { drape } from '../public/game/js/drape.js'
+import { drape, paving } from '../public/game/js/drape.js'
 import { along, cuts, ground, level, onGrade } from '../public/game/js/grade.js'
 import { walkingLine } from '../public/game/js/route.js'
 
@@ -60,4 +60,19 @@ test('a rotated footprint follows the rise and leaves upright edges vertical', (
       assert.ok(q.sub(p).distanceTo(new Vector3(0,3,0)) < 1e-8)
     }
   }
+})
+
+test('street furniture finds the highest actual paving, including corners across grade cuts', () => {
+  const surface = paving()
+  const slab = (x,z,w,h,turn=0) => drape(new PlaneGeometry(w,h)
+    .rotateX(-Math.PI/2).rotateY(turn).translate(x,0,z))
+  surface.add(slab(-166,59,48,3), .02)
+  surface.add(slab(-165,59,8,8,Math.PI/4), .035)
+  surface.add(slab(-165,59,24,16), -.03)
+  assert.equal(surface.at(-165,59), .035)
+  assert.equal(surface.at(-165,63.9), .035)
+  assert.equal(surface.at(-171,59), .02)
+  assert.equal(surface.at(-181,59), .02)
+  assert.equal(surface.at(-169,63.9), -.03)
+  assert.equal(surface.at(-166,67.1), -.1)
 })

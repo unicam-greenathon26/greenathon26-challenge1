@@ -60,3 +60,45 @@ export function drape(geometry) {
   geometry.computeVertexNormals();
   return geometry;
 }
+
+// Index the actual paving triangles once as the street is built. Keep
+// heights relative to the hill, so the top surface wins at intersections.
+export function paving(lawn = -.1) {
+  const layers = [];
+  const row = z => Math.floor(z/6);
+  function add(geometry, offset) {
+    const p = geometry.attributes.position;
+    const rows = new Map();
+    for (let i = 0; i < p.count; i += 3) {
+      const a = p.getZ(i), b = p.getZ(i+1), c = p.getZ(i+2);
+      const end = row(Math.max(a,b,c));
+      for (let k = row(Math.min(a,b,c)); k <= end; k++) {
+        if (!rows.has(k)) rows.set(k,[]);
+        rows.get(k).push(i);
+      }
+    }
+    layers.push({ p, rows, offset });
+    return geometry;
+  }
+  function at(x,z) {
+    let y = lawn;
+    for (const { p, rows, offset } of layers) {
+      if (offset <= y) continue;
+      for (const i of rows.get(row(z)) || []) {
+        const a = p.getX(i), b = p.getX(i+1), c = p.getX(i+2);
+        if (x < Math.min(a,b,c) || x > Math.max(a,b,c)) continue;
+        const u = p.getZ(i), v = p.getZ(i+1), w = p.getZ(i+2);
+        const area = (b-a)*(w-u) - (c-a)*(v-u);
+        if (Math.abs(area) < 1e-8) continue;
+        const s = ((x-a)*(w-u) - (c-a)*(z-u))/area;
+        const t = ((b-a)*(z-u) - (x-a)*(v-u))/area;
+        if (s >= 0 && t >= 0 && s+t <= 1) {
+          y = offset;
+          break;
+        }
+      }
+    }
+    return y;
+  }
+  return { add, at };
+}
