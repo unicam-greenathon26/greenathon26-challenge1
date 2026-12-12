@@ -146,6 +146,8 @@ The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyri
 
 On the walk, [grade.js](../../frontend/public/game/js/grade.js) uses a gentler profile derived from the same GLO-30 samples as the map. It projects each point onto the ridge at `−0.8x + 0.6z` in scene metres. The climb is about two thirds of the sampled rise, reaching 41.56 m above the start in the model. The curves between slopes are rounded and the square and finish are level. The paving is cut at each change of slope. Stepped thresholds, planted trees and the guide’s feet follow the same surface. These elevations are for the animation only.
 
+The [university’s botanical garden](https://sma.unicam.it/it/orto-botanico) inspired the contrast between tall trees and low beds. The clipped box and roses draw on the [gardens of Rocca d’Ajello](https://turismo.comune.camerino.mc.it/luogo/rocca-dajello/). These are invented festival plantings. The walk uses the open turf between buildings and checks the paving under benches, lamps and pots as it places them.
+
 [Via Seneca’s outlook](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/belvedere-di-via-seneca/) inspired the layers of hills. Their profile and the day-to-evening lighting are invented. The route ends at Piazza Umberto I. The white finish stripe takes its cue from the [2024 race rules, article 6](https://www.corsaallaspada.it/wp-content/uploads/2024/12/Regolamento-Corsa-alla-Spada-2024.pdf#page=5). The carpet, planters and confetti are decorations for this version of the walk.
 
 ## Run the checks
