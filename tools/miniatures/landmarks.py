@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from model import Part, X, frames, reset
-from citrus import pot
+from citrus import plant
 from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE, owl
 from scenery import stage, arch, flowers, shrub, volume, tree, PINE, WOOD, STONE, ROOF, TERRACOTTA
 from studio import save, export
@@ -131,11 +131,7 @@ def palazzo():
     for side in (-1,1):
         base.box((2.29*side,-.355,.084),(.105,3.284,.041),TRIM,.008,seg=1)
         for y in (.63,-1.45):
-            planter = pot(base,side*1.91,y)
-            tree(planter,0,0,1.99)
-            for i in range(5):
-                a = tau*i/5
-                planter.oval((.59*cos(a),.58*sin(a),1.426+.174*sin(3*a)),.083,'FF851D',n=8)
+            plant(base,side*1.91,y,732+20*side+int(y*4))
         flowers(base,side*1.44,-1.577,.744)
     for y in (.938,-1.968):
         base.box((0,y,.083),(4.65,.084,.045),TRIM,.01,seg=1)
