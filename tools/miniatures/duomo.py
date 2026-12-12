@@ -144,3 +144,55 @@ def tower(base,side):
                 .013,SLATE,6)
     p.oval((0,0,2.733),.057,GOLD,n=10)
     p.cylinder((0,0,2.794),.017,.103,GOLD,.006,n=8)
+
+
+def piccione(base, x, y, yaw, size, phase):
+    """Two visitors to the piazza. Feet stay put as they dip for crumbs."""
+    feet = Part('Piccione',base,(x,y,.084),(0,0,yaw),size)
+    for s in (-1,1):
+        a = .058*s
+        feet.stick((a,.01,.016),(a,.029,.173),.014,'DA6A43',6)
+        for toe in (-1,1):
+            feet.stick((a,.01,.016),(a+.021*toe,-.058,.012),.012,'FF9043',6)
+    body = Part('Piume',feet,(0,0,.167))
+    body.oval((0,.009,.038),(.143,.222,.131),'9EADBA',(-.117,0,0))
+    body.oval((0,.225,.053),(.098,.165,.044),SLATE,(.195,0,0),n=10)
+    for s in (-1,1):
+        body.oval((s*.106,.036,.049),(.058,.178,.099),'647890',(.178,0,0),n=12)
+        for k in range(2):
+            body.oval((s*(.158-.011*k),.058+.044*k,.049+.012*k),
+                      (.01,.014,.078-.009*k),SLATE,(.4,0,0),n=8)
+    head = Part('Colombino',body,(0,-.116,.061))
+    head.oval((0,.006,.02),(.115,.114,.139),'23857F',(.209,0,0))
+    head.oval((0,-.003,.114),.116,'455579')
+    for s in (-1,1):
+        head.oval((s*.095,-.057,.132),.026,'FFD265',n=10)
+        head.oval((s*.107,-.068,.134),.018,DARK,n=8)
+    head.oval((0,-.112,.093),(.04,.081,.028),'FF9943',(.225,0,0),n=10)
+    for f,t in frames(2):
+        u = t+phase
+        dip = (.5+.5*cos(3*u))**9
+        body.key(f,rot=(.659*dip+.03*sin(5*u),0,0))
+        head.key(f,rot=(.444*dip+.073*sin(8*u),.147*sin(2*u),.53*cos(3*u)*(1-dip)))
+
+
+def cathedral():
+    base = stage('PiazzaCavour')
+    p = Part('Duomo',base,(0,-.379,.092),scale=.87)
+    portico(p)
+    for side in (-1,1):
+        tower(p,side)
+        cypress(base,side*2.489,.99,3.015-.27*side)
+        cypress(base,side*2.946,.069,2.053+.271*side)
+        shrub(base,side*2.624,-.365,.958)
+        shrub(base,side*3.267,-.53,.633)
+        shrub(base,side*2.818,-1.057,.623)
+        flowers(base,side*2.265,-1.137,.896)
+        flowers(base,side*2.614,-1.546,.783)
+        flowers(base,side*1.887,-2.116,.662)
+    volume(base,(-1.296,-1.64,.089),-.248,RED,.531)
+    owl(base,(-1.298,-1.635,.213),.54,fly=False)
+    piccione(base,1.251,-1.567,-1.034,1.123,.2)
+    piccione(base,.15,-1.984,1.764,.941,1.456)
+    for x,y in [(.461,-1.904),(.776,-1.886),(.581,-1.641),(.941,-1.722),(.763,-2.086)]:
+        base.oval((x,y,.097),(.031,.024,.021),'FFD887',n=6)
