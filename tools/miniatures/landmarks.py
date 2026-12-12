@@ -276,10 +276,6 @@ def fontana(base):
     for r,z in [(.164,.278),(.087,.635),(.42,.897),(.452,.958)]:
         basin.cylinder((0,0,z),r,.022,'BE8E54',.009,n=36)
     basin.cylinder((0,0,.962),.423,.023,water,.012,n=40)
-    jet = Part('Jet',basin,(0,0,.965))
-    jet.turn((0,0,0),[(0,.077),(.077,.044),(.183,.034),(.248,.054),(.32,.021)],'88DEDF',12)
-    for f,t in frames(2):
-        jet.key(f,scale=(1,1,.97+.082*sin(9*t)+.113*cos(15*t)))
     falls(basin)
 
 

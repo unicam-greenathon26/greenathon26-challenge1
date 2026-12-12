@@ -101,9 +101,62 @@ class Ripples(Part):
                 surface.keyframe_insert(data_path='value',frame=f)
 
 
+def return_splash(basin, i):
+    """Small beads leave the surface as the lower crest reaches the centre."""
+    a = tau*i/OUTLETS
+    halo = Part('Spindrift',basin)
+    for k in range(5):
+        d = a+k*tau/5
+        r = 1+.17*sin(a*7+k*1.76)
+        halo.oval((r*cos(d),r*sin(d),0),(.116,.116,.01+.004*cos(k*7+a)),
+                  'C8F6E6' if k%2 else '86DDD4',n=7)
+    for f,_ in frames(1):
+        age = (f-1-stagger(i)-FALL)%8
+        u = age/7
+        r = .024+.096*u
+        z = SURFACE+.5*G*(7/FPS)**2*u*(1-u)
+        # Reset the radius while the beads are below the surface.
+        if age in (0,7):
+            z -= .028
+        halo.key(f,at=(RING*cos(a),RING*sin(a),z),scale=(r,r,1))
+    linear([halo])
+
+
+def spring(basin):
+    """Rise into a crown and separate into short arcs over the upper basin."""
+    jet = Part('Jet',basin,(0,0,.965))
+    jet.turn((0,0,0),[(0,.063),(.028,.038),(.051,.031),(.167,.024),
+                     (.214,.034),(.252,.024),(.293,.043),(.323,.026),(.348,.009)],
+             '88DEDF',18,pleat=.15)
+    for f,t in frames(2):
+        jet.key(f,rot=(.041*sin(7*t),.048*sin(11*t),t*3),
+                scale=(1,1,.97+.075*sin(9*t)+.06*cos(15*t)))
+    linear([jet])
+    for i in range(6):
+        group = Part('Spindrift',basin)
+        for k in range(4):
+            a = tau*(i/6+k/4)
+            r = .9+.15*sin(7*k+i)
+            group.oval((r*cos(a),r*sin(a),0),(.067,.067,.017),'C2F6F1',n=8)
+        span = 15+i%3
+        start = 1.197
+        for f,_ in frames(1):
+            t = (f-1-4*i)%FPS
+            u = min(1,t/span)
+            z = start+(.97-start)*u+.5*G*(span/FPS)**2*u*(1-u)
+            r = .013+(.157+.054*cos(i*2))*u
+            if t==span:
+                z = .96
+            hidden = t==0 or t>span
+            group.key(f,at=(0,0,z),scale=.0001 if hidden else (r,r,.23 if t==span else 1))
+        linear([group])
+
+
 def falls(basin):
+    spring(basin)
     Ripples(basin)
     basin.line([(.866*cos(tau*i/64),.866*sin(tau*i/64),.187)
                 for i in range(65)],.026,'E6B079',9)
     for i in range(OUTLETS):
         spout(basin,i)
+        return_splash(basin,i)

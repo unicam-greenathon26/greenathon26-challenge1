@@ -106,14 +106,14 @@ def glaze():
     spray = [paint(c) for c in ('329BA7','59C9CE','88DEDF','CBFAE9','8BE6DC')]
     for part in parts:
         name = part.obj.name.split('.')[0]
-        if name not in ('Lantern','Fontana','Jet','Cascade','Ripples'):
+        if name not in ('Lantern','Fontana','Jet','Cascade','Ripples','Spindrift'):
             continue
         lamp = name=='Lantern'
         tones = [paint('FFE798')] if lamp else spray
         mesh = part.obj.data
         mesh.materials.append(surface('Light') if lamp else water)
         for face in mesh.polygons:
-            if part.colors[face.vertices[0]] in tones:
+            if name=='Spindrift' or part.colors[face.vertices[0]] in tones:
                 face.material_index = 1
 
 
