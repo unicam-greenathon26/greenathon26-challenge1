@@ -86,3 +86,56 @@ def facade(p):
     p.cylinder((0,-.015,.471),.025,.003,INK,.001,X,28)
     foil.stick((0,-.004,.552),(0,-.004,.643),.005,LIGHT)
     foil.stick((-.024,-.004,.607),(.024,-.004,.607),.005,LIGHT)
+
+
+def campanile(panel, side):
+    p = Part('Paper campanile',panel,(side*.418,0,0),finish='Paper')
+    p.box((0,0,.512),(.227,.009,.194),CORAL,.001)
+    for s in (-1,1):
+        p.box((s*.092,0,.695),(.043,.009,.187),CORAL,.001)
+        trim(p,s*.093,.684,.021,.164,CREAM,.006)
+        trim(p,s*.097,.512,.018,.14,CREAM,.006)
+    arc(p,0,.702,.071,.791,CORAL)
+    for z,col,w in [(.592,CREAM,.259),(.611,VELLUM,.244),(.786,CREAM,.241),(.804,RUST,.271)]:
+        trim(p,0,z,w,.021,col,.009)
+    # Opposite light and dark dials, as on the freestanding model.
+    face,hand = (VELLUM,INK) if side<0 else (INK,VELLUM)
+    for y,r,tone in [(.006,.078,RUST),(.009,.071,LIGHT),(.012,.061,face)]:
+        p.cylinder((0,-y,.515),r,.003,tone,.0007,X,n=44)
+    for j in range(12):
+        a = j*tau/12
+        p.box((.051*sin(a),-.014,.515+.051*cos(a)),(.005,.002,.013 if j%3==0 else .008),
+              hand,0,(0,a,0))
+    for angle,length in [(-1.097,.033),(1.151,.044)]:
+        p.stick((0,-.015,.515),(length*sin(angle),-.015,.515+length*cos(angle)),.003,hand,7)
+    p.cylinder((0,-.017,.515),.009,.003,GOLD,.0007,X,14)
+    # Two pieces of green card and a thin metallic seam suggest the roof.
+    p.cut([(-.128,.801),(.128,.801),(.066,.864),(-.066,.864)],0,.009,TEAL)
+    p.cut([(-.065,.857),(.065,.857),(.055,.89),(.022,.916),(0,.93),
+           (-.022,.916),(-.055,.89)],0,.009,COPPER)
+    for k in (-1,0,1):
+        p.stick((k*.085,-.006,.808),(k*.041,-.006,.857),.003,COPPER)
+        p.stick((k*.044,-.006,.867),(k*.018,-.006,.912),.003,TEAL)
+    trim(p,0,.862,.144,.012,INK,.006)
+    foil = Part('Finial',p,finish='Gilding')
+    foil.stick((0,-.003,.918),(0,-.003,.958),.0042,GOLD)
+    foil.cylinder((0,-.005,.931),.013,.006,LIGHT,.001,X,22)
+    chime = Part('Cutwork bell',p,(0,-.003,.748),finish='Gilding')
+    p.stick((0,0,.787),(0,0,.742),.004,INK)
+    chime.cut([(-.039,-.073),(.039,-.073),(.024,-.054),(.022,-.021),(.017,-.01),
+               (0,0),(-.017,-.01),(-.022,-.021),(-.024,-.054)],0,.006,GOLD)
+    trim(chime,0,-.074,.089,.009,LIGHT,.003)
+    chime.cylinder((0,0,-.078),.012,.006,RUST,.001,X,n=16)
+    for f,_ in frames(1):
+        # Wait until clear of the near leaf before sounding, then wind down.
+        elapsed = max(0,f-80-side*5)
+        swing = .292*sin(elapsed*.316)/(1+(elapsed/36)**2)
+        chime.key(f,rot=(0,swing,0))
+
+
+def cathedral(pages):
+    panel = card(pages,'Piazza Cavour',-.492,.211,.316,(-.444,.444))
+    facade(panel)
+    for s in (-1,1):
+        campanile(panel,s)
+    return panel
