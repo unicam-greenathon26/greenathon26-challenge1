@@ -48,8 +48,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     if (!sets.has(id)) {
       const file = 'assets/stage/' + id + '.glb';
       const request = loader.loadAsync(file).then((gltf) => {
-        const { root, mixer } = playSet(gltf);
-        return { id, root, mixer, updateContacts: footlights(root, id) };
+        const { root, mixer, action } = playSet(gltf);
+        return { id, root, mixer, action, updateContacts: footlights(root, id) };
       }).catch((error) => {
         sets.delete(id);
         console.warn('Using the rendered still for ' + file, error);
@@ -65,7 +65,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     if (i === index && current) return current.root;
     picker.clear();
     index = i;
-    stage.classList.remove('playing');
+    stage.classList.remove('playing', 'awarded');
     if (current) scene.remove(current.root);
     current = null;
     const set = await load(chapters[i].id);
@@ -151,14 +151,18 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     }
     const yaw = angle + drift;
     const pitch = tilt + sway;
-    const d = distance * (1 + .067 * Math.exp(-elapsed * 5));
+    const medal = current.id === 'medal';
+    const framing = medal
+      ? Math.max(4.78, 3.78 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360))
+      : distance;
+    const d = framing * (1 + .067 * Math.exp(-elapsed * 5));
     if (zoom !== targetZoom) {
       zoom = still ? targetZoom : damp(zoom, targetZoom, 9, dt);
       if (Math.abs(zoom - targetZoom) < .001) zoom = targetZoom;
       camera.zoom = zoom;
       camera.updateProjectionMatrix();
     }
-    const focus = 1.69 + .38 * (zoom - 1);
+    const focus = (medal ? -.29 : 1.69) + .38 * (zoom - 1);
     camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), focus + d * Math.sin(pitch),
       d * Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(0, focus, 0);
@@ -199,7 +203,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     } else if (event.key === 'Home') {
       spin = null;
       aim = angle - Math.atan2(Math.sin(angle - .16), Math.cos(angle - .16));
-      targetTilt = .31;
+      targetTilt = current?.id === 'medal' ? .1 : .31;
       dirty = true;
     } else return;
     event.preventDefault();
@@ -222,6 +226,21 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       paused = value;
       if (paused) { spin = null; aim = angle; targetTilt = tilt; }
       dirty = true;
+    },
+    async showMedal() {
+      // Keep the last scene visible until the reward is ready. Leaving the
+      // dialog calls show() and cancels this handoff, even on a slow link.
+      index = -1;
+      const set = await load('medal');
+      if (!set || index !== -1 || !stage.closest('.focus-view[open]')) return false;
+      set.action.reset().setLoop(THREE.LoopOnce, 1).play();
+      set.action.clampWhenFinished = true;
+      set.mixer.setTime(paused ? set.action.getClip().duration : 0);
+      mount(set, 'medal');
+      stage.classList.add('awarded');
+      aim = angle = .042;
+      tilt = targetTilt = .1;
+      return true;
     },
     async showRoom(def) {
       const id = ++roomId;

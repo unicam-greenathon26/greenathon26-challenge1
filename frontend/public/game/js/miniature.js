@@ -25,7 +25,7 @@ export function playSet({ scene: root, animations }) {
   }
   clip.resetDuration();
   const mixer = new THREE.AnimationMixer(root);
-  mixer.clipAction(clip).play();
+  const action = mixer.clipAction(clip).play();
   mixer.update(0);
-  return { root, mixer };
+  return { root, mixer, action };
 }
