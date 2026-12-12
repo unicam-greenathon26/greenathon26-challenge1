@@ -207,3 +207,24 @@ def garland(p,a,b,number=9,sag=.35):
         flag.cut([(-w,0),(0,-.348),(w,0)],0,.024,(RED,IVORY,BLUE,GOLD,GREEN)[i%5])
         for f,t in frames(6):
             flag.key(f,rot=(.223*sin(3*t-i*.7)+.09*sin(5*t-i*.9),.076*cos(t*3+i),0))
+
+
+def volume(p, pos, yaw, color, size=1):
+    book = Part('Bound volume',p,pos,(0,0,yaw),size)
+    book.box((0,0,.113),(.96,.674,.174),IVORY,.032)
+    for z in (.023,.205):
+        book.box((0,0,z),(1.043,.741,.058),color,.021)
+    book.box((0,-.33,.115),(1.046,.115,.22),color,.046)
+    for x in (-.43,-.338,.338,.43):
+        book.box((x,-.393,.114),(.029,.021,.188),GOLD,.009,seg=1)
+    book.box((0,-.393,.114),(.344,.022,.091),GOLD,.008)
+    book.box((0,-.407,.114),(.296,.01,.054),BROWN,.003,seg=1)
+    return book
+
+
+def flowerbox(p,x,y,z):
+    p.box((x,y,z),(.655,.235,.164),WOOD,.019)
+    p.box((x,y,z+.061),(.702,.254,.067),LEATHER,.01)
+    for i in range(5):
+        p.oval((x-.245+.123*i,y-.058,z+.093),(.121,.101,.118),LEAF if i%2 else PINE,n=10)
+        p.oval((x-.245+.123*i,y-.14,z+.169+.04*cos(i*2)),.062,RED if i%3 else IVORY,n=9)

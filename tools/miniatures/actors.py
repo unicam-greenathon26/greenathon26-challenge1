@@ -172,3 +172,42 @@ class Player:
                 else:
                     a.key(f,rot=(.13*sin(2*t),.3+.059*cos(4*t),0))
                     b.key(f,rot=(-.39,.05,0))
+
+
+def owl(parent, at, scale=1, fly=True):
+    """The archive owl banks, beats its wings and settles back onto its perch."""
+    bird = Part('Pip',parent,at,(0,0,-.17),scale)
+    umber, tawny, face_color = '663535','B9632D','FFF2D6'
+    bird.oval((0,0,.39),(.385,.334,.396),tawny,n=20)
+    bird.oval((0,-.112,.382),(.316,.27,.325),face_color,n=20)
+    for i in range(-1,2):
+        bird.oval((i*.109,-.368+.018*abs(i),.317),(.034,.013,.043),GOLD,(0,i*.3,0),n=10)
+    head = Part('Owl gaze',bird,(0,-.011,.86))
+    head.oval((0,0,0),(.531,.42,.465),tawny,n=26)
+    lid = Part('Owl blink',head,(0,-.37,.009))
+    for sign in (-1,1):
+        a = sign*.212
+        head.oval((sign*.368,-.012,.29),(.113,.17,.23),umber,rot=(0,sign*.59,0))
+        head.oval((a,-.27,0),(.265,.175,.306),face_color,rot=(0,sign*.3,0))
+        lid.oval((a,-.052,0),(.176,.061,.185),GOLD,n=20)
+        lid.oval((a,-.077,0),(.146,.077,.156),INK,n=18)
+        lid.oval((a-.035,-.146,.053),.039,'FFFFFF',n=12)
+        lid.oval((a+.072,-.14,-.043),.015,IVORY,n=10)
+        head.oval((a*1.35,-.421,-.169),(.063,.015,.029),'F8A35C')
+        for x in (-1,0,1):
+            bird.oval((sign*.16+x*.055,-.132,.047),(.039,.088,.052),GOLD,n=12)
+        wing = Part('Flight feather',bird,(sign*.302,0,.549))
+        wing.oval((sign*.136,.014,-.152),(.155,.109,.29),umber,rot=(0,-sign*.579,0))
+        for j in range(3):
+            wing.oval((sign*(.181+j*.082),.004,-.33+j*.047),(.089,.071,.21-j*.018),
+                      (tawny,'91462B','84452F')[j],rot=(0,-sign*.526,0),n=12)
+        for f,t in frames(2):
+            lift = max(0,-cos(t))
+            wing.key(f,rot=(.091,-sign*(.03+.111*sin(2*t)+lift*(.973+.672*cos(16*t))*fly),0))
+    head.turn((0,-.442,-.144),[(-.052,.008),(.076,.082),(.099,.073),(.144,.017)],'FFA727',12)
+    for f,t in frames(2):
+        lift = max(0,-cos(t))**1.25 if fly else 0
+        bird.key(f,at=(at[0]+lift*.173,at[1]-.12*lift,at[2]+lift*(.765+.084*cos(8*t))),
+                 rot=(.023*sin(3*t),lift*.13*sin(t*2),-.261+.184*cos(t)))
+        head.key(f,rot=(-.225+.086*sin(t*4),.13*cos(t*2),.29*sin(2*t)))
+        lid.key(f,scale=(1,1,1-.94*max(0,cos(2*t+1.23))**58))
