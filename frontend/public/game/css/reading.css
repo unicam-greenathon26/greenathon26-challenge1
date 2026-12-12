@@ -31,7 +31,7 @@ html:has(.reading-room[open]) { overflow: hidden }
 .reading-room button svg { width: 22px; height: 22px }
 .reading-room button:focus-visible { outline-color: var(--gold) }
 .reading-room button:disabled { opacity: .31; cursor: default }
-.reading-room .sound[aria-pressed=true], .reading-room .book-next {
+.reading-room .book-sound[aria-pressed=true], .reading-room .book-next {
   background: var(--gold); color: var(--ink); border-color: transparent; box-shadow: 0 3px #ce8223;
 }
 .book-stage {

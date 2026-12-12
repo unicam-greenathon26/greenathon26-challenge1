@@ -38,7 +38,7 @@ export function ambience(place, fire = 0) {
 }
 
 export function initSound(t) {
-  const buttons = [...document.querySelectorAll('.sound, .xp-sound')];
+  const buttons = [...document.querySelectorAll('.sound, .xp-sound, .book-sound')];
   let failed = false;
   function label() {
     const title = failed ? t({ en: 'Sound unavailable. Try again', it: 'Audio non disponibile. Riprova' })
