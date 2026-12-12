@@ -117,7 +117,10 @@ export async function welcomeCrowds(scene, members) {
     return { actors, joints };
   });
   const patch = shadow(1.33,1.08,.72);
-  const shade = new THREE.InstancedMesh(patch.geometry.rotateX(-Math.PI/2),patch.material,members.length);
+  // Every contact shadow shares one upright plane. Only this instanced
+  // copy needs a baked rotation and footprint.
+  const footprint = patch.geometry.clone().scale(patch.scale.x, patch.scale.y, 1).rotateX(-Math.PI/2);
+  const shade = new THREE.InstancedMesh(footprint, patch.material, members.length);
   shade.frustumCulled = false;
   shade.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(shade);
@@ -143,7 +146,7 @@ export async function welcomeCrowds(scene, members) {
         }
         count++;
         matrix.copy(actor.pose);
-        matrix.elements[13] = .05;
+        matrix.elements[13] = .075;
         shade.setMatrixAt(shade.count++, matrix);
       }
       for (const { mesh } of joints) {
