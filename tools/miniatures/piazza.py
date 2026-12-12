@@ -134,12 +134,7 @@ def bouquet(p):
         p.oval((.137*cos(j*1.57), .137*sin(j*1.57), .93), .137, 'FF9036' if j%2 else 'FFF5CD', n=7)
 
 
-def avenue():
-    # Keep the named components separate so Three can batch identical placements.
-    evergreen = Part('Cypress', at=(-16, 0, 0))
-    pot(evergreen, 1.51)
-    cypress(evergreen, 0, 0, 5.85)
-    citrus = Part('Orange', at=(-22, 0, 0))
+def orange(citrus):
     pot(citrus, 1.75)
     tree(citrus, 0, 0, 4.1)
     for j in range(16):
@@ -154,6 +149,15 @@ def avenue():
             if d >= 0:
                 radius = max(radius, along + sqrt(d))
         citrus.oval((radius*cos(a), radius*sin(a), h), .111, 'FF972D', n=7)
+
+
+def avenue():
+    # Keep the named components separate so Three can batch identical placements.
+    evergreen = Part('Cypress', at=(-16, 0, 0))
+    pot(evergreen, 1.51)
+    cypress(evergreen, 0, 0, 5.85)
+    citrus = Part('Orange', at=(-22, 0, 0))
+    orange(citrus)
     bench(Part('Bench', at=(14, 0, 0)))
     lantern(Part('Lantern', at=(17, 0, 0)))
     bouquet(Part('Geranium', at=(19, 0, 0)))
