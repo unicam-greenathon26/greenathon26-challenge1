@@ -1,0 +1,120 @@
+/* The frame falls away, leaving the book in a pool of warm light. */
+html:has(.reading-room[open]) { overflow: hidden }
+.reading-room {
+  --gold: #ffd471;
+  --bound: min(94vw, 1300px);
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  padding: calc(env(safe-area-inset-top) + clamp(13px, 3.2dvh, 42px)) 0
+           calc(env(safe-area-inset-bottom) + clamp(16px, 4dvh, 56px));
+  border: none; margin: 0; color: var(--paper); overflow: auto; overscroll-behavior: contain;
+  background:
+    radial-gradient(55% 60% at 50% 40%, #ab674b60 0, #40486850 58%, transparent),
+    linear-gradient(167deg, #193656, #11273e 52%, #081f35);
+}
+.reading-room::backdrop { background: #0e2239 }
+.reading-room[open] {
+  display: grid; grid-template: auto minmax(140px,1fr) auto auto / minmax(0,1fr);
+  justify-items: center; gap: clamp(6px,1.3dvh,26px);
+}
+.reading-room header {
+  display: flex; width: var(--bound); align-items: center; gap: 12px;
+  padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+}
+.reading-room h2 { margin: 0 auto 0 0; font: 800 clamp(22px,2.1vw,36px)/1 var(--display); letter-spacing: -.036em }
+.reading-room .book-mark { width: 1.49em; height: 1.49em; color: var(--gold); stroke-width: 1.65 }
+.reading-room button {
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 800 17px/1 var(--display); color: inherit;
+  background: #dce8f418; border: 1px solid #fff4ce36;
+  height: 48px; min-width: 48px; border-radius: 100px;
+}
+.reading-room button svg { width: 22px; height: 22px }
+.reading-room button:focus-visible { outline-color: var(--gold) }
+.reading-room button:disabled { opacity: .31; cursor: default }
+.reading-room .sound[aria-pressed=true], .reading-room .book-next {
+  background: var(--gold); color: var(--ink); border-color: transparent; box-shadow: 0 3px #ce8223;
+}
+.book-stage {
+  width: min(100%,1520px); height: 100%; position: relative; isolation: isolate;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.book-stage:active { cursor: grabbing }
+.book-stage img, .book-stage #world {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 11px 8px #0005) drop-shadow(0 24px 24px #0003);
+}
+.book-loading {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  margin: 0; color: var(--paper); text-align: center;
+}
+.book-notes { width: min(92vw,660px); text-align: center; text-wrap: balance; align-self: center }
+.book-number {
+  display: flex; align-items: center; justify-content: center; color: var(--gold);
+  font: 750 14px/1.35 var(--display); letter-spacing: .14em; text-transform: uppercase; gap: 14px;
+}
+.book-number::before, .book-number::after {
+  content: ""; height: 1px; width: 46px; background: linear-gradient(90deg, transparent, var(--gold));
+}
+.book-number::after { transform: scaleX(-1) }
+.book-notes h3 { margin: .2em 0; font: 800 clamp(32px,4.55dvh,74px)/1.07 var(--display); letter-spacing: -.045em }
+.book-notes p { margin: 0 auto; max-width: 45ch; font-size: clamp(18px,2.35dvh,26px); line-height: 1.33; color: #e2eaf5 }
+.reading-room footer {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: clamp(7px,1.3vw,26px);
+  align-items: center; padding-top: clamp(6px,1.5dvh,24px);
+}
+.book-back { justify-self: end }
+.reading-room .book-next { gap: 10px; white-space: nowrap; padding: 0 20px; justify-self: start }
+.book-pages { display: flex }
+.book-pages button { background: none; border: none; min-width: 36px }
+.book-pages button::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; background: #8193a6;
+}
+.book-pages [aria-current=page]::before { background: var(--gold); box-shadow: 0 0 0 4px #ffd47133 }
+@media (hover: hover) {
+  .reading-room button:not(:disabled):hover { background: #fff3; color: var(--paper) }
+  .reading-room .book-next:hover { background: #ffe4a3; color: var(--ink) }
+}
+@media (max-aspect-ratio: 4/5) {
+  .reading-room[open] { grid-template-rows: auto minmax(154px, 1fr) auto 1fr; align-items: end }
+  .book-stage { max-height: 69vw; margin-bottom: 1dvh }
+  .book-notes { width: min(88vw, 470px) }
+  .reading-room footer { align-self: start; padding-top: 3dvh }
+}
+@media (max-width: 560px) {
+  .reading-room header { gap: 9px }
+  .reading-room header button { min-width: 44px; height: 44px; width: 44px }
+  .reading-room footer { display: flex; gap: 7px }
+  .reading-room .book-next { padding: 0 16px; gap: 6px }
+  .book-pages button { min-width: 32px }
+}
+@media (max-width: 370px), (max-height: 650px) {
+  .reading-room header .book-mark { display: none }
+  .book-notes h3 { font-size: 28px }
+  .book-notes p { font-size: 17px }
+}
+@media (min-aspect-ratio: 19/10), (orientation: landscape) and (max-height: 640px) {
+  .reading-room[open] {
+    grid-template: auto minmax(105px,1fr) auto / 58% minmax(0,1fr); gap: 8px 0;
+    align-items: center; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-block: max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom));
+  }
+  .reading-room header { grid-column: 1 / -1; width: 97%; padding: 0 }
+  .reading-room header button { width: 43px; min-width: 43px; height: 43px }
+  .book-stage { grid-row: 2 / span 2 }
+  .book-notes { width: min(95%, 490px); align-self: end; padding-right: 1vw }
+  .book-notes p { text-wrap: pretty; font-size: clamp(16px, 2.1vw, 24px) }
+  .book-notes h3 { font-size: clamp(26px,3.8vw,60px) }
+  .reading-room footer { display: flex; align-self: start; margin-bottom: 5dvh; gap: 5px }
+  .reading-room .book-next { padding-inline: 14px }
+  .book-pages button { min-width: 30px }
+}
+@media (orientation: landscape) and (max-height: 445px) {
+  .reading-room footer { padding-top: 2px; margin-bottom: 2dvh }
+  .reading-room footer button:not(.book-pages button) { height: 42px; min-width: 42px; font-size: 16px }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .book-pages { display: none }
+  .book-notes h3 { font-size: 23px }
+  .book-notes p { font-size: 15px }
+  .book-number { font-size: 12px }
+}
