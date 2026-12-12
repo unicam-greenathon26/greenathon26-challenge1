@@ -8,8 +8,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
 from actors import RED, BLUE, GREEN
-from aerial import daylight, dolly, ridges, bounce, countryside, cirrus
+from aerial import daylight, dolly, ridges, bounce, countryside
 from cinema import render_frames
+from cloudbank import cloudbank
 from films import FLIGHT
 from flight_path import fly, glider
 from model import reset, Part, finish
@@ -49,6 +50,7 @@ def departure(scene):
     ])
     daylight(scene,32,144,5.26,'FFDAA6',.091)
     ridges()
+    cloudbank(scene,-.14,low=True,high=True)
     st = Street(556)
     st.hillside()
     paving()
@@ -158,7 +160,7 @@ def rooftops(scene):
     ])
     daylight(scene,43,225,4.824,'FFE7BD',.086)
     countryside()
-    cirrus()
+    cloudbank(scene,-.068)
     st = Street(809)
     st.hillside(rear=36,sides=29)
     paving((0,-7),(53,92))
@@ -219,7 +221,7 @@ def race(scene):
     ])
     daylight(scene,29,149,5.229,'FFD39B',.118)
     countryside()
-    cirrus()
+    cloudbank(scene,-.068,low=True)
     st = Street(858)
     st.hillside()
     paving()
@@ -278,6 +280,7 @@ def landing(scene):
     bounce('Pool',(-.712,-13.389,7.427),(-1.026,-6.526,1.619),7.4,88.6,'FFE4B7')
     bounce('Canopy',(-10.62,-22.11,13.432),(-4.34,-15.58,7.956),9.2,1077,'FFC99A')
     countryside()
+    cloudbank(scene,-.226,low=True,sunset=True)
     garden()
 
 
