@@ -100,7 +100,7 @@ def face(head, cloth, look, hat=True, role=None):
             head.oval((.667*sin(a),-.62*cos(a),.443),.052,IVORY,n=10)
 
 
-def jacket(top, cloth, contrast, skin):
+def jacket(top, cloth, contrast, skin, satchel):
     top.cylinder((0,0,.79),.162,.24,skin)
     top.turn((0,0,0), [(-.1,.38,.291),(-.056,.386,.30),(.13,.316,.242),(.356,.343,.27),
                        (.515,.389,.286),(.633,.362,.258),(.705,.281,.227),(.726,.155,.16)],cloth,32)
@@ -117,9 +117,10 @@ def jacket(top, cloth, contrast, skin):
         top.oval((0,sign*.275,.433),(.156,.026,.156),contrast,n=20)
         for i in (-1,0,1):
             top.box((i*.065,sign*.3,.43),(.044,.014,.134-.045*abs(i)),cloth,.006,seg=1)
-    top.oval((.304,-.153,.103),(.101,.082,.135),BROWN)
-    top.oval((.311,-.213,.154),(.094,.036,.065),LEATHER)
-    top.oval((.306,-.252,.142),.018,SUN,n=8)
+    if satchel:
+        top.oval((.304,-.153,.103),(.101,.082,.135),BROWN)
+        top.oval((.311,-.213,.154),(.094,.036,.065),LEATHER)
+        top.oval((.306,-.252,.142),.018,SUN,n=8)
 
 
 def arm(top, side, cloth, skin, contrast):
@@ -156,13 +157,13 @@ def leg(root, side, cloth):
 
 
 class Player:
-    def __init__(self,parent,at,scale,cloth=RED,look=0,yaw=0,hat=True,role=None):
+    def __init__(self,parent,at,scale,cloth=RED,look=0,yaw=0,hat=True,role=None,satchel=True):
         self.body = Part('Festival guest',parent,at,(0,0,yaw),scale)
         self.root = Part('Balance',self.body,(0,0,1.04))
         self.top = Part('Doublet',self.root)
         self.head = Part('Smile',self.top,(0,0,1.347))
         contrast = DARK if cloth == GREEN else IVORY
-        jacket(self.top,cloth,contrast,SKIN[look])
+        jacket(self.top,cloth,contrast,SKIN[look],satchel)
         face(self.head,cloth,look,hat,role)
         self.arms = [arm(self.top,side,cloth,SKIN[look],contrast) for side in (-1,1)]
         self.legs = [leg(self.root,side,DARK) for side in (-1,1)]
