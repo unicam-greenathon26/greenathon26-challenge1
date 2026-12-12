@@ -49,9 +49,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 
 /* ---------- the AI tool block ---------- */
 .tool { margin: 4px 0 18px; padding: 16px; border-radius: 18px; background: #fff; border: 2px solid var(--ink); }
-.tool-name { margin: 0 0 4px; font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.02em; }
-.tool-pitch { margin: 0 0 12px; font-size: 16px; }
-.tool-sub { margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .qs { display: grid; gap: 6px; margin-bottom: 10px; }
 .q { text-align: left; border: 2px solid var(--line); background: var(--paper); border-radius: 12px; padding: 9px 12px; font-size: 16px; min-height: 44px; }
 .q[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
@@ -70,19 +67,13 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .badge.now { background: var(--now); }
 .badge.now i { background: transparent; border: 2px solid #fff; }
 
-.is-last .tags, .is-last .tool-pitch, .is-last .foot { display: none; }
 .is-last .body { font-size: 17px; margin-bottom: 12px; }
 .is-last .tool { padding: 14px; margin-bottom: 12px; }
-.tool-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
-.tool-head .tool-name { margin: 0; }
-.tool-head .btn.primary { min-height: 46px; font-size: 16px; padding: 8px 16px; }
 .is-last .answer { margin-bottom: 0; }
-.is-last .card { max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); }
 .is-last .q { padding: 7px 12px; min-height: 40px; }
 .is-last .answer { min-height: 104px; margin-bottom: 10px; padding: 10px 12px; }
 
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.tool-open { min-height: 42px; padding: 6px 12px; font-size: 15px; }
 .ask { display: flex; gap: 8px; margin-bottom: 8px; }
 .ask input { flex: 1; min-width: 0; min-height: 50px; border: 2px solid var(--ink); border-radius: 14px; padding: 0 14px; font: inherit; font-size: 17px; color: var(--ink); background: var(--paper); }
 .ask input::placeholder { color: var(--muted); opacity: 1; }

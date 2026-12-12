@@ -9,11 +9,11 @@ const ASK_MODE = 'auto';              // the RAG's own default: it picks its gen
 const TIMEOUT_MS = 200000;
 
 export const ASK_UI = {
-  placeholder: { en: 'Ask about Camerino or the festival…', it: 'Chiedi di Camerino o della festa…' },
+  placeholder: { en: 'Your question…', it: 'La tua domanda…' },
   ask: { en: 'Ask', it: 'Chiedi' },
   inputLabel: { en: 'Your question for the archive', it: 'La tua domanda per l’archivio' },
-  tryThese: { en: 'Or try one of these', it: 'Oppure prova una di queste' },
-  live: { en: 'Live: connected to the archive', it: 'Live: collegato all’archivio' },
+  tryThese: { en: 'Try a question', it: 'Prova una domanda' },
+  live: { en: 'Archive online', it: 'Archivio online' },
   offline: { en: 'Archive offline: saved examples only', it: 'Archivio non raggiungibile: solo esempi salvati' },
   checking: { en: 'Checking the archive…', it: 'Controllo l’archivio…' },
   searching: { en: 'Searching the official sources and checking every sentence. This can take up to a minute.', it: 'Cerco nelle fonti ufficiali e controllo ogni frase. Può servire fino a un minuto.' },

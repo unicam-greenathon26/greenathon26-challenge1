@@ -138,19 +138,19 @@ function render() {
     const last = i === N - 1;
     const tool = !last ? '' : `
       <div class="tool">
-        <div class="tool-head">
-          <p class="tool-name">${esc(t(TOOL.name))}</p>
-          <a class="btn tool-open" href="${esc(toolUrl)}" target="_blank" rel="noopener"${!toolUrl || toolUrl === '#' ? ' hidden' : ''}>${esc(t(ASK_UI.openFull))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-        <p class="tool-pitch">${esc(t(TOOL.pitch))}</p>
         <form class="ask" autocomplete="off">
           <label class="vh" for="ask-q">${esc(t(ASK_UI.inputLabel))}</label>
           <input id="ask-q" name="q" type="text" maxlength="300" required placeholder="${esc(t(ASK_UI.placeholder))}">
           <button type="submit" class="btn primary">${esc(t(ASK_UI.ask))}</button>
         </form>
-        <p class="live" data-live="${live}"><i aria-hidden="true"></i><span>${esc(t(live === 'on' ? ASK_UI.live : live === 'off' ? ASK_UI.offline : ASK_UI.checking))}</span></p>
-        <p class="tool-sub">${esc(t(ASK_UI.tryThese))}</p>
-        <div class="qs">${TOOL.examples.map((e, k) => `<button type="button" class="q" data-q="${k}">${esc(t(e.q))}</button>`).join('')}</div>
+        <div class="archive-status">
+          <p class="live" data-live="${live}"><i aria-hidden="true"></i><span>${esc(t(live === 'on' ? ASK_UI.live : live === 'off' ? ASK_UI.offline : ASK_UI.checking))}</span></p>
+          <a class="tool-open" href="${esc(toolUrl)}" target="_blank" rel="noopener"${!toolUrl || toolUrl === '#' ? ' hidden' : ''}>${esc(t(ASK_UI.openFull))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <details class="examples" ${matchMedia('(min-width: 930px) and (min-height: 740px)').matches ? 'open' : ''}>
+          <summary>${esc(t(ASK_UI.tryThese))}</summary>
+          <div class="qs">${TOOL.examples.map((e, k) => `<button type="button" class="q" data-q="${k}">${esc(t(e.q))}</button>`).join('')}</div>
+        </details>
       </div>`;
     return `
     <section class="panel${last ? ' is-last' : ''}" id="${s.id}" data-i="${i}" style="--accent:${s.accent}" aria-labelledby="t-${s.id}">
@@ -163,7 +163,6 @@ function render() {
           <button type="button" class="btn ghost" data-open="facts" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg>${esc(t(UI.sources))} <b>${s.facts.length}</b></button>
           ${s.photos?.length ? `<button type="button" class="btn ghost" data-open="photos" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${esc(t(UI.realPhotos))} <b>${s.photos.length}</b></button>` : ''}
         </div>
-        ${last ? `<p class="fine foot">${esc(t(UI.footer))}</p>` : ''}
         ${reduced && i === 0 ? `<p class="fine">${esc(t(UI.reducedMotionNote))}</p>` : ''}
       </div>
     </section>`;
@@ -257,6 +256,7 @@ function openSheet(kind, i) {
         <p class="src">${esc(f.source.label)}${f.source.locator ? ` · ${esc(f.source.locator)}` : ''}
           ${f.source.url ? `<a href="${esc(f.source.url)}" target="_blank" rel="noopener">${esc(t(UI.viewSource))}</a>` : `<em>${esc(t(UI.noLink))}</em>`}</p>
       </li>`).join('')}</ol>`;
+    if (i === N-1) html += `<p class="fine">${esc(t(UI.footer))}</p>`;
   } else {
     html += `<div class="photos">${s.photos.map((p) => `<figure><img src="${esc(p.src)}" alt="${esc(t(p.alt))}" loading="lazy"><figcaption>${esc(t(p.caption))}</figcaption></figure>`).join('')}</div>`;
     html += `<p class="fine">${esc(t(UI.photoCredit))}</p>`;
