@@ -188,7 +188,7 @@ function render() {
         <form class="ask" autocomplete="off">
           <label class="vh" for="ask-q">${esc(t(ASK_UI.inputLabel))}</label>
           <input id="ask-q" name="q" type="text" maxlength="300" required placeholder="${esc(t(ASK_UI.placeholder))}">
-          <button type="submit" class="btn primary">${esc(t(ASK_UI.ask))}</button>
+          <button type="submit" class="btn primary"><span>${esc(t(ASK_UI.ask))}</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </form>
         <div class="archive-status">
           <p class="live" data-live="${live}"><i aria-hidden="true"></i><span>${esc(t(live === 'on' ? ASK_UI.live : live === 'off' ? ASK_UI.offline : ASK_UI.checking))}</span></p>
