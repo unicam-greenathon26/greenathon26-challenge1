@@ -173,12 +173,12 @@ def orbit(n):
     turn = min(1,max(0,(n-33)/117))
     u = .5-.5*cos(pi*turn)
     a = tau*u
-    heading = atan2(.818*cos(a), .17*cos(2*a)-.379*sin(a))
+    heading = atan2(.818*cos(a), .082*cos(2*a)-.411*sin(a))
     height = .85*sin(pi*u)+.316*sin(a)**2
     flit = ease(height/.46)
     flight = Euler((-.175*cos(a/2),-.183+.186*sin(a),heading)).to_quaternion()
     rest = Quaternion((0,0,1),pi+.116)
-    location = Vector((.818*sin(a),.379*(1-cos(a))-.085*sin(2*a),height))
+    location = Vector((.818*sin(a),.411*(1-cos(a))-.041*sin(2*a),height))
     return location,rest.slerp(flight,flit),flit
 
 
