@@ -43,7 +43,7 @@ def encode(source, dest, width, crf, bitrate):
             '-crf', str(crf), '-g', '48', '-force_key_frames', 'expr:gte(t,n_forced*6)',
             '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709',
             '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', bitrate, '-ar', '48000',
-            '-movflags', '+faststart', '-metadata', 'title=Camerino Kids · A day with Pip',
+            '-movflags', '+faststart', '-metadata', 'title=Camerino Kids · Pip and the Palio',
             str(output),
         ], check=True)
         video, audio = json.loads(subprocess.check_output([
