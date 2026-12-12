@@ -173,3 +173,21 @@ html:has(.reading-room[open]) { overflow: hidden }
 @container (max-width: 210px) {
   .read-book svg, .panel.is-last .chapter svg { display: none }
 }
+
+@media (orientation: portrait) and (max-height: 530px) {
+  .reading-room[open] { grid-template-rows: auto minmax(119px,1fr) auto auto; padding-block: 9px 13px }
+  .reading-room footer { padding-top: 4px }
+  .book-notes h3 { font-size: 24px }
+  .book-notes p { font-size: 16px }
+}
+@media (orientation: landscape) and (max-width: 550px) {
+  .reading-room[open] { grid-template-columns: 51% minmax(0,1fr); gap: 5px 0 }
+  .book-notes { align-self: center }
+  .book-notes h3 { font-size: 21px }
+  .book-number { display: none }
+}
+@media (orientation: landscape) and (max-height: 304px) {
+  .book-notes p { font-size: 14px; line-height: 1.17 }
+  .book-notes h3 { font-size: 20px }
+  .reading-room footer { margin-bottom: 0 }
+}
