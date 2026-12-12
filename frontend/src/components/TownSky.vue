@@ -20,7 +20,7 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
 </script>
 
 <template>
-  <div ref="stage" class="panorama" :class="[skies[selected]?.id, { quiet: paused || !visible }]" aria-hidden="true">
+  <div ref="stage" class="panorama" :class="[skies[selected]?.id, { paused, offscreen: !visible }]" aria-hidden="true">
     <div class="landscape">
       <img
         v-for="(sky, i) of skies" :key="sky.id"
@@ -167,10 +167,11 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
   85% { transform: translate(0,-14vh) scale(.3); opacity: 0 }
 }
 @supports (animation-timeline: scroll()) {
-  .panorama:not(.quiet) { animation: horizon linear both; animation-timeline: scroll(); animation-range: 0 100vh }
+  .panorama:not(.paused) { animation: horizon linear both; animation-timeline: scroll(); animation-range: 0 100vh }
   @keyframes horizon { to { transform: translateY(28%) scale(1.12) } }
 }
-.quiet * { animation-play-state: paused }
+.panorama:is(.paused, .offscreen) * { animation-play-state: paused }
+.night .flock, .night .flock svg, .day .lights i { animation-play-state: paused }
 @media (max-width: 700px) {
   .daylight { gap: 6px }
   .motion { height: 36px; width: 36px }
