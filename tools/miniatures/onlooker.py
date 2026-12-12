@@ -78,7 +78,7 @@ def feathers(rig,site,f,t,phase,spread,pitch):
         wave = flourish(site,f-1,t,s)
         lift = .078+.04*sin(3*t)+wave*(.978+.136*sin(14*t))
         lift += spread*(.846+.553*cos(phase))
-        sweep = .151+.119*spread*sin(phase-.5)-.153*wave
+        sweep = .185+spread*(.172+.111*sin(phase-.5))-.115*wave
         shoulder(arm,f,pitch-.118,s*sweep,-s*lift)
         wrist.key(f,rot=(1.828+.051*cos(3*t)-spread*(1.59-.428*sin(phase-.61))-.665*wave,
                          s*(.415-spread*(.473+.368*cos(phase-.84))-.194*wave),
@@ -95,6 +95,9 @@ def watch(book,site,scale):
     rig = anatomy(pivot,separate_eyes=True,fixed_toes=False)
     bird,head,eyes,_,_ = rig
     head.obj.rotation_mode = 'YXZ'
+    for _,arm,_ in rig[3]:
+        arm.obj.location.y += .064
+        arm.obj.location.z -= .028
     speckles(bird,head)
     for i,eye in enumerate(eyes):
         iris(eye,2*i-1)
@@ -130,8 +133,10 @@ def watch(book,site,scale):
         roll = .09*cos(2*t)-.139*gesture(n,24,52,9)-angles[1]*.83
         if site=='rocca':
             roll += .173*gesture(n,105,143,15)
-        high = .108*attention if site=='santamaria' else 0
-        neck = Vector((0,-.011,.86-.024*bounce+high))
+        # Extend the neck beyond the leading edge before turning to the
+        # side. This leaves space for both the cheeks and the opening wing.
+        crane = attention*(.107 if site!='palazzo' else .081)
+        neck = Vector((0,-.011-1.11*crane,.86-.024*bounce+crane))
         head.key(f,at=neck,rot=direction(target,attention,body,angles,neck,roll,t))
         blink = min(smooth(abs(n-b)/(2.1 if n<=b else 3.2)) for b in blinks)
         for i,eye in enumerate(eyes):
