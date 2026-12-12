@@ -122,7 +122,7 @@ def animate(rig, flying):
             tail.key(f,rot=(.063*cos(4*t),.08*sin(t*3),.241*cos(t*2)))
             for s,arm,wrist in wings:
                 shoulder(arm,f,-.178,0,-s*(.026+.078*sin(t*3)))
-                wrist.key(f,rot=(1.14+.073*cos(3*t),s*.168,-s*.268))
+                wrist.key(f,rot=(1.88+.073*cos(3*t),s*0.42,-s*.268))
         blink = max(0,cos(t*2+1.23))**54
         eyes.key(f,scale=(1,1,1-.94*blink))
 
