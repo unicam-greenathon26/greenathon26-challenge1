@@ -1,0 +1,101 @@
+"""An open book on a sloped reading cradle with two independent leaves."""
+from math import cos, sin, pi
+
+from mathutils import Quaternion
+
+from actors import GOLD, IVORY, LEATHER, RED
+from expressions import smooth
+from flex import Sheet
+from model import frames, Part, X
+from scenery import WOOD
+
+SLOPE = .157
+HEIGHT = .253
+GUTTER = .025
+WIDTH = 1.421
+HALF = .719
+RIBS = 20
+PITCH = .0095
+THICK = .004
+PAPER = 'FFFAEF'
+CUTS = ((2,30,106,133),(34,61,83,110))
+
+
+def progress(n, leaf):
+    a,b,c,d = CUTS[leaf]
+    return smooth((n-a)/(b-a))-smooth((n-c)/(d-c))
+
+
+def turn(page, leaf):
+    """The outside edge leads, then settles first on the other page block."""
+    for f,t in frames(1):
+        u = progress(f-1,leaf)
+        bend = sin(pi*u)
+        poses = []
+        for j in range(RIBS):
+            s = (j+.5)/RIBS
+            phase = u+(.363*s-.168)*bend
+            arc = SLOPE+(pi-2*SLOPE)*(.5-.5*cos(pi*phase))
+            curl = (.171 if leaf else -.213)*bend**2*s
+            poses.append(Quaternion((0,1,0),-arc) @ Quaternion((1,0,0),curl))
+        page.bend(f,poses)
+
+
+def leaf(book, index):
+    page = Sheet('Page turn',book,(0,0,HEIGHT),(WIDTH,0,0),RIBS)
+    middle = PITCH*(1-2*index)
+    vertices,faces = [],[]
+    strips = 4*RIBS
+    for j in range(strips+1):
+        x = GUTTER+(WIDTH-GUTTER)*j/strips
+        for y,z in [(-HALF,THICK),(HALF,THICK),(HALF,-THICK),(-HALF,-THICK)]:
+            vertices.append((x,y,z+middle))
+        if j<strips:
+            for k in range(4):
+                a,b = 4*j+k,4*j+(k+1)%4
+                faces.append((a,a+4,b+4,b))
+    n = 4*strips
+    faces.extend([(0,1,2,3),(n+3,n+2,n+1,n)])
+    page.add(vertices,faces,PAPER)
+    turn(page,index)
+    return page
+
+
+def stand(base):
+    # Two angled rails under the boards, anchored in the circular carpet.
+    for sign in (-1,1):
+        x = sign*.836
+        for y in (-2.014,-1.167):
+            z = .559+(y+1.619)*.35
+            base.cylinder((x,y,(z+.136)/2),.061,z-.136,WOOD,.01)
+            base.cylinder((x,y,.17),.094,.068,GOLD)
+        base.box((x,-1.638,.579),(.168,1.44,.103),LEATHER,.027,(.342,0,0))
+
+
+def boards(book):
+    book.cylinder((0,0,.008),.153,1.543,LEATHER,.019,X)
+    for y in (-.714,.711):
+        book.cylinder((0,y,.008),.157,.056,GOLD,.012,X)
+    for side in (-1,1):
+        board = Part('Gilt cover',book,(0,0,HEIGHT),(0,-side*SLOPE,0))
+        board.box((side*.761,0,-.268),(1.54,1.601,.132),LEATHER,.041)
+        board.box((side*.756,0,-.199),(1.497,1.542,.033),GOLD,.015)
+        # Edges of the gatherings make a fine stripe around the thicker block.
+        for j in range(9):
+            width = 1.407+.005*sin(2.42*j)
+            board.box((side*.74,0,-.177+j*.018),(width,1.426+.001*(j%3),.02),
+                      IVORY if j%2 else 'F9E2B6',.007,seg=1)
+        board.box((side*.73,0,-.025),(1.41,1.444,.017),PAPER,.006,seg=1)
+        for end in (-1,1):
+            board.box((side*1.422,end*.716,-.273),(.191,.18,.146),GOLD,.033)
+            board.oval((side*1.422,end*.715,-.335),.037,RED)
+    book.line([(0,-.729,.218),(0,0,.228),(0,.735,.219)],.018,LEATHER)
+
+
+def open_book(base):
+    stand(base)
+    book = Part('Open book',base,(0,-1.619,.544),(.342,0,0))
+    boards(book)
+    leaf(book,0)
+    leaf(book,1)
+    return book

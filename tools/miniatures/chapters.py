@@ -148,11 +148,10 @@ def spada():
 
 
 def archivio():
-    from math import tau, cos, sin, pi
     from random import Random
-    from actors import GOLD, IVORY, GREEN, LEATHER, DARK
+    from actors import GOLD, GREEN, LEATHER, DARK
     from scenery import WOOD, candle
-    from model import Part, frames, X
+    from model import Part
     rng = Random(31)
     p = stage('The archive',grass=False)
     p.cylinder((0,-.339,.054),2.441,.062,RED,n=48)
@@ -182,27 +181,6 @@ def archivio():
         candle(p,i*2.56,-1.049,height,1.151,detail=True)
     top = stack(p,.136,[(0,.246,.18,LEATHER,1.952),(0,.139,-.154,RED,1.712)])
     owl(p,(0,0,top+.0068),1.713)
-    book = Part('Open book',p,(0,-1.61,.426),(.367,0,0))
-    book.cylinder((0,0,0),.142,1.53,LEATHER,.012,X)
-    for side in (-1,1):
-        cover = Part('Gilt cover',book)
-        cover.box((side*.753,0,0),(1.54,1.566,.138),LEATHER,.043)
-        cover.box((side*.747,0,.066),(1.514,1.527,.043),GOLD,.015)
-        cover.box((side*.736,0,.156),(1.437,1.47,.177),IVORY,.043)
-        for j in range(7):
-            cover.box((side*.757,.488-j*.16,.249),(rng.uniform(.69,1.04),.028,.009),WOOD,0)
-        for f,t in frames(2):
-            cover.key(f,rot=(0,-side*(.138+.532*max(0,cos(t-.814))**9),0))
-    for j in range(3):
-        page = Part('Page turn',book,(0,0,.249))
-        page.box((.68,0,0),(1.365,1.447,.018),IVORY,.007,seg=1)
-        for k in range(7):
-            page.box((.676,.48-k*.16,0),(rng.uniform(.73,1.015),.027,.023),WOOD,0)
-        for f,t in frames(1):
-            u = (t/tau+j/3+.135)%1
-            arc = min(1,max(0,(u-.321)/.323))
-            visibility = max(.001,min(1,(u-.321)*25,(.642-u)*25))
-            opening = .152+.532*max(0,cos(t-.814))**9
-            angle = opening+(pi-2*opening)*(.5-.5*cos(pi*arc))
-            page.key(f,rot=(0,-angle,0),scale=(visibility,visibility,1))
+    from folio import open_book
+    open_book(p)
     return dict(focus=1.69,width=9.6,azimuth=.19)
