@@ -133,13 +133,13 @@ def tuck(pairs,frame,lift):
         limb.key(frame,rot=(angle*lift,0,0))
 
 
-def flutter(wings,frame,phase,strength):
+def flutter(wings,frame,phase,strength,opening=.355):
     for side,wing in wings:
         # The outer vanes finish the stroke after the shoulder has reversed.
         # Twist about the long axis changes sign through the return stroke.
         def pose(station):
             t = phase-.337*station
-            lift = .355 + strength*(.91*cos(t)+.046*sin(2*t))+.059*station
+            lift = opening + strength*(.91*cos(t)+.046*sin(2*t))+.059*station
             twist = -.11 + strength*.193*sin(t-.491)*station
             sweep = strength*.061*cos(t-.721)
             return (Quaternion((0,0,1),side*sweep) @ Quaternion((0,1,0),-side*lift)
