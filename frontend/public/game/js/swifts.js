@@ -7,18 +7,23 @@ import { playSet } from './miniature.js';
 // in each turn. The small differences in speed loosen the group over time.
 const paths = [
   // radius, heading offset, angular speed, wing phase, scale
-  [42, -.30, .218, 1.63, 2.8],
-  [46, -.44, .236, 4.16, 2.6],
-  [49, -.62, .205, .18, 3.2],
-  [52, -.71, .223, 6.05, 2.8],
-  [56, -.88, .192, 3.33, 2.9],
+  [42, -.30, .218, 1.63, 4.2],
+  [46, -.44, .236, 4.16, 3.9],
+  [49, -.62, .205, .18, 4.8],
+  [52, -.71, .223, 6.05, 4.2],
+  [56, -.88, .192, 3.33, 4.35],
 ];
 
 export async function circling(scene, spots) {
   const { scene: bird, animations } = await new GLTFLoader().loadAsync('assets/stage/swift.glb');
-  const squares = [spots.basilica, spots.duomo, spots.santamaria].map(({ x,z }, i) => ({
-    x, z, y: ground(x,z) + 26.4, angle: [0, -2.35, 2.79][i],
-  }));
+  // The cathedral's tall paired towers need the highest circuit. Keep
+  // each centre over a fixed point even while the viewer is walking.
+  const orbit = ({ x, z }, height, angle) => ({ x, z, y: ground(x,z) + height, angle });
+  const squares = [
+    orbit(spots.basilica, 37.9, .40),
+    orbit(spots.duomo, 43, -2.28),
+    orbit(spots.santamaria, 35.6, 2.79),
+  ];
   const flock = paths.map(([r, angle, rate, phase, size]) => {
     const { root, mixer } = playSet({ scene: bird.clone(), animations });
     root.name = 'Swift';
