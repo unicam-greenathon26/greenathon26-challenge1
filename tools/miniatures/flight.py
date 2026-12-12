@@ -300,6 +300,9 @@ def shoot(name,args):
     SHOTS[name](scene)
     finish(0)
     porcelain(scene)
+    if name == 'landing':
+        from last_light import glaze
+        glaze()
     closeups(scene)
     scene.render.engine = 'CYCLES'
     scene.view_settings.look = 'AgX - Medium High Contrast'

@@ -75,3 +75,41 @@ def garden():
             st.instance(bouquet,(side*5.527*cos(a),-6.998+5.527*sin(a),0),a,.717)
     parapet()
     lights()
+
+
+def glaze():
+    """Let highlights move across the water. Light the amber panes in the six lamps."""
+    from model import paint, parts, surface
+
+    water = surface('Fountain spray')
+    tree = water.node_tree
+    bsdf = tree.nodes['Principled BSDF']
+    bsdf.inputs['Roughness'].default_value = .113
+    bsdf.inputs['IOR'].default_value = 1.333
+    bsdf.inputs['Coat Weight'].default_value = .53
+    noise = tree.nodes.new('ShaderNodeTexNoise')
+    noise.location = (-690,0)
+    noise.noise_dimensions = '4D'
+    noise.inputs['Scale'].default_value = 13
+    noise.inputs['Detail'].default_value = 3
+    for f in (1,73,145):
+        noise.inputs['W'].default_value = f*.0091
+        noise.inputs['W'].keyframe_insert(data_path='default_value',frame=f)
+    bump = tree.nodes.new('ShaderNodeBump')
+    bump.location = (-351,46)
+    bump.inputs['Strength'].default_value = .438
+    bump.inputs['Distance'].default_value = .023
+    tree.links.new(noise.outputs['Fac'],bump.inputs['Height'])
+    tree.links.new(bump.outputs['Normal'],bsdf.inputs['Normal'])
+    spray = [paint(c) for c in ('329BA7','59C9CE','88DEDF','CBFAE9','8BE6DC')]
+    for part in parts:
+        name = part.obj.name.split('.')[0]
+        if name not in ('Lantern','Fontana','Jet','Cascade'):
+            continue
+        lamp = name=='Lantern'
+        tones = [paint('FFE798')] if lamp else spray
+        mesh = part.obj.data
+        mesh.materials.append(surface('Light') if lamp else water)
+        for face in mesh.polygons:
+            if part.colors[face.vertices[0]] in tones:
+                face.material_index = 1
