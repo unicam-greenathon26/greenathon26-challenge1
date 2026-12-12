@@ -53,10 +53,13 @@ if __name__ == '__main__':
     parser.add_argument('--studio', type=Path, default=HERE / 'renders')
     parser.add_argument('--out', type=Path, default=HERE / 'renders' / 'portable')
     parser.add_argument('--with-flight', action='store_true', help='Also include the five flight scenes')
+    parser.add_argument('--with-book', action='store_true', help='Also include the pop-up illustration')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     source, dest = args.studio.resolve(), args.out.resolve()
     for name in CHAPTERS + INTERACTIVE:
         portable(source / (name + '.blend'), dest / 'Sets' / (name + '.blend'))
+    if args.with_book:
+        portable(source/'book/storybook.blend', dest/'Sets/storybook.blend')
     for film in ((PALIO,FLIGHT) if args.with_flight else (PALIO,)):
         for i, name in enumerate(film.shots, 1):
             portable(source / film.footage / (name + '.blend'),
