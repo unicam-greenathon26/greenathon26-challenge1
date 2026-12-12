@@ -102,12 +102,29 @@ def actors(scene, name, objects):
     print(f'{name}: checked {len(pairs)} pairs over {SHOT_FRAMES} poses',flush=True)
 
 
+def slats(scene):
+    from track import LAPS, ROWS
+    road = [Surface(p) for p in parts if title(p.obj)=='Travelling stones']
+    if len(road)!=ROWS or SHOT_FRAMES%LAPS:
+        raise ValueError('Incomplete road or nonintegral loop')
+    graph = bpy.context.evaluated_depsgraph_get()
+    samples = 8
+    for f in steps(scene,samples,SHOT_FRAMES//LAPS):
+        for row in road:
+            row.pose(graph)
+        for i,row in enumerate(road):
+            row.check(road[i-1],f'roller turn at frame {f:g}')
+    print(f'road: {ROWS*samples*SHOT_FRAMES//LAPS} adjacent pairs clear',flush=True)
+
+
 def check(name):
     scene = reset(SHOT_FRAMES//FPS)
     getattr(chapters,name)()
     finish(0)
     objects = [Surface(p) for p in parts if p.points and title(p.obj) not in EFFECTS]
     actors(scene,name,objects)
+    if name=='corsa':
+        slats(scene)
 
 
 if __name__ == '__main__':
