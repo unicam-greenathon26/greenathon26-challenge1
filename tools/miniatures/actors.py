@@ -158,11 +158,12 @@ class Player:
         self.legs = [leg(self.root,side,DARK) for side in (-1,1)]
 
     def greet(self, phase=0, cheer=False):
+        # The breath belongs in the chest. Keep both soles on their marks.
+        self.root.obj.location.z = 1.056
         for f,t in frames(3):
             t += phase
             wave = .5+.5*cos(t*2)
-            self.root.key(f,at=(0,0,1.055-.006*wave))
-            self.top.key(f,rot=(.02*sin(4*t),.058*cos(2*t),.105*sin(2*t)))
+            self.top.key(f,at=(0,0,.009*sin(2*t)),rot=(.02*sin(4*t),.058*cos(2*t),.105*sin(2*t)))
             self.head.key(f,rot=(-.236+.061*cos(4*t),.092*sin(2*t),.17*sin(t)))
             for side,(a,b) in zip((-1,1),self.arms):
                 if side == 1 or cheer:

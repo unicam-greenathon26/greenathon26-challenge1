@@ -62,6 +62,7 @@ def stride(player, running=True, cycles=9, phase=0, fit_soles=False):
 
 def drummer(base,at,scale,cloth,look,yaw,phase):
     p = Player(base,at,scale,cloth,look,yaw)
+    p.root.obj.location.z = 1.056
     for side in (-1,1):
         p.top.line([(side*.224,-.169,.72),(side*.168,-.303,.497),(side*.326,-.454,.139)],.031,LEATHER)
     p.top.cylinder((0,-.562,-.003),.386,.423,cloth,n=24)
@@ -90,7 +91,7 @@ def drummer(base,at,scale,cloth,look,yaw,phase):
 
 def noble(base,at,scale,cloth,look,yaw):
     p = Player(base,at,scale,cloth,look,yaw,hat=False)
-    p.root.turn((0,0,0),[(-1.016,.587,.478),(-.95,.602,.496),(-.485,.491,.422),(-.006,.348,.278)],
+    p.root.turn((0,0,0),[(-1.046,.587,.478),(-.965,.602,.496),(-.485,.491,.422),(-.006,.348,.278)],
                 cloth,50,pleat=.066)
     if look == 2:
         for i,v in enumerate(p.root.points):
