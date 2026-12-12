@@ -5,7 +5,8 @@ const owl = choice('Owl', 'Gufo', 'Pip');
 const fire = choice('Bonfire', 'Falò', 'Bonfire');
 const drummer = choice('Drummer', 'Tamburino', 'Festival guest.002', 'Festival guest.003');
 const centre = choice('Green shirt', 'Maglia verde', 'Festival guest.001');
-const flag = choice('Flag', 'Bandiera', 'Standard', 'Standard.001', 'Standard.002');
+// Start the hint on the right, clear of the winner’s hands throughout the jump.
+const flag = choice('Flag', 'Bandiera', 'Standard.002', 'Standard', 'Standard.001');
 const pages = choice('Open book', 'Libro aperto', 'Open book');
 
 export const clues = {

@@ -19,8 +19,8 @@ export function makePicker(canvas, camera) {
     meshes = [];
     subjects = new Map(names.map(name => [name, []]));
     root.traverse(node => {
-      // Ignore the projected shadow and the glow around each flame.
-      if (!node.isMesh || !node.material.depthWrite) return;
+      // Let fingers reach through passing confetti, glow and contact shadows.
+      if (!node.isMesh || !node.material.depthWrite || node.userData.name?.startsWith('Paper ribbon')) return;
       meshes.push(node);
       for (let group = node; group; group = group.parent) {
         const match = subjects.get(group.userData.name);
