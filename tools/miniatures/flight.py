@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
 from actors import RED, BLUE, GREEN
-from aerial import daylight, dolly, ridges, bounce
+from aerial import daylight, dolly, ridges, bounce, countryside
 from cinema import closeups, render_frames
 from festa import standard, PAIRS
 from flight_path import fly, glider
@@ -162,7 +162,7 @@ def rooftops(scene):
         (145,1.247,2.412,20.473,-.175,7.88,21.548,0,.7),
     ])
     daylight(scene,43,225,4.824,'FFE7BD',.086)
-    ridges()
+    countryside()
     st = Street(809)
     st.hillside(rear=36,sides=29)
     paving((0,-7),(53,92))

@@ -133,3 +133,54 @@ def bounce(name, at, aim, size, power, color='FFE6CA'):
     lamp.location = at
     lamp.rotation_euler = (Vector(aim)-Vector(at)).to_track_quat('-Z','Y').to_euler()
     return lamp
+
+
+def countryside():
+    """Rounded foothills, a patchwork of orchards, and the distant Apennines."""
+    rng = Random(621)
+    for k,(distance,altitude,light,dark,trees) in enumerate((
+        (109,6,'A5B35B','738754','507B51'),
+        (174,14,'93B17A','719562','507D67'),
+        (249,22,'81A695','709089','618688'),
+        (408,41,'739ABC','879DB7',None),
+        (604,84,'9FB9D4','C5CAD8',None),
+    )):
+        hill = Part('Sibillini' if not trees else 'Fields', finish='Haze')
+        count = 252
+        rows = 15
+        phase = 2.45*k
+        for row in range(rows):
+            t = row/(rows-1)
+            for i in range(count):
+                a = (i/(count-1)-.5)*3.58
+                v = a-.322*t+.049*cos(28*a+phase)*t
+                edge = .27*cos(7*v+phase)+.118*sin(16*v-1.6*phase)+.09*sin(36*v+phase)
+                rough = .046*sin(72*v+phase)+rng.uniform(-.031,.031)
+                height = altitude*(1+edge+rough)-t**1.49*(altitude+19)
+                r = distance*(1-.38*t+.05*cos(10*a+phase))
+                hill.points.append(Vector((r*sin(a),r*cos(a),height)))
+                green = .48 + .28*cos(20*v+.58*phase) + .25*cos(45*a+phase+5*t)
+                if trees:
+                    green = round(green*3)/3
+                hill.colors.append(tuple(c*green+d*(1-green) for c,d in zip(paint(light),paint(dark))))
+                if row and i:
+                    n = i+count*row
+                    hill.faces.append((n-count-1,n-1,n,n-count))
+        if not trees:
+            continue
+        grove = Part('Woodland', finish='Haze')
+        for _ in range(60):
+            point = rng.choice(hill.points[:8*count])
+            if abs(point.x) > point.y*.88:
+                continue
+            tall = rng.random() < .34
+            for j in range(6):
+                size = rng.uniform(.72,1.58)*(1+.31*k)
+                x = point.x + (j-2.5)*1.712
+                y = point.y + rng.uniform(-1.1,1.1)
+                z = point.z-1.12*size
+                if tall:
+                    grove.turn((x,y,z), [(0,.72*size),(2*size,.964*size),
+                               (4.38*size,.34*size),(4.97*size,.044)],trees,6)
+                else:
+                    grove.oval((x,y,z+.9*size),(2*size,2*size,1.657*size),trees,n=7)
