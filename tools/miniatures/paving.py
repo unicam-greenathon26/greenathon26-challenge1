@@ -12,6 +12,23 @@ def path(points):
     return [(x, -z) for x, z in points]
 
 
+def tiles(points, size):
+    """Refine the longest edges, preserving the boundary even in concave courtyards."""
+    def split(a, b, c):
+        p, q, r = max(((a,b,c), (b,c,a), (c,a,b)),
+                      key=lambda tri: (tri[0]-tri[1]).length_squared)
+        if (p-q).length > size:
+            mid = (p+q)*.5
+            yield from split(p, mid, r)
+            yield from split(mid, q, r)
+        else:
+            yield (a, b, c) if (b-a).cross(c-a).z > 0 else (a, c, b)
+
+    ring = [Vector((x, y, 0)) for x, y in points]
+    for a,b,c in tessellate_polygon([ring]):
+        yield from split(ring[a], ring[b], ring[c])
+
+
 def paving(town, ridge):
     streets = Part('Alleys and streets')
     squares = Part('Piazzas')
@@ -46,22 +63,10 @@ def paving(town, ridge):
                     faces.append((k-2, k, k+1, k-1))
         drape(streets, xy, faces, .29, material)
 
-    # Split long triangles on the squares to seat the flagstones on the ridge.
-    def tile(a, b, c):
-        edges = [(p, q, r) for p, q, r in ((a,b,c), (b,c,a), (c,a,b))]
-        p, q, r = max(edges, key=lambda tri: (tri[0]-tri[1]).length_squared)
-        if (p-q).length > 8:
-            mid = (p+q)*.5
-            tile(p, mid, r)
-            tile(mid, q, r)
-        else:
-            k = len(xy)
-            xy.extend((a.xy, b.xy, c.xy))
-            faces.append((k, k+1, k+2) if (b-a).cross(c-a).z > 0 else (k, k+2, k+1))
-
     for boundary in town['squares']:
         xy, faces = [], []
-        ring = [Vector((x, y, 0)) for x, y in path(boundary)]
-        for a,b,c in tessellate_polygon([ring]):
-            tile(ring[a], ring[b], ring[c])
+        for triangle in tiles(path(boundary), 8):
+            k = len(xy)
+            xy.extend(point.xy for point in triangle)
+            faces.append((k, k+1, k+2))
         drape(squares, xy, faces, .44, 'FFE9BC')
