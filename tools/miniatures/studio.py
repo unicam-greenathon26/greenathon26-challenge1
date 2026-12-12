@@ -68,13 +68,18 @@ def studio(scene, focus=1.65, width=9.6, azimuth=.15, night=False, elevation=.68
 def export(scene, name, output, ao=10):
     """Export all joints on the same timeline including the closing loop pose."""
     finish(ao)
+    tabletop = name in ('camerino','vigilia','corteo','corsa','spada','archivio',
+                        'medal','palazzo','duomo','santamaria','rocca')
+    if tabletop:
+        from finishes import mark_finishes
+        mark_finishes(parts)
     output = Path(output)
     output.mkdir(exist_ok=True, parents=True)
     file = output / (name+'.glb')
     bpy.ops.export_scene.gltf(
         filepath=str(file), export_format='GLB', export_animation_mode='ACTIVE_ACTIONS',
         export_nla_strips_merged_animation_name=name, export_vertex_color='ACTIVE',
-        export_frame_range=True, export_animations=True, export_texcoords=False,
+        export_frame_range=True, export_animations=True, export_texcoords=False, export_attributes=tabletop,
         export_force_sampling=True, export_bake_animation=True)
     restore_mobile_paint()
     with file.open('rb') as f:
