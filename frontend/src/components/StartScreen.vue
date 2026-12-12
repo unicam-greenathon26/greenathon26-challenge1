@@ -5,6 +5,7 @@ import { featuredPlaces } from '../places'
 import Icon from './Icon.vue'
 import Wordmark from './Wordmark.vue'
 import TownSky from './TownSky.vue'
+import AtlasMap from './AtlasMap.vue'
 import StampsButton from './StampsButton.vue'
 
 type Coords = { lat: number; lon: number }
@@ -79,6 +80,7 @@ async function aroundMe() {
         <nav aria-label="Explore Camerino">
           <StampsButton />
           <a class="nav-link" href="#places">Places</a>
+          <a class="nav-link" href="#map">Map</a>
           <a class="nav-link" :href="FESTIVAL_URL">Festival <Icon name="arrow-ne" :size="14" /></a>
           <a class="family" :href="GAME_URL"><Icon name="gamepad" :size="21" /> Kids<span> mode</span></a>
         </nav>
@@ -142,6 +144,7 @@ async function aroundMe() {
           </button>
         </li>
       </ul>
+      <AtlasMap :busy="busy" @ask="submit" />
       <footer>
         <div>
           <p>Answers cite local sources. If the archive can’t answer, we’ll tell you.</p>
@@ -240,7 +243,7 @@ h1 {
   .masthead { padding-top: max(20px,env(safe-area-inset-top)) }
   .masthead :deep(.wordmark) { font-size: clamp(18px,5.45vw,24px) }
   nav { font-size: 14px; gap: 16px }
-  .nav-link[href="#places"], .family span { display: none }
+  .nav-link[href="#places"], .nav-link[href="#map"], .family span { display: none }
   .family { padding: 0 14px; min-height: 42px }
   .family :deep(svg) { margin-right: 6px }
   .region { font-size: 11px }
