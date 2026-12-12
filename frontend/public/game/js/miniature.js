@@ -8,6 +8,8 @@ export function playSet({ scene: root, animations }) {
     if (!obj.isMesh) return;
     const emissive = obj.material.name === 'Light';
     obj.castShadow = obj.receiveShadow = !emissive;
+    // These few flexible sheets change silhouette well beyond their rest pose.
+    if (obj.isSkinnedMesh) obj.frustumCulled = false;
     if (emissive) {
       obj.material = glow;
       if (obj.userData.name?.startsWith('Flicker')) lightFlame(obj);

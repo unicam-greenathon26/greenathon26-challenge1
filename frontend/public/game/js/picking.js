@@ -35,8 +35,9 @@ export function makePicker(canvas, camera) {
     if (!hint) return;
     bounds.makeEmpty();
     for (const mesh of hint.parts) {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      bounds.union(part.copy(mesh.geometry.boundingBox).applyMatrix4(mesh.matrixWorld));
+      const shape = mesh.isSkinnedMesh ? mesh : mesh.geometry;
+      if (!shape.boundingBox || mesh.isSkinnedMesh) shape.computeBoundingBox();
+      bounds.union(part.copy(shape.boundingBox).applyMatrix4(mesh.matrixWorld));
     }
     bounds.getCenter(centre).project(camera);
     hint.marker.hidden = Math.abs(centre.x) > 1 || Math.abs(centre.y) > 1 || centre.z > 1;
@@ -71,6 +72,13 @@ export function makePicker(canvas, camera) {
   canvas.addEventListener('pointerup', event => {
     if (!tap || tap.pointerId !== event.pointerId || drift(event) > 8) return;
     tap = null;
+    // The hem or a page can swing outside the box from a previous tap.
+    // Refit once before testing the centre and the four touch offsets.
+    for (const mesh of meshes) {
+      if (!mesh.isSkinnedMesh) continue;
+      mesh.computeBoundingSphere();
+      if (mesh.boundingBox) mesh.computeBoundingBox();
+    }
     const rect = canvas.getBoundingClientRect();
     const { clientX: x, clientY: y } = event;
     let match = hit(x, y, rect);
