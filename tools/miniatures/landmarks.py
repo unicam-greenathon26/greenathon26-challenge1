@@ -150,7 +150,7 @@ def swift(base, offset):
             wing.key(f,rot=(0,-side*sweep,0))
     for f,t in frames(3):
         a = t+offset
-        bird.key(f,at=(2.873*cos(a),1.953*sin(a),3.851+.611*sin(2*a+.41)+offset*.374),
+        bird.key(f,at=(3.034*cos(a),3.004*sin(a),3.872+.611*sin(2*a+.41)+offset*.374),
                  rot=(.11*sin(2*a),.471+.21*cos(3*a),a+pi))
 
 
@@ -184,7 +184,7 @@ def santamaria():
     for i in range(220):
         x,z = rng.uniform(-1.59,1.59), .15+.088*rng.randrange(41)
         if abs(x) > .73 or z > 1.65:
-            p.box((x,-.152,z),(rng.uniform(.09,.193),.026,.061),
+            p.box((x,-.144,z),(rng.uniform(.09,.193),.014,.061),
                   rng.choice(['CA7959','D98459','C07149','E29565']),0)
     for z,h,d,c in [(.126,.265,.182,STONE),(.282,.054,.224,SAND),
                        (1.977,.173,.261,STONE),(2.083,.076,.368,PALE),
@@ -206,7 +206,7 @@ def santamaria():
             p.box((side*.198,-.305,z),(.249,.037,.396),BROWN,.014)
         p.oval((side*.058,-.32,.734),.027,GOLD,n=10)
         for z in (.859,1.466,2.79,3.246):
-            p.box((side*1.132,-.184,z),(.41,.084,.359),'D5845E',.016,seg=1)
+            p.box((side*1.132,-.152,z),(.41,.028,.359),'D5845E',.016,seg=1)
     p.box((0,-.259,1.481),(1.13,.221,.112),PALE,.016)
     p.line([(x,-.28,z) for x,z in arc(0,1.001,.741,.711,pi-.711)],.055,PALE)
     rosette(p,0,-.231,1.611,.109)
