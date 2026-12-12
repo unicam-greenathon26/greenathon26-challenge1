@@ -13,9 +13,9 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from model import Part, X, frames, paint, reset
-from actors import BLUE, RED, DARK, GREEN, GOLD, IVORY, BROWN, SUN
+from actors import BLUE, RED, DARK, GREEN, GOLD, IVORY, BROWN, SUN, SKIN, HAIR, owl
 from studio import export, light
-from scenery import candle
+from scenery import candle, volume
 
 MARBLE = 'F7DDBA'
 SAND = 'DCA777'
@@ -147,6 +147,68 @@ def lights(p):
             fabric(p, sign, row, PAIRS[(row+2)%3])
 
 
+def gathering(base):
+    # The figures stand on both sides of the central aisle. Their heads turn
+    # at staggered times and each cap is fitted to the same moving joint.
+    for j in range(7):
+        for k in range(4):
+            sign = 1 if k % 2 else -1
+            wearer = j*4+k
+            cloth, trim = PAIRS[(j+k)%3]
+            if j%3 == 2:
+                cloth = ('633354', '672D23', '303B57', '75352D')[k]
+            skin = SKIN[(j*3+k)%4]
+            hair = HAIR[(j+k*3)%4]
+            h = .938+.116*cos(j*2.7 + k*1.83)
+            turn = sign*(.196+.106*sin(wearer))
+            position = (sign*(1.843+.884*(k//2)), -2.37+2.097*j+(k//2)*.386, .008)
+            p = Part('Guest', base, position, (0, 0, turn), h)
+            for x in (-.123, .123):
+                p.cylinder((x, 0, .292), .091, .487, DARK, 0, n=8)
+                p.oval((x, .045, .081), (.104, .16, .085), BROWN, n=8)
+                p.cylinder((x, 0, .26), .098, .215, BROWN, 0, n=8)
+            skirt = .143 if wearer%3 == 0 else .533
+            w = .452 if skirt < .2 else .374
+            p.turn((0, 0, 0), [(skirt, w, w*.77), (.779, .309, .251), (1.047, .34, .238),
+                                 (1.117, .201, .183)], cloth, 20, pleat=.049)
+            p.turn((0, 0, 0), [(skirt, w+.012, w*.77+.015), (skirt+.046, w, w*.77+.011)],
+                   trim, 20, pleat=.049)
+            for side in (-1, 1):
+                p.oval((side*.31, .035, .906), (.102, .139, .236), cloth, (.17, -.088*side, 0), n=8)
+                p.oval((side*.31, .109, .702), (.086, .089, .106), skin, n=7)
+            p.turn((0, 0, 1.101), [(-.042, .369, .294), (.034, .271, .23), (.087, .162, .154)],
+                   IVORY, 20, pleat=.076)
+            head = Part('Guest look', p, (0, 0, 1.381))
+            head.oval((0, 0, .077), (.33, .296, .327), skin, n=12)
+            head.oval((0, -.076, .136), (.348, .294, .346), hair, n=12)
+            for side in (-1, 1):
+                head.oval((side*.326, .035, .021), (.064, .06, .089), skin, n=7)
+                head.oval((side*.12, .269, .068), (.032, .027, .048), DARK, n=6)
+            if wearer%3 == 0:
+                head.turn((0, -.119, .022), [(-.417, .311, .25, 0, -.054),
+                            (.26, .359, .318), (.354, .257, .198)], hair, 14)
+                head.oval((0, -.228, .404), (.228, .207, .173), hair, n=11)
+                head.cylinder((0, -.17, .323), .234, .069, GOLD, 0, n=12)
+            else:
+                head.turn((0, 0, 0), [(.211, .356, .349), (.31, .417, .376),
+                                         (.427, .39, .361, .031, 0), (.512, .177, .145, .073, 0)], cloth, 16)
+                head.cylinder((0, 0, .238), .378, .057, trim, 0, n=16)
+                head.oval((0, 0, .508), .054, GOLD, n=7)
+                if k < 2:
+                    head.oval((.221*sign, -.27, .533), (.062, .046, .194), IVORY, (0, .456*sign, 0), n=9)
+                    head.oval((.145*sign, -.336, .344), .068, GOLD, n=8)
+            for frame, t in frames(6):
+                nod = .5+.5*cos(t*2+wearer)
+                head.key(frame, rot=(.023+.129*nod**6, .039*sin(2*t+k), .19*sin(t+wearer)))
+    stand = Part('Perch', base, (.88, -3.49, 0))
+    stand.turn((0, 0, 0), [(0, .392), (.083, .39), (.137, .203), (.273, .128), (.801, .105),
+                             (.944, .278), (.97, .361)], BROWN, 18)
+    stand.cylinder((0, 0, .164), .192, .036, GOLD, n=16)
+    stand.box((0, 0, .997), (.98, .789, .095), BROWN, .028)
+    volume(stand, (0, 0, 1.055), -.066, RED, .839)
+    owl(stand, (0, 0, 1.248), .694, fly=False)
+
+
 def studio(scene, folder):
     folder.mkdir(exist_ok=True, parents=True)
     data = bpy.data.cameras.new('Aisle')
@@ -184,6 +246,7 @@ if __name__ == '__main__':
     vault(hall)
     sanctuary(hall, glass)
     lights(hall)
+    gathering(hall)
     for y in (1.6, 8.0):
         chandelier(hall, y)
     export(scene, 'navata', HERE.parents[1]/'frontend/public/game/assets/stage', 12)
