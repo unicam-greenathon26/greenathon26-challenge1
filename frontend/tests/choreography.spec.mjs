@@ -198,3 +198,51 @@ test('alternating sticks touch the drumheads only on their beats', async ({ page
   expect(values[0].beats).toEqual(Array.from({ length: 12 }, (_,i) => [[12*i,i%2],[12*i,3-i%2]]).flat())
   expect(values[1].beats).toEqual(Array.from({ length: 24 }, (_,i) => [6*i,[0,3,1,2][i%4]]))
 })
+
+test('Pip blinks on landing, winks once, and both feet meet the cover', async ({ page }) => {
+  const values = await page.evaluate(async () => {
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { Vector3 } = await import('./vendor/three.module.min.js')
+    const { playSet } = await import('./js/miniature.js')
+    const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/archivio.glb'))
+    root.updateMatrixWorld(true)
+    const pip = root.getObjectByName('Pip')
+    const eyes = pip.getObjectByName('Owl_gaze').children.filter(o => o.name.startsWith('Owl_blink'))
+    // Read the height from the highest stacked, closed book.
+    let top = -Infinity
+    const point = new Vector3()
+    root.traverse(node => {
+      if (!node.name.startsWith('Bound_volume')) return
+      const vs = node.geometry.attributes.position
+      for (let j=0; j<vs.count; j++) {
+        point.fromBufferAttribute(vs,j).applyMatrix4(node.matrixWorld)
+        top = Math.max(top, point.y)
+      }
+    })
+    let lowest = Infinity, highest = 0, flight = 0
+    const expression = []
+    const vs = pip.geometry.attributes.position
+    for (let frame=0; frame<144; frame+=.25) {
+      mixer.setTime(frame/24)
+      root.updateMatrixWorld(true)
+      if ([0,25,62,108,125,139].includes(frame)) {
+        expression.push(eyes.map(eye => Math.round(100*eye.scale.y)))
+      }
+      const feet = [Infinity,Infinity]
+      for (let j=0; j<vs.count; j++) {
+        point.fromBufferAttribute(vs,j)
+        if (point.y > .048 || Math.abs(point.x) < .055 || point.z < .06) continue
+        const side = +(point.x > 0)
+        feet[side] = Math.min(feet[side], point.applyMatrix4(pip.matrixWorld).y - top)
+      }
+      lowest = Math.min(lowest, ...feet)
+      if (frame<=60 || frame>=111) highest = Math.max(highest, ...feet)
+      else flight = Math.max(flight, Math.min(...feet))
+    }
+    return { lowest, highest, flight, expression }
+  })
+  expect(values.expression).toEqual([[100,100],[6,6],[6,6],[6,6],[100,6],[100,100]])
+  expect(values.lowest).toBeGreaterThan(-.0001)
+  expect(values.highest).toBeLessThan(.001)
+  expect(values.flight).toBeGreaterThan(.45)
+})
