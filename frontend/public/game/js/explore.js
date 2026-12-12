@@ -459,6 +459,14 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
             ${esc(t(TXT.fly))} · 0:30
           </button>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t(TXT.realTown))}</a>
+          <details class="xp-terrain">
+            <summary>${esc(t({ en: 'Illustrated slopes · Credits', it: 'Rilievo illustrato · Crediti' }))}</summary>
+            ${esc(t({ en: 'We softened the hills and levelled the squares for the walk.',
+              it: 'Per la passeggiata abbiamo addolcito le pendenze e spianato le piazze.' }))}
+            <p lang="en">Model produced using <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank"
+              rel="noopener">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+              2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+          </details>
         </div>` : ''}
         <ol>${places().map((p, i) => `<li><button type="button" data-jump="${i}" aria-current="${p === near ? 'location' : 'false'}">
           <span>${i + 1}</span> ${esc(t(p.label))}

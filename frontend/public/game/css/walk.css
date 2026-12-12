@@ -218,7 +218,11 @@
   content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
   border: 2px solid currentColor; margin-right: 7px; background: var(--orange);
 }
-.xp-plan a { color: inherit; font-size: 12px; position: absolute; bottom: 10px }
+.xp-plan a { color: inherit; font-size: 12px }
+.xp-terrain { text-align: center; padding-inline: 14px; font-size: 12px; line-height: 1.45 }
+.xp-terrain summary { padding: 6px; cursor: pointer; text-decoration: underline }
+.xp-terrain p { margin: 8px 0 0 }
+.xp-plan:has(.xp-terrain[open]) .walk-map { max-height: 184px }
 .xp-stops ol { list-style: none; padding: 0; margin: 0 }
 .xp-stops li button {
   display: flex; width: 100%; align-items: center; gap: 12px; padding: 9px;
@@ -237,7 +241,7 @@
   .xp-stops .sheet-body:has(.xp-plan) { display: block }
   .xp-stops .sheet-body { padding-inline: 14px }
   .xp-plan { gap: 2px; padding: 9px; margin-bottom: 10px }
-  .xp-plan a { position: static; font-size: 11px }
+  .xp-plan a { font-size: 11px }
   .walk-map { height: 135px }
   .xp-place { gap: 6px }
   .xp-place svg { width: 18px; height: 18px }
@@ -276,5 +280,5 @@
 .xp-film svg { width: 21px; height: 21px; color: var(--orange); fill: currentColor }
 .xp-film:hover { background: #2a4d6d }
 @media (min-width: 681px) {
-  .xp-plan:has(.xp-film:not([hidden])) { padding-bottom: 27px }
+  .xp-plan { padding-block: 12px }
 }
