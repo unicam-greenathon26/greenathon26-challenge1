@@ -22,6 +22,7 @@ from paving import limestone, paving
 from relief_sites import SITES, monuments
 from roofs import blocks
 from terrain import Ridge, town_data
+from visitors import visitors
 
 # The page uses the matching ratios at every width. There is no object-fit
 # cropping. Pin centres are computed with the very same Blender camera.
@@ -53,6 +54,7 @@ def compose():
     piazzas = paving(town, ridge)
     roofs = blocks(town, ridge)
     monuments(ridge)
+    visitors(ridge)
     groves(town, ridge)
     finish(0)
     clay(*roofs)
