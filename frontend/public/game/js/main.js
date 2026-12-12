@@ -39,13 +39,14 @@ try {
 
 function controls() {
   document.body.classList.toggle('still', paused || !world);
-  const button = $('.motion');
   const label = paused ? t({ en: 'Play animation', it: 'Avvia animazione' })
     : t({ en: 'Pause animation', it: 'Pausa animazione' });
-  button.title = label;
-  button.setAttribute('aria-label', label);
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-    (paused ? '<path d="M6 4l13 8L6 20Z" fill="currentColor"/>' : '<path d="M8 5v14m8-14v14" stroke-width="3"/>') + '</svg>';
+  for (const button of $$('.motion, .xp-motion')) {
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      (paused ? '<path d="M6 4l13 8L6 20Z" fill="currentColor"/>' : '<path d="M8 5v14m8-14v14" stroke-width="3"/>') + '</svg>';
+  }
   const spin = t({ en: 'Spin', it: 'Ruota' });
   $('.spin span').textContent = spin;
   $('.spin').setAttribute('aria-label', spin);
@@ -60,7 +61,6 @@ function setPaused(value) {
   world?.setPaused(paused);
   controls();
 }
-$('.motion').addEventListener('click', () => setPaused(!paused));
 motionPreference.addEventListener('change', event => {
   // Honour an OS request immediately. Resuming remains the reader's choice.
   if (event.matches) setPaused(true);
@@ -385,6 +385,9 @@ function paintScene(k) {
 explore = world ? initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused: () => paused }) : null;
 
 // ---------------------------------------------------------------- go
+for (const button of $$('.motion, .xp-motion')) {
+  button.addEventListener('click', () => setPaused(!paused));
+}
 render();
 isLive().then((ok) => setLive(ok ? 'on' : 'off'));
 ragBase().then((base) => { if (base && (!TOOL.url || TOOL.url === '#')) { toolUrl = base + '/'; const a = $('.tool-open'); if (a) { a.href = toolUrl; a.hidden = false; } } });

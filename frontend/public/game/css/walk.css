@@ -20,8 +20,9 @@
 }
 .xp-top .xp-exit, .xp-top .btn:hover, .xp-top .btn[aria-expanded=true] { color: white; background: var(--ink) }
 .xp-top .xp-exit:hover { color: var(--ink); background: var(--orange) }
-.xp-top .xp-help { width: 48px; padding: 0 }
-.xp-help svg { width: 24px; height: 24px }
+.xp-top .xp-motion, .xp-top .xp-help { width: 48px; padding: 0 }
+.xp-motion svg, .xp-help svg { width: 24px; height: 24px }
+.explore:has(.exhibit) .xp-motion { display: none }
 .xp-help span { display: none }
 .xp-who .swatch {
   width: 19px; height: 19px; border-radius: 100%; background: var(--accent);

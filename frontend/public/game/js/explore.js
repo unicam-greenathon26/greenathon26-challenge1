@@ -239,6 +239,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
       <button type="button" class="btn xp-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
       <button type="button" class="btn xp-who"><i class="swatch"></i><span></span></button>
       <button type="button" class="btn xp-any"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/></svg><span></span></button>
+      <button type="button" class="btn xp-motion"></button>
       <button type="button" class="btn xp-help" aria-controls="walk-hint" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.5c-1 .6-1.5 1-1.5 2M12 16.8h.01"/></svg>
         <span></span>
