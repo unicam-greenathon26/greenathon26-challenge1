@@ -1,7 +1,7 @@
 """An original swallowtail carved for the potted oranges in the palace."""
-from math import cos, sin, tau
+from math import atan2, cos, pi, sin, tau
 
-from mathutils import Quaternion, Vector
+from mathutils import Euler, Quaternion, Vector
 
 from flex import Sheet
 from model import frames, Part, paint
@@ -145,3 +145,44 @@ def drink(tube,frame,openness):
     # The tangent turns almost a full circle in flight. Length stays constant.
     arc = 5.67-4.07*openness
     tube.bend(frame,[Quaternion((1,0,0),-.34+arc*i/13) for i in range(14)])
+
+
+def ease(t):
+    t = min(1,max(0,t))
+    return t*t*(3-2*t)
+
+
+def orbit(n):
+    # Depart and return along the flower normal. Turn into the sideways
+    # arc, then flare the wings and straighten the legs before touchdown.
+    turn = min(1,max(0,(n-33)/117))
+    u = .5-.5*cos(pi*turn)
+    a = tau*u
+    heading = atan2(.818*cos(a), .17*cos(2*a)-.379*sin(a))
+    height = .85*sin(pi*u)+.316*sin(a)**2
+    flit = ease(height/.46)
+    flight = Euler((-.175*cos(a/2),-.183+.186*sin(a),heading)).to_quaternion()
+    rest = Quaternion((0,0,1),pi+.116)
+    location = Vector((.818*sin(a),.379*(1-cos(a))-.085*sin(2*a),height))
+    return location,rest.slerp(flight,flit),flit
+
+
+def visit(flower,level,scale=.288):
+    body,wings = anatomy(flower,scale=scale)
+    tube = proboscis(body)
+    body.obj.rotation_mode = 'QUATERNION'
+    perch = level - scale*min(v.z for v in body.points)+.00065
+    for f,t in frames(1):
+        n = f-1
+        at,q,flit = orbit(n)
+        air = ease((n-24)/18)*ease((160-n)/19)
+        stroke = 2*t+tau*18*min(1,max(0,(n-26)/131))
+        phase = stroke+.32*sin(4*t)
+        at.z += perch+.024*flit*sin(phase-.73)
+        body.key(f,at=at)
+        q.make_compatible(body.obj.rotation_quaternion)
+        body.obj.rotation_quaternion = q
+        body.obj.keyframe_insert(data_path='rotation_quaternion',frame=f)
+        flutter(wings,f,phase,.16+.203*air+.571*flit)
+        drink(tube,f,1-ease((n-10)/17)*ease((181-n)/21))
+    return body
