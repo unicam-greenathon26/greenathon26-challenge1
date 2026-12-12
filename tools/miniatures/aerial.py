@@ -119,3 +119,17 @@ def ridges():
             for r in range(rows-1):
                 k = j+r*count
                 ridge.faces.append((k,k+count,k+count+1,k+1))
+
+
+def bounce(name, at, aim, size, power, color='FFE6CA'):
+    """Soft light from the sunlit paving or a pale wall just outside the frame."""
+    source = bpy.data.lights.new(name,'AREA')
+    source.shape = 'DISK'
+    source.size = size
+    source.color = paint(color)
+    source.energy = power
+    lamp = bpy.data.objects.new(name,source)
+    bpy.context.scene.collection.objects.link(lamp)
+    lamp.location = at
+    lamp.rotation_euler = (Vector(aim)-Vector(at)).to_track_quat('-Z','Y').to_euler()
+    return lamp
