@@ -20,8 +20,8 @@ export function clockwork(church) {
       minutes = (value('hour') % 12) * 60 + value('minute');
       period = current;
     }
-    const turn = -Math.PI * 2 * (minutes + (second - 60 * current) / 60);
-    hour.rotation.z = turn / 720;
-    minute.rotation.z = turn / 60;
+    const elapsed = (second - 60 * current) / 60;
+    hour.rotation.z = -Math.PI * 2 * ((minutes + elapsed) / 720);
+    minute.rotation.z = -Math.PI * 2 * ((minutes % 60 + elapsed) / 60);
   };
 }
