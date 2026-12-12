@@ -61,17 +61,18 @@ def opening(p, entrance):
 
 
 def workshops():
-    opening(Part('Portone', at=(-20,8,0)), True)
-    opening(Part('Bottega', at=(-16,8,0)), False)
+    wall = Part('Prospetti')
+    opening(Part('Portone', wall, at=(-20,8,0)), True)
+    opening(Part('Bottega', wall, at=(-16,8,0)), False)
 
-    upstairs(Part('Finestra', at=(-20,8,5.08)), '416D59', closed=False)
-    upstairs(Part('Persiane', at=(-16,8,5.08)), '6D4836', closed=True)
-    upstairs(Part('PalazzoWindow', at=(-12,8,5.08)), None, closed=False)
-    balcony(Part('Balcone', at=(-20,8,4.14)))
-    sconce(Part('Applique', at=(-18,8,3.98)))
-    ledge(Part('Fascia', at=(-20,8,3.58)))
-    ledge(Part('Cornice', at=(-20,8,7.36)), eaves=True)
-    pier(Part('Parasta', at=(-10,8,0)))
+    upstairs(Part('Finestra', wall, at=(-20,8,5.08)), '416D59', closed=False)
+    upstairs(Part('Persiane', wall, at=(-16,8,5.08)), '6D4836', closed=True)
+    upstairs(Part('PalazzoWindow', wall, at=(-12,8,5.08)), None, closed=False)
+    balcony(Part('Balcone', wall, at=(-20,8,4.14)))
+    sconce(Part('Applique', wall, at=(-18,8,3.98)))
+    ledge(Part('Fascia', wall, at=(-20,8,3.58)))
+    ledge(Part('Cornice', wall, at=(-20,8,7.36)), eaves=True)
+    pier(Part('Parasta', wall, at=(-10,8,0)))
 
 
 def upstairs(p, colour, closed):

@@ -7,6 +7,8 @@ import { shadow } from './contact.js';
 // Use the same named positions for the drawing fallback and HTML markers.
 export async function dressTown({ scene, spots, markEdges, route }) {
   const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/piazza.glb'));
+  const templates = root.getObjectByName('Prospetti');
+  templates?.removeFromParent();
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
   church.position.set(edge.mx, 0, edge.mz);
