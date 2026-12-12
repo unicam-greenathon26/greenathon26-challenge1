@@ -47,6 +47,7 @@ def clearance(town):
 def groves(town, ridge):
     rng = Random(737)
     grid = clearance(town)
+    trees = np.zeros_like(grid)
     beds = defaultdict(list)
 
     def plant(x, y, kind, size):
@@ -55,23 +56,26 @@ def groves(town, ridge):
         r = round(reach)
         if grid[row-r:row+r+1,col-r:col+r+1].any():
             return
-        grid[row-r:row+r+1,col-r:col+r+1] = True
+        # Let adjoining tree crowns overlap into a continuous canopy.
+        if trees[row, col]:
+            return
+        trees[row-r:row+r+1,col-r:col+r+1] = True
         beds[kind, size].append((x,y))
 
     # Break up the hillside with irregular clusters and a few larger parks.
     # Planting choices are illustrative, unlike the mapped street outlines.
-    for _ in range(220):
+    for _ in range(435):
         u,v = rng.uniform(-780,780), rng.uniform(-545,545)
         cx,cy = CENTRE[0]+.766*u-.643*v, CENTRE[1]+.643*u+.766*v
         radius = rng.uniform(14,62)
-        common = rng.choice((oak,pine,pine,spire))
-        for _ in range(rng.randint(10,55)):
+        common = rng.choice((oak,pine,oak,pine,spire))
+        for _ in range(rng.randint(17,92)):
             direction = rng.random()*tau
             d = rng.random()**.5*radius
             kind = common if rng.random() < .72 else rng.choice((oak,pine,spire))
             plant(cx+d*cos(direction),cy+d*sin(direction),kind,rng.choice((1,1.3,1.6,1.9)))
     for cx,cy,radius in [(-770,-745,57),(-305,-260,60),(-430,-321,67),(-68,-69,45)]:
-        for _ in range(220):
+        for _ in range(435):
             x,y = rng.gauss(cx,radius*.7),rng.gauss(cy,radius*.7)
             plant(x,y,rng.choice((oak,oak,pine,spire)),rng.choice((1,1.3,1.6)))
 
@@ -84,7 +88,7 @@ def groves(town, ridge):
         cloud = bpy.data.objects.new(name, points)
         bpy.context.collection.objects.link(cloud)
         cloud.instance_type = 'VERTS'
-        tree = Part(kind.__name__.title(), rot=(0,0,rng.random()*tau), scale=size)
+        tree = Part(kind.__name__.title(), rot=(0,0,rng.random()*tau), scale=(size*1.35, size*1.35, size*1.1))
         kind(tree)
         tree.obj.parent = cloud
     print('Garden instances:', sum(map(len, beds.values())), flush=True)
