@@ -72,3 +72,54 @@ test('an audio error leaves a retryable control', async ({ page }) => {
   await expect(page.locator('.sound')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('.sound')).toHaveAttribute('aria-busy', 'false')
 })
+
+test('a sound tap during a slow picture change waits for the selected landscape', async ({ page }) => {
+  const music = []
+  page.on('request', request => {
+    if (request.url().endsWith('.mp3')) music.push(request.url().split('/').pop())
+  })
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/panorama/day.webp', async route => {
+    await gate
+    await route.continue()
+  })
+  await page.goto('/')
+  const sound = page.locator('.sound')
+  const day = page.getByRole('button', { name: 'Morning', exact: true })
+  await day.click()
+  await expect(day).toHaveAttribute('aria-busy','true')
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-busy','true')
+  await expect(page.locator('.landscape img.lit')).toHaveAttribute('src','/panorama/sunset.webp')
+  expect(music).toEqual([])
+  release()
+  await expect(day).toHaveAttribute('aria-pressed','true')
+  await expect(sound).toHaveAttribute('aria-busy','false')
+  await expect(sound).toHaveAttribute('aria-pressed','true')
+  expect(music).toEqual(['day.mp3'])
+})
+
+test('muting before a pending landscape arrives cancels its sound', async ({ page }) => {
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  const music = []
+  await page.route('**/*.mp3', route => {
+    music.push(route.request().url())
+    return route.abort()
+  })
+  await page.route('**/panorama/night.webp', async route => {
+    await gate
+    await route.continue()
+  })
+  await page.goto('/')
+  const night = page.getByRole('button', { name: 'Night', exact: true })
+  await night.click()
+  await page.locator('.sound').click()
+  await expect(page.locator('.sound')).toHaveAttribute('aria-busy','true')
+  await page.locator('.sound').click()
+  release()
+  await expect(night).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.sound')).toHaveAttribute('aria-busy','false')
+  expect(music).toEqual([])
+})
