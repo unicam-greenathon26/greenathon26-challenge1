@@ -187,7 +187,7 @@ class Player:
                     b.key(f,rot=(-.39,.05,0))
 
 
-def owl_model(parent, at, scale, separate_eyes=False):
+def owl_model(parent, at, scale, separate_eyes=False, fixed_toes=True):
     """Build the same character for the tabletop, film and walking guide."""
     wings = []
     bird = Part('Pip',parent,at,(0,0,-.17),scale)
@@ -209,8 +209,9 @@ def owl_model(parent, at, scale, separate_eyes=False):
         lid.oval((a-.035,-.146,.053),.039,'FFFFFF',n=12)
         lid.oval((a+.072,-.14,-.043),.015,IVORY,n=10)
         head.oval((a*1.35,-.421,-.169),(.063,.015,.029),'F8A35C')
-        for x in (-1,0,1):
-            bird.oval((sign*.16+x*.055,-.132,.047),(.039,.088,.052),GOLD,n=12)
+        if fixed_toes:
+            for x in (-1,0,1):
+                bird.oval((sign*.16+x*.055,-.132,.047),(.039,.088,.052),GOLD,n=12)
         wing = Part('Flight feather',bird,(sign*.302,0,.549))
         wing.oval((sign*.136,.014,-.152),(.155,.109,.29),umber,rot=(0,-sign*.579,0))
         for j in range(3):
