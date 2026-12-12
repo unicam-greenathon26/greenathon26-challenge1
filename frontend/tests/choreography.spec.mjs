@@ -60,3 +60,47 @@ test('all six boots move with the slats while planted, including between Blender
   expect(race.slip).toBeLessThan(.0005)
   expect(race.speedError).toBeLessThan(.001)
 })
+
+test('the flag clue stays tappable throughout the jump, wind and confetti', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { PerspectiveCamera } = await import('./vendor/three.module.min.js')
+    const { playSet } = await import('./js/miniature.js')
+    const { makePicker } = await import('./js/picking.js')
+    const { clues } = await import('./js/clues.js')
+    const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/spada.glb'))
+    const camera = new PerspectiveCamera(26, .78, .1, 80)
+    camera.zoom = 1.02
+    camera.updateProjectionMatrix()
+    const canvas = document.createElement('canvas')
+    canvas.style.cssText = 'position:fixed;inset:0;width:390px;height:500px'
+    const marker = document.createElement('i')
+    document.body.append(canvas)
+    const picker = makePicker(canvas, camera)
+    const { parts } = clues.spada.answer
+    const hits = [], joints = []
+    root.traverse(node => { if (node.isSkinnedMesh) joints.push(node.skeleton.bones.length) })
+    picker.listen(root, parts, hit => hits.push(hit))
+    const d = 8.86 / camera.aspect / (2 * Math.tan(camera.fov * Math.PI / 360))
+    for (let frame=0; frame<144; frame+=3) {
+      const yaw = [.04, .16, .29][frame/3%3]
+      const tilt = .31 + .029 * Math.cos(frame/17)
+      const focus = 1.6976
+      camera.position.set(d*Math.sin(yaw)*Math.cos(tilt), focus+d*Math.sin(tilt), d*Math.cos(yaw)*Math.cos(tilt))
+      camera.lookAt(0, focus, 0)
+      camera.updateMatrixWorld(true)
+      mixer.setTime(frame/24)
+      root.updateMatrixWorld(true)
+      picker.mark(parts[0], marker)
+      const point = {
+        isPrimary: true,
+        clientX: parseFloat(marker.style.left)*3.9,
+        clientY: parseFloat(marker.style.top)*5,
+      }
+      for (const type of ['pointerdown', 'pointerup', 'click']) canvas.dispatchEvent(new PointerEvent(type, point))
+    }
+    canvas.remove()
+    return { joints, interactions: hits.length, correct: hits.filter(hit => hit === parts[0]).length }
+  })
+  expect(result).toEqual({ joints: [14, 14, 14], interactions: 48, correct: 48 })
+})
