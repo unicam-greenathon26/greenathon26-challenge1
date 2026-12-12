@@ -449,7 +449,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   });
 
   // ---- state and one step of time ---------------------------------------------------------------
-  const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, cam: at(0).yaw, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
+  const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, pan: 0, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
   let dockHeight = 0;
   const camPos = new THREE.Vector3(), camAt = new THREE.Vector3();
   let height = 0, focus = 0;
@@ -482,14 +482,17 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
 
     // camera: behind the direction of travel; ← → look around and it swings back when released
     if (moving || Math.abs(st.input.x) > 0.12) st.target = null;                 // walking or looking around releases the view
-    const view = track(st.s);
-    st.cam = view.yaw;
+    const portrait = w/h < .85;
     const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
-    const want = st.target ? diff(Math.atan2(st.target.x - p.x, st.target.z - p.z), st.cam) : (Math.abs(st.input.x) > 0.12 ? -st.input.x * 1.25 : 0);
+    const input = Math.abs(st.input.x) > .12 ? -st.input.x : 0;
+    const pan = input - st.pan;
+    st.pan += st.snap || reducedMotion ? pan : THREE.MathUtils.clamp(pan*a, -dt*1.52, dt*1.52);
+    const view = track(st.s, st.pan, portrait ? 9.6 : 7.65);
+    const want = st.target ? diff(Math.atan2(st.target.x - p.x, st.target.z - p.z), view.yaw) : 0;
     const delta = diff(want, st.look);
     st.look += st.snap || reducedMotion ? delta :
       THREE.MathUtils.clamp(delta * (1-Math.exp(-dt*4)), -dt*2.35, dt*2.35);
-    const yaw = st.cam + st.look, portrait = w / h < 0.85;
+    const yaw = view.yaw + st.look;
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && (st.s < 1 || st.target.x === spots.santamaria.x);
     const duomo = st.target === towers;
@@ -501,13 +504,16 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const short = 1 - THREE.MathUtils.smoothstep(h, 375, 530);
     const lens = courtyard ? 60 + 10*narrow : opening ? 60 + 11*narrow + 4*short : 57;
     const far = courtyard ? 12.95 : duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
-    const desired = st.target ? far : Math.min(far, view.back);
-    st.back += (desired - st.back) * a;
-    st.back = Math.min(st.back, reach(p.x, p.z, yaw, Math.max(st.back, desired)));
+    const desired = st.target ? far : view.back;
+    if (st.target || Math.abs(st.look) > .01) st.back += (desired - st.back) * a;
+    else st.back = Math.min(desired, st.back + dt*12);
+    if (st.snap || reducedMotion) st.back = desired;
+    st.back = Math.min(st.back, reach(p.x, p.z, yaw, st.back));
     const back = st.back;
     // Clear the guide's hat so all three performers are visible at the finish.
     const arrivalLift = THREE.MathUtils.smoothstep(st.s, LENGTH - 6, LENGTH);
-    const up = (courtyard ? 3.03 : duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45 + arrivalLift;      // closer in means looking down more, so the person stays in view
+    const wide = courtyard ? 3.03 : duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2;
+    const up = THREE.MathUtils.lerp(wide + (far - back)*.36 + arrivalLift, 3.19, Math.abs(st.pan));
     const lead = 3 * (back / far);
     const aim = courtyard ? 4.01 : opening ? 3.38 + .13*narrow - .15*short : duomo ? 4.35 : arrival ? 3.05 : 1.8;
     // Orbit a single anchor on the walker. Smoothing two world positions
