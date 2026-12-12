@@ -118,7 +118,7 @@ async function aroundMe() {
           <button type="button" :disabled="busy" @click="surprise"><Icon name="dice" :size="19" /> Surprise me</button>
         </div>
         <p v-if="geoMsg" class="location-error" role="status">{{ geoMsg }}</p>
-        <button v-if="kids" class="adult" type="button" @click="setMode('adult')">Switch to adult questions</button>
+        <button v-if="kids" class="adult" type="button" :disabled="busy" @click="setMode('adult')">Switch to adult questions</button>
       </div>
 
       <a class="scroll-to" href="#places" aria-label="Scroll to explore">

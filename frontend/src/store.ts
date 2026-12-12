@@ -60,6 +60,11 @@ export function showToast(msg: string) {
 
 export function setMode(m: Mode) {
   store.mode = m
+  const url = new URL(location.href)
+  if (url.searchParams.has('mode') && url.searchParams.get('mode') !== m) {
+    url.searchParams.set('mode', m)
+    history.replaceState(history.state, '', url)
+  }
   try {
     localStorage.setItem('camerino-mode', m)
   } catch {
