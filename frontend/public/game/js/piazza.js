@@ -17,7 +17,7 @@ export async function dressTown({ scene, spots, markEdges, town, squares, route 
   templates?.removeFromParent();
   const grove = root.getObjectByName('Giardino');
   grove?.removeFromParent();
-  const plant = grove && gardens(scene, grove, town, squares);
+  const plant = grove && gardens(scene, grove, town, squares, route);
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
   const showFacades = templates && mountFacades(scene, templates, route, edge);

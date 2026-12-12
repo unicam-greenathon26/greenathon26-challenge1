@@ -1,4 +1,4 @@
-import { ground } from './grade.js';
+import { ground, onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { mountScenery } from './scenery.js';
 
@@ -70,19 +70,75 @@ export function gardenPlots(town, squares) {
   return plots;
 }
 
-export function gardens(scene, kit, town, squares) {
+// Align the clipped beds to the nearest street. Scatter the softer planting
+// beyond them. Keep even the outer edges of the stone borders off the road.
+export function gardenBeds(town, squares, { at, members }, trees) {
+  const { usable } = survey(town, squares, true);
+  const borders = [];
+  let seed = 814;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  function fit(x, z, turn, name, scale) {
+    if (!usable(x,z)) return;
+    const rose = name === 'Roseto';
+    const radius = scale * (rose ? 1.89 : name === 'Lavanda' ? 1.07 : .89);
+    const open = (other, r) => (other.x-x)**2+(other.z-z)**2 >= (r+radius)**2;
+    if (borders.some(b => !open(b,b.radius)) || members.some(m => !open(m,m.radius))) return;
+    if (trees.some(t => !open(t,(t.name === 'Siepe' ? 2.64 : .55)*t.scale))) return;
+
+    const dx = Math.cos(turn)*scale, dz = -Math.sin(turn)*scale;
+    const a = rose ? 1.61 : 1, b = rose ? .981 : .8;
+    for (let i = -3; i <= 3; i++) {
+      for (let j = -2; j <= 2; j++) {
+        const u = a*i/3, v = b*j/2;
+        if (!usable(x + dx*u - dz*v, z + dz*u + dx*v)) return;
+      }
+    }
+    borders.push({ x, z, turn, scale, name, radius });
+  }
+  for (let d = 13; d < town.length-6; d += 4.12) {
+    const { x, z, yaw } = at(d);
+    for (const sign of [-1,1]) {
+      const dx = sign*Math.cos(yaw), dz = -sign*Math.sin(yaw);
+      for (const width of [7.6, 12.2]) {
+        fit(x+dx*width, z+dz*width, yaw-Math.PI/2, 'Roseto', .98);
+      }
+    }
+  }
+  for (let d = 10; d < town.length-5; d += 1.83) {
+    const { x, z, yaw } = at(d);
+    for (const sign of [-1,1]) {
+      const reach = sign*(5.83+random()*15);
+      const u = x + reach*Math.cos(yaw), v = z - reach*Math.sin(yaw);
+      const drift = Math.sin(.271*u)*Math.cos(.376*v);
+      if (drift < -.41) continue;
+      fit(u,v,random()*6.28,drift > .26 ? 'Lavanda' : 'Papaveri', .72+random()*.58);
+    }
+  }
+  return borders;
+}
+
+export function gardens(scene, kit, town, squares, route) {
   const plots = gardenPlots(town, squares);
+  const beds = gardenBeds(town, squares, route, plots);
   const prop = new THREE.Object3D();
-  const batches = kit.children.map(item => {
-    const slots = plots.filter(slot => slot.name === item.name);
+  const close = [], far = [];
+  for (const item of kit.children) {
+    const flower = ['Roseto', 'Lavanda', 'Papaveri'].includes(item.name);
+    const slots = (flower ? beds : plots).filter(slot => slot.name === item.name);
     for (const slot of slots) {
       prop.position.set(slot.x, ground(slot.x,slot.z)-.1, slot.z);
       prop.rotation.y = slot.turn;
       prop.scale.setScalar(slot.scale);
       prop.updateMatrix();
       slot.pose = prop.matrix.clone();
+      if (flower) onGrade(slot.pose,-.1);
     }
-    return { item, slots };
-  });
-  return mountScenery(scene, batches, { reach: REACH, margin: 6, step: 1.4, angle: .036 });
+    (flower ? close : far).push({ item, slots });
+  }
+  const grove = mountScenery(scene, far, { reach: REACH, margin: 6, step: 1.4, angle: .036 });
+  const garden = mountScenery(scene, close, { reach: 52, margin: 2, step: .7, angle: .03 });
+  return camera => {
+    grove(camera);
+    garden(camera);
+  };
 }
