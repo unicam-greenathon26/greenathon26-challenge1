@@ -138,3 +138,31 @@ def gateway(p):
     p.box((x,1.585,10.475),(6.775,4.18,.235),CLAY,.042)
     for i in range(-11,12):
         p.stick((x+i*.289,-.502,10.559),(x+i*.289,3.611,10.559),.107,'D47D52',n=7)
+
+
+def corridor(p):
+    """Continue the forecourt to a smaller, sunlit cross gallery."""
+    x = GATE
+    p.box((x-.496,7.86,-.017),(8.553,9.126,.196),'D68B56',.041,seg=1)
+    for t in [-.934,.934]:
+        p.box((x+t,6.627,.093),(.114,6.618,.034),PALE,.009,seg=1)
+    for j in range(10):
+        p.box((x,3.737+j*.63,.097),(1.86,.041,.016),STONE,0)
+    # This geometry shares the vocabulary of the rotatable model.
+    court = Part('Cortile',p,(x-.672,9.652,-.104),scale=2.173)
+    gallery(court,3,(0,0,0),0)
+    for side in (-1,1):
+        cx = x-.672+side*3.431
+        p.box((cx,6.513,3.42),(.311,6.57,7.04),'E49B6B',.029,seg=1)
+        p.box((cx,6.513,6.933),(.606,6.797,.196),CLAY,.025,seg=1)
+        for j in range(3):
+            p.box((cx-side*.183,4.192+2.34*j,3.21),(.28,.281,6.55),STONE,.033,seg=1)
+    rng = Random(774)
+    for sign in (-1,1):
+        x1 = x-.616+sign*2.15
+        p.turn((x1,6.92,.086),[(0,.314),(.539,.411),(.54,.467),(.664,.466)],CLAY,12)
+        p.stick((x1,6.92,.67),(x1,6.92,1.574),.074,TIMBER,8)
+        p.oval((x1,6.92,1.87),(.725,.725,.783),'668248',n=12)
+        for i in range(8):
+            a = rng.random()*tau
+            p.oval((x1+.673*cos(a),6.92+.673*sin(a),rng.uniform(1.63,2.19)),.123,'F9942F',n=7)
