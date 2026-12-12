@@ -1,0 +1,20 @@
+.env
+backend/data/*
+!backend/data/images/
+node_modules
+.venv
+__pycache__
+*.pyc
+backups/
+*.dump
+.claude/settings.local.json
+.DS_Store
+
+!backup/*.dump
+.impeccable/
+
+# festival-server: dati raccolti a runtime
+festival-server/field_telemetry.json
+
+# demo.sh: log dei processi
+.demo/

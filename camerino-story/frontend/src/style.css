@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+/* public/ contiene solo file statici, tra cui due siti a parte con il loro CSS (game, festival): Tailwind non deve leggerli */
+@source not "../public";
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-ink: #121614;
+  --color-ink-2: #3f4642;
+  --color-ink-3: #66706b;
+  --color-line: #e4e6e3;
+  --color-well: #f4f5f4;
+  --color-well-2: #eceeec;
+  --color-paper: #ffffff;
+
+  --color-brand: #0e7a55;
+  --color-brand-strong: #0a5f42;
+  --color-brand-soft: #e5f3ed;
+  --color-brand-ink: #0b4a35;
+
+  --color-sun: #f2b01e;
+  --color-sun-soft: #fdf3d6;
+  --color-sun-ink: #6b4a00;
+  --color-danger: #b3261e;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+:root {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  accent-color: var(--color-brand);
+  caret-color: var(--color-brand);
+  scrollbar-color: #c9cdca transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: #bfe6d5;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* scheletro: un riflesso che scorre */
+.shimmer {
+  background: linear-gradient(90deg, var(--color-well) 0%, var(--color-well-2) 40%, var(--color-well) 80%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* comparsa di una nuova sezione */
+.rise {
+  animation: rise 0.7s var(--ease-out-expo) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

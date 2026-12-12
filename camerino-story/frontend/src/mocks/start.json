@@ -1,0 +1,97 @@
+{
+  "story_id": "2cdbe60c-2f87-48aa-9871-6fdd8db06d66",
+  "place": {
+    "name": "Rocca Borgesca",
+    "display_name": "Rocca Borgesca, Località Caselle, Camerino, Macerata, Marche, Italia",
+    "lat": 43.130831,
+    "lon": 13.0633212
+  },
+  "nearby": [],
+  "section": {
+    "id": "bb2123e2-98fd-4a9c-8749-bee163315fdd",
+    "question": null,
+    "image": {
+      "id": 67,
+      "url": "/demo/678383f111457f272ae6caceb79fb6da4759c7a8.jpg",
+      "alt": "Rocca Borgesca",
+      "source_page_url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-borgesca/"
+    },
+    "cards": [
+      {
+        "position": "left",
+        "kind": "storia",
+        "title": "Storia della Rocca Borgesca",
+        "body": "Costruita nel 1503 da Cesare Borgia per consolidare il dominio su Camerino, sorge su un preesistente convento. I cannoni erano rivolti verso la città per tenere sotto controllo i cittadini. La pianta trapezoidale ha due torrioni cilindrici e un mastio quadrangolare.",
+        "source_ids": [
+          34,
+          393,
+          35,
+          394
+        ]
+      },
+      {
+        "position": "right_top",
+        "kind": "da_vedere",
+        "title": "Cosa vedere qui e dintorni",
+        "body": "Davanti a te il piazzale belvedere con vista sui Monti Sibillini. Il giardino pubblico del 1924 ospita i busti di Filippo Marchetti, Ugo Betti e Nazzareno Strampelli. L'ala del convento è oggi un ristorante con sale voltate rinascimentali.",
+        "source_ids": [
+          36,
+          395,
+          357
+        ]
+      },
+      {
+        "position": "right_bottom",
+        "kind": "da_fare",
+        "title": "Cosa fare qui e dintorni",
+        "body": "Goditi il panorama dagli spalti, rilassati nel giardino tra alberi secolari, e visita il ristorante nell'ala del convento. Il parco ha un'area giochi per bambini ed è ideale per famiglie.",
+        "source_ids": [
+          36,
+          357
+        ]
+      }
+    ],
+    "suggested_questions": [
+      "Qual è la storia del passaggio sotterraneo che collegava la Rocca al Palazzo Ducale?",
+      "Cosa si può vedere dal belvedere della Rocca?",
+      "Chi erano Filippo Marchetti e Ugo Betti?"
+    ],
+    "sources": [
+      {
+        "id": 34,
+        "title": "Rocca Borgesca – Comune di Camerino",
+        "url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-borgesca/"
+      },
+      {
+        "id": 393,
+        "title": "Rocca Borgesca – Camerino Turismo",
+        "url": "https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/"
+      },
+      {
+        "id": 35,
+        "title": "Rocca Borgesca – Comune di Camerino",
+        "url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-borgesca/"
+      },
+      {
+        "id": 394,
+        "title": "Rocca Borgesca – Camerino Turismo",
+        "url": "https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/"
+      },
+      {
+        "id": 36,
+        "title": "Rocca Borgesca – Comune di Camerino",
+        "url": "https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/rocca-borgesca/"
+      },
+      {
+        "id": 395,
+        "title": "Rocca Borgesca – Camerino Turismo",
+        "url": "https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/"
+      },
+      {
+        "id": 357,
+        "title": "Giardini Rocca Borgesca – Camerino Turismo",
+        "url": "https://turismo.comune.camerino.mc.it/luogo/giardini-rocca-borgesca/"
+      }
+    ]
+  }
+}

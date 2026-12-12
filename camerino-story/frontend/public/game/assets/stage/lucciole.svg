@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 440" fill="#ffda91">
+  <defs>
+    <g id="wink">
+      <path d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15"/>
+      <circle r="8" fill="#ffcc671f"/>
+    </g>
+  </defs>
+  <use xlink:href="#wink" transform="translate(84 148) scale(.8)"/>
+  <use xlink:href="#wink" transform="translate(550 262) scale(.58)"/>
+  <use xlink:href="#wink" transform="translate(413 387) scale(.74)"/>
+  <use xlink:href="#wink" transform="translate(252 53) scale(.52)"/>
+  <g opacity=".77">
+    <circle cx="182" cy="217" r="2.1"/><circle cx="241" cy="315" r="1.7"/>
+    <circle cx="32" cy="347" r="1.8"/><circle cx="491" cy="108" r="1.5"/>
+    <circle cx="596" cy="148" r="2.5"/><circle cx="88" cy="262" r="1.1"/>
+    <circle cx="332" cy="215" r="2.1"/><circle cx="445" cy="98" r=".9"/>
+    <circle cx="362" cy="117" r="1.6"/><circle cx="608" cy="53" r="1.4"/>
+    <circle cx="41" cy="42" r="1.7"/><circle cx="232" cy="253" r="1.4"/>
+    <circle cx="188" cy="394" r="1.5"/><circle cx="557" cy="408" r="1"/>
+  </g>
+</svg>
