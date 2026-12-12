@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from 'vue'
+import { useSoundscape } from '../soundscape'
 import Icon from './Icon.vue'
 
 const skies = [
@@ -10,6 +11,7 @@ const skies = [
 const selected = ref(1)
 const paused = ref(false)
 const visible = ref(true)
+const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()
 const observer = new IntersectionObserver(([entry]) => { visible.value = !!entry?.isIntersecting })
 onMounted(() => { if (stage.value) observer.observe(stage.value) })
@@ -46,10 +48,17 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
       }"></i>
     </div>
   </div>
-  <button type="button" class="motion" :aria-label="paused ? 'Play landscape animation' : 'Pause landscape animation'"
-    :title="paused ? 'Play animation' : 'Pause animation'" @click="paused = !paused">
-    <Icon :name="paused ? 'play' : 'pause'" :size="16" />
-  </button>
+  <div class="playback" role="group" aria-label="Landscape playback">
+    <button type="button" class="motion" :aria-label="paused ? 'Play landscape animation' : 'Pause landscape animation'"
+      :title="paused ? 'Play animation' : 'Pause animation'" @click="paused = !paused">
+      <Icon :name="paused ? 'play' : 'pause'" :size="16" />
+    </button>
+    <button type="button" class="sound" :aria-pressed="enabled" :aria-busy="loading"
+      :aria-label="enabled ? 'Mute soundscape' : 'Play soundscape'"
+      :title="enabled ? 'Mute soundscape' : 'Play soundscape'" @click="enabled = !enabled">
+      <Icon :name="enabled ? 'speaker' : 'muted'" :size="19" />
+    </button>
+  </div>
   <div class="daylight" role="group" aria-label="Change the time of day">
     <span aria-live="polite"><span :key="selected">{{ skies[selected]?.name }}</span></span>
     <div class="times" :style="{ '--current': selected }">
@@ -106,12 +115,20 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
   .times::before { inset: 3px auto auto 3px }
 }
 
-.motion {
+.playback {
   position: absolute; bottom: calc(var(--bottom) + 6px); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 10px;
+}
+.playback button {
   display: grid; place-items: center; border: 1px solid #fff6; border-radius: 50%; width: 42px; height: 42px;
   transition: background .3s;
 }
-.motion:hover { background: #ffffff30 }
+.playback button:hover { background: #ffffff30 }
+.sound[aria-pressed=true] { border-color: var(--gold); color: var(--gold); background: #101f3280 }
+@media (prefers-reduced-motion: no-preference) {
+  .sound[aria-busy=true] :deep(svg) { animation: waiting .6s ease infinite alternate }
+  @keyframes waiting { to { opacity: .4 } }
+}
 .landscape { transform-origin: 70% 40%; animation: approach 18s ease-in-out infinite alternate }
 @keyframes approach {
   from { transform: scale(1.002) }
@@ -174,18 +191,21 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
 .night .flock, .night .flock svg, .day .lights i { animation-play-state: paused }
 @media (max-width: 700px) {
   .daylight { gap: 6px }
-  .motion { height: 36px; width: 36px }
+  .playback button { height: 36px; width: 36px }
+}
+@media (max-width: 448px) {
+  .playback { left: calc(var(--edge) + 46px); transform: none }
 }
 @media (max-width: 372px) {
   .times { --side: 34px }
-  .motion { left: 49%; bottom: calc(var(--bottom) + 3px) }
   .daylight { bottom: calc(var(--bottom) + 3px) }
 }
 @media (min-aspect-ratio: 6/5) and (max-height: 520px) {
   .daylight > span { display: none }
   .times { --side: 38px; padding: 3px }
   .times::before { inset: 3px auto auto 3px }
-  .motion { width: 38px; height: 38px; left: auto; right: calc(var(--edge) + 138px); transform: none; bottom: calc(var(--bottom) + 4px) }
+  .playback button { width: 38px; height: 38px }
+  .playback { left: auto; right: calc(var(--edge) + 138px); transform: none; bottom: calc(var(--bottom) + 4px) }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion, .flocks, .lights, .falling-star { display: none }

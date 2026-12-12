@@ -121,7 +121,7 @@ async function aroundMe() {
         <button v-if="kids" class="adult" type="button" @click="setMode('adult')">Switch to adult questions</button>
       </div>
 
-      <a class="scroll-to" href="#places">
+      <a class="scroll-to" href="#places" aria-label="Scroll to explore">
         <span><Icon name="arrow-down" :size="19" :stroke="1.6" /></span> Scroll to explore
       </a>
       <TownSky />
@@ -261,6 +261,9 @@ h1 {
   nav { gap: 11px }
   .nav-link :deep(svg) { display: none }
 }
+@media (max-width: 448px) {
+  .scroll-to { font-size: 0; gap: 0 }
+}
 @media (max-width: 390px) {
   .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display:none }
 }
@@ -268,7 +271,7 @@ h1 {
   .masthead:has([aria-label^="My stamps"]) :deep(.wordmark span) { display: none }
   .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display:block }
   .question > :deep(svg), .masthead :deep(.wordmark img) { display: none }
-  .scroll-to { font-size: 11px }
+
   .shortcuts { gap: 10px }
 }
 @media (min-aspect-ratio: 6/5) and (max-width: 780px) {
@@ -303,7 +306,7 @@ h1 {
   .intro { font-size: 15px; max-width: min(37ch, 51vw); text-shadow: 0 1px 5px #061832 }
   .question { margin-top: 12px }
   .shortcuts { font-size: 13px; gap: 16px }
-  .scroll-to { font-size: 0; gap: 0; right: calc(var(--edge) + 188px); height: 46px }
+  .scroll-to { font-size: 0; gap: 0; right: calc(var(--edge) + 234px); height: 46px }
   .scroll-to span { width: 38px; height: 38px }
 }
 @media (max-width: 630px) and (min-aspect-ratio: 6/5) and (max-height: 520px) {

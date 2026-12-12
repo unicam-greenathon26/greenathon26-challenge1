@@ -12,6 +12,8 @@ const P: Record<string, string> = {
   sun: '<circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/>',
   sunset: '<path d="M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 3v4M3 7l2.5 2.5M21 7l-2.5 2.5"/>',
   moon: '<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/><path d="M18 3v5m-2.5-2.5h5"/>',
+  muted: '<path d="M3 9h4l5-4v14l-5-4H3zM16.5 9.5l5 5m0-5-5 5"/>',
+  speaker: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
   play: '<path d="m6 4 13 8-13 8z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
