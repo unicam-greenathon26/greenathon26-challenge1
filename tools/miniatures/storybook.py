@@ -39,9 +39,9 @@ def lens(scene):
     for f in range(0,LENGTH+2):
         drift = ease(f/169)
         approach = pulse(f,12,74,89,181)
-        target = Vector((-.353+.201*approach,.206,.718-.041*approach))
+        target = Vector((-.353+.201*approach,.206,.699-.038*approach-.073*drift))
         view = Vector((-.391+1.271*approach+1.111*drift,
-                       -7.233+.684*drift,4.173-.726*drift-.664*approach))
+                       -7.383+.184*approach-.032*drift,4.173-.726*drift-.664*approach))
         axis = (target-view).normalized()
         eye.location = view*SCALE
         eye.rotation_euler = axis.to_track_quat('-Z','Y').to_euler()
