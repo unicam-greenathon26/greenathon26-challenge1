@@ -107,7 +107,7 @@ def courtyard(scene):
     bounce('Court',(-4.572,-2.253,6.901),(-4.621,-.218,2.36),4.7,218)
     st = Street(386)
     st.house(-20,-8,5,3,pi/2)
-    st.house(-20,8.3,5,2,pi/2)
+    st.house(-20,8.3,5,2,pi/2,eaves=(0,.37))
     st.house(0,-21,5,2,pi)
     for i in (-1,1):
         st.instance(orange,(-16,2.1*i,0),i,1.2)
@@ -187,8 +187,10 @@ def rooftops(scene):
     piccione(crumbs,-1.261,5.2,.37,1.3,1.4)
     piccione(crumbs,.124,4.81,-2.19,1.21,.196)
     for y,levels in [(-42,(2,2,3)),(-31,(3,2,2)),(-19.89,(2,3,2))]:
-        for x,h in zip((-9.78,0,9.78),levels):
-            st.house(x,y,3,h)
+        for j,h in enumerate(levels):
+            left = .37 if not j or h>levels[j-1] else 0
+            right = .37 if j==2 or h>levels[j+1] else 0
+            st.house((j-1)*9.78,y,3,h,eaves=(left,right))
 
 
 def race(scene):

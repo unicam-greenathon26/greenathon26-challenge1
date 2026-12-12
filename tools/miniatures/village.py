@@ -157,9 +157,14 @@ class Street:
     def flank(self, side, x, front, row):
         """Stitch a series of houses along the left or right side of a square."""
         y = front
-        for bays, floors, gap in row:
+        for i,(bays,floors,gap) in enumerate(row):
             run = bays*3.26
-            self.house(side*x,y+run/2,bays,floors,-side*pi/2)
+            # Only overhang a gap or a lower neighbour. A shared party
+            # wall must not carry two sets of tiles at the same height.
+            before = .37 if not i or row[i-1][2] or floors>row[i-1][1] else 0
+            after = .37 if gap or i==len(row)-1 or floors>row[i+1][1] else 0
+            eaves = (after,before) if side>0 else (before,after)
+            self.house(side*x,y+run/2,bays,floors,-side*pi/2,eaves=eaves)
             y += run+gap
 
     def avenue(self, x, y, count, spacing, size=1):
