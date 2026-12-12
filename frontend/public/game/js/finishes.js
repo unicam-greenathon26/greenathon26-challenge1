@@ -79,8 +79,12 @@ export function stageFinish(reflections) {
       .replace('#include <shadowmap_pars_fragment>', penumbra)
       .replace('#include <normal_fragment_maps>', grainShader)
       .replace('#include <metalnessmap_fragment>', `
-        float metalnessFactor = vFinish.y;
-        roughnessFactor = vFinish.x;
+        #ifdef USE_METALNESSMAP
+          #include <metalnessmap_fragment>
+        #else
+          float metalnessFactor = vFinish.y;
+          roughnessFactor = vFinish.x;
+        #endif
       `)
       .replace('#include <lights_physical_fragment>', `
         #include <lights_physical_fragment>
@@ -88,7 +92,29 @@ export function stageFinish(reflections) {
       `);
   };
 
-  return root => root.traverse(node => {
-    if (node.isMesh && node.geometry.hasAttribute('_finish')) node.material = coating;
-  });
+  return root => {
+    // All four printed sheets share a pair of textures. Keep the gilding
+    // and paper on one material, including the rigged folds.
+    let print;
+    root.traverse(node => {
+      if (!node.isMesh || !node.geometry.hasAttribute('_finish')) return;
+      const { map, roughnessMap, metalnessMap } = node.material;
+      if (!map) {
+        node.material = coating;
+        return;
+      }
+      if (!print) {
+        print = coating.clone();
+        print.onBeforeCompile = coating.onBeforeCompile;
+        print.map = map;
+        print.roughnessMap = roughnessMap;
+        print.metalnessMap = metalnessMap;
+        print.metalness = reflections ? 1 : .5;
+        for (const texture of [map, roughnessMap, metalnessMap]) {
+          if (texture) texture.anisotropy = 4;
+        }
+      }
+      node.material = print;
+    });
+  };
 }
