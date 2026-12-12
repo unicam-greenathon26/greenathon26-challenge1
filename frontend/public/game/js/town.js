@@ -11,7 +11,7 @@ import { drape, paving } from './drape.js';
 import { ground } from './grade.js';
 import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
+import { cathedral, entrance, forecourt, palace, palaceDoor, palaceWalls, portico, sanctuary, towers } from './landmarks.js';
 import { celebration, finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
 import { circling } from './swifts.js';
@@ -91,7 +91,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
 
   // ---- ground: grass, cobbled streets from the real street lines, paved squares ------------------
   const surface = paving();
-  const squares = [...T.squares, portico, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)];
+  const squares = [...T.squares, portico, forecourt, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)];
   const cobble = stoneMaps(false, maxAniso);
   {
     const grass = paint(256, (g, S) => {
@@ -410,7 +410,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   }
 
   // ---- which points are inside a building (so the camera can stay out of walls) -----------------
-  const boxes = [...T.buildings, { p: portico }].map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
+  const boxes = [...T.buildings, { p: portico }, { p: palaceWalls }].map((b) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } return { p: b.p, x0: x0 - 0.6, x1: x1 + 0.6, z0: z0 - 0.6, z1: z1 + 0.6 }; });
   function indoors(x, z) {
     for (const b of boxes) {
       if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
@@ -428,6 +428,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     .then(update => { updateCrowds = update; })
     .catch(error => console.warn('Using the quiet street.', error));
 
+  spots.palazzo = palaceDoor;
+  const updatePalace = palace(scene);
   const updateDuomo = cathedral(scene);
   const updateSanctuary = sanctuary(scene, markEdges.santamaria, spots.santamaria);
   let updatePiazza;
@@ -561,6 +563,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     updatePiazza?.(elapsed, st.s, p, camera, sunset);
     updateCrowds?.(elapsed, p, camPos);
     celebrate(elapsed, LENGTH - st.s);
+    updatePalace(elapsed, p);
     updateDuomo(elapsed, p);
     updateSanctuary(elapsed, p);
     if (elapsed) flutter?.(elapsed);
