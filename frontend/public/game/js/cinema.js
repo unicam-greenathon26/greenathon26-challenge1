@@ -94,6 +94,9 @@ export function initCinema({ t, chapters, goTo }) {
     error.hidden = true
     guide.open = false
     stop = -1
+    // WebKit does not normally focus buttons clicked with a pointer.
+    // Give the native dialog a reliable return target on Escape.
+    button.focus({ preventScroll: true })
     dialog.showModal()
     dialog.scrollTop = 0
     const compact = matchMedia('(max-width: 700px)').matches || navigator.connection?.saveData
