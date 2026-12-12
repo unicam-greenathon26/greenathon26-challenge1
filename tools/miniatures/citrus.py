@@ -68,7 +68,7 @@ def blossom(p,centre,normal,landing=False):
     flower.cylinder((0,0,.051),.065,.04,'FFD049',.007,n=18)
     for i in range(14):
         a = i*tau/14
-        flower.oval((.061*cos(a),.061*sin(a),.066),(.007,.007,.012),'FFA623',n=6)
+        flower.oval((.065*cos(a),.065*sin(a),.061),(.007,.007,.009),'FFA623',n=6)
     visit(flower,.071)
 
 
@@ -126,7 +126,12 @@ def plant(base,x,y,seed,visitor=False):
         a = -.216+phase*.14+j*tau/6
         spot = edge(crowns,a,1.252+.299*sin(j*2.628))
         normal = Vector((sin(a),-cos(a),.34)).normalized()
-        blossom(orange,spot+normal*.032,normal,visitor and j==0)
+        landing = visitor and j==0
+        centre = spot+normal*(.137 if landing else .032)
+        if landing:
+            orange.stick(spot-.068*normal,centre,.021,'28733F',7)
+            sprig(orange,spot+normal*.042,(.212,.032,.134),'478F40')
+        blossom(orange,centre,normal,landing)
     for f,t in frames(4):
         wind = .022*sin(t*3+phase)+.013*sin(t*5+phase*1.414)
         orange.key(f,rot=(.011*cos(t*2),wind,.02*sin(t*2+phase)))
