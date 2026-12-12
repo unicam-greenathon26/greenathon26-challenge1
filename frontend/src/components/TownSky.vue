@@ -2,6 +2,7 @@
 import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useSoundscape } from '../soundscape'
 import { skies, selected, paused } from '../landscape'
+import HillsideAir from './HillsideAir.vue'
 import HillsideLights from './HillsideLights.vue'
 import Icon from './Icon.vue'
 
@@ -33,6 +34,7 @@ const birds = [
         :class="{ lit: i === selected }"
       />
       <HillsideLights class="sky-pass" />
+      <HillsideAir class="sky-pass" :visible="visible" />
     </div>
     <div class="flocks">
       <div v-for="group of 2" :key="group" class="flock">
