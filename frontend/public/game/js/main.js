@@ -24,7 +24,8 @@ let lang = ['it', 'en'].includes(storedLanguage) ? storedLanguage : ((navigator.
 const t = (o) => (o && (o[lang] ?? o.en)) || '';
 
 // ---------------------------------------------------------------- world
-let current = 0;
+const linkedStop = () => SECTIONS.findIndex((section) => section.id === location.hash.slice(1));
+let current = Math.max(0, linkedStop());
 let paused = reduced;
 let world = null;
 try {
@@ -122,6 +123,7 @@ const main = $('#story');
 const statusClass = { source: 'ok', reenactment: 'now', open: 'open' };
 
 function render() {
+  const draft = $('#ask-q')?.value;
   document.documentElement.lang = lang;
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('.lang').setAttribute('aria-label', t(UI.languageSwitch));
@@ -169,7 +171,9 @@ function render() {
       </div>
     </section>`;
   }).join('') + '<div class="spacer" aria-hidden="true">' + '<div></div>'.repeat(N) + '</div>';
-  present(current);
+  if (draft) $('#ask-q').value = draft;
+  if (explore?.active()) present(current);
+  else goTo(current, true);
   const xb = $('.explore-top');
   xb.hidden = !explore;
   if (explore) {
@@ -274,6 +278,10 @@ sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); 
 function present(i) {
   current = i;
   const s = SECTIONS[i];
+  // Keep the address shareable without filling Back history on every swipe.
+  if ((i || location.hash) && location.hash !== '#' + s.id) {
+    history.replaceState(history.state, '', '#' + s.id);
+  }
   paintScene(i);
   document.body.dataset.section = s.id;
   $('.poster').src = 'assets/stage/' + s.id + '.webp';
@@ -302,7 +310,7 @@ function goTo(i, refresh = false) {
   window.scrollTo({ top: stops()[k].offsetTop, behavior: 'instant' });
 }
 window.addEventListener('scroll', () => {
-  if (explore?.active() || $('.focus-view[open]')) return;
+  if (explore?.active() || $('dialog[open]')) return;
   const step = stops()[0].offsetHeight || innerHeight;
   const i = Math.max(0,Math.min(N-1,Math.round(scrollY/step)));
   if (i !== current) present(i);
@@ -355,9 +363,7 @@ explore = world ? initExplore({ world, t, esc, runAsk, goTo, paintScene, sceneLa
 render();
 isLive().then((ok) => setLive(ok ? 'on' : 'off'));
 ragBase().then((base) => { if (base && (!TOOL.url || TOOL.url === '#')) { toolUrl = base + '/'; const a = $('.tool-open'); if (a) { a.href = toolUrl; a.hidden = false; } } });
-const start = SECTIONS.findIndex((s) => s.id === location.hash.slice(1));
-if (start > 0) goTo(start, true);
 window.addEventListener('hashchange', () => {
-  const i = SECTIONS.findIndex((s) => s.id === location.hash.slice(1));
+  const i = linkedStop();
   if (i >= 0) goTo(i);
 });
