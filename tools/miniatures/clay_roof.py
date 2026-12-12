@@ -98,3 +98,32 @@ def gutters(parent, width, centre, depth, height, step):
             x = centre+width*((k+.5)/hooks-.5)
             parent.line([(x,y+.089*cos(t),height+.025-.09*sin(t)) for t in angles],
                         .013,'B68053',6)
+
+
+def sanctuary_tiles(church):
+    """Reuse the film tiles in the swift close-up, in one batched mesh."""
+    unit = .594
+    width,run,rise = 2.204,1.732,.509
+    slope = atan(rise/run)
+    roof = half_roof(width/unit,hypot(run,rise)/unit,'CA633D')
+    colour = roof.color_attributes['Glaze']
+    points = [v.co*unit for v in roof.vertices]
+    faces = [tuple(f.vertices) for f in roof.polygons]
+    tints = [tuple(c.color[:3]) for c in colour.data]
+    for side in (-1,1):
+        church.add(points,faces,'CA633D',(0,.92,4.319),(-slope,0,side*pi/2))
+        church.colors[-len(points):] = tints
+        x = side*1.785
+        # The folded copper lip is lower than the arched ends of the tiles.
+        channel = [(.052*cos(t*pi/8),-.059*sin(t*pi/8)) for t in range(9)]
+        channel += [(.044*cos(t*pi/8),-.051*sin(t*pi/8)) for t in reversed(range(9))]
+        church.cut(channel,0,width,'874A34',(x,.92,3.825))
+        church.stick((x+side*.052,-.183,3.825),(x+side*.052,2.025,3.825),.011,'CF8651',8)
+        for k in range(4):
+            y = .02+.602*k
+            church.line([(x+.055*cos(t*pi/8),y,3.825-.063*sin(t*pi/8))
+                         for t in range(9)],.012,'BB7547',7)
+    for k in range(9):
+        y = -.176+k*.244
+        church.turn((0,y,4.41),[(0,.076),(.019,.084),(.238,.076),(.266,.071)],
+                    'DA7542' if k%3 else 'F09463',12,(-pi/2,0,0))
