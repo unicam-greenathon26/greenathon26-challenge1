@@ -184,12 +184,12 @@ def facade(p):
                 for s in (-1,1):
                     p.cylinder((x+.087*s,-.316,top-.089),.044,.048,LIME,.007,X,n=12)
                     p.cylinder((x+.087*s,-.336,top-.089),.021,.018,SHADE,.003,X,n=10)
-        p.box((side*.33,-.177,2.982),(.047,.088,.161),BAND,.01)
-        p.stick((side*.333,-.207,2.914),(side*.414,-.207,3.05),.023,LIME,7)
-    p.box((0,-.183,3.04),(.89,.092,.057),BAND,.011)
-    p.box((0,-.22,3.071),(.956,.042,.022),LIME,.005)
-    for r,depth,tint in ((.079,.176,BAND),(.061,.191,LIME),(.031,.208,SHADE)):
-        p.cylinder((0,-depth,2.893),r,.034,tint,.004,X,n=14)
+        p.box((side*.33,-.177,2.931),(.047,.088,.152),BAND,.01)
+        p.stick((side*.333,-.207,2.865),(side*.414,-.207,2.99),.023,LIME,7)
+    p.box((0,-.183,2.965),(.89,.092,.057),BAND,.011)
+    p.box((0,-.22,2.996),(.956,.042,.022),LIME,.005)
+    for r,depth,tint in ((.046,.176,BAND),(.036,.191,LIME),(.017,.208,SHADE)):
+        p.cylinder((0,-depth,2.892),r,.034,tint,.004,X,n=14)
     # A stone step at the top of the pediment carries the finial.
     p.box((0,-.192,4.382),(.316,.186,.075),BAND,.01)
     p.box((0,-.198,4.426),(.173,.156,.066),LIME,.009)
