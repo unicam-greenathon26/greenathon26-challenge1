@@ -68,6 +68,10 @@ def workshops():
     upstairs(Part('Persiane', at=(-16,8,5.08)), '6D4836', closed=True)
     upstairs(Part('PalazzoWindow', at=(-12,8,5.08)), None, closed=False)
     balcony(Part('Balcone', at=(-20,8,4.14)))
+    sconce(Part('Applique', at=(-18,8,3.98)))
+    ledge(Part('Fascia', at=(-20,8,3.58)))
+    ledge(Part('Cornice', at=(-20,8,7.36)), eaves=True)
+    pier(Part('Parasta', at=(-10,8,0)))
 
 
 def upstairs(p, colour, closed):
@@ -122,3 +126,39 @@ def balcony(p):
                    (.072,.061,.071),('D6272B','FF7251','FFF1C9')[(i+2*j)%3],n=6)
         if i in (0,2,5):
             p.oval((x,-.668,.777),(.087,.054,.178),'36662E',(0,.43*sin(i),0),n=6)
+
+
+def sconce(p):
+    p.box((0,-.041,-.036),(.155,.116,.63),IRON,.031,seg=1)
+    p.line([(0,-.067,.168),(0,-.426,.297),(0,-.82,.33),
+            (0,-.98,.241),(0,-1.018,.123),(0,-.97,.048),(0,-.915,.101)],.042,IRON,6)
+    p.line([(0,-.102,-.237),(0,-.343,-.193),(0,-.54,-.055),
+            (0,-.693,.157),(0,-.782,.181),(0,-.852,.134)],.031,IRON,6)
+    p.stick((0,-.798,.318),(0,-.798,-.102),.028,IRON,n=7)
+    p.turn((0,-.798,0),[(-.21,.273),(-.157,.265),(-.036,.094),(-.012,.077)],IRON,n=6)
+    p.turn((0,-.798,0),[(-.679,.132),(-.209,.233)],'FFDB87',n=6)
+    p.turn((0,-.798,0),[(-.811,.034),(-.701,.168),(-.652,.158)],IRON,n=6)
+    for i in range(6):
+        a=i*pi/3
+        p.stick((.132*cos(a),-.798+.132*sin(a),-.68),
+                (.233*cos(a),-.798+.233*sin(a),-.193),.016,IRON,n=5)
+    p.oval((0,-.797,-.806),.058,HONEY,n=7)
+
+
+def ledge(p, eaves=False):
+    """Single-metre section. Three scales the horizontal axis to the facade."""
+    p.box((0,-.064,-.09), (1,.13,.084), SHADE, 0)
+    p.box((0,-.092,-.005), (1,.184,.128), STONE, 0)
+    p.box((0,-.133,.06), (1,.266,.047), EDGE, 0)
+    if eaves:
+        p.box((0,-.142,.111), (1,.292,.061), '905336', 0)
+        p.box((0,-.185,.186), (1,.37,.09), 'BA5936', 0)
+
+
+def pier(p):
+    """A 3.6 m high, shallow ashlar strip at a corner or between arches."""
+    for j in range(8):
+        p.box((0,-.076,.22+j*.45),(.526 if j%2 else .437,.155,.438),
+              ('E6BE94','ECCCA3','F6D6AD')[j%3],.019,seg=1)
+    p.box((0,-.114,.144),(.6,.232,.283),SHADE,.018,seg=1)
+    p.box((0,-.101,3.422),(.628,.204,.166),STONE,.012,seg=1)
