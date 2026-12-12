@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 import type { Mode, Nearby, Place, Section } from './types'
 import * as api from './api'
+import { nearbyLandmark, searchArchive, type Reading } from './archive'
 import { isAnswered } from './ui'
 
 export type Stamp = { key: string; name: string; date: string; missions: string[] }
@@ -36,6 +37,8 @@ export const store = reactive({
   stamps: load<Stamp[]>('camerino-stamps', []),
   toast: null as string | null,
   storyId: null as string | null,
+  reading: null as Reading | null,
+  searchingArchive: false,
   place: null as Place,
   nearby: [] as Nearby[],
   sections: [] as Section[],
@@ -114,6 +117,7 @@ export async function start(p: StartParams) {
       store.noAnswer = { question: p.question ?? null, suggestions: r.section.suggested_questions }
       return
     }
+    store.reading = null
     store.storyId = r.story_id
     store.place = r.place
     store.nearby = r.nearby
@@ -121,8 +125,27 @@ export async function start(p: StartParams) {
     if (store.mode === 'kids') addStamp()
     history.replaceState(null, '', `?story=${r.story_id}`)
   } catch (e) {
+    // Preserve the story API's normal no-answer and kids-only source rules.
+    if (e instanceof api.StoryUnavailable && body.mode === 'adult') {
+      const nearby = p.question ? undefined : nearbyLandmark(p.lat, p.lon)
+      const question = p.question || nearby
+      if (question) {
+        store.searchingArchive = true
+        try {
+          const passages = await searchArchive(question)
+          store.reading = { question, nearby, passages }
+          return
+        } catch {
+          fail(new Error('The guide and archive are unavailable. Try again in a moment.'), () => start(p))
+          return
+        }
+      }
+      fail(new Error('Location stories are unavailable here. Try a question about Camerino.'), () => start(p))
+      return
+    }
     fail(e, () => start(p))
   } finally {
+    store.searchingArchive = false
     store.starting = false
   }
 }
@@ -150,6 +173,7 @@ export async function restore(id: string) {
   store.starting = true
   try {
     const r = await api.getStory(id)
+    store.reading = null
     store.storyId = r.story_id
     store.place = r.place
     store.nearby = r.nearby
@@ -173,6 +197,7 @@ export function askInstead(question: string) {
 
 export function reset() {
   store.storyId = null
+  store.reading = null
   store.place = null
   store.nearby = []
   store.sections = []

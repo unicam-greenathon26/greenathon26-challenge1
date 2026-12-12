@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, watchEffect } from 'vue'
 import { store, restore, dismissError } from './store'
+import ArchiveView from './components/ArchiveView.vue'
 import StartScreen from './components/StartScreen.vue'
 import StoryView from './components/StoryView.vue'
 import StoryLoading from './components/StoryLoading.vue'
@@ -11,6 +12,10 @@ watchEffect(() => {
   document.documentElement.dataset.mode = store.mode
 })
 
+function toTop() {
+  window.scrollTo({ top: 0, behavior: 'instant' })
+}
+
 onMounted(() => {
   const id = new URLSearchParams(location.search).get('story')
   if (id) restore(id)
@@ -18,9 +23,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <Transition name="view" mode="out-in">
+  <Transition name="view" mode="out-in" @after-leave="toTop">
     <StoryView v-if="store.storyId" key="story" />
     <StoryLoading v-else-if="store.starting" key="loading" />
+    <ArchiveView v-else-if="store.reading" key="archive" :reading="store.reading" />
     <StartScreen v-else key="start" />
   </Transition>
 
