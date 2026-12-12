@@ -1,7 +1,9 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { ground } from './grade.js';
 import { mountScenery } from './scenery.js';
 
 const REACH = 44;
+export const FLOOR = 3.1;
 
 // Position the Blender components on the same bays as the painted backdrop.
 // Only build the strips facing open air within sight of the course.
@@ -9,7 +11,7 @@ function lineStreet(walls, { at, length, indoors }, church, place) {
   const way = [];
   for (let d = 0; d < length; d += 6) way.push(at(d));
   for (const wall of walls) {
-    const { a, dx, dz, nx, nz, len, bays, h, g0, floors, colour, start, upper } = wall;
+    const { a, dx, dz, nx, nz, len, bays, h, base, g0, floors, colour, start, upper } = wall;
     const mx = a[0]+dx/2, mz = a[1]+dz/2;
     if (len < 2.15 || Math.hypot(mx-church.mx,mz-church.mz) < .02) continue;
     if (!way.some(p => (p.x-mx)**2+(p.z-mz)**2 < (REACH+len/2)**2 && (p.x-mx)*nx+(p.z-mz)*nz > 0)) continue;
@@ -21,33 +23,39 @@ function lineStreet(walls, { at, length, indoors }, church, place) {
     function add(name, t, y, sx = 1, sy = 1) {
       place(name, a[0]+dx*t, a[1]+dz*t, nx, nz, y, turn, sx, sy);
     }
+    const level = t => ground(a[0]+dx*t, a[1]+dz*t);
+    const pier = t => add('Parasta', t, level(t), 1, (base+g0-level(t))/3.6);
     let count = 0;
     for (let j = 0; j < bays; j++) {
       const t = (j+.5)/bays;
       if (indoors(a[0]+dx*t+nx*.65, a[1]+dz*t+nz*.65)) continue;
       count++;
       const kind = (start+j)%4;
-      add(kind%2 ? 'Bottega' : 'Portone', t, 0, width * (kind === 0 ? .85 : 1), g0/3.6);
+      const foot = level(t);
+      add(kind%2 ? 'Bottega' : 'Portone', t, foot, width * (kind === 0 ? .85 : 1), g0/3.6);
       if (size >= 2.62 && (j === 0 || j === bays-1 || formal)) {
         const shift = .36/len;
-        if (j === 0) add('Parasta',shift,0,1,g0/3.6);
-        add('Parasta',(j+1)/bays-(j === bays-1 ? shift : 0),0,1,g0/3.6);
+        if (j === 0) pier(shift);
+        pier((j+1)/bays-(j === bays-1 ? shift : 0));
+      }
+      for (let k = 1; k <= Math.floor((base-foot)/FLOOR); k++) {
+        add('Persiane', t, base+g0-(k-.48)*FLOOR, width);
       }
       if (h <= g0) continue;
-      if (j > 0 && (start+j+colour)%4 === 1) add('Applique', j/bays, g0+.28);
+      if (j > 0 && (start+j+colour)%4 === 1) add('Applique', j/bays, base+g0+.28);
       for (let k = 0; k < floors; k++) {
-        const y = g0 + (k+.48)*storey;
+        const y = base + g0 + (k+.48)*storey;
         const open = (upper+j+2*k+colour)%3 !== 2;
         const name = formal ? 'PalazzoWindow' : open ? 'Finestra' : 'Persiane';
-        add(name, t, y, width, storey/3.1);
+        add(name, t, y, width, storey/FLOOR);
         if (k === 0 && (formal || open) && (j+colour+start)%3 === 0 && size >= 2.54) {
           add('Balcone',t,y-.313*storey,width,.97);
         }
       }
     }
     if (count) {
-      add('Cornice',.5,h-.197,len);
-      if (h > g0) add('Fascia',.5,g0,len);
+      add('Cornice',.5,base+h-.197,len);
+      if (h > g0) add('Fascia',.5,base+g0,len);
     }
   }
 }

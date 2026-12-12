@@ -3,6 +3,7 @@
 // streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import { FLOOR } from './facades.js';
 import { drape } from './drape.js';
 import { ground } from './grade.js';
 import { ambience } from './foley.js';
@@ -19,7 +20,7 @@ import { createGuide, WALK, RUN } from './guide.js';
 
 const ROUTE_HEIGHT = .057;
 const AUTO = 20;  // fast travel between distant landmarks along the route
-const BAY = 3.3, FLOOR = 3.1;                  // one window every BAY metres, one storey every FLOOR metres
+const BAY = 3.3; // metres between openings
 const PLASTER = [0xf2dfbd, 0xecc793, 0xe7b9a0, 0xd9cdbb, 0xf3e9d2, 0xdfb98a];
 const ROOF = [0xc9764a, 0xb9603a, 0xd0855a];
 
