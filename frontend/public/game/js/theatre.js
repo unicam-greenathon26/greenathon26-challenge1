@@ -1,7 +1,8 @@
 // The Blender models use Z-up in the studio. The GLB exporter has already
 // transformed their bones, normals and animation tracks to Three's Y-up frame.
 import * as THREE from '../vendor/three.module.min.js';
-import { footlights, lightFlame } from './contact.js';
+import { footlights } from './contact.js';
+import { playSet } from './miniature.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -43,31 +44,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   function load(i) {
     if (!sets.has(i)) {
       const file = 'assets/stage/' + chapters[i].id + '.glb';
-      const request = loader.loadAsync(file).then(({ scene: root, animations }) => {
-        const glow = new THREE.MeshBasicMaterial({ vertexColors: true });
-        root.traverse((obj) => {
-          if (!obj.isMesh) return;
-          const emissive = obj.material.name === 'Light';
-          obj.castShadow = obj.receiveShadow = !emissive;
-          if (emissive) {
-            obj.material = glow;
-            if (obj.userData.name?.startsWith('Flicker')) lightFlame(obj);
-          }
-          else obj.material.side = THREE.FrontSide;
-        });
-        // glTF reuses each time array across many joints. Move the first
-        // Blender frame to t=0 once per shared buffer, preserving the offsets.
-        const clip = animations[0];
-        const start = Math.min(...clip.tracks.map((track) => track.times[0]));
-        const shifted = new Set();
-        for (const track of clip.tracks) {
-          if (!shifted.has(track.times)) track.shift(-start);
-          shifted.add(track.times);
-        }
-        clip.resetDuration();
-        const mixer = new THREE.AnimationMixer(root);
-        mixer.clipAction(clip).play();
-        mixer.update(0);
+      const request = loader.loadAsync(file).then((gltf) => {
+        const { root, mixer } = playSet(gltf);
         return { root, mixer, updateContacts: footlights(root, chapters[i].id) };
       }).catch((error) => {
         sets.delete(i);
