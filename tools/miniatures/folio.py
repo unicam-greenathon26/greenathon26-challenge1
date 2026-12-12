@@ -18,6 +18,7 @@ GUTTER = .025
 WIDTH = 1.421
 HALF = .719
 RIBS = 20
+COLUMNS, ROWS = RIBS*3, 12
 PITCH = .0095
 THICK = .003
 PAPER = 'FFFAEF'
@@ -60,7 +61,7 @@ def leaf(book, index):
     vertices,faces = [],[]
     # Enough rows to follow the oblique curl through the middle of
     # a print, including when seen almost edge-on.
-    cols,rows = RIBS*3,12
+    cols,rows = COLUMNS,ROWS
     stride = rows+1
     count = (cols+1)*stride
     for z in (THICK,-THICK):
