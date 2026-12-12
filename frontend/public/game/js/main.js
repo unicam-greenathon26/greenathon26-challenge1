@@ -1,4 +1,5 @@
 import { readPreference, savePreference } from './preferences.js';
+import { initSound } from './foley.js';
 import { initCinema } from './cinema.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
@@ -135,6 +136,7 @@ function render() {
   const draft = $('#ask-q')?.value;
   document.documentElement.lang = lang;
   cinema.relabel();
+  labelSounds();
   $$('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('.lang').setAttribute('aria-label', t(UI.languageSwitch));
   $('.skip').textContent = t(UI.skipToContent);
@@ -385,6 +387,7 @@ function paintScene(k) {
 explore = world ? initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused: () => paused }) : null;
 
 // ---------------------------------------------------------------- go
+const labelSounds = initSound(t);
 for (const button of $$('.motion, .xp-motion')) {
   button.addEventListener('click', () => setPaused(!paused));
 }

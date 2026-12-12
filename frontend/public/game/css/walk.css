@@ -20,9 +20,10 @@
 }
 .xp-top .xp-exit, .xp-top .btn:hover, .xp-top .btn[aria-expanded=true] { color: white; background: var(--ink) }
 .xp-top .xp-exit:hover { color: var(--ink); background: var(--orange) }
-.xp-top .xp-motion, .xp-top .xp-help { width: 48px; padding: 0 }
-.xp-motion svg, .xp-help svg { width: 24px; height: 24px }
-.explore:has(.exhibit) .xp-motion { display: none }
+.xp-top .xp-motion, .xp-top .xp-sound, .xp-top .xp-help { width: 48px; padding: 0 }
+.xp-motion svg, .xp-sound svg, .xp-help svg { width: 24px; height: 24px }
+.xp-top .xp-sound[aria-pressed=true] { color: var(--ink); background: var(--orange) }
+.explore:has(.exhibit) :is(.xp-motion, .xp-sound) { display: none }
 .xp-help span { display: none }
 .xp-who .swatch {
   width: 19px; height: 19px; border-radius: 100%; background: var(--accent);
@@ -57,9 +58,9 @@
   .xp-top .btn span { display: none }
   .xp-hint { font-size: 16px }
 }
-@media (max-width: 345px) {
+@media (max-width: 408px) {
   .xp-top { gap: 4px }
-  .xp-top .btn { width: 39px }
+  .xp-top .btn { width: min(42px, (92vw - 106px) / 6); min-height: 0; aspect-ratio: 1 }
 }
 
 /* The stop name, action and previous/next controls form a single dock. */

@@ -2,6 +2,7 @@
 // illustrated buildings standing along both sides. The street is a schematic straight line that
 // follows the ORDER of the twelve streets and squares in the 2026 race rules; it is not a map.
 // Narrow where the rules name a "via", open where they name a "piazza".
+import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { createGuide, WALK, RUN } from './guide.js';
 
@@ -127,6 +128,7 @@ export function createStreet({ renderer, canvas, isPaused = () => false, route, 
   }
 
   function update(dt) {
+    ambience('street');
     const reducedMotion = isPaused();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w !== st.vw || h !== st.vh) { st.vw = w; st.vh = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }

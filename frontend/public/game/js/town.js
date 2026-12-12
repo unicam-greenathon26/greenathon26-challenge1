@@ -3,6 +3,7 @@
 // streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
 import { celebration, finishSquare } from './finish.js';
@@ -497,6 +498,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
     // Let visitors keep walking while ambient motion is paused.
     const elapsed = reducedMotion ? 0 : dt;
+    const distance = spots.bonfire ? Math.hypot(spots.bonfire.x - p.x, spots.bonfire.z - p.z) : Infinity;
+    ambience('town', .77 * (1 - THREE.MathUtils.smoothstep(distance, 4, 17)));
     const sunset = updateSky(elapsed, p, st.s / LENGTH);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45, sunset);       // most of the shadow box lies ahead, where the view is
     updatePiazza?.(elapsed, st.s, p, camera, sunset);

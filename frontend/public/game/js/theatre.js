@@ -1,5 +1,6 @@
 // The Blender models use Z-up in the studio. The GLB exporter has already
 // transformed their bones, normals and animation tracks to Three's Y-up frame.
+import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { footlights } from './contact.js';
 import { playSet } from './miniature.js';
@@ -46,7 +47,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       const file = 'assets/stage/' + id + '.glb';
       const request = loader.loadAsync(file).then((gltf) => {
         const { root, mixer } = playSet(gltf);
-        return { root, mixer, updateContacts: footlights(root, id) };
+        return { id, root, mixer, updateContacts: footlights(root, id) };
       }).catch((error) => {
         sets.delete(id);
         console.warn('Using the rendered still for ' + file, error);
@@ -113,12 +114,14 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       return;
     }
     if (room) {
+      ambience('hall');
       if (!document.querySelector('dialog[open]') && (!paused || dirty)) {
         room.frame?.(dt, paused);
         dirty = false;
       }
       return;
     }
+    ambience(current?.id);
     if (!current) return;
     const still = paused || document.querySelector('dialog[open]:not(.focus-view)');
     if (still && !dirty) return;
