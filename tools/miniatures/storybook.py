@@ -33,12 +33,12 @@ def lens(scene):
     data.dof.aperture_fstop = 3.2
     data.clip_start = .036
     data.clip_end = 12
-    data.lens = 53
+    data.lens = 48
     for f in range(0,LENGTH+2):
         drift = ease(f/169)
         approach = pulse(f,12,74,89,181)
-        target = Vector((-.261+.117*approach,.244,.78-.08*approach))
-        view = Vector((.261+1.184*approach+.286*drift,
+        target = Vector((-.353+.201*approach,.206,.718-.041*approach))
+        view = Vector((-.391+1.271*approach+1.111*drift,
                        -7.233+.684*drift,4.173-.726*drift-.664*approach))
         axis = (target-view).normalized()
         eye.location = view*SCALE
@@ -48,7 +48,7 @@ def lens(scene):
         # Rack from the owl to the hinge and return to the wave at the end.
         pip = Vector((.537,1.661,1.279))
         cover = Vector((-.391,-.227,.67))
-        focus = pip.lerp(cover,.14+.86*pulse(f,1,39,89,136))
+        focus = pip.lerp(cover,.378+.622*pulse(f,1,39,89,136))
         data.dof.focus_distance = (focus-view).dot(axis)*SCALE
         data.dof.keyframe_insert(data_path='focus_distance',frame=f)
 
@@ -75,6 +75,7 @@ def render(args):
     device(scene,args.metal)
     scene.render.engine = 'CYCLES'
     scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = .693
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = .36
     scene.render.resolution_x = args.width
