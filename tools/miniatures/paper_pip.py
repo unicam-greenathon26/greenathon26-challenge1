@@ -41,6 +41,6 @@ def performer(desk):
             lift = .051+.041*cos(3*t)+reach*1.207+beat
             arm.key(f,at=(side*(.302+.061*reach),0,.549-.032*reach))
             shoulder(arm,f,-.178+.24*reach,-side*.192*reach,-side*lift)
-            wrist.key(f,rot=(1.87-1.715*fan,side*(.42-.564*fan-.445*beat),
-                             -side*(.268-.131*fan)))
+            wrist.key(f,rot=(1.736-1.581*fan+.82*fan*(1-fan),side*(.61-.754*fan-.445*beat),
+                             side*(.68-.817*fan)))
     return bird
