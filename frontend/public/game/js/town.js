@@ -44,7 +44,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const sun = new THREE.DirectionalLight(0xffe6ba, 2.95);
   // The sun casts real shadows. Its shadow box follows the walker in whole shadow-map pixels, so shadow edges do not crawl.
   const coarse = matchMedia('(pointer: coarse)').matches;          // phones and tablets get a smaller shadow map
-  const SUN = new THREE.Vector3(-75, 96, 38).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
+  const SUN = new THREE.Vector3(-75, 96, 44).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
   const SH_HALF = coarse ? 41 : 49, SH_MAP = coarse ? 1024 : 2048, SH_TEXEL = (SH_HALF * 2) / SH_MAP;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   sun.castShadow = true; sun.shadow.mapSize.set(SH_MAP, SH_MAP);
@@ -55,7 +55,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const sunX = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN).normalize(), sunY = new THREE.Vector3().crossVectors(SUN, sunX);
   function aimSun(x, z, sunset = 0) {
     // Let the sun sink towards the horizon without changing its bearing.
-    SUN.set(-75, 96 - 54 * sunset, 38).normalize();
+    SUN.set(-75, 96 - 66 * sunset, 44).normalize();
     sunY.crossVectors(SUN, sunX);
     const y = ground(x,z);
     const a = Math.round((x * sunX.x + z * sunX.z) / SH_TEXEL) * SH_TEXEL;
@@ -435,7 +435,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       fallback.forEach((show) => show());
     });
 
-  const updateSky = horizon(scene, sun, fill);
+  const updateSky = horizon(scene, sun, fill, SUN);
   let soar;
   circling(scene, spots).then(update => { soar = update; })
     .catch(error => console.warn('Using the sky without swifts.', error));
@@ -591,7 +591,6 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       else if (x === palaceDoor.x && z === palaceDoor.z) st.target = palaceDoor;
       else st.target = { x, z };
     },
-    setSky(hex) { scene.fog.color.set(hex); },
     project(x, y, z) { v.set(x, ground(x,z)+y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
     map(stops) { return townMap(T, R, at(st.s), stops.map(at)); },
     pointAt: at,

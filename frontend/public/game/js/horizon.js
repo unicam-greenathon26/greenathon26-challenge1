@@ -1,3 +1,4 @@
+import { atmosphere } from './atmosphere.js';
 import { ground } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 
@@ -69,70 +70,26 @@ function countryside(scene) {
   return hills;
 }
 
-// A bank of small cumulus clouds. Each tuft is a flattened sphere with
-// a sunlit shoulder and a cool underside. Wind turns each layer separately.
-function cloudBank(scene, count, altitude, phase) {
-  // Only the inward face is ever seen, even on a wide turn.
-  const shape = new THREE.SphereGeometry(1, 11, 8, Math.PI - .17, Math.PI + .34);
-  const position = shape.attributes.position;
-  const bottom = new THREE.Color(0xd2e3ef), top = new THREE.Color(0xfffcf4);
-  const paint = new THREE.Color(), tones = [];
-  for (let i = 0; i < position.count; i++) {
-    const y = position.getY(i);
-    const u = THREE.MathUtils.smoothstep(y - .45 * position.getX(i), -.96, .65);
-    paint.copy(bottom).lerp(top, u);
-    tones.push(paint.r, paint.g, paint.b);
-    if (y < 0) position.setY(i, .43 * y);
-  }
-  shape.setAttribute('color', new THREE.Float32BufferAttribute(tones, 3));
-  const parts = [[0, 0, 1.53, .32], [-.91, .21, .53, .53], [.89, .14, .61, .49],
-    [-.18, .38, .79, .84], [.42, .14, .49, .6], [-.64, .1, .52, .31]];
-  const cloud = new THREE.InstancedMesh(shape, new THREE.MeshBasicMaterial({
-    vertexColors: true, fog: false,
-  }), count * parts.length);
-  const tuft = new THREE.Object3D();
-  for (let i = 0; i < count; i++) {
-    const a = i * TAU / count + .13 * sin(i * 35) + phase;
-    const distance = 402 + phase * 54;
-    const y = distance * (altitude + .058 * cos(i * 21 + phase));
-    const scale = 31 + 13 * sin(i * 13 + phase);
-    parts.forEach(([u, v, w, h], j) => {
-      const depth = distance - j * 2;
-      tuft.position.set(depth * sin(a) + scale * u * cos(a), y + scale * v,
-        depth * cos(a) - scale * u * sin(a));
-      tuft.rotation.y = a;
-      tuft.scale.set(scale * w, scale * h * (1 + .23 * cos(i * j)), scale * w * .52);
-      tuft.updateMatrix();
-      cloud.setMatrixAt(i * parts.length + j, tuft.matrix);
-    });
-  }
-  scene.add(cloud);
-  return cloud;
-}
-
-export function horizon(scene, sun, fill) {
+export function horizon(scene, sun, fill, direction) {
+  const sky = atmosphere(scene, direction);
   const hills = countryside(scene);
-  const high = cloudBank(scene, 8, .351, 1.12);
-  const low = cloudBank(scene, 11, .219, .36);
-  const layers = [hills, low, high];
   // The route covers a whole festival day. Tint the miniature at the
   // finish by distance, so revisiting a stop restores the same lighting.
-  const day = [sun.color, fill.color, fill.groundColor, ...layers.map(layer => layer.material.color)];
-  const key = sun.intensity, sky = fill.intensity;
+  const day = [sun.color, fill.color, fill.groundColor, hills.material.color];
+  const key = sun.intensity, bounce = fill.intensity;
   const noon = day.map(color => color.clone());
-  const evening = [0xffb05e, 0xcbd6ff, 0xffb693, 0xffc7ba, 0xffd5c2, 0xffe6c6].map(c => new THREE.Color(c));
+  const evening = [0xffb05e, 0xcbd6ff, 0xffb693, 0xffc7ba].map(c => new THREE.Color(c));
   let last = 0;
   return (dt, p, progress) => {
     const sunset = THREE.MathUtils.smoothstep(progress, .77, .98);
     if (sunset !== last) {
       day.forEach((color, i) => color.lerpColors(noon[i], evening[i], sunset));
       sun.intensity = THREE.MathUtils.lerp(key, 3.84, sunset);
-      fill.intensity = THREE.MathUtils.lerp(sky, 2.055, sunset);
+      fill.intensity = THREE.MathUtils.lerp(bounce, 2.055, sunset);
       last = sunset;
     }
-    for (const layer of layers) layer.position.set(p.x, ground(p.x,p.z), p.z);
-    low.rotation.y += dt * .008;
-    high.rotation.y += dt * .0045;
+    hills.position.set(p.x, ground(p.x,p.z), p.z);
+    sky(dt, progress, sunset);
     return sunset;
   };
 }

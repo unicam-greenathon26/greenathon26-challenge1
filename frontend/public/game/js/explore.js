@@ -341,7 +341,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
       },
       stop: town.stop,
       setInput(x, y, run) { town.setInput(x, y, run); }, setOffset(ox, oy) { town.setOffset(ox, oy); }, setTint(c) { town.setTint(c); },
-      skyIndex() { const f = town.s / town.length; return f < 0.34 ? 0 : f < 0.85 ? 3 : 4; }, setSky(hex) { town.setSky(hex); },
+      skyIndex() { const f = town.s / town.length; return f < 0.34 ? 0 : f < 0.85 ? 3 : 4; },
       focus(p) { if (p && p.pin) town.lookAt(p.pin[0], p.pin[2]); else town.lookAt(null); },
     };
   }
@@ -443,7 +443,11 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused,
     const best = drv.nearest();
     if (best !== near) { near = best; hud(true); } else hud(false);
     const k = drv.skyIndex();
-    if (k !== sky) { sky = k; drv.setSky(paintScene(k)); }
+    if (k !== sky) {
+      sky = k;
+      const shade = paintScene(k);
+      drv.setSky?.(shade);
+    }
     positionPins();
   }
 
