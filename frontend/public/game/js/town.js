@@ -5,7 +5,7 @@
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import { wallShade } from './masonry.js';
 import { FLOOR } from './facades.js';
-import { drape } from './drape.js';
+import { drape, paving } from './drape.js';
 import { ground } from './grade.js';
 import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
@@ -86,6 +86,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   function nearestOnRoute(x, z) { let best = 0, bd = 1e18; R.forEach((p, i) => { const d = (p[0] - x) ** 2 + (p[1] - z) ** 2; if (d < bd) { bd = d; best = i; } }); return CUM[best]; }
 
   // ---- ground: grass, cobbled streets from the real street lines, paved squares ------------------
+  const surface = paving();
   const squares = [...T.squares, portico, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)];
   const cobble = paint(512, (g, S) => {           // one picture = 3 m of small square setts
     g.fillStyle = '#7f766a'; g.fillRect(0, 0, S, S);
@@ -123,7 +124,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    lay(new THREE.Mesh(drape(geo), lit({ map: cobble, side: THREE.DoubleSide })));
+    lay(new THREE.Mesh(surface.add(drape(geo), .02), lit({ map: cobble, side: THREE.DoubleSide })));
     const slabs = paint(512, (g, S) => {          // one picture = 4 m of stone slabs laid in rows
       g.fillStyle = '#9b8f7d'; g.fillRect(0, 0, S, S);
       const cols = 8, rows = 12, cw = S / cols, rh = S / rows;
@@ -140,6 +141,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       g.rotateX(-Math.PI/2);
       const m = lay(new THREE.Mesh(drape(g), lit({ map: slabs, side: THREE.DoubleSide })));
       m.position.y = .035;
+      surface.add(m.geometry, m.position.y);
     }
   }
 
@@ -374,7 +376,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2));
       if (d.c) g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3));
-      if (d === pv) drape(g);
+      if (d === pv) surface.add(drape(g), -.03);
       const m = lay(new THREE.Mesh(g, mat)); m.castShadow = casts; return m;
     };
     mesh(pv, lit({ map: cobble }), false);
@@ -432,7 +434,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const updateDuomo = cathedral(scene);
   const updateSanctuary = sanctuary(scene, markEdges.santamaria, spots.santamaria);
   let updatePiazza;
-  const piazza = dressTown({ scene, spots, markEdges, town: T, squares, route: { at, indoors, length: LENGTH, members, walls } })
+  const piazza = dressTown({ scene, spots, markEdges, town: T, squares, route: { at, indoors, length: LENGTH, members, walls, pavingAt: surface.at } })
     .then((update) => { updatePiazza = update; })
     .catch((error) => {
       console.warn('Using illustrations for the square.', error);
