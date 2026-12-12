@@ -6,6 +6,7 @@ import numpy as np
 
 from model import Part
 from paving import path, tiles
+from relief_sites import SITES
 
 PLASTER = ('F6D6A7', 'E5AD77', 'FFEBBF', 'F3B183', 'F4C398', 'FBDFB5')
 CLAY = ('BB502F', 'D56639', 'BA583D', 'D4784F', 'A44C39', 'CA5633', 'E38250')
@@ -37,6 +38,7 @@ def blocks(town, ridge):
     terra = Part('Terracotta')
     details = Part('Shutters and chimneys')
     rng = Random(1450)
+    trim = Random(155)
     for building in town['buildings']:
         # Two footprints have bespoke geometry. The portico is mapped
         # separately at the front of the main San Venanzio nave.
@@ -75,10 +77,33 @@ def blocks(town, ridge):
             length = hypot(a-x, b-y)
             windows = int(length/4.2)
             angle = atan2(b-y, a-x)
+            door = trim.randrange(windows) if length > 7 else -1
+            near = any(hypot((x+a)*.5-u,(y+b)*.5+z)<94 for u,z in SITES.values())
             for j in range(windows):
                 t = (j+.5)/windows
                 u, v = x+t*(a-x), y+t*(b-y)
                 ground = heights[i]*(1-t) + heights[(i+1)%count]*t
-                for level in range(int((top-ground)/3.65)):
-                    details.box((u, v, top-2.7-level*3.65), (1.45,.25,1.98),
-                                panes, 0, rot=(0,0,angle))
+                levels = int((top-ground)/3.65)
+                for level in range(levels):
+                    h = top-2.7-level*3.65
+                    def trim_box(z, size, colour, offset=0):
+                        details.box((u+offset*(a-x)/length, v+offset*(b-y)/length, z),
+                                    size, colour, 0, rot=(0,0,angle))
+                    if not near:
+                        trim_box(h, (1.45,.25,1.98), panes)
+                        continue
+                    if j == door and level == levels-1:
+                        h = ground+.68
+                        trim_box(h, (2.34,.4,4.76), 'E6B689')
+                        trim_box(h, (1.89,.51,4.27), '754734')
+                        trim_box(h+.12, (.072,.54,3.98), '4E302A')
+                        trim_box(h+2.42, (2.6,.8,.24), 'FFE2B5')
+                        continue
+                    trim_box(h, (1.37,.23,1.95), '493E37')
+                    trim_box(h, (1.12,.28,1.71), 'DCA85B' if trim.random() < .08 else '3F5359')
+                    trim_box(h, (.082,.29,1.73), 'D8BF94')
+                    trim_box(h+.32, (1.12,.3,.077), 'D8BF94')
+                    trim_box(h-1.05, (1.92,.74,.205), 'FFE1B7')
+                    if length/windows > 3.2 and trim.random()<.78:
+                        for side in (-1,1):
+                            trim_box(h, (.54,.31,1.91), panes, .985*side)
