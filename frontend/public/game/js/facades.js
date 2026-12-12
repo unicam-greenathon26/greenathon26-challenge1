@@ -8,7 +8,7 @@ export const FLOOR = 3.1;
 
 // Position the Blender components on the same bays as the painted backdrop.
 // Only build the strips facing open air within sight of the course.
-function lineStreet(walls, { at, length, indoors }, church, place) {
+function lineStreet(walls, { at, length, indoors }, church, shops, place) {
   const way = [];
   for (let d = 0; d < length; d += 6) way.push(at(d));
   for (const wall of walls) {
@@ -33,7 +33,20 @@ function lineStreet(walls, { at, length, indoors }, church, place) {
       count++;
       const kind = (start+j)%4;
       const foot = level(t);
-      add(kind%2 ? 'Bottega' : 'Portone', t, foot, width * (kind === 0 ? .85 : 1), g0/3.6);
+      // Keep the low shop bays clear of projecting pots. Large arches go
+      // on formal façades and smaller brick portals on the side streets.
+      let opening;
+      if (kind % 2) {
+        const flowers = kind === (colour % 2 ? 1 : 3) && !wall.palace;
+        const shop = flowers && shops.some(({ x, z }) =>
+          Math.abs(a[0]+dx*t-x) < .01 && Math.abs(a[1]+dz*t-z) < .01);
+        opening = flowers && !shop ? 'Davanzale' : 'Bottega';
+      } else if (formal) {
+        opening = kind === 2 ? 'PortaNobile' : 'Portone';
+      } else {
+        opening = kind === 0 ? 'PortaVerde' : 'Portone';
+      }
+      add(opening, t, foot, width * (kind === 0 ? .85 : 1), g0/3.6);
       if (size >= 2.62 && (j === 0 || j === bays-1 || formal)) {
         const shift = .36/len;
         if (j === 0) pier(shift);
@@ -61,10 +74,10 @@ function lineStreet(walls, { at, length, indoors }, church, place) {
   }
 }
 
-export function mountFacades(scene, kit, route, church) {
+export function mountFacades(scene, kit, route, church, shops) {
   const batches = new Map(kit.children.map(item => [item.name, { item, slots: [] }]));
   const prop = new THREE.Object3D();
-  lineStreet(route.walls, route, church, (name, x, z, nx, nz, y, turn, sx, sy) => {
+  lineStreet(route.walls, route, church, shops, (name, x, z, nx, nz, y, turn, sx, sy) => {
     prop.position.set(x,y,z);
     prop.rotation.y = turn;
     prop.scale.set(sx,sy,1);

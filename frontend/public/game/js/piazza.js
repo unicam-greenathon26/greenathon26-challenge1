@@ -20,7 +20,8 @@ export async function dressTown({ scene, spots, markEdges, town, squares, route 
   const plant = grove && gardens(scene, grove, town, squares, route);
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
-  const showFacades = templates && mountFacades(scene, templates, route, edge);
+  const shops = shopSites(route);
+  const showFacades = templates && mountFacades(scene, templates, route, edge, shops);
   church.position.set(edge.mx, 0, edge.mz);
   church.rotation.y = Math.atan2(edge.nx, edge.nz);
   const fire = root.getObjectByName('Bonfire');
@@ -32,7 +33,6 @@ export async function dressTown({ scene, spots, markEdges, town, squares, route 
   fire.add(pool);
   const light = new THREE.PointLight(0xff8119, 18, 6);
   light.position.set(x, 1.26, z);
-  const shops = shopSites(route);
   const showFurniture = furnish(root, scene, edge, {
     ...route, members: [...route.members, ...shops.map(site => site.footprint)],
   });
