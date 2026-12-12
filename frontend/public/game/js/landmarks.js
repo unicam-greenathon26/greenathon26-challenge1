@@ -55,3 +55,17 @@ export function cathedral(scene) {
     return { building, mixer };
   });
 }
+
+export function sanctuary(scene, edge, spot) {
+  // The mapped front looks down Via Pieragostini. Nest the back of the
+  // miniature in that footprint, with the steps just inside the square.
+  return onApproach(scene, 'santamaria', spot, asset => {
+    const building = asset.scene.getObjectByName('Santuario');
+    building.castShadow = building.receiveShadow = true;
+    building.material.side = THREE.FrontSide;
+    building.position.set(edge.mx + edge.nx * .9, .044, edge.mz + edge.nz * .9);
+    building.rotation.y = Math.atan2(edge.nx, edge.nz);
+    building.scale.setScalar(4.32);
+    return { building };
+  });
+}

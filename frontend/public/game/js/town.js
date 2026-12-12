@@ -4,7 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
-import { cathedral, entrance, portico, towers } from './landmarks.js';
+import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
 import { horizon } from './horizon.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
@@ -297,7 +297,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
         if (len < 0.3) continue;
         const bays = Math.max(1, Math.round(len / BAY)), nx = out * dz / len, nz = -out * dx / len;
         const u0 = Math.floor(rnd() * 4) / 4, w0 = Math.floor(rnd() * 2) / 2;                  // start on a different bay of the picture each time
-        if (b.mark !== 'basilica') walls.push({
+        if (b.mark !== 'basilica' && b.mark !== 'santamaria') walls.push({
           a, dx, dz, nx, nz, len, bays, h, g0, floors, colour: b.k,
           start: u0*4, upper: w0*2, palace: b.mark === 'palazzo',
         });
@@ -399,6 +399,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     .catch(error => console.warn('Using the quiet street.', error));
 
   const updateDuomo = cathedral(scene);
+  const updateSanctuary = sanctuary(scene, markEdges.santamaria, spots.santamaria);
   let updatePiazza;
   const piazza = dressTown({ scene, spots, markEdges, route: { at, indoors, length: LENGTH, members, walls } })
     .then((update) => { updatePiazza = update; })
@@ -451,7 +452,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     st.cam += diff(p.yaw, st.cam) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 2.4));
     const yaw = st.cam + st.look, portrait = w / h < 0.85;
     // Leave room for the bell tower above and the street controls below.
-    const arrival = st.target && st.s < 1;
+    const arrival = st.target && (st.s < 1 || st.target.x === spots.santamaria.x);
     const duomo = st.target === towers;
     const far = duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
     // Start the clearance check at the guide. At a tight turn even the
@@ -496,6 +497,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     updatePiazza?.(elapsed, st.s, p, camera, sunset);
     updateCrowds?.(elapsed, p, camPos);
     updateDuomo(elapsed, p);
+    updateSanctuary(elapsed, p);
     if (elapsed) flutter?.(elapsed);
     renderer.render(scene, camera);
   }

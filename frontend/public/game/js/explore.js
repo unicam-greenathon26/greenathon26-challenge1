@@ -222,7 +222,7 @@ const TOWN_PLACES = [
     ask: [{ en: 'When was Camerino Cathedral rebuilt?', it: 'Quando è stato ricostruito il Duomo di Camerino?' },
           { en: 'Which buildings face Piazza Cavour?', it: 'Quali edifici si affacciano su Piazza Cavour?' }] },
   { id: 'procession', kind: 'look', street: 'Corso Vittorio Emanuele II', photo: photo('signori-di-camerino') },
-  { id: 'santamaria', kind: 'model', room: { model: 'santamaria', reference: 'santuario-di-santa-maria-in-via' }, mark: 'santamaria', back: 42 },
+  { id: 'santamaria', kind: 'model', room: { model: 'santamaria', reference: 'santuario-di-santa-maria-in-via' }, mark: 'santamaria', back: 35, sight: true },
   { id: 'sword', kind: 'look', back: 14, photo: photo('vincitore-2026'), drawn: true },
   { id: 'rocca', kind: 'model', room: { model: 'rocca', reference: 'rocca-borgesca' }, mark: 'rocca', back: 0, photo: photo('rocca-borgesca-podium') },
 ];
