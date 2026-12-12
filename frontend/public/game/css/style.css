@@ -127,15 +127,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .explore .spacer { display: none; }
 .xp { position: fixed; inset: 0; z-index: 16; pointer-events: none; --accent: #C8372D; }
 .xp > * { pointer-events: auto; }
-.xp-pins { position: absolute; inset: 0; pointer-events: none; }
-.pin { position: absolute; left: 0; top: 0; margin: -24px 0 0 -24px; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 0; pointer-events: auto; visibility: hidden; }
-.pin i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 8px 20px -6px rgba(42, 36, 34, .6); transition: transform .2s ease, background .2s ease; }
-.pin svg { width: 22px; height: 22px; }
-.pin span { font-weight: 700; font-size: 15px; background: rgba(255, 247, 234, .96); padding: 5px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 6px 16px -8px rgba(42, 36, 34, .6); }
-.pin-start span { display: none; }
-.pin-start i { width: 28px; height: 28px; margin: 10px; border-width: 2px; }
-.pin:hover i, .pin:focus-visible i { transform: scale(1.12); }
-.pin.is-here i { background: var(--accent); color: #fff; border-color: #fff; }
 .xp-panel { position: absolute; right: var(--pad); top: calc(env(safe-area-inset-top) + 74px); bottom: calc(env(safe-area-inset-bottom) + 96px); width: min(450px, 40vw); max-height: none; --accent: inherit; }
 .xp-panel .title { font-size: clamp(26px, 2.5vw, 38px); margin-bottom: 6px; }
 .xp-panel h3 { font-family: var(--display); font-size: 18px; margin: 16px 0 8px; }
@@ -166,8 +157,6 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .avatar-choice:hover, .avatar-choice[aria-pressed="true"] { border-color: var(--accent); }
 @media (max-width: 860px) {
   .xp-panel { left: 10px; right: 10px; width: auto; top: auto; bottom: calc(env(safe-area-inset-bottom) + 92px); max-height: 54dvh; }
-  .pin span { display: none; }
-  .pin.is-here span { display: block; }
   .avatars { grid-template-columns: repeat(2, 1fr); }
   .avatar-choice img { height: 110px; }
 }

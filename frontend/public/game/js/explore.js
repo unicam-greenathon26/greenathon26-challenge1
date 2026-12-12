@@ -322,7 +322,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     stick.setAttribute('aria-label', t(TXT.stick));
     veil.firstElementChild.textContent = t(TXT.loading);
     pinsEl.setAttribute('aria-label', t(TXT.places));
-    pinsEl.innerHTML = places().map((p, i) => `<button type="button" class="pin pin-${p.kind}" data-place="${i}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[p.kind]}</svg></i><span>${esc(t(p.label))}</span></button>`).join('');
+    pinsEl.innerHTML = places().map((p, i) => `<button type="button" class="pin pin-${p.kind}" data-place="${i}" aria-label="${esc(t(p.label))}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[p.kind]}</svg></i><span>${esc(t(p.label))}</span></button>`).join('');
     pick.innerHTML = `<div class="sheet-head"><h2 id="xp-pick-title">${esc(t(TXT.pickTitle))}</h2>
       <button class="sheet-close" type="button" aria-label="${esc(t({en:'Close', it:'Chiudi'}))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="sheet-body"><div class="avatars">${AVATARS.map((a) => `<button type="button" class="avatar-choice" data-avatar="${a.id}" style="--accent:${a.color}" aria-pressed="${a.id === avatarId}"><img src="assets/stage/guide-${a.id}.webp" width="270" height="400" loading="lazy" alt=""><span>${esc(t(a.name))}</span></button>`).join('')}</div>
@@ -332,7 +332,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
 
   // ------------------------------------------------------------------ HUD, markers, sky
-  let lastHud = '';
+  let lastHud = '', pins = [];
   function hud(force) {
     if (!drv) return;
     const w = drv.where();
@@ -353,6 +353,39 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     $('.xp-hud').setAttribute('aria-label', t(TXT.places));
     root.style.setProperty('--accent', avatar().color);
     [...pinsEl.children].forEach((b, i) => b.classList.toggle('is-here', places()[i] === near));
+    measurePins();
+  }
+
+  function measurePins() {
+    // Read sizes together only when the label, font or viewport changes.
+    pins = [...pinsEl.children].map((button, i) => ({
+      button, place: places()[i], half: button.offsetWidth / 2,
+    }));
+  }
+  document.fonts.ready.then(measurePins);
+
+  function positionPins() {
+    const visible = [];
+    const here = drv.here(), gap = 9;
+    const top = window.innerHeight < 560 ? 87 : 110;
+    const bottom = window.innerHeight - (touch ? 184 : 119);
+    // Favour nearer stops when a bend or a long street aligns two labels.
+    pins.sort((a, b) => Math.abs(drv.pos(a.place) - here) - Math.abs(drv.pos(b.place) - here));
+    for (const { button, place, half } of pins) {
+      const spot = !panelFor && drv.pin(place);
+      let show = spot?.visible && spot.y >= top && spot.y <= bottom;
+      if (show) {
+        const x = Math.min(window.innerWidth - half - gap, Math.max(half + gap, spot.x));
+        const y = spot.y;
+        show = Math.abs(x - spot.x) < half &&
+          !visible.some((p) => Math.abs(y - p.y) < 62 && Math.abs(x - p.x) < half + p.half + gap);
+        if (show) {
+          visible.push({ x, y, half });
+          button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        }
+      }
+      button.style.visibility = show ? 'visible' : 'hidden';
+    }
   }
 
   function eachFrame() {
@@ -361,12 +394,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (best !== near) { near = best; hud(true); } else hud(false);
     const k = drv.skyIndex();
     if (k !== sky) { sky = k; drv.setSky(paintScene(k)); }
-    [...pinsEl.children].forEach((b, i) => {
-      const s = panelFor ? null : drv.pin(places()[i]);
-      const show = !!s && s.visible;
-      b.style.visibility = show ? 'visible' : 'hidden';
-      if (show) b.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
-    });
+    positionPins();
   }
 
   // ------------------------------------------------------------------ walking by itself
@@ -577,7 +605,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (b) { const first = !on; choose(Number(b.dataset.avatar)); pick.close(); if (first) start(); }
     else if (e.target === pick || e.target.closest('.sheet-close')) pick.close();
   });
-  window.addEventListener('resize', () => { if (on && drv) frame(); });
+  window.addEventListener('resize', () => { if (on && drv) { frame(); measurePins(); } });
 
   relabel();
   return { open, close, relabel, active: () => on, label: () => t(WALK_MODE === 'town' ? TXT.exploreTown : TXT.explore) };

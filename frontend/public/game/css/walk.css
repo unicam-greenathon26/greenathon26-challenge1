@@ -114,3 +114,25 @@
   .xp-stick { bottom: var(--low) }
   .xp-hud { max-width: 65vw }
 }
+
+.xp-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.pin {
+  position: absolute; left: 0; top: 0; translate: -50% -50%; visibility: hidden; pointer-events: auto;
+  display: flex; align-items: center; gap: 8px; padding: 5px 15px 5px 5px;
+  color: var(--ink); background: var(--paper); border: none; border-radius: 100px;
+  font: 800 15px var(--display); white-space: nowrap; box-shadow: var(--raised);
+}
+.pin::after {
+  content: ''; position: absolute; bottom: -7px; left: calc(50% - 9px);
+  border-top: 9px solid var(--paper); border-inline: 9px solid transparent;
+}
+.pin i { border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: white; width: 35px; height: 35px }
+.pin i svg { width: 20px; height: 20px }
+.pin.is-here i { background: var(--orange); color: var(--ink) }
+.pin:hover i, .pin:focus-visible i { background: var(--accent) }
+.pin-start { padding: 5px }
+.pin-start span { display: none }
+@media (max-width: 680px), (max-height: 490px) {
+  .pin { padding: 5px }
+  .pin span { display: none }
+}

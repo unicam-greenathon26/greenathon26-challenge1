@@ -341,6 +341,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   // ---- fronts redrawn from real photos, hung on the real wall that faces the route ----------------
   const spots = {};                            // where each named place is, for markers
   for (const key of Object.keys(T.places)) { const e = markEdges[key]; spots[key] = e ? { x: e.mx + e.nx * 0.5, z: e.mz + e.nz * 0.5, y: Math.min(9, e.h + 1) } : { x: T.places[key][0], z: T.places[key][1], y: 8 }; }
+  if (spots.basilica) spots.basilica.y = 5.85;
   function loadDrawing(f) {
     const e = markEdges[f.place]; if (!e) return;
     tex(f.img).then((t) => {
