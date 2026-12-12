@@ -9,7 +9,7 @@ function voice(session, name, volume, loop = false) {
   const level = ctx.createGain();
   level.gain.value = volume;
   source.buffer = buffer;
-  source.connect(level).connect(ctx.destination);
+  source.connect(level).connect(session.output);
   if (loop) {
     source.loop = true;
     source.loopStart = offset;
@@ -22,7 +22,7 @@ function voice(session, name, volume, loop = false) {
 }
 
 export function playSound(name, volume = 1) {
-  if (live?.loops && live.ctx.state === 'running') voice(live, name, volume);
+  if (live?.loops && !live.muted && live.ctx.state === 'running') voice(live, name, volume);
 }
 
 export function ambience(place, fire = 0) {
@@ -61,13 +61,18 @@ export function initSound(t) {
   }
   function availability() {
     if (!live) return;
-    // The movie has its own soundtrack. Only the full-size interactive
-    // viewer should keep the miniature's sound when a dialog opens.
-    const muted = document.hidden || document.querySelector('dialog[open]:not(.focus-view)');
-    const { ctx } = live;
-    (muted ? ctx.suspend() : ctx.resume()).catch(() => {
-      if (live?.ctx === ctx) stop();
-    });
+    // Keep the audio device open across dialogs. WebKit can leave resume()
+    // pending after a movie takes audio focus. Fade the shared bus instead.
+    const { ctx, output } = live;
+    const muted = document.hidden || !!document.querySelector('dialog[open]:not(.focus-view)');
+    live.muted = muted;
+    output.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, .009);
+    if (live.hidden !== document.hidden) {
+      live.hidden = document.hidden;
+      (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {
+        if (live?.ctx === ctx) stop();
+      });
+    }
   }
   async function toggle() {
     if (live) return stop();
@@ -75,7 +80,9 @@ export function initSound(t) {
     let session;
     try {
       const ctx = new AudioContext();
-      live = session = { ctx, controller: new AbortController(), levels: {} };
+      const output = ctx.createGain();
+      output.connect(ctx.destination);
+      live = session = { ctx, output, controller: new AbortController(), levels: {}, hidden: false };
       label();
       const get = async suffix => {
         const response = await fetch('assets/stage/foley.' + suffix, { signal: session.controller.signal });
