@@ -51,7 +51,7 @@
 @media (max-width: 960px) {
   .xp-about { bottom: env(safe-area-inset-bottom); left: 0; border-radius: 0 9px 0 0; padding: 3px 7px; font-size: 11px; max-width: none }
 }
-@media (max-width: 740px), (max-height: 560px) {
+@media (max-width: 860px), (max-height: 560px) {
   .xp-top { gap: 6px }
   .xp-top .btn { padding: 0; width: 42px; min-height: 42px }
   .xp-top .btn svg { width: 21px; height: 21px }
