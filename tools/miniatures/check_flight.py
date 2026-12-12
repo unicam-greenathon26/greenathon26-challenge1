@@ -97,6 +97,9 @@ def check(name):
                     raise ValueError(f'{where}: {foot.name} is {gap*1000:.3f} mm off the perch')
             contacts += 1
     print(f'{name}: {DURATION} clear frames, {contacts} perched',flush=True)
+    if name in ('departure','courtyard','race'):
+        import check_festival
+        check_festival.check(scene,name)
 
 
 if __name__ == '__main__':
