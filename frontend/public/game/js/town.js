@@ -472,7 +472,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
         // Turn away from the previous landmark at a walk before picking up speed.
         const turn = Math.abs(diff(view.yaw, st.bearing));
         const pace = THREE.MathUtils.lerp(view.speed, WALK, THREE.MathUtils.smoothstep(turn, .04, .75));
-        speed = Math.sign(d) * Math.min(pace, Math.abs(d) / Math.max(dt, .001), 3 + Math.abs(d)*1.2);
+        // Stay on foot between neighbours. Give the glider a running start
+        // and ease back onto the road before the last steps of a longer ride.
+        st.auto.pace = Math.min(st.auto.pace + 15*dt, st.auto.limit, pace, 3 + Math.abs(d)*1.2);
+        speed = Math.sign(d) * Math.min(st.auto.pace, Math.abs(d) / Math.max(dt, .001));
       } else {
         const trip = st.auto;
         st.auto = null;
@@ -579,7 +582,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
     walkTo(s) {
       st.auto?.done(false);
-      return new Promise((done) => { st.auto = { s, done }; });
+      const limit = Math.abs(s-st.s) < 16 ? RUN : Infinity;
+      return new Promise((done) => { st.auto = { s, done, limit, pace: 0 }; });
     },
     setTint,
     setDock(height) { dockHeight = height; },
