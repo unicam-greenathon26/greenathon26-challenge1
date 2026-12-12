@@ -54,12 +54,35 @@ function ramp(values, delta) {
   return values;
 }
 
+// Bring the lens closer as a visitor turns to look across the street.
+// A wall that blocks a partial turn limits the entire sweep. The arm is
+// shortened in proportion to the input, so solve for the largest turn
+// that gives the necessary shortening before reaching each obstruction.
+const CLOSE = 4.2;
+function sideways(points, yaw, distance, step, reach, side) {
+  const turn = yaw.map((heading, k) => {
+    const [x,z] = points[k], back = distance[k];
+    const increment = 1.25/20;
+    let limit = 1.25;
+    for (let angle = increment; angle <= limit; angle += increment) {
+      const room = reach(x,z,heading + side*angle,back,.51);
+      if (room <= CLOSE) return angle - increment;
+      if (room < back) limit = Math.min(limit, (angle - .5*increment)*(back-CLOSE)/(back-room));
+    }
+    return limit;
+  });
+  ramp(turn, .125*step);
+  return soften(turn,3).map((average, k) => Math.min(average, turn[k]));
+}
+
 export function tracking(points, step, reach) {
   const yaw = soften(soften(bearings(points, reach), 3), 3);
   // Keep a little extra room along the arm as the lens sweeps an arc
   // between samples. Full-length views remain unchanged on open streets.
   const distance = yaw.map((angle, k) => reach(...points[k], angle, ARM+.15, .5)-.15);
   ramp(distance, .37*step);
+  const left = sideways(points, yaw, distance, step, reach, -1);
+  const right = sideways(points, yaw, distance, step, reach, 1);
   // Cap the turn rate during fast travel. Limiting the change of squared
   // speed over distance gives constant acceleration into and out of bends.
   const pace = yaw.map((angle, k) => {
@@ -67,10 +90,15 @@ export function tracking(points, step, reach) {
     return Math.min(CRUISE, 1.5*step/turn) ** 2;
   });
   ramp(pace, 2*16*step);
-  return s => {
+  return (s, pan = 0, far = ARM) => {
     const t = Math.max(0, Math.min(s/step, points.length-1));
     const i = Math.min(Math.floor(t), points.length-2);
     const read = data => data[i] + (t-i)*(data[i+1]-data[i]);
-    return { yaw: read(yaw), back: read(distance), speed: Math.sqrt(read(pace)) };
+    const back = Math.min(far, read(distance));
+    return {
+      yaw: read(yaw) + pan * read(pan < 0 ? left : right),
+      back: back + Math.abs(pan)*(CLOSE-back),
+      speed: Math.sqrt(read(pace)),
+    };
   };
 }
