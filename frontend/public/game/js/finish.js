@@ -55,3 +55,26 @@ export function finishSquare(scene, paint, end) {
   return [[-30,-6], [-15,-5], [-10,15], [-10,23], [12,22], [11,4],
     [24,5], [27,-1], [27,-12], [13,-18], [-10,-16], [-30,-15]].map(row => place(...row));
 }
+
+export function lineFinish(place, end) {
+  const spot = local(end);
+  for (const sign of [-1, 1]) {
+    const row = (name, across, forward, size, offset = 0) => {
+      place(name, ...spot(sign * across, forward), end.yaw + offset * sign, size);
+    };
+    row('Lantern', 4.52, .94, 1.18);
+    row('Geranium', 4.18, -.35, 1.44);
+    row('Geranium', 5.19, -.04, 1.13);
+    row('Orange', 5.58, 4.56, 1.21);
+    row('Cypress', 4.96, 7.05, 1.19);
+    row('Geranium', 4.32, 3.19, 1.22);
+    row('Geranium', 4.18, 5.77, .98);
+    row('Lantern', 4, 8.04, 1.11);
+    row('Bench', 7.59, 2.98, 1.15, -Math.PI / 2);
+    row('Orange', 8, 10.1, 1.25);
+    row('Cypress', 6.32, 11.6, 1.07);
+  }
+  place('Orange', ...spot(3.12, -14.62), end.yaw, 1.13);
+  place('Lantern', ...spot(-3.87, -5.77), end.yaw, 1.15);
+  place('Geranium', ...spot(4.14, -3.24), end.yaw, 1.08);
+}

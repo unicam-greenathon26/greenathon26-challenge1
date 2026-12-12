@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
 import { mountFacades } from './facades.js';
+import { lineFinish } from './finish.js';
 import { lightStreet } from './lanterns.js';
 import { shadow } from './contact.js';
 
@@ -93,8 +94,9 @@ function furnish(root, scene, edge, { at, indoors, length, members }) {
   place('Orange', -393.55, 246.37, -.35, .91);
   place('Cypress', -393.97, 244.91, .21, .89);
   place('Geranium', -394.81, 246.32, .27, 1.12);
+  lineFinish(place, at(length));
   let seq = 1;
-  for (let d = 14.7; d < length; d += 6.7) {
+  for (let d = 14.7; d < length - 10; d += 6.7) {
     const a = at(d);
     for (const sign of [-1, 1]) {
       const kind = pattern[(seq + (sign < 0 ? 2 : 0)) % pattern.length];
