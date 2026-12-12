@@ -6,7 +6,8 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
   const longer = ['navata', 'palazzo', 'duomo', 'santamaria', 'rocca']
-  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', ...longer, 'guide']
+  const actions = { guide: ['idle', 'walk', 'run'], pip: ['idle', 'flight'] }
+  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', ...longer, ...Object.keys(actions)]
   const rows = await page.evaluate(async names => {
     const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
     const { AnimationMixer } = await import('./vendor/three.module.min.js')
@@ -24,7 +25,7 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
         if (!values.length || !values.every(Number.isFinite)) throw Error('Invalid pose for ' + id)
         return values
       }
-      const mixer = id === 'guide' ? new AnimationMixer(root) : playSet(model).mixer
+      const mixer = model.animations.length > 1 ? new AnimationMixer(root) : playSet(model).mixer
       for (const clip of model.animations) {
         mixer.stopAllAction()
         mixer.clipAction(clip).play()
@@ -41,8 +42,8 @@ test('all Blender sets decode with synchronized joints, finite poses and looping
     }
     return clips
   }, ids)
-  const expected = ids.flatMap(id => (id === 'guide' ? ['idle', 'walk', 'run'] : [id]).map(name => ({
-    id, name, seconds: id === 'guide' ? 4 : longer.includes(id) ? 8 : 6,
+  const expected = ids.flatMap(id => (actions[id] ?? [id]).map(name => ({
+    id, name, seconds: actions[id] ? 4 : longer.includes(id) ? 8 : 6,
     moving: true, returns: true, aligned: true,
   })))
   expect(rows).toEqual(expected)

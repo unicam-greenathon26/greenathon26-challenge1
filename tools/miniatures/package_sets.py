@@ -7,7 +7,7 @@ import bpy
 
 HERE = Path(__file__).resolve().parent
 CHAPTERS = ('camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio')
-TOWN = ('guide', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
+TOWN = ('guide', 'pip', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
 
 
 def studio_view(scene):
