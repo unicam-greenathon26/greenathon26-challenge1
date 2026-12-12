@@ -8,6 +8,7 @@ const stage = resolve(__dirname, '../../frontend/public/game/assets/stage')
 const reels = { film: 'film/0073.png', flight: 'flight-cover.png' }
 const sets = [
   'camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio',
+  'spread-1', 'spread-2', 'spread-3',
   'palazzo', 'duomo', 'santamaria', 'rocca', 'guide-1', 'guide-2', 'guide-3', 'guide-4', ...Object.keys(reels),
 ]
 
