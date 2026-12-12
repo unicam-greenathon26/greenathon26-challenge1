@@ -314,3 +314,44 @@ test('the guide plants each walking step and lifts clear of slopes when running'
   expect(poses[1].max).toBeLessThan(.005)
   expect(poses[2].max).toBeGreaterThan(.04)
 })
+
+test('the street lights only the glass, preserves shop windows and returns to daylight', async ({ page }) => {
+  await page.goto('/game/index.html')
+  const result = await page.evaluate(async () => {
+    const { Scene, PerspectiveCamera, Matrix4 } = await import('./vendor/three.module.min.js')
+    const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
+    const { mountFacades } = await import('./js/facades.js')
+    const { lightStreet } = await import('./js/lanterns.js')
+    const piazza = await new GLTFLoader().loadAsync('assets/stage/piazza.glb')
+    const scene = new Scene()
+    const walls = [1, 4].map((colour, i) => ({
+      a: [-26.4 + i*26.4, 0], dx: 26.4, dz: 0, nx: 0, nz: 1, len: 26.4, bays: 8,
+      h: 12.9, base: 0, g0: 3.6, floors: 3, colour, start: 0, upper: 0,
+    }))
+    const route = { walls, indoors: () => false, length: 1, at: () => ({ x: 0, z: 4 }) }
+    const shop = { x: -26.4 + 1.5*3.3, z: 0 }
+    const draw = mountFacades(scene, piazza.scene.getObjectByName('Prospetti'), route,
+      { mx: 400, mz: 400 }, [shop])
+    const lamps = lightStreet(scene)
+    const camera = new PerspectiveCamera(80, 2, .1, 90)
+    camera.position.set(0, 6, 24)
+    const paint = name => scene.getObjectByName(name).geometry.attributes.color.array.slice()
+    const names = ['FinestraLuce', 'PalazzoWindowLuce', 'DavanzaleLuce', 'Applique', 'PortaVerde', 'Finestra']
+    const sample = t => { draw(camera, t); lamps(t, camera); return names.map(paint) }
+    const day = sample(0)
+    const dusk = sample(1)
+    const morning = sample(0)
+    const matrix = new Matrix4()
+    const windows = scene.getObjectByName('Bottega')
+    return {
+      shop: Array.from({ length: windows.count }, (_, i) => {
+        windows.getMatrixAt(i, matrix)
+        return Math.abs(matrix.elements[12] - shop.x) < .001
+      }).some(Boolean),
+      doors: ['PortaVerde', 'PortaNobile', 'Portone'].map(n => scene.getObjectByName(n).count),
+      lit: dusk.map((colors, i) => colors.filter((c, j) => c > day[i][j]).length / 3),
+      restored: morning.every((colors, i) => colors.every((c, j) => c === day[i][j])),
+    }
+  })
+  expect(result).toEqual({ shop: true, doors: [2, 2, 4], lit: [24, 24, 24, 12, 0, 0], restored: true })
+})
