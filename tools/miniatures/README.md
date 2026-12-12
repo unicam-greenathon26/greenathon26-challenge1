@@ -77,6 +77,19 @@ npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node swift_web.cjs
 ```
 
+### Sky over the street
+
+`cumulus.py` builds 28 cloud formations from 156 overlapping volumes. A [panoramic camera](https://docs.blender.org/manual/en/latest/render/cycles/object_settings/cameras.html) sees all the way around the skyline, from the horizon up to 50°. Frames 1 and 193 are identical shapes lit from two sun elevations. The warm and cool sides draw on [NOAA’s explanation of cloud colour](https://www.noaa.gov/jetstream/clouds/color-of-clouds). The browser moves the cloud layer independently of the sun and blends the two renders near the finish. The lighting follows the course independently of local weather.
+
+From this directory, render both passes and use the WebP command line encoder to publish them. Omit `--metal` for CPU rendering or use `--projects-only` for the editable scene alone.
+
+```sh
+render_project cumulus.py --metal
+for light in day evening; do
+  cwebp -q 87 -alpha_q 78 -m 6 -resize 3456 480 "renders/clouds-$light.png" -o "../../frontend/public/game/assets/stage/clouds-$light.webp"
+done
+```
+
 ## Explore the hilltop
 
 On the homepage choose **Map**, or scroll past the four photographs. Each of the six labels leads to a closer view and a question. The first selection plays a three-second Blender camera move when motion and data preferences allow. **Skip** and the two arrows go straight to stills. Opening a link such as [Piazza Cavour](../../frontend/public/atlas/wide/cavour.webp) with the site fragment `#map/cavour` also goes straight to the matching view.
@@ -168,6 +181,8 @@ The [university’s botanical garden](https://sma.unicam.it/it/orto-botanico) an
 The festival windows are original designs. The almond nougat, honey jars and ribbons of egg pasta draw on [Camerino’s guide to local food](https://turismo.comune.camerino.mc.it/sapori-e-tradizioni/). The signs and locations belong to the illustrated town. The shops don’t represent individual businesses.
 
 The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
+
+The [street camera](../../frontend/public/game/js/tracking.js) plans a continuous view in both directions. It considers 72 angles every half metre, balancing the view along the road with the distance to the walls. On tight turns, it approaches the guide and slows the automatic trip. Hold left or right to look across the street at a lower height.
 
 On the walk, [grade.js](../../frontend/public/game/js/grade.js) uses a gentler profile derived from the same GLO-30 samples as the map. It projects each point onto the ridge at `−0.8x + 0.6z` in scene metres. The climb is about two thirds of the sampled rise, reaching 41.56 m above the start in the model. The curves between slopes are rounded and the square and finish are level. The paving is cut at each change of slope. Stepped thresholds, planted trees and the guide’s feet follow the same surface. These elevations are for the animation only.
 
