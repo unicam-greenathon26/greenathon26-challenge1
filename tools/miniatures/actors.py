@@ -174,8 +174,9 @@ class Player:
                     b.key(f,rot=(-.39,.05,0))
 
 
-def owl(parent, at, scale=1, fly=True):
-    """The archive owl banks, beats its wings and settles back onto its perch."""
+def owl_model(parent, at, scale):
+    """Build the same character for the tabletop, film and walking guide."""
+    wings = []
     bird = Part('Pip',parent,at,(0,0,-.17),scale)
     umber, tawny, face_color = '663535','B9632D','FFF2D6'
     bird.oval((0,0,.39),(.385,.334,.396),tawny,n=20)
@@ -201,10 +202,18 @@ def owl(parent, at, scale=1, fly=True):
         for j in range(3):
             wing.oval((sign*(.181+j*.082),.004,-.33+j*.047),(.089,.071,.21-j*.018),
                       (tawny,'91462B','84452F')[j],rot=(0,-sign*.526,0),n=12)
+        wings.append(wing)
+    head.turn((0,-.442,-.144),[(-.052,.008),(.076,.082),(.099,.073),(.144,.017)],'FFA727',12)
+    return bird,head,lid,wings
+
+
+def owl(parent, at, scale=1, fly=True):
+    """The archive owl banks, beats its wings and settles back onto its perch."""
+    bird,head,lid,wings = owl_model(parent,at,scale)
+    for sign,wing in zip((-1,1),wings):
         for f,t in frames(2):
             lift = max(0,-cos(t))
             wing.key(f,rot=(.091,-sign*(.03+.111*sin(2*t)+lift*(.973+.672*cos(16*t))*fly),0))
-    head.turn((0,-.442,-.144),[(-.052,.008),(.076,.082),(.099,.073),(.144,.017)],'FFA727',12)
     for f,t in frames(2):
         lift = max(0,-cos(t))**1.25 if fly else 0
         bird.key(f,at=(at[0]+lift*.173,at[1]-.12*lift,at[2]+lift*(.765+.084*cos(8*t))),
