@@ -487,7 +487,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
     const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
     if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
-    animate(moving ? speed : 0, dt, reducedMotion);
+    const turn = st.snap || !dt ? 0 : diff(st.yaw, person.rotation.y) / dt;
+    animate(moving ? speed : 0, dt, reducedMotion, turn, st.snap);
     const elevation = ground(p.x,p.z);
     person.position.set(p.x, elevation+ROUTE_HEIGHT, p.z);
     person.rotation.y = st.yaw;

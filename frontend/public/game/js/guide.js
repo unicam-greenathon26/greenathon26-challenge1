@@ -1,6 +1,6 @@
 // The articulated guide shares its costume and proportions with the book scenes.
 import * as THREE from '../vendor/three.module.min.js';
-import { onGrade } from './grade.js';
+import { ground, onGrade } from './grade.js';
 import { mountPip } from './companion.js';
 import { playSound } from './foley.js';
 import { shadow } from './contact.js';
@@ -26,7 +26,7 @@ export function createGuide(scene) {
   const feet = [{ joint: patch }];
 
   let contact = 0;
-  let mixer, current, fly, ride, glider, tint = '#D2382E';
+  let mixer, current, fly, ride, glider, bank = 0, tint = '#D2382E';
   const actions = {};
   const fabrics = new Set();
   let weights = [], duration = 0, elapsed = 0;
@@ -98,7 +98,7 @@ export function createGuide(scene) {
     if (t === 1) weights = [];
   }
 
-  function animate(speed, dt, reducedMotion) {
+  function animate(speed, dt, reducedMotion, turn = 0, snap = false) {
     if (!mixer) return;
     const pace = Math.abs(speed);
     const glide = actions.glide && !reducedMotion && pace > 5.2;
@@ -106,7 +106,7 @@ export function createGuide(scene) {
     const action = actions[gait];
     const firstStep = pace && current === actions.idle;
     if (action !== current) change(action, reducedMotion && glider?.visible);
-    if (reducedMotion) duration = 0;
+    if (reducedMotion || snap) duration = 0;
     blend(dt);
     if (stepping(action)) action.timeScale = THREE.MathUtils.clamp(pace / speedAtNormalRate[gait], .48, 1.8);
     // Each four-second take has four walking or seven running strides.
@@ -117,6 +117,10 @@ export function createGuide(scene) {
     mixer.update(reducedMotion && !pace && action.time >= .2 ? 0 : dt);
     const spread = glider?.scale.x > .0001 ? glider.scale.x : 0;
     if (glider) glider.visible = spread > 0;
+    // The turn rate is signed in the direction the traveller faces.
+    // Scale down a coordinated bank to suit the low clearance of a street.
+    const lean = -.19 * Math.atan2(pace * turn, 9.81);
+    bank = spread ? THREE.MathUtils.damp(bank, THREE.MathUtils.clamp(lean,-.2,.2), 5, dt) : 0;
     patch.scale.set(1+.76*spread, .77+.74*spread, 1);
     patch.material.opacity = .55-.24*spread;
     if (stepping(action) && spread < .2 && dt && (firstStep || before !== Math.floor(action.time * stepsPerSecond))) {
@@ -132,6 +136,18 @@ export function createGuide(scene) {
   const riderSpace = new THREE.Matrix4();
   function plant(elevation) {
     const riding = glider?.visible;
+    if (glider) {
+      // Pitch the whole rider frame along the hill. The yaw remains on
+      // person, so the two differences sample fore-aft and cross slopes.
+      const tilt = ride.parent.rotation;
+      if (riding) {
+        const { x, z } = person.position;
+        const u = Math.sin(person.rotation.y)*.5, v = Math.cos(person.rotation.y)*.5;
+        const slope = (a,b) => Math.atan(ground(x+a,z+b) - ground(x-a,z-b));
+        const w = glider.scale.x;
+        tilt.set(-w*slope(u,v),0,w*(slope(v,-u)+bank),'ZXY');
+      } else tilt.set(0,0,0);
+    }
     if (riding) {
       ride.updateWorldMatrix(true, false);
       riderSpace.copy(ride.matrixWorld).invert();
