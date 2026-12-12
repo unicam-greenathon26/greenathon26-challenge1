@@ -79,6 +79,8 @@ For the footrace, `track.py` moves the paving backwards. The toe stays with the 
 
 The Santa Maria shot reverses that setup. A runner travels over a stationary carpet, with an opposite arm swing and a small upper-body turn inspired by [research on arm swing and torso rotation](https://pubmed.ncbi.nlm.nih.gov/39900823/). The 11 cycles in six seconds are an animation choice. `films.strikes` provides the timing for both feet. `check_sprint.py` compares the subdivided boot geometry with the finish stripe and checks the impact poses for all three runners against the 66 audio cues.
 
+On close shots, a ring of amber darkens under the upper eyelid. Flecks follow the curve of the crown. [The spotted plumage of the little owl](https://www.oiseaux.net/en/oiseaux/little.owl.html) inspired the markings. Pip is a fictional mix of owl features.
+
 The owl has a separate performance for the moving camera. Select **Grip** in the departure shot to see the shape key that bends the toes around the roll. On the way down, the feet reach ahead and the tail opens. After contact the body dips, then the wrists fold. The arrangement of the toes draws on [Cornell’s guide to raptor feet](https://academy.allaboutbirds.org/all-about-raptor-feet/). [Perching experiments with parrotlets](https://elifesciences.org/articles/46415) and [Oxford’s observations of hawks](https://www.ox.ac.uk/news/2022-06-30-hawk-has-landed-braking-mid-air-prioritise-safety-over-energy-or-speed) suggested the timing of the reach and braking. The wing poses and tilt are stylised for Pip’s proportions.
 
 ### The eve
