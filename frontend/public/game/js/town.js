@@ -14,6 +14,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
 import { celebration, finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
+import { circling } from './swifts.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -439,6 +440,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     });
 
   const updateSky = horizon(scene, sun, fill);
+  let soar;
+  circling(scene, spots).then(update => { soar = update; })
+    .catch(error => console.warn('Using the sky without swifts.', error));
   const celebrate = celebration(scene, at(LENGTH));
 
   // ---- the person -------------------------------------------------------------------------------
@@ -534,6 +538,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const distance = spots.bonfire ? Math.hypot(spots.bonfire.x - p.x, spots.bonfire.z - p.z) : Infinity;
     ambience('town', .77 * (1 - THREE.MathUtils.smoothstep(distance, 4, 17)));
     const sunset = updateSky(elapsed, p, st.s / LENGTH);
+    soar?.(elapsed, camera);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45, sunset);       // most of the shadow box lies ahead, where the view is
     updatePiazza?.(elapsed, st.s, p, camera, sunset);
     updateCrowds?.(elapsed, p, camPos);
