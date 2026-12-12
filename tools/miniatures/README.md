@@ -157,7 +157,7 @@ renders/audio/bin/python score.py renders/score.wav
 renders/audio/bin/python flight_score.py renders/flight.wav
 renders/audio/bin/python ambience.py
 renders/audio/bin/python soundbank.py
-render_project cinema.py --width 1920 --samples 48 --save --metal
+render_project cinema.py --width 1920 --samples 80 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
 render_project check_flight.py
 render_project flight.py --width 1920 --samples 48 --save --metal

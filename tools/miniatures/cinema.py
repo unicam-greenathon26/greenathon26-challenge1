@@ -167,7 +167,8 @@ def render_frames(scene,name,args,order):
     scene.render.image_settings.color_mode = 'RGB'
     scene.render.image_settings.compression = 12
     scene.cycles.samples = args.samples
-    scene.cycles.adaptive_threshold = .028
+    # The close-ups resolve individual threads and bright moving highlights.
+    scene.cycles.adaptive_threshold = .016 if name in PALIO.shots else .028
     scene.cycles.max_bounces = 4
     scene.cycles.use_denoising = True
     scene.frame_start,scene.frame_end = 1,SHOT_FRAMES
@@ -204,7 +205,7 @@ if __name__ == '__main__':
     parser.add_argument('--frames',type=int,nargs='+')
     parser.add_argument('--metal',action='store_true')
     parser.add_argument('--width',type=int,default=1920)
-    parser.add_argument('--samples',type=int,default=48)
+    parser.add_argument('--samples',type=int,default=80)
     parser.add_argument('--replace',action='store_true')
     parser.add_argument('--save',action='store_true')
     parser.add_argument('--projects-only',action='store_true',
