@@ -463,23 +463,29 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
     stops.showModal();
     stops.querySelector('[aria-current="location"]')?.focus({ preventScroll: true });
   }
-  stops.addEventListener('click', async (e) => {
+  stops.addEventListener('click', (e) => {
     if (e.target === stops || e.target.closest('.sheet-close')) return stops.close();
     const jump = e.target.closest('[data-jump]');
     if (!jump) return;
+    stops.close();
+    jumpTo(places()[Number(jump.dataset.jump)]);
+  });
+
+  async function jumpTo(place) {
+    if (!place || busy) return;
+    stopMoving();
     const id = visit;
     busy = true;
-    stops.close();
     veil.classList.add('on');
     await wait(230);
     if (id !== visit) return;
-    drv.jump(places()[Number(jump.dataset.jump)]);
+    drv.jump(place);
     await wait(120);
     if (id !== visit) return;
     veil.classList.remove('on');
     busy = false;
     world.renderer.domElement.focus({ preventScroll: true });
-  });
+  }
 
   // ------------------------------------------------------------------ walking by itself
   async function walkTo(p) {
@@ -628,7 +634,9 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
     drv.setTint(avatar().color);
     drv.reset();
     drv.show(true);
-    drv.focus?.(drv.nearest());                              // open on the place you start beside
+    const stop = places().find(place => place.id === destination);
+    if (stop) drv.jump(stop);
+    else drv.focus?.(drv.nearest());
     world.onFrame = eachFrame;
     await wait(350);
     if (id !== visit) return;
@@ -637,9 +645,12 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
     world.renderer.domElement.focus({ preventScroll: true });
   }
 
-  let returnTo = 0;
-  function open(index) {
+  let returnTo = 0, destination = null;
+  function open(index, placeId = null) {
+    if (on) return jumpTo(places().find(place => place.id === placeId));
     returnTo = index;
+    // Keep the intended stop through the first visit's costume picker.
+    destination = placeId;
     if (!avatarId) { pick.showModal(); return; }
     start();
   }
@@ -748,5 +759,5 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
   window.addEventListener('resize', () => { if (on && drv) { frame(); measurePins(); } });
 
   relabel();
-  return { open, close, relabel, active: () => on, label: () => t(WALK_MODE === 'town' ? TXT.exploreTown : TXT.explore) };
+  return { open, close, relabel, town: WALK_MODE === 'town', active: () => on, label: () => t(WALK_MODE === 'town' ? TXT.exploreTown : TXT.explore) };
 }
