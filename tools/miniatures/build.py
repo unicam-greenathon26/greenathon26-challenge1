@@ -15,7 +15,7 @@ parser.add_argument('scenes',nargs='*')
 parser.add_argument('--glb', type=Path, default=HERE.parents[1]/'frontend/public/game/assets/stage')
 parser.add_argument('--studio', type=Path, default=HERE/'renders')
 parser.add_argument('--preview', action='store_true')
-parser.add_argument('--ao',type=int,default=10)
+parser.add_argument('--ao',type=int,default=16)
 args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
 for name in args.scenes or CHAPTERS:
     if name not in CHAPTERS:
