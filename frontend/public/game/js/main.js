@@ -363,19 +363,29 @@ function present(i) {
 }
 
 const stops = () => $$('.spacer > div');
+let stopHeight;
 function goTo(i, refresh = false) {
   const k = Math.max(0,Math.min(N-1,i));
   if (refresh || k !== current) present(k);
-  window.scrollTo({ top: stops()[k].offsetTop, behavior: 'instant' });
+  const stop = stops()[k];
+  stopHeight = stop.offsetHeight;
+  window.scrollTo({ top: stop.offsetTop, behavior: 'instant' });
 }
-// Locking the scroller for a dialog suspends scroll snapping. Keep the
-// underlying stop aligned when the device rotates under an open reader.
+// Resizing while the document is locked can leave a stale scroll offset.
+// On a fast rotate-and-close, the first scroll can precede the resize event.
+function realign(height) {
+  const jump = Math.abs(height - stopHeight) > stopHeight * .14;
+  stopHeight = height;
+  if (jump || $('dialog[open]')) goTo(current);
+  return jump;
+}
 window.addEventListener('resize', () => {
-  if ($('dialog[open]') && !explore?.active()) goTo(current);
+  if (!explore?.active()) realign(stops()[0].offsetHeight);
 });
 window.addEventListener('scroll', () => {
   if (explore?.active() || $('dialog[open]')) return;
   const step = stops()[0].offsetHeight || innerHeight;
+  if (step !== stopHeight && realign(step)) return;
   const i = Math.max(0,Math.min(N-1,Math.round(scrollY/step)));
   if (i !== current) present(i);
 }, { passive:true });
