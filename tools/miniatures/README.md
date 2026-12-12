@@ -77,6 +77,14 @@ Each drumstick pivots within its player’s grip. The end reaches the head on th
 
 For the footrace, `track.py` moves the paving backwards. The toe stays with the same stone during a push and the knee bends to reach it. This constraint draws on [Kovar, Schreiner and Gleicher on foot contact](https://graphics.cs.wisc.edu/Papers/2002/KSG02/). The race and podium use 96 motion samples per second on the web to preserve the contacts between film frames. The editable projects keep the 24 fps timeline with fractional keys. The sound effects use the same staggered rhythm as the runners.
 
+### Silk and confetti
+
+Each standard in the podium scene has a connected chain of fourteen bones. A small permanent gather runs across the fabric. The traveling wave moves the fabric, metallic trim and stitches together. The game and the film use the same deformation. In Blender, select one of the **Standard folds** armatures and enter Pose Mode to adjust a ripple.
+
+The embroidery is an original interpretation of the festival’s descriptions. [Sossanta](https://www.corsaallaspada.it/i-terzieri/terziero-di-sossanta/) has a white dove and three hills. [Muralto](https://www.corsaallaspada.it/i-terzieri/terziero-di-muralto/) has a sheaf of wheat. [Di Mezzo](https://www.corsaallaspada.it/i-terzieri/terziero-di-mezzo/) has a log tied around the middle and a green ribbon.
+
+The confetti alternates the fluttering and tumbling patterns seen in [falling plates](https://ecommons.cornell.edu/entities/publication/06483654-e7b8-4900-8922-42bc3b6c7bfa). A vertical drag model and hand-timed lateral motion keep the paper clear of the performer.
+
 ### The skyline
 
 The same swift flies in both parts of the site. On the walk the birds circle San Venanzio, the cathedral and Santa Maria in Via. They are enlarged for readability at a distance. The homepage uses a backlit Cycles pass viewed from below. It runs without a 3D engine. The pause button and night stop the flight, and reduced motion skips the sheet.
