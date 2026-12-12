@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from actors import GOLD, IVORY, LEATHER, CHESTNUT, owl_model
-from model import Part, X, Y, finish, frames, reset, restore_mobile_paint
+from model import Part, X, Y, finish, frames, reset
 from studio import studio, stash, export_tracks
 
 TAN = 'C4723A'
@@ -125,3 +125,70 @@ def animate(rig, flying):
                 wrist.key(f,rot=(1.14+.073*cos(3*t),s*.168,-s*.268))
         blink = max(0,cos(t*2+1.23))**54
         eyes.key(f,scale=(1,1,1-.94*blink))
+
+
+def clips():
+    bag,perch = satchel()
+    rig = anatomy(perch)
+    animate(rig,False)
+    stash('idle')
+    animate(rig,True)
+    stash('flight')
+    return bag,perch
+
+
+def performance(folder):
+    """Frame the full takeoff and landing on the guide for the editable file."""
+    from actors import Player
+    from model import parts
+    from walker import breathe
+
+    scene = reset(4)
+    bag,perch = clips()
+    scene.frame_end = 193
+    for part in parts:
+        data = part.obj.animation_data
+        if data:
+            data.nla_tracks['idle'].strips[0].repeat = 2
+            flight = data.nla_tracks['flight']
+            flight.mute = False
+            strip = flight.strips[0]
+            strip.frame_start = 42
+            strip.frame_end = 138
+            strip.blend_in = 12
+            strip.blend_out = 16
+    guide = Player(None,(0,0,0),.58)
+    breathe(guide)
+    bag.obj.parent = guide.top.obj
+    home = tuple(perch.obj.location)
+    # The body turns only after clearing the cap and levels before landing.
+    for f,at,bank,yaw in [
+        (1,home,0,0),(41,home,0,0),
+        (48,(-1.026,.965,1.39),.142,.092),
+        (58,(-1.619,.787,2.094),-.103,.431),
+        (77,(-1.857,.097,1.969),-.21,1.403),
+        (92,(-1.381,-.528,2.11),-.206,2.69),
+        (108,(-1.838,.161,2.284),.124,4.264),
+        (119,(-1.624,.862,1.724),.168,5.732),
+        (132,(-.945,.941,1.242),-.113,6.067),
+        (138,home,0,2*pi),(193,home,0,2*pi),
+    ]:
+        perch.key(f,at=at,rot=(0,bank,pi+yaw))
+    finish(0)
+    scene.frame_set(1)
+    studio(scene,focus=1.21,width=3.13)
+    camera = scene.camera
+    camera.location = (-1.96,6.28,2.5)
+    camera.rotation_euler = (Vector((-.38,.14,1.175))-camera.location).to_track_quat('-Z','Y').to_euler()
+    folder.mkdir(exist_ok=True,parents=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    scene.render.filepath = str(folder/'pip-')
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder/'pip.blend'),compress=True)
+
+
+if __name__ == '__main__':
+    reset(4)
+    clips()
+    finish(10)
+    export_tracks(HERE.parents[1]/'frontend/public/game/assets/stage/pip.glb')
+    performance(HERE/'renders')
