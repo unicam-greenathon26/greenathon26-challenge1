@@ -1,6 +1,7 @@
 import { readPreference, savePreference } from './preferences.js';
 import { initSound } from './foley.js';
 import { initCinema } from './cinema.js';
+import { initSpy } from './spy.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
@@ -51,6 +52,10 @@ function controls() {
   const spin = t({ en: 'Spin', it: 'Ruota' });
   $('.spin span').textContent = spin;
   $('.spin').setAttribute('aria-label', spin);
+  const search = t({ en: 'I spy', it: 'Cerca' });
+  $('.spy span').textContent = search;
+  $('.spy').title = search;
+  $('.spy').setAttribute('aria-label', search);
   const larger = t({ en: 'Look closer', it: 'Guarda da vicino' });
   $('.expand').title = larger;
   $('.expand').setAttribute('aria-label', larger);
@@ -79,22 +84,33 @@ if (world) {
     zoom.valueAsNumber = value;
     world.setZoom(zoom.valueAsNumber);
   };
-  $('.expand').addEventListener('click', () => {
+  const spy = initSpy({ t, chapters: SECTIONS, world, paintScene, setZoom });
+  $('.spy').hidden = false;
+  let opener;
+  function inspect({ currentTarget }) {
+    opener = currentTarget;
     $('#focus-title').textContent = stage.classList.contains('exhibit')
       ? $('#xp-title').textContent : t(SECTIONS[current].label);
     stage.before(position);
     closeup.append(stage);
     closeup.showModal();
     world.resize();
-    setZoom(innerHeight > innerWidth ? 1.3 : 1.06);
-  });
+    if (opener === $('.spy')) spy.open(current);
+    else setZoom(innerHeight > innerWidth ? 1.3 : 1.06);
+  }
+  $('.expand').addEventListener('click', inspect);
+  $('.spy').addEventListener('click', inspect);
   $('.return', closeup).addEventListener('click', () => closeup.close());
   closeup.addEventListener('close', () => {
+    spy.close(current);
     position.replaceWith(stage);
     setZoom(1);
     world.resize();
     fingers.clear();
-    $('.expand').focus({ preventScroll: true });
+    // The restored stage becomes visible when its first frame is painted.
+    requestAnimationFrame(() => {
+      if (!closeup.open) opener?.focus({ preventScroll: true });
+    });
   });
   zoom.addEventListener('input', () => setZoom(zoom.valueAsNumber));
   closeup.addEventListener('keydown', (event) => {

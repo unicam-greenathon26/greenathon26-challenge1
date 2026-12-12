@@ -75,6 +75,7 @@ export function initSpy({ t, chapters, world, paintScene, setZoom }) {
     count.textContent = t({ en: 'I spy', it: 'Cerca' }) + ' · ' + step + ' / ' + chapters.length;
     label.textContent = t(round.question);
     tip.textContent = t({ en: 'Opening the scene…', it: 'La scena si apre…' });
+    document.body.dataset.section = id;
     paintScene(chapter);
     poster.src = 'assets/stage/' + id + '.webp';
     canvas.setAttribute('aria-label', t(chapters[chapter].label) + '. ' + instruction());
@@ -135,6 +136,7 @@ export function initSpy({ t, chapters, world, paintScene, setZoom }) {
       view.setAttribute('aria-labelledby', 'focus-title');
       canvas.setAttribute('aria-label', oldLabel);
       poster.src = 'assets/stage/' + chapters[i].id + '.webp';
+      document.body.dataset.section = chapters[i].id;
       paintScene(i);
       world.show(i);
     },
