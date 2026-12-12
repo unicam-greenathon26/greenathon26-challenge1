@@ -10,7 +10,7 @@ sys.path.insert(0,str(HERE))
 from model import reset
 from shopfront import stall, canopy, BRASS, MILK, WOOD
 from specialties import torrone, pasta
-from studio import export, save
+from studio import export, light, save
 
 
 def libri(p, sign):
@@ -75,6 +75,10 @@ def main():
         shop = stall(maker.__name__.title(), colour, (i-1.5)*2.831)
         maker(shop,canopy(shop,colour,i*1.254))
     export(scene,'mercato',args.glb.resolve(),12)
+    # Small warm sources under the awning keep the recessed shelves legible.
+    for i in range(4):
+        x = (i-1.5)*2.831
+        light('Shop lamp', (x,-1.30,1.89),'FFE9C8',15,1.23,(x,-.38,1.62))
     save(scene,'mercato',args.studio.resolve(),args.preview,width=12.8,focus=1.44,azimuth=.132)
 
 
