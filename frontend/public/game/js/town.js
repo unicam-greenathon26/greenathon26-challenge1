@@ -50,7 +50,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     // Let the sun sink towards the horizon without changing its bearing.
     SUN.set(-75, 110 - 68 * sunset, 24).normalize();
     sunY.crossVectors(SUN, sunX);
-    const a = Math.round((x * sunX.x + z * sunX.z) / SH_TEXEL) * SH_TEXEL, b = Math.round((x * sunY.x + z * sunY.z) / SH_TEXEL) * SH_TEXEL, c = x * SUN.x + z * SUN.z;
+    const y = ground(x,z);
+    const a = Math.round((x * sunX.x + z * sunX.z) / SH_TEXEL) * SH_TEXEL;
+    const b = Math.round((x * sunY.x + y * sunY.y + z * sunY.z) / SH_TEXEL) * SH_TEXEL;
+    const c = x * SUN.x + y * SUN.y + z * SUN.z;
     sun.target.position.set(sunX.x * a + sunY.x * b + SUN.x * c, sunY.y * b + SUN.y * c, sunX.z * a + sunY.z * b + SUN.z * c);
     sun.position.copy(sun.target.position).addScaledVector(SUN, 200);
     sun.target.updateMatrixWorld();
@@ -440,7 +443,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const celebrate = celebration(scene, at(LENGTH));
 
   // ---- the person -------------------------------------------------------------------------------
-  const { person, ready, setTint, animate } = createGuide(scene);
+  const { person, ready, setTint, animate, plant } = createGuide(scene);
 
   const flutter = bannerAt && flyColours(scene, {
     at, length: LENGTH, edge: markEdges.basilica, bannerAt, indoors,
@@ -471,7 +474,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
     if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
     animate(moving ? speed : 0, dt, reducedMotion);
-    person.position.set(p.x, ROUTE_HEIGHT, p.z); person.rotation.y = st.yaw;
+    const elevation = ground(p.x,p.z);
+    person.position.set(p.x, elevation+ROUTE_HEIGHT, p.z);
+    person.rotation.y = st.yaw;
+    plant(elevation);
 
     // camera: behind the direction of travel; ← → look around and it swings back when released
     if (moving || Math.abs(st.input.x) > 0.12) st.target = null;                 // walking or looking around releases the view
@@ -504,6 +510,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const lead = 3 * (back / far);
     desAt.set(p.x + Math.sin(yaw) * lead, duomo ? 4.35 : arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
     desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
+    // Track the local pitch with a gentle lead instead of pitching the
+    // horizon through every grade change in a single frame.
+    desAt.y += elevation + .45*(ground(desAt.x,desAt.z)-elevation);
+    desPos.y += elevation + .58*(ground(desPos.x,desPos.z)-elevation);
     const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
     st.snap = false;
     camPos.lerp(desPos, a); camAt.lerp(desAt, a);

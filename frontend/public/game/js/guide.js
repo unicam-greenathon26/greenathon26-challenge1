@@ -1,5 +1,6 @@
 // The articulated guide shares its costume and proportions with the book scenes.
 import * as THREE from '../vendor/three.module.min.js';
+import { onGrade } from './grade.js';
 import { mountPip } from './companion.js';
 import { playSound } from './foley.js';
 import { shadow } from './contact.js';
@@ -22,6 +23,7 @@ export function createGuide(scene) {
   const patch = shadow(1, .77, .55);
   patch.position.y = .04;
   person.add(patch);
+  const feet = [patch];
 
   let contact = 0;
   let mixer, current, fly, tint = '#D2382E';
@@ -36,6 +38,7 @@ export function createGuide(scene) {
   const load = async (id) => {
     const model = await loader.loadAsync('assets/stage/' + id + '.glb');
     model.scene.traverse((part) => {
+      if (part.userData.name?.startsWith('Hip')) feet.push(part);
       if (!part.isMesh) return;
       part.castShadow = part.receiveShadow = true;
       part.material.side = THREE.FrontSide;
@@ -87,5 +90,18 @@ export function createGuide(scene) {
     }
     fly?.(pace / RUN, dt, reducedMotion);
   }
-  return { person, setTint, ready, animate };
+  // Fit the two leg chains and their contact patch to the local slope.
+  // Leave the torso, hat, satchel and owl in their authored poses.
+  const inverse = new THREE.Matrix4();
+  function plant(elevation) {
+    for (const part of feet) {
+      part.parent.updateWorldMatrix(true, false);
+      part.matrixAutoUpdate = false;
+      part.updateMatrix();
+      const pose = part.matrix.premultiply(part.parent.matrixWorld);
+      onGrade(pose, pose.elements[13]-elevation);
+      pose.premultiply(inverse.copy(part.parent.matrixWorld).invert());
+    }
+  }
+  return { person, setTint, ready, animate, plant };
 }
