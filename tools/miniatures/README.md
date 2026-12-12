@@ -1,0 +1,74 @@
+# Camerino in motion
+
+## Watch, play and edit
+
+Open **Kids mode** from the homepage. Pick **Watch film** for *Pip and the Palio* or choose **Walk the town** and a costume to follow the course. On phones, use the play triangle and gamepad. Arrow keys, a drag or **Spin** turn the tabletop. **Look closer** opens a zoomable view. Pausing also stops idle movement on the walk. The town map opens from the street name.
+
+The film follows the festival from the first bonfire to the finish, then visits the archive. Each scene links back to a live, rotatable miniature. Captions describe the music and sounds. The English and Italian scene guides describe the action and also work if the film cannot play. Browsers fetch the movie only on a play request.
+
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 13 binary glTF files contain 15 animation clips. The guide carries separate idle, walk and run actions. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+
+| File | Scene | Motion |
+| --- | --- | --- |
+| `camerino` | Meeting Pip | A wave, the owl and the bell towers |
+| `vigilia` | The eve | Drummers, candles and a bonfire |
+| `corteo` | The procession | Embroidered costumes and drums |
+| `corsa` | The footrace | Three runners, foot contacts and moving paving |
+| `spada` | The finish | The podium, cheering and falling confetti |
+| `archivio` | The archive | Pip and a turning page |
+| `guide` | The visitor | Three gaits with four selectable liveries |
+| `piazza` | San Venanzio | Church square, greenery and flickering fire |
+| `navata` | The basilica interior | The gathering, chandeliers and candles |
+| `festa` | The street cast | Banners and spectators in staggered groups |
+| `palazzo` | Palazzo Ducale | Pip in the courtyard |
+| `santamaria` | Santa Maria in Via | Swifts above the church |
+| `rocca` | Rocca Borgesca | The tower and fountain |
+
+## Rebuild the models
+
+The site runs from committed assets. Rebuilding the art is optional. Commands below start at the Git root and use Blender 5.3.1 on macOS. Set `BLENDER` to the executable on another platform. Keep a separate copy of hand-edited projects before regenerating. These commands overwrite their named outputs.
+
+```sh
+cd tools/miniatures
+BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
+render_project() {
+  "$BLENDER" --factory-startup --background --python-exit-code 1 --python "$1" -- "${@:2}"
+}
+render_project build.py --preview
+render_project walker.py --preview
+render_project piazza.py
+render_project navata.py
+render_project festa.py
+render_project landmarks.py --preview palazzo santamaria rocca
+```
+
+The function above uses Bash or Zsh. Use `render_project build.py --preview vigilia` to rebuild a single chapter. Blender writes editable sets to `renders/` and exports the glTF files to the web folder. Preview renders provide still images for the guide picker, reduced-capability devices and loading states.
+
+## Make the short and original sound
+
+Use a separate Python environment for audio. The tested toolchain was Python 3.13, NumPy 2.5.5, SciPy 1.18.1, Node 24, sharp 0.35.6 and FFmpeg 9.0.2 with FFprobe, libx264, AAC and libmp3lame. Run these commands from this directory after building the sets.
+
+```sh
+python3 -m venv renders/audio
+renders/audio/bin/python -m pip install numpy scipy
+renders/audio/bin/python score.py renders/score.wav
+renders/audio/bin/python ambience.py
+render_project cinema.py --width 1920 --samples 48 --save --metal
+python3 encode.py --master renders/Camerino-Kids.mp4
+npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
+NODE_PATH="$PWD/renders/node_modules" node posters.cjs
+NODE_PATH="$PWD/renders/node_modules" node posters.cjs --verify
+```
+
+Remove `--metal` for CPU rendering. The 864 frames are numbered across all chapters. The render skips finished PNGs on a restart. Use `--replace` after changing a shot, or choose another output directory for quick tests. For example, `render_project cinema.py corteo --out renders/check --width 640 --samples 4 --frames 1 36 96` tests three local frames. Keep previews away from the full-size frames. The encoder checks resolution and score duration before it writes 1600 × 900 and 960 × 540 web versions and an optional 1920 × 1080 master.
+
+## Open the cut in Blender
+
+```sh
+render_project package_sets.py
+render_project edit.py
+```
+
+Open `renders/portable/Pip and the Palio.blend`. The top-level scene contains six [scene strips](https://docs.blender.org/manual/en/5.3/video_editing/edit/montage/strips/scene.html), fades and the packed stereo score. The playhead opens on frame 73. Return to frame 1 for the start. Use the scene selector to edit any chapter, then return to **00 Pip and the Palio** for the full cut. The timeline uses a Solid preview. Render a frame to see the Cycles lighting and focus. The separate **Sets** and **Shots** files are independent copies. Their output paths point to a relative `renders` folder.
+
+Every shot has a moving camera, focus distance and aperture. The camera markers switch lenses at the cut. Keys extend just beyond each cut so [Cycles motion blur](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html) samples the intended movement. The interactive version uses [Three.js AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) on the same poses. The audio scripts synthesize the melody, bells, percussion, wind, birds, movement and page sounds from scratch.
