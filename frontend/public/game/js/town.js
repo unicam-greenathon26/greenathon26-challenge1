@@ -120,7 +120,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     }
   }
 
-  // ---- the race route painted on the ground: white casing, dashed red line -----------------------
+  // ---- the race route as a narrow red band with inlaid directional chevrons -----------------------
   {
     const ribbon = (w, y, mat, vScale) => {
       const pos = [], uv = [], idx = [];
@@ -136,9 +136,27 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
       g.computeVertexNormals();
       lay(new THREE.Mesh(g, mat));
     };
-    ribbon(0.62, 0.05, lit({ color: 0xe9e4da, side: THREE.DoubleSide }), 1);
-    const dash = paint(64, (g) => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#C8372D'; g.fillRect(0, 0, 64, 40); });
-    ribbon(0.36, 0.065, lit({ map: dash, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }), 2.4);
+    const inlay = paint(128, (g, w, h) => {
+      g.fillStyle = '#9b3824';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#d64232';
+      g.fillRect(5, 0, w - 10, h);
+      for (const x of [10, 111]) {
+        g.fillStyle = '#ffc669';
+        g.fillRect(x, 0, 7, h);
+      }
+      g.strokeStyle = '#fff2ca';
+      g.lineWidth = 12;
+      g.lineJoin = g.lineCap = 'round';
+      for (const y of [216, 262]) {
+        g.beginPath();
+        g.moveTo(34, y + 29);
+        g.lineTo(64, y);
+        g.lineTo(94, y + 29);
+        g.stroke();
+      }
+    }, 512);
+    ribbon(0.28, 0.057, lit({ map: inlay, side: THREE.DoubleSide }), 2.24);
   }
 
   // ---- houses on the real footprints ---------------------------------------------------------------
