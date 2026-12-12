@@ -174,3 +174,62 @@ class Street:
             at = (x,y+i*spacing,0)
             self.instance(standard_tree,at,self.rng.random()*tau,self.rng.uniform(.91,1.09)*size)
             self.instance(bouquet,(x-.51,y+i*spacing-.68,0),self.rng.random()*tau,.85*size)
+
+
+def paving(center=(0,-6), size=(62,74)):
+    Part('Travertine',at=(*center,-.21),finish='Paving').box((0,0,0),(*size,.42),'E4CBA8',0)
+
+
+def compass(center,radius):
+    """Eight pairs of stone points surrounded by rings of terra cotta."""
+    star = Part('Rosa dei venti',at=(*center,0),scale=(radius,radius,1))
+    star.cylinder((0,0,-.013),1,.033,'AC5F41',.004,n=128)
+    star.cylinder((0,0,.001),.839,.024,'F3D28F',.003,n=128)
+    star.cylinder((0,0,.01),.81,.026,'DC9C66',.002,n=128)
+    for i in range(64):
+        t = i*tau/64
+        star.box((.92*cos(t),.92*sin(t),.009),(.112,.081,.013),
+                 'F8D997' if i%2 else 'DC925B',.004,(0,0,t),seg=1)
+    for i in range(16):
+        t = i*tau/16
+        end = .593 if i%2 else .805
+        for sign, tone in [(-1,'AD5740'),(1,'FFF1BB')]:
+            side = t+sign*tau/32
+            triangle = [(0,0),(end*cos(t),end*sin(t)),(.265*cos(side),.265*sin(side))]
+            star.cut(triangle[::sign],0,.018,tone,(0,0,.02),(-pi/2,0,0))
+    star.cylinder((0,0,.023),.161,.025,'A86138',.002,n=48)
+    star.cylinder((0,0,.029),.139,.021,'FFDE86',.002,n=48)
+
+
+def porcelain(scene):
+    """Physical joints in the square, a dull glaze on the miniatures, distant haze."""
+    from cinema import lighting
+    lighting(scene,'flight')
+    for layer, power in [('Haze',.84),('Paving',0)]:
+        if layer not in bpy.data.materials:
+            continue
+        tree = surface(layer).node_tree
+        shader = tree.nodes.get('Principled BSDF')
+        if power:
+            colors = shader.inputs['Base Color'].links[0].from_socket
+            tree.links.new(colors,shader.inputs['Emission Color'])
+            shader.inputs['Emission Strength'].default_value = power
+            continue
+        coordinates = tree.nodes.new('ShaderNodeTexCoord')
+        coordinates.location = (-1070,365)
+        texture = tree.nodes.new('ShaderNodeTexBrick')
+        texture.location = (-816,316)
+        tree.links.new(coordinates.outputs['Object'],texture.inputs['Vector'])
+        for label, color in [('Color1','E9D1AC'),('Color2','D8B58D'),('Mortar','AF8865')]:
+            texture.inputs[label].default_value = (*paint(color),1)
+        for label, value in [('Scale',1),('Mortar Size',.006),('Mortar Smooth',.96),
+                             ('Brick Width',.734),('Row Height',.407)]:
+            texture.inputs[label].default_value = value
+        bump = tree.nodes.new('ShaderNodeBump')
+        bump.location = (-484,0)
+        bump.invert = True
+        bump.inputs['Strength'].default_value = .51
+        bump.inputs['Distance'].default_value = .004
+        tree.links.new(texture.outputs['Fac'],bump.inputs['Height'])
+        tree.links.new(bump.outputs['Normal'],shader.inputs['Normal'])
+        tree.links.new(texture.outputs['Color'],shader.inputs['Base Color'])
