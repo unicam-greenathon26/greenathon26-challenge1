@@ -2,14 +2,20 @@
 // context and download the score only on the visitor's first unmute gesture.
 let live = null;
 
-function voice(session, name, volume, loop = false) {
+function voice(session, name, volume, loop = false, { semitones = 0, pan = 0 } = {}) {
   const { ctx, buffer, cues } = session;
   const [offset, duration] = cues[name];
   const source = ctx.createBufferSource();
   const level = ctx.createGain();
   level.gain.value = volume;
   source.buffer = buffer;
-  source.connect(level).connect(session.output);
+  if (semitones) source.playbackRate.value = 2 ** (semitones / 12);
+  if (pan && ctx.createStereoPanner) {
+    const position = ctx.createStereoPanner();
+    position.pan.value = pan;
+    source.connect(position).connect(level);
+  } else source.connect(level);
+  level.connect(session.output);
   if (loop) {
     source.loop = true;
     source.loopStart = offset;
@@ -21,8 +27,8 @@ function voice(session, name, volume, loop = false) {
   return level.gain;
 }
 
-export function playSound(name, volume = 1) {
-  if (live?.loops && !live.muted && live.ctx.state === 'running') voice(live, name, volume);
+export function playSound(name, volume = 1, tuning) {
+  if (live?.loops && !live.muted && live.ctx.state === 'running') voice(live, name, volume, false, tuning);
 }
 
 export function ambience(place, fire = 0) {
@@ -116,8 +122,8 @@ export function initSound(t) {
 
 // Advance from the Blender mixer, so a held frame or a chapter left out of
 // view cannot schedule an extra note. Every clip returns to the same phase.
-export function stageSounds(id, time, dt) {
-  if (!live?.loops || !dt) return;
+export function stageSounds(id, time, dt, gain = 1) {
+  if (!live?.loops || !dt || !gain) return;
   const crossed = (period, offset = 0) => {
     const t = (time - offset) / period;
     return Math.floor(t) !== Math.floor(t - dt / period);
@@ -138,8 +144,11 @@ export function stageSounds(id, time, dt) {
     for (const apex of [16, 47.5, 96.5, 119.5]) {
       if (crossed(6, apex/24 - .30)) playSound('pages', .76);
     }
-  } else if (id === 'duomo' && crossed(8, .86)) {
-    playSound('bell', .72);
+  } else if (id === 'duomo') {
+    // At the three clapper contacts in chimes.PEAL. The upper bell
+    // answers a fourth above D, as it does in the flight score.
+    if (crossed(8, 21/24) || crossed(8, 137/24)) playSound('bell', .56*gain, { pan: -.56 });
+    if (crossed(8, 64/24)) playSound('bell', .43*gain, { semitones: 5, pan: .3 });
   } else if (id === 'palazzo' && crossed(8, 2)) {
     playSound('wings', .71);
   } else if (id === 'santamaria' && crossed(8, 5.85)) {
