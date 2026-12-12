@@ -73,6 +73,8 @@ def garden():
         for j in range(11):
             a = (j/10-.5)*1.937
             st.instance(bouquet,(side*5.527*cos(a),-6.998+5.527*sin(a),0),a,.717)
+    terraces(st)
+    doors(st)
     parapet()
     lights()
 
@@ -113,3 +115,37 @@ def glaze():
         for face in mesh.polygons:
             if part.colors[face.vertices[0]] in tones:
                 face.material_index = 1
+
+
+def doors(st):
+    """Green shutters under the round arch, lit from either side."""
+    leaves = Part('Rocca gate',at=(0,4.441,0))
+    for side in (-1,1):
+        for j in range(6):
+            x = side*(.163+.298*j)
+            h = 4.055+(1.812**2-x*x)**.5
+            color = ('226264','2E6463','25605B')[j%3]
+            leaves.box((x,0,h*.5),(.287,.072,h),color,.012,seg=1)
+        for h in (.56,3.271,4.302):
+            leaves.box((side*.912,-.088,h),(1.682,.097,.171),'253F42',.016)
+            for x in (.189,.514,1.303,1.65):
+                leaves.oval((x*side,-.144,h),.034,GOLD,n=8)
+        leaves.oval((side*.341,-.137,2.214),(.151,.128,.151),GOLD)
+        st.instance(lantern,(side*3.481,3.431,0),0,1.284)
+        for j in (0,1):
+            st.instance(bouquet,(side*(2.837+j*.604),2.886-j*.991,0),side*j,1.172)
+    leaves.box((0,-.015,.057),(4.25,.78,.127),'ECCDA3',.024)
+
+
+def terraces(st):
+    """Extend the side gardens past the edge of the paving into the valley."""
+    lawn = Part('Giardini')
+    for s in (-1,1):
+        lawn.box((18.58*s,-6,.021),(16.01,47,.242),'769541',.044)
+        lawn.box((10.598*s,-6,.109),(.295,47,.324),'E6BF97',.044)
+        for i in range(21):
+            y = -25+2.069*i
+            st.instance(hedge,(s*(19.23+st.rng.uniform(-1.6,1.89)),y,.116),
+                        .441*i,st.rng.uniform(1.13,1.774))
+        for i in range(7):
+            st.instance(pine,(s*24,-22.49+i*6.86,0),s*i,st.rng.uniform(1.342,1.706))
