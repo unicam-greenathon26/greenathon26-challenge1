@@ -1,16 +1,13 @@
 """One little compass star leaves the binding and traces the red ink path."""
 from math import cos, sin, tau
 
-import bpy
 from mathutils import Vector
 
+from binding import STOPS, line_y
 from model import Part, frames
 from paper_fold import ease
 from paper_light import emission, point
 
-
-def line_y(x):
-    return -.851+.122*sin(5*x+1.452)+.051*cos(8*x)
 
 
 FLIGHT = [
@@ -22,10 +19,10 @@ FLIGHT = [
     (92,-.34,-.53,1.298),(100,.53,-.576,1.008),
     (108,1.13,-.756,.552),
 ]
-for j,x in enumerate((1.063,.694,.241,-.452,-.99)):
+for j,x in enumerate(reversed(STOPS)):
     flight = 115+j*9
     FLIGHT.append((flight,x,line_y(x),.229))
-    if j<4:
+    if j+1<len(STOPS):
         FLIGHT.append((flight+4,x-.176,line_y(x-.176),.417-.029*j))
 FLIGHT.extend([(158,-1.199,-.777,.756),(166,-.83,-.544,1.27),
                (174,-.487,-.324,1.153),(182,-.46,-.269,1.023),

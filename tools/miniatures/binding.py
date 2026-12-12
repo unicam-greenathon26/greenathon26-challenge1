@@ -89,6 +89,13 @@ def stack(origin, side):
     return block
 
 
+STOPS = (-.99,-.452,.241,.694,1.063)
+
+
+def line_y(x):
+    return -.851+.122*sin(5*x+1.452)+.051*cos(8*x)
+
+
 def route(page):
     """A red stitched trail crosses the near leaf, from tree to tower."""
     path = Part('Route ink',page,finish='Paper')
@@ -96,11 +103,11 @@ def route(page):
         points = []
         for t in (j,j+.62):
             x = -1.12+t*.046
-            y = -.851+.122*sin(5*x+1.452)+.051*cos(8*x)
+            y = line_y(x)
             points.append((x,y,-.021))
         path.stick(*points,.0051,RUST,n=7)
-    for x in (-.99,-.452,.241,.694,1.063):
-        y = -.851+.122*sin(5*x+1.452)+.051*cos(8*x)
+    for x in STOPS:
+        y = line_y(x)
         path.cylinder((x,y,-.019),.048,.003,RUST,n=20)
         star(path,x,y,-.016,.031,VELLUM)
     for j in range(3):
