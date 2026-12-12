@@ -44,7 +44,8 @@ def hearth(p):
         width = rng.uniform(.054,.128)
         h = width*rng.uniform(.52,.91)
         x,y = r*cos(a),r*sin(a)
-        z = .052+h+.058*(1-r/.652)
+        # The lowest point of a tilted ellipsoid must rest above the stone.
+        z = .0515+((h*cos(.226))**2+(width*sin(.226))**2)**.5
         tone = rng.choice(['67211B','DE4013','FF9C0B','DF2913','A3290D'])
         coals.oval((x,y,z),(width,.91*width,h),tone,(0,.226,a),n=10)
         p.oval((x,y,z+.016),(.88*width,.885*width,h),'432329',(0,.112,a),n=9)
