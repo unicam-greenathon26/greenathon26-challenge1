@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from 'vue'
+import { useVista } from '../useVista'
 import { useSoundscape } from '../soundscape'
 import { skies, selected, paused } from '../landscape'
 import HillsideAir from './HillsideAir.vue'
 import HillsideLights from './HillsideLights.vue'
 import Icon from './Icon.vue'
 
+const { wanted, pending, previous, failed, choose, loaded, unavailable } = useVista()
 const visible = ref(true)
 const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()
@@ -28,11 +30,11 @@ const birds = [
 <template>
   <div ref="stage" class="panorama" :class="[skies[selected]?.id, { paused, offscreen: !visible }]" aria-hidden="true">
     <div class="landscape">
-      <img
-        v-for="(sky, i) of skies" :key="sky.id"
-        :src="'/panorama/' + sky.id + '.webp'" alt="" :fetchpriority="i === 1 ? 'high' : 'low'"
-        :class="{ lit: i === selected }"
-      />
+      <template v-for="(sky, i) of skies" :key="sky.id">
+        <img v-if="wanted.has(i)" :src="'/panorama/' + sky.id + '.webp'" alt="" fetchpriority="high"
+          :class="{ lit: i === selected, previous: i === previous }"
+          @load="loaded($event, i)" @error="unavailable(i)" />
+      </template>
       <HillsideLights class="sky-pass" />
       <HillsideAir class="sky-pass" :visible="visible" />
     </div>
@@ -65,9 +67,10 @@ const birds = [
   </div>
   <div class="daylight" role="group" aria-label="Change the time of day">
     <span aria-live="polite"><span :key="selected">{{ skies[selected]?.name }}</span></span>
+    <p v-if="failed >= 0" role="status">{{ skies[failed]?.name }} couldn’t load. Tap to retry.</p>
     <div class="times" :style="{ '--current': selected }">
       <button v-for="(sky, i) of skies" :key="sky.id" type="button" :aria-label="sky.name"
-        :aria-pressed="selected === i" :title="sky.name" @click="selected = i">
+        :aria-pressed="selected === i" :aria-busy="pending === i" :title="sky.name" @click="choose(i)">
         <Icon :name="sky.icon" :size="21" :stroke="1.65" />
       </button>
     </div>
@@ -81,9 +84,10 @@ const birds = [
   object-fit: cover;
   object-position: var(--vista-x) var(--vista-y);
   opacity: 0;
-  transition: opacity 1.5s cubic-bezier(.4,0,.25,1);
 }
-.landscape .lit { opacity: 1; z-index: 1; transition-duration: 1.1s }
+/* The previous frame stays opaque below the dissolve. */
+.landscape .previous { opacity: 1 }
+.landscape .lit { opacity: 1; z-index: 1; transition: opacity 1.1s cubic-bezier(.4,0,.25,1) }
 .sky-pass {
   position: absolute; z-index: 2; overflow: hidden;
   /* Match object-fit cover and object-position at every crop. */
@@ -116,6 +120,16 @@ const birds = [
 .times button { position: relative; width: var(--side); height: var(--side); display: grid; place-items: center; border-radius: 50%; transition: color .35s }
 .times button[aria-pressed=true] { color: #172433 }
 .times :deep(svg) { transition: transform .45s var(--ease-out-expo) }
+.daylight p {
+  position: absolute; bottom: calc(100% + 10px); right: 0; width: max-content;
+  max-width: 77vw; padding: 8px 12px; border-radius: 12px; background: #102a3c; font-size: 13px;
+}
+.times button[aria-busy=true]::after {
+  content: ''; position: absolute; inset: 3px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .times button[aria-busy=true]::after { animation: waiting .9s linear infinite }
+}
 .times button:hover :deep(svg) { transform: scale(1.13) rotate(12deg) }
 @keyframes appear { from { transform: translateY(6px); opacity: 0 } }
 @media (max-aspect-ratio: 6/5) {
