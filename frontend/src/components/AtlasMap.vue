@@ -5,6 +5,7 @@ import clips from '../atlas-clips.json'
 import { paused } from '../landscape'
 import Icon from './Icon.vue'
 import AtlasMove from './AtlasMove.vue'
+import AtlasCredits from './AtlasCredits.vue'
 
 defineProps<{ busy: boolean }>()
 defineEmits<{ ask: [question: string] }>()
@@ -154,16 +155,7 @@ async function reset() {
         </button>
       </template>
     </div>
-    <div class="attribution">
-      <span>Illustration with estimated heights · © <a href="https://www.openstreetmap.org/copyright"
-        target="_blank" rel="noopener">OpenStreetMap contributors</a></span>
-      <details>
-        <summary>Terrain credits</summary>
-        <span>Model produced using <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank"
-          rel="noopener">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
-          2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</span>
-      </details>
-    </div>
+    <AtlasCredits />
   </section>
 </template>
 
@@ -172,7 +164,7 @@ async function reset() {
   border-top: 1px solid #bfaf91; padding-block: clamp(32px, 4.8vw, 82px) clamp(28px, 3.8vw, 62px);
   text-align: left; scroll-margin-top: 16px;
 }
-header, .ask-map, .hint, .place, .back, .arrows, .attribution { display: flex; align-items: center }
+header, .ask-map, .hint, .place, .back, .arrows { display: flex; align-items: center }
 header { gap: 20px; justify-content: space-between; margin-bottom: clamp(24px, 2.6vw, 46px); min-height: 65px }
 h2 { outline: none; font: 500 clamp(43px, 4.25vw, 76px)/1 var(--serif); letter-spacing: -.05em; text-wrap: balance }
 i { color: #985328 }
@@ -227,11 +219,6 @@ img, .threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 .arrows { right: clamp(13px, 2vw, 36px); gap: 8px }
 .arrows button { display: grid; place-items: center; width: 44px }
 .problem { position: absolute; bottom: 14px; left: 50%; translate: -50%; padding: 10px 16px; white-space: nowrap }
-.attribution { margin: 20px 0 0; justify-content: space-between; gap: 10px; font-size: 12px; color: #4a5b65; align-items: baseline }
-.attribution :is(a, summary) { text-decoration: underline; text-underline-offset: .15em; cursor: pointer }
-details { text-align: right }
-details[open] { max-width: 51% }
-summary { white-space: nowrap; padding: 8px 0 }
 @media (min-width: 761px) and (max-width: 1020px) {
   .place { padding-inline: .85em; font-size: 12px }
   .ask-map { font-size: 14px; gap: 6px }
@@ -248,9 +235,6 @@ summary { white-space: nowrap; padding: 8px 0 }
   [data-site] { font-size: clamp(12px, 3.32vw, 15px) }
   .place { padding: .71em 1em; gap: .37em }
   .back { font-size: 14px; gap: 6px; padding: 0 15px 0 12px }
-  .attribution { flex-direction: column; align-items: center; text-align: center; text-wrap: balance; gap: 2px; margin-top: 17px }
-  details { text-align: center }
-  details[open] { max-width: 100% }
 }
 @media (min-width: 510px) and (max-width: 1000px) and (max-height: 520px) {
   #map { padding-block: 20px; scroll-margin-top: 0 }
@@ -266,7 +250,6 @@ summary { white-space: nowrap; padding: 8px 0 }
   .back, .arrows { top: 8px }
   .back { left: 8px; font-size: 13px; padding: 0 12px; gap: 5px }
   .arrows { right: 8px; gap: 5px }
-  .attribution { margin-top: 8px }
 }
 @media (max-width: 381px) {
   .place :deep(svg) { display: none }
