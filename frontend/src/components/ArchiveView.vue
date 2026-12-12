@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { backdrop } from '../landscape'
-import { linkedSite } from '../atlas'
+import { linkedSite, sites } from '../atlas'
+import AtlasCredits from './AtlasCredits.vue'
 import { computed, onMounted, ref } from 'vue'
 import type { Reading } from '../archive'
 import { featuredPlaces } from '../places'
@@ -23,6 +24,7 @@ const photo = computed(() => {
   return places.find((p) => p.q === q || q.toLowerCase().includes(p.name.toLowerCase()))
     ?? (/san venanzio/i.test(q) ? places[3] : undefined)
 })
+const model = computed(() => !photo.value && sites.find(site => site.question === props.reading.question))
 // Some catalogue captions italicize a building name with *asterisks*.
 // Let Vue escape each part, including any markup in the source.
 const captionParts = (text: string) => text.split(/\*([^*\n]+)\*/g)
@@ -38,7 +40,11 @@ function submit(question = next.value) {
 <template>
   <main class="reading">
     <div class="cover">
-      <img :src="photo?.img ?? backdrop" :alt="photo?.alt ?? ''" :class="photo?.pos" />
+      <picture v-if="model">
+        <source media="(max-width: 830px) and (min-aspect-ratio: 1/1)" :srcset="'/atlas/wide/' + model.id + '.webp'">
+        <img :src="'/atlas/tall/' + model.id + '.webp'" :alt="'Illustrated model of ' + model.name">
+      </picture>
+      <img v-else :src="photo?.img ?? backdrop" :alt="photo?.alt ?? ''" :class="photo?.pos" />
       <header>
         <Wordmark />
         <button type="button" class="back" @click="goBack"><Icon name="arrow-left" :size="18" />
@@ -87,6 +93,7 @@ function submit(question = next.value) {
           <button type="submit" aria-label="Ask" :disabled="!next.trim()"><Icon name="arrow-right" :size="23" /></button>
         </div>
       </form>
+      <AtlasCredits v-if="model" />
     </section>
   </main>
 </template>
@@ -106,6 +113,7 @@ function submit(question = next.value) {
   background: var(--ink); color: var(--cream);
 }
 .cover img, .cover::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+.cover picture { display: contents }
 .cover img { object-fit: cover; animation: pull-out 2.2s var(--ease-out-expo) both }
 .cover::after { content: ''; background: linear-gradient(#031b35af, #031b3511 31%, #061f32eb 98%) }
 header, .back, .kicker, .source, form div, .empty button { display: flex; align-items: center }
@@ -146,5 +154,9 @@ form button:disabled { background: #ffd482; color: var(--ink) }
   h1 { font-size: clamp(37px,9vw,66px); max-height: none }
   h2 { font-size: clamp(38px,9vw,54px) }
   .cover .kicker { margin-bottom: 13px }
+}
+@media (max-width: 380px) {
+  .back { font-size: 13px; padding: 9px 10px; white-space: nowrap }
+  .cover :deep(.wordmark img) { display: none }
 }
 </style>
