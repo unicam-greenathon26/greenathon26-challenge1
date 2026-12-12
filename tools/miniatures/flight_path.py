@@ -24,12 +24,16 @@ def glider(scene, size=.487, launch=1, touchdown=None):
     for part in parts:
         data = part.obj.animation_data
         if data:
-            data.nla_tracks['idle'].strips[0].repeat = 2
+            # Centre-of-frame shutters sample before frame one. Always provide
+            # a real pose there, including the first wing beat in a flying shot.
+            idle = data.nla_tracks['idle'].strips[0]
+            idle.extrapolation = 'HOLD'
+            idle.repeat = 2
             flight = data.nla_tracks['flight']
             flight.mute = False
             strip = flight.strips[0]
-            strip.frame_start = launch
-            strip.repeat = 2
+            strip.frame_start = launch if launch > 1 else launch-96
+            strip.repeat = 2 if launch > 1 else 3
             if launch > 1:
                 strip.blend_in = 12
             if touchdown:
