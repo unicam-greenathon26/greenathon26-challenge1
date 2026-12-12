@@ -4,7 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
-import { cathedral, entrance, portico } from './duomo.js';
+import { cathedral, entrance, portico, towers } from './duomo.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -462,7 +462,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const yaw = st.cam + st.look, portrait = w / h < 0.85;
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && st.s < 1;
-    const far = arrival ? 10 : (portrait ? 9.6 : 7.65);
+    const duomo = st.target === towers;
+    const far = duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
     // Start the clearance check at the guide. At a tight turn even the
     // first metre behind the guide can fall inside an adjoining building.
     function clearDistance(tx, tz, limit) {
@@ -478,9 +479,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const available = clearDistance(-Math.sin(yaw), -Math.cos(yaw), far);
     st.back = st.snap || reducedMotion ? available : Math.min(available, st.back + dt * 5);
     const back = st.back;
-    const up = (arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
+    const up = (duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
-    desAt.set(p.x + Math.sin(yaw) * lead, arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
+    desAt.set(p.x + Math.sin(yaw) * lead, duomo ? 4.35 : arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
     desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
     const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
     st.snap = false;
@@ -531,7 +532,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     setTint,
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
     /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */
-    lookAt(x, z) { st.target = x == null ? null : { x, z }; },
+    lookAt(x, z) {
+      st.target = x == null ? null : x === entrance.x && z === entrance.z ? towers : { x, z };
+    },
     setSky(hex) { scene.fog.color.set(hex); tintHills(); },
     project(x, y, z) { v.set(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
     map(stops) { return townMap(T, R, at(st.s), stops.map(at)); },

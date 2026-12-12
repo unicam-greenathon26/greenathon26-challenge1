@@ -12,6 +12,8 @@ const x = (start[0] + end[0]) / 2, z = (start[1] + end[1]) / 2;
 const local = (right, out) => [x + nz * right + nx * out, z - nx * right + nz * out];
 const size = span / 4.65;
 export const entrance = { x: x + 1.76 * nx, z: z + 1.76 * nz, y: 7.64 };
+// Look between the tops of the towers, behind the pin at the front steps.
+export const towers = { x: x - 3.14 * nx, z: z - 3.14 * nz };
 export const portico = [local(-12.4, 1.6), local(12.4, 1.6), local(12.4, -16.2), local(-12.4, -16.2)];
 
 export function cathedral(scene) {

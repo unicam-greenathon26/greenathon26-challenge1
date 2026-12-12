@@ -217,7 +217,7 @@ const TOWN_PLACES = [
   { id: 'banners', kind: 'look', street: 'Piazza dei Costanti', photo: photo('palio') },
   { id: 'race', kind: 'look', street: 'Via Roma', photo: photo('corsa-mathias-zagaglia') },
   { id: 'palazzo', kind: 'model', room: { model: 'palazzo', reference: 'palazzo-ducale' }, street: 'Piazza Cavour', offset: 2.4 },
-  { id: 'duomo', kind: 'model', room: { model: 'duomo', reference: 'piazza-cavour' }, street: 'Piazza Cavour', offset: 37.4,
+  { id: 'duomo', kind: 'model', room: { model: 'duomo', reference: 'piazza-cavour' }, street: 'Piazza Cavour', offset: 37, sight: true,
     label: { en: 'Camerino Cathedral', it: 'Duomo di Camerino' }, query: 'Cattedrale Santa Maria Annunziata Piazza Cavour Duomo Camerino',
     ask: [{ en: 'When was Camerino Cathedral rebuilt?', it: 'Quando è stato ricostruito il Duomo di Camerino?' },
           { en: 'Which buildings face Piazza Cavour?', it: 'Quali edifici si affacciano su Piazza Cavour?' }] },
@@ -315,7 +315,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
       // Place miniature and performance buttons just ahead of the stop,
       // including when the referenced monument is beyond the walk itself.
       const here = town.pointAt(at);
-      const spot = m.kind === 'model' ? null : town.spots[m.mark || m.id];
+      const spot = m.kind === 'model' && !m.sight ? null : town.spots[m.mark || m.id];
       const pin = spot ? [spot.x, spot.y, spot.z] : [
         here.x + 3.4*Math.sin(here.yaw), m.kind === 'model' ? 4.18 : 3.32, here.z + 3.4*Math.cos(here.yaw),
       ];
@@ -329,11 +329,11 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
       where() { return town.where(); },
       pin(p) { return Math.abs(p.at - town.s) > 62 ? null : town.project(p.pin[0], p.pin[1], p.pin[2]); },
       pos(p) { return p.at; }, here() { return town.s; }, step: 5,
-      goTo(p) { return town.walkTo(p.at); },
+      async goTo(p) { if (await town.walkTo(p.at) && p.sight) this.focus(p); },
       map() { return town.map(list.map((p) => p.at)); },
       jump(p) {
         town.place(p.at);
-        if (p.at === 0 || p.id === 'bonfire' || p.id === 'banners') this.focus(p);
+        if (p.sight || p.at === 0 || p.id === 'bonfire' || p.id === 'banners') this.focus(p);
         else this.focus(null);
       },
       stop: town.stop,
