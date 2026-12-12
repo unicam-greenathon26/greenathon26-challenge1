@@ -123,6 +123,7 @@ def guest(name, x, cloth, trim, look, style='wave'):
                 hand.key(f,rot=(-.672-.198*wave,side*.141,0))
     for f,t in frames(3):
         head.key(f,rot=(-.141+.067*cos(t*4+look),.068*sin(t*2+look),.312*sin(t+look*1.63)))
+    return p
 
 
 def standard(code, x, pair, phase):
@@ -156,6 +157,7 @@ def standard(code, x, pair, phase):
             cloth.stick((.29*side,-.067,-.531-j*.611),(.401*side,-.076,-.531-j*.611),.022,GOLD,6)
     for f,t in frames(4):
         cloth.key(f,rot=(-.142+.109*cos(4*t+phase)+.029*cos(9*t+phase),.025*sin(2*t+phase),0))
+    return p
 
 
 if __name__ == '__main__':
