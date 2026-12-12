@@ -31,19 +31,20 @@ const fragmentShader = `
     // integer periods in six seconds, sharing the Blender loop's seam.
     vec3 uvw = local*vec3(.183,.113,.183);
     uvw.y -= phase*2.;
-    vec3 field = texture(eddies,uvw).rgb-.5;
-    vec3 detail = texture(eddies,uvw*2.+field*.054).rgb-.5;
-    vec3 gust = field*.65+detail*.29;
+    vec3 draft = texture(eddies,uvw*.5).rgb-.5;
+    vec3 field = texture(eddies,uvw+draft*.072).rgb-.5;
+    vec3 detail = texture(eddies,uvw*2.+field*.116).rgb-.5;
+    vec3 gust = field*.87+detail*.46+draft*.295;
     float radius = length(local.xz+gust.rg*vec2(.623,.514));
-    float cone = .583-.501*local.y/height;
+    float cone = .595-.497*local.y/height;
     float heat = min(cone-radius+.48*gust.b, (local.y-.197)*4.);
-    float fuel = smoothstep(-.017,.322,heat);
+    float fuel = smoothstep(.042,.147,heat) * (1.-smoothstep(2.6,3.346,local.y));
     if (fuel < .002) discard;
-    vec3 edge = vec3(1.,.207,.034);
-    vec3 tongue = vec3(1.,.62,.043);
-    vec3 centre = vec3(1.,.932,.532);
-    vec3 tint = mix(edge,tongue,smoothstep(.04,.87,fuel));
-    tint = mix(tint,centre,smoothstep(.57,1.71,heat*3.86));
+    vec3 edge = vec3(1.,.268,.038);
+    vec3 tongue = vec3(1.,.787,.11);
+    vec3 centre = vec3(1.,.996,.792);
+    vec3 tint = mix(edge,tongue,smoothstep(.028,.202,heat));
+    tint = mix(tint,centre,smoothstep(.133,.324,heat));
     gl_FragColor = vec4(tint,1.-exp(-fuel*interval*6.37));
   }
 `;
@@ -93,9 +94,9 @@ export function bonfire(root, mixer, small) {
   haze.renderOrder = 2;
   volume.onBeforeRender = () => {
     const current = Math.max(...flames.map(flame => flame.scale.y));
-    uniforms.height.value = 1.058+.467*current;
+    uniforms.height.value = 1.089+.521*current;
     uniforms.phase.value = (mixer.time/6)%1;
-    haze.material.opacity = .16+.097*current;
+    haze.material.opacity = .109+.059*current;
   };
   hearth.add(volume,haze);
 }
