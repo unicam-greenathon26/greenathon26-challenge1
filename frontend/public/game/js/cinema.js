@@ -18,8 +18,8 @@ const descriptions = [
     en: 'Chimes ring as a runner in green jumps on the podium. Confetti falls between the flags.',
     it: 'I campanelli suonano mentre il corridore in verde salta sul podio. I coriandoli cadono tra le bandiere.',
   }, {
-    en: 'Pages rustle in an open book. Pip blinks in the lamplight as the last notes fade.',
-    it: 'Frusciano le pagine di un libro aperto. Pip sbatte le palpebre alla luce della lampada e le ultime note svaniscono.',
+    en: 'Pages rustle past pictures of the race. Pip lands on the book and winks as the last notes fade.',
+    it: 'Frusciano le pagine illustrate con la corsa. Pip si posa sul libro e fa l’occhiolino mentre sfumano le ultime note.',
   },
 ]
 const SECONDS = 6
