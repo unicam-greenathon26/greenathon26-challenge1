@@ -4,6 +4,7 @@ The web walk also uses the central Duomo assembly at street scale. Keep the
 storybook plinth, plants and Pip outside it. All fronts face Blender -Y.
 """
 from math import cos, sin, tau, pi
+from chimes import chime
 from model import Part, X, frames
 from scenery import stage, arch, roof, cypress, shrub, flowers, volume
 from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE, owl
@@ -121,19 +122,7 @@ def tower(base,side):
         for k in range(-2,3):
             trim.box((k*.096,-.511,1.191),(.031,.041,.173),LIGHT,.004,seg=1)
         trim.box((0,-.515,1.282),(.573,.1,.049),LIGHT,.01,seg=1)
-    # The clapper lags the shell slightly on each swing.
-    bell = Part('Campana',p,(0,-.197,1.936))
-    bell.turn((0,0,0),[(-.493,.19),(-.457,.216),(-.434,.209),(-.412,.172),
-                       (-.317,.136),(-.18,.114),(-.139,.083),(-.127,.034)],'F4A638',16)
-    bell.cylinder((0,0,-.086),.033,.159,'825137',.008,n=10)
-    clapper = Part('Battaglio',bell,(0,0,-.215))
-    clapper.cylinder((0,0,-.148),.015,.287,BROWN,.004,n=7)
-    clapper.oval((0,0,-.316),.059,GOLD,n=10)
-    for f,t in frames(2):
-        a = (5 if side<0 else 6)*t + side*.924
-        amplitude = .417 + .112*cos(2*t+side)
-        bell.key(f,rot=(0,amplitude*sin(a),0))
-        clapper.key(f,rot=(0,-.18*sin(a-.875),0))
+    chime(p,side)
     p.turn((0,0,0),[(2.231,.565),(2.285,.547),(2.348,.455),
             (2.427,.333),(2.467,.288)],SLATE,8,(0,0,pi/8))
     p.turn((0,0,0),[(2.463,.308),(2.504,.315),(2.593,.242),
