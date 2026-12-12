@@ -86,9 +86,12 @@ def glaze():
     water = surface('Fountain spray')
     tree = water.node_tree
     bsdf = tree.nodes['Principled BSDF']
-    bsdf.inputs['Roughness'].default_value = .113
+    bsdf.inputs['Roughness'].default_value = .079
     bsdf.inputs['IOR'].default_value = 1.333
-    bsdf.inputs['Coat Weight'].default_value = .53
+    bsdf.inputs['Coat Weight'].default_value = .84
+    bsdf.inputs['Transmission Weight'].default_value = .28
+    tree.links.new(bsdf.inputs['Base Color'].links[0].from_socket,bsdf.inputs['Emission Color'])
+    bsdf.inputs['Emission Strength'].default_value = .21
     noise = tree.nodes.new('ShaderNodeTexNoise')
     noise.location = (-690,0)
     noise.noise_dimensions = '4D'
