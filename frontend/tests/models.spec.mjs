@@ -163,3 +163,28 @@ test('the guide can still walk without the optional companion file', async ({ pa
     return guide.person.visible && !guide.person.getObjectByName('Pip') && !boot.quaternion.equals(before)
   })).toBe(true)
 })
+
+test('park planting follows the survey and leaves both street and camera space', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  const result = await page.evaluate(async () => {
+    const { gardenPlots } = await import('./js/gardens.js')
+    const { walkingLine } = await import('./js/route.js')
+    const town = await (await fetch('assets/town/town.json')).json()
+    const { points } = walkingLine(town)
+    const plots = gardenPlots(town, town.squares)
+    const clear = plots.every(({ x, z }) => points.every(([u, v]) => (x-u)**2 + (z-v)**2 > 12**2))
+    const path = [[0, 0], [100, 0]]
+    const box = [[0, 30], [40, 30], [40, 70], [0, 70]]
+    const garden = gardenPlots({
+      route: path, roads: [{ p: [[80, -160], [80, 160]], w: 12 }], buildings: [{ p: box }],
+    }, [box.map(([x, z]) => [x, -z])])
+    const gaps = garden.every(({ x, z }) => Math.abs(x-80) > 6 &&
+        (x < 0 || x > 40 || Math.abs(z) < 30 || Math.abs(z) > 70))
+    return { clear, gaps, count: plots.length, types: new Set(plots.map(p => p.name)).size }
+  })
+  expect(result.count).toBeGreaterThan(300)
+  expect(result.types).toBe(4)
+  expect(result.clear).toBe(true)
+  expect(result.gaps).toBe(true)
+})
