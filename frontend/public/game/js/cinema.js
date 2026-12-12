@@ -88,10 +88,9 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
       play.addEventListener('click', () => {
         if (video.error) return visit(i)
         guide.open = false
-        video.currentTime = i * SECONDS
-        video.focus({ preventScroll: true })
         dialog.scrollTop = 0
-        start()
+        start(i)
+        video.focus({ preventScroll: true })
       })
       const words = document.createElement('p')
       words.textContent = t(chapter.description)
@@ -101,7 +100,8 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   }
 
   // Native controls stay available if the browser blocks script playback.
-  function start() {
+  function start(index = 0) {
+    if (index || video.currentTime) video.currentTime = index * SECONDS
     video.play().catch(() => {
       if (dialog.open && video.error) error.hidden = false
     })
@@ -113,7 +113,7 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     goTo(chapters.findIndex(chapter => chapter.id === scene.story))
     document.querySelector('.rail [aria-current="step"]').focus({ preventScroll: true })
   }
-  function playFilm(next) {
+  function select(next) {
     video.pause()
     error.hidden = true
     guide.open = false
@@ -121,16 +121,20 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     film = next
     relabel()
     dialog.scrollTop = 0
-    const compact = matchMedia('(max-width: 700px)').matches || navigator.connection?.saveData
     other.querySelector('img').src = 'assets/stage/' + alternate().poster + '.webp'
     video.poster = 'assets/stage/' + film.poster + '.webp'
+    loadFilm()
+    start()
+  }
+
+  function loadFilm() {
+    const compact = matchMedia('(max-width: 700px)').matches || navigator.connection?.saveData
     video.src = 'assets/stage/' + film.file + (compact ? '-small' : '') + '.mp4'
     for (const track of video.querySelectorAll('track')) {
       track.src = 'assets/stage/' + film.captions + track.srclang + '.vtt'
     }
     video.load()
     place()
-    start()
   }
 
   function open(next, opener) {
@@ -138,7 +142,7 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     // Give the native dialog a reliable return target on Escape.
     opener.focus({ preventScroll: true })
     dialog.showModal()
-    playFilm(next)
+    select(next)
   }
 
   guide.addEventListener('toggle', () => {
@@ -146,7 +150,7 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   })
   button.addEventListener('click', () => open(palio, button))
   other.addEventListener('click', () => {
-    playFilm(alternate())
+    select(alternate())
     video.focus({ preventScroll: true })
   })
   close.addEventListener('click', () => dialog.close())
