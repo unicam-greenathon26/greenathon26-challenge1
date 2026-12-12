@@ -98,11 +98,14 @@ render_project cinema.py --width 1920 --samples 48 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
 render_project check_flight.py
 render_project flight.py --width 1920 --samples 48 --save --metal
+render_project cover.py --metal
 python3 encode.py --film flight --master renders/Camerino-Flight.mp4
 npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs --verify
 ```
+
+The flight cover uses the saved rooftop scene. It reframes Pip and the cathedral for a single still in `renders/flight-cover.png`. It leaves the film and the Blender shot untouched.
 
 Remove `--metal` for CPU rendering. The first film has 864 frames in `renders/film`. The flight has 720 frames in `renders/flight`. Each has a separate sequence starting at 0001. The render skips finished PNGs on a restart. Use `--replace` after changing a shot, or choose another output directory for quick tests. For example, `render_project cinema.py corteo --out renders/check --width 640 --samples 4 --frames 1 36 96` tests three local frames. Keep previews away from the full-size frames. The encoder checks resolution and score duration before it writes 1600 × 900 and 960 × 540 web versions and an optional 1920 × 1080 master.
 
