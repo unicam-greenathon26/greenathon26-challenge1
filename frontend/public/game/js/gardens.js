@@ -4,15 +4,18 @@ import { mountScenery } from './scenery.js';
 
 const REACH = 133;
 
-// A metre per pixel is enough to place distant trees. Remove the paved
-// ground and a safety margin from a belt along the streets in one pass.
-export function gardenPlots({ route, buildings, roads }, squares) {
+// A metre per pixel for the distant trees and half a metre for the
+// smaller flower beds. On both surveys mask out the streets and plazas.
+function survey({ route, buildings, roads }, squares, near) {
+  const scale = near ? 2 : 1;
+  const reach = near ? 28 : REACH;
   const x = route.map(p => p[0]), z = route.map(p => p[1]);
-  const left = Math.floor(Math.min(...x) - REACH), top = Math.floor(Math.min(...z) - REACH);
+  const left = Math.floor(Math.min(...x) - reach), top = Math.floor(Math.min(...z) - reach);
   const mask = document.createElement('canvas');
-  mask.width = Math.ceil(Math.max(...x) + REACH - left);
-  mask.height = Math.ceil(Math.max(...z) + REACH - top);
+  mask.width = scale * Math.ceil(Math.max(...x) + reach - left);
+  mask.height = scale * Math.ceil(Math.max(...z) + reach - top);
   const g = mask.getContext('2d');
+  g.scale(scale, scale);
   g.translate(-left, -top);
   g.lineJoin = g.lineCap = 'round';
   function draw(path, width, polygon = false) {
@@ -25,23 +28,37 @@ export function gardenPlots({ route, buildings, roads }, squares) {
     g.lineWidth = width;
     g.stroke();
   }
-  draw(route, 2 * REACH);
+  draw(route, 2 * reach);
   g.globalCompositeOperation = 'destination-out';
-  draw(route, 29);
-  for (const { p, w } of roads) draw(p, w + 6);
-  for (const { p } of buildings) draw(p, 12, true);
-  for (const square of squares) draw(square, 8, true);
-  const { data } = g.getImageData(0, 0, mask.width, mask.height);
+  draw(route, near ? 10 : 29);
+  for (const { p, w } of roads) draw(p, w + (near ? 1 : 6));
+  for (const { p } of buildings) {
+    draw(p, near ? 9 : 12, true);
+    // Each corner in town.js also has a square of paving.
+    if (near) for (const [x, z] of p) g.fillRect(x-4.5, z-4.5, 9, 9);
+  }
+  for (const square of squares) draw(square, near ? 1 : 8, true);
+  const { width, height } = mask;
+  const { data } = g.getImageData(0, 0, width, height);
+  return { left, top, width, height, usable(x, z) {
+    const col = Math.floor((x-left)*scale), row = Math.floor((z-top)*scale);
+    return col >= 0 && col < width && row >= 0 && row < height &&
+      data[4*(row*width+col)+3] === 255;
+  } };
+}
+
+export function gardenPlots(town, squares) {
+  const { left, top, width, height, usable } = survey(town, squares, false);
 
   let seed = 169;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const plots = [];
-  for (let i = 4; i < mask.width - 3; i += 7) {
-    for (let j = 4; j < mask.height - 3; j += 7) {
+  for (let i = 4; i < width - 3; i += 7) {
+    for (let j = 4; j < height - 3; j += 7) {
       const col = i + Math.floor(random() * 5) - 2;
       const row = j + Math.floor(random() * 5) - 2;
-      if (data[4 * (row * mask.width + col) + 3] < 255) continue;
       const x = col + left, z = row + top;
+      if (!usable(x,z)) continue;
       // Break up straight rows with a mix of clearings and taller groves.
       const shade = Math.cos(.083*x) * Math.sin(.131*z);
       if (random() > .53 + .44 * shade) continue;
