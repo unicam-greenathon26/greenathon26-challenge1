@@ -11,7 +11,7 @@ from model import paint
 from scenery import WOOD
 
 # In the same order as the material table in game/js/finishes.js.
-PAINT, CLOTH, BRASS, OAK, HIDE, GLASS, DOWN, PAPER, GLAZE = range(9)
+PAINT, CLOTH, BRASS, OAK, HIDE, GLASS, DOWN, PAPER, GLAZE, IRIDESCENT = range(10)
 UNIFORM = {paint(c) for c in (RED, BLUE, GREEN, IVORY, DARK, '274B8D', '353350', 'F9B242',
                               '812E3F', '832349', '225C75', '602148', '933845', '2E507D', '933C63')}
 TRIM = {paint(GOLD), paint(SUN)}
@@ -30,6 +30,15 @@ def recipe(piece, material, colour):
         return GLAZE
     if piece in ('Flight feather', 'Primary feathers', 'Tail fan', 'Ostrich plume', 'Pip', 'Owl gaze'):
         return GLAZE if colour in TRIM or colour==paint('FFA727') else DOWN
+    if piece == 'Colombino':
+        from doves import JADE, VIOLET, IRIS
+        if colour in (paint(JADE),paint(VIOLET)):
+            return IRIDESCENT
+        if colour in (paint(IRIS),paint('160B22'),paint('FFF5DB')):
+            return GLASS
+        return DOWN
+    if piece == 'Piume':
+        return DOWN
     if piece == 'Swallowtail':
         return CLOTH
     if piece=='Macaone' and colour==paint('162941'):

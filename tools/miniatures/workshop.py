@@ -3,7 +3,7 @@ from math import tau
 
 import numpy as np
 
-from finishes import CLOTH, OAK, PAPER
+from finishes import CLOTH, IRIDESCENT, OAK, PAPER
 from model import surface
 
 # Name, roughness, metallic, sheen, grain frequency, relief and dye strength.
@@ -17,6 +17,7 @@ SWATCHES = [
     ('Down', .86, 0, .26, 137, .0027, .23),
     ('Book paper', .81, 0, 0, 115, .0011, .13),
     ('Enamel', .33, .05, 0, 150, .0005, .04),
+    ('Iridescent neck', .41, .18, .24, 132, .0009, .073),
 ]
 
 
@@ -74,7 +75,23 @@ def swatch(kind):
     tint.inputs[0].default_value = dye*.56
     link(pigment,tint.inputs[1])
     link(texture,tint.inputs[2])
-    link(tint.outputs[0],shader.inputs['Base Color'])
+    pigment = tint.outputs[0]
+    if kind == IRIDESCENT:
+        # Match the tabletop's oblique violet-to-green colour change.
+        separate = node('SeparateXYZ',-16,293)
+        link(pigment,separate.inputs[0])
+        swap = node('CombineXYZ',162,293)
+        for i,j in enumerate((1,0,2)):
+            link(separate.outputs[i],swap.inputs[j])
+        angle = node('LayerWeight',163,504)
+        glint = node('MixRGB',377,365)
+        link(angle.outputs['Facing'],glint.inputs[0])
+        link(pigment,glint.inputs[1])
+        link(swap.outputs[0],glint.inputs[2])
+        shader.location.x = 630
+        tree.nodes.get('Material Output').location.x = 970
+        pigment = glint.outputs[0]
+    link(pigment,shader.inputs['Base Color'])
     return mat
 
 
