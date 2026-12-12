@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { footlights } from './contact.js';
 import { makePicker } from './picking.js';
 import { playSet } from './miniature.js';
+import { softboxes } from './softboxes.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -18,6 +19,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const stage = canvas.parentElement;
   const scene = new THREE.Scene();
+  scene.environment = softboxes(renderer);
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 80);
   const picker = makePicker(canvas, camera);
   const hemisphere = new THREE.HemisphereLight(0xfffaff, 0xc8abba, 1.82);
@@ -81,7 +83,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     current = set;
     scene.add(set.root);
     const night = id === 'vigilia';
-    hemisphere.intensity = night ? 1.02 : 1.63;
+    scene.environmentIntensity = night ? .04 : .145;
+    hemisphere.intensity = scene.environment ? (night ? .78 : .98) : (night ? 1.02 : 1.63);
     hemisphere.color.set(night ? 0x92adff : 0xe3edff);
     key.color.set(night ? 0xc3cdff : 0xffdeba);
     key.intensity = night ? .81 : 2.18;
