@@ -32,6 +32,12 @@ def tiles(points, size):
 def paving(town, ridge):
     streets = Part('Alleys and streets')
     squares = Part('Piazzas')
+    # Treat paving as pigment on the model. The overlapped round joins
+    # should receive sunlight and tree shadows without shading one another.
+    for layer in (streets, squares):
+        layer.obj.visible_shadow = False
+        layer.obj.visible_diffuse = False
+        layer.obj.visible_glossy = False
 
     def drape(part, xy, faces, lift, colour):
         x, y = np.array(xy).T
