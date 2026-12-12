@@ -130,7 +130,16 @@ def save(scene, name, folder, preview=False, **lens):
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(folder / (name+'.blend')), compress=True)
     if preview:
-        bpy.ops.render.render(write_still=True)
+        render_poster(scene,name)
+
+
+def render_poster(scene, name):
+    from films import PALIO
+    if name in PALIO.shots:
+        from workshop import dress
+        dress(scene)
+    scene.frame_set(1)
+    bpy.ops.render.render(write_still=True)
 
 
 def stash(label):
