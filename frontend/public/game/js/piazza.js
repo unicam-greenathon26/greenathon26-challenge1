@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
+import { openShops, shopSites } from './market.js';
 import { mountFacades } from './facades.js';
 import { gardens } from './gardens.js';
 import { lineFinish } from './finish.js';
@@ -30,13 +31,21 @@ export async function dressTown({ scene, spots, markEdges, town, squares, route 
   fire.add(pool);
   const light = new THREE.PointLight(0xff8119, 18, 6);
   light.position.set(x, 1.26, z);
-  const showFurniture = furnish(root, scene, edge, route);
+  const shops = shopSites(route);
+  const showFurniture = furnish(root, scene, edge, {
+    ...route, members: [...route.members, ...shops.map(site => site.footprint)],
+  });
+  let showShops;
+  // Do not delay the first walk while the four windows arrive.
+  openShops(scene, shops).then(draw => { showShops = draw; })
+    .catch(error => console.warn('Using the plain arches.', error));
   scene.add(root, light);
   const lights = lightStreet(scene);
 
   return (dt, distance, point, camera, sunset) => {
     showFurniture(point, camera.position);
     showFacades?.(camera);
+    showShops?.(dt, camera);
     plant?.(camera);
     lights(sunset, camera);
     root.visible = distance < 175;
