@@ -148,3 +148,18 @@ test('the adult question switch also survives reloading a kids link', async ({ p
   await expect(adult).toHaveCount(0)
   await fits(page)
 })
+
+test('the Varano photo opens its source caption and preserves the building name', async ({ page }) => {
+  await page.route('**/api/story/start', route => route.fulfill({ status: 502 }))
+  await page.route('**/api/search?**', route => route.fulfill({ json: { hits: [{
+    source_title: 'Photographic archive', text: 'View of the *Palatium* from below.',
+    scores: { rerank: .94 }, epistemic: ['caption'], lang: 'en',
+  }] } }))
+  await page.goto('/')
+  await page.locator('.windows button').filter({ hasText: 'Rocca Varano' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What can I see from the road below Rocca Varano?')
+  await expect(page.locator('article .kicker')).toContainText('Photo caption')
+  await expect(page.locator('.passage')).toHaveText('View of the Palatium from below.')
+  await expect(page.locator('.passage em')).toHaveText('Palatium')
+  await expect(page.getByRole('img', { name: /Rocca Varano/ })).toBeVisible()
+})

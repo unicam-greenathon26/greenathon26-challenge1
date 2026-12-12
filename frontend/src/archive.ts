@@ -47,7 +47,9 @@ export async function searchArchive(question: string, signal: AbortSignal): Prom
       url: hit.url && /^https?:\/\//i.test(hit.url) ? hit.url : undefined,
       text,
       lang: hit.lang ?? '',
-      kind: flags.has('curated_note') ? 'Archive note' : flags.has('translation') ? 'Translation' : 'Passage',
+      kind: flags.has('caption') ? 'Photo caption'
+        : flags.has('curated_note') ? 'Archive note'
+        : flags.has('translation') ? 'Translation' : 'Passage',
     })
     if (results.length === 3) break
   }

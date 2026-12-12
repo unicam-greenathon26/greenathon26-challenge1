@@ -14,6 +14,9 @@ const photo = computed(() => {
   return places.find((p) => p.q === q || q.toLowerCase().includes(p.name.toLowerCase()))
     ?? (/san venanzio/i.test(q) ? places[3] : undefined)
 })
+// Some catalogue captions italicize a building name with *asterisks*.
+// Let Vue escape each part, including any markup in the source.
+const captionParts = (text: string) => text.split(/\*([^*\n]+)\*/g)
 const next = ref('')
 const title = ref<HTMLHeadingElement>()
 onMounted(() => title.value?.focus({ preventScroll: true }))
@@ -44,7 +47,15 @@ function submit(question = next.value) {
       <p class="note">Story writing is unavailable. You can still read matching entries and check their sources.</p>
       <article v-for="(hit, i) of reading.passages" :key="i" :style="{ '--i': i }">
         <p class="kicker">0{{ i + 1 }} &nbsp; / &nbsp; {{ hit.kind }}</p>
-        <p :lang="hit.lang || undefined" class="passage">{{ hit.text }}</p>
+        <p :lang="hit.lang || undefined" class="passage">
+          <template v-if="hit.kind === 'Photo caption'">
+            <template v-for="(part, j) of captionParts(hit.text)" :key="j">
+              <em v-if="j % 2">{{ part }}</em>
+              <template v-else>{{ part }}</template>
+            </template>
+          </template>
+          <template v-else>{{ hit.text }}</template>
+        </p>
         <a v-if="hit.url" :href="hit.url" class="source" target="_blank" rel="noopener">
           {{ hit.title }} <Icon name="arrow-ne" :size="16" />
         </a>
