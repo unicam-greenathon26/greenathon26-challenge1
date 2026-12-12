@@ -85,4 +85,58 @@ function districts(write) {
     + pair(s => cypress(300 + s * 182, 496, 1.42))
 }
 
-module.exports = { town, districts }
+function night() {
+  return box(0, 0, 600, 600, ink)
+    + repeat(54, i => {
+      const x = 98 + (599 * i) % 402
+      const y = 152 + (443 * i) % 279
+      return i % 4 ? disk(x, y, 1 + (i % 3), i % 5 ? paper : gold) : star(x, y, 5 + i % 13)
+    })
+}
+
+function eve() {
+  const town = shape('M41 495V358H94V293L114 273L135 293V323H147V251L165 219L182 251V308L212 285L243 308V334H345V279L364 265L384 279V309L407 298L438 312V240L456 209L474 240V336H534V495Z', lapis)
+    + line('M151 263H180M441 252H471', sky, 5)
+    + repeat(2, i => at(165 + i * 291, 276, line('M-5 0V15M5 0V15', honey, 5)))
+    + repeat(15, i => box(114 + i * 26, 347 - 11 * (i % 3), 10, 15, i % 2 ? honey : gold))
+    + shape('M63 350L123 374L178 358L253 412H419L480 360L538 386V507H61Z', ink)
+  const flames = shape('M235 428C185 379 209 358 195 322Q237 337 242 365C217 286 287 291 263 215Q300 239 294 263Q333 216 301 184C375 210 323 304 367 333Q379 315 371 294C437 341 378 369 400 383Q392 422 351 434Z', coral, carmine, 6)
+    + shape('M270 438Q208 400 221 358Q237 378 251 379Q236 342 271 289Q267 328 295 338Q318 304 315 249C352 282 325 325 356 360Q373 353 376 331Q397 408 323 438Z', gold)
+    + shape('M280 436Q250 408 263 356Q269 369 286 372Q312 361 311 311C354 356 305 358 339 386Q350 383 358 369Q359 408 322 435Z', paper)
+  const wood = pair(s => around(300, 444, 10 * s,
+    box(186, 429, 228, 29, umber, ink, 4)
+    + line('M205 438H394 M226 447H356', blush, 3)
+    + oval(300 + 110 * s, 443, 12, 15, gold, ink, 3) + oval(300 + 110 * s, 443, 5, 9, umber)))
+  return night() + shape('M233 182A38 38 0 1 0 278 230Q225 239 233 182Z', gold)
+    + town + flames + wood
+    + pair(s => repeat(4, i => at(294 + s * (92 - 12 * i), 300 - 24 * i,
+      around(0, 0, -s * (8 + 4 * i), oval(0, 0, 4, 9 - i, i % 2 ? gold : coral)))))
+    + repeat(7, i => star(153 + i * 48, 467 + i % 3 * 5, i % 2 ? 5 : 8))
+}
+
+function drum() {
+  const drum = box(-107, -57, 214, 133, carmine, ink, 6)
+    + oval(0, 75, 107, 30, gold, umber, 5)
+    + shape('M-107-44Q0-2 107-44V72Q0 105-107 72Z', coral)
+    + box(-12, -24, 24, 106, carmine)
+    + line('M-105-35L-81 78L-54-21L-28 85L0-17L27 85L54-21L80 78L105-35', flax, 8)
+    + line('M-107 66Q0 106 107 66M-107-40Q0 6 107-40', umber, 10)
+    + line('M-107 71Q0 111 107 71M-107-44Q0 1 107-44', gold, 8)
+    + oval(0, -60, 108, 27, gold, umber, 5) + oval(0, -63, 94, 19, paper, umber, 3)
+    + repeat(4, i => disk(-81 + i * 54, 80 - (i % 3 ? 0 : 7), 7, gold, ink, 3))
+    + rosette(0, 42, 27)
+  const sticks = pair(s => at(s > 0 ? 391 : 197, s > 0 ? 260 : 268, group(`scale(${s} 1)`,
+    line('M50-30L-52 35', umber, 16) + line('M49-32L-51 33', gold, 9)
+    + disk(-57, 37, 14, honey, umber, 4))))
+  return box(0, 0, 600, 600, lapis) + sun(300, 287, 86)
+    + pair(s => group(`translate(300 0) scale(${s} 1)`,
+      shape('M70 373Q126 358 153 300L153 356L202 332Q172 418 97 426L145 448L119 467Q31 455 70 373Z', carmine, ink, 4)
+      + line('M97 400Q138 382 162 356M84 428L122 449', gold, 4)
+      + star(101, 238, 15, honey) + star(160, 283, 11)
+      + star(54, 185, 7) + disk(149, 215, 5, gold)
+      + repeat(5, i => around(120 + i * 22, 474 - i * 12, i * 12,
+        oval(120 + i * 22, 474 - i * 12, 8, 24, i % 2 ? laurel : leaf)))))
+    + at(300, 368, around(0, 0, -9, drum)) + sticks
+}
+
+module.exports = { town, districts, eve, drum }
