@@ -117,3 +117,34 @@ test('kids story requests do not fall back to unfiltered searches', async ({ pag
   await expect(page.getByRole('alert')).toContainText('unavailable')
   expect(searches).toBe(0)
 })
+
+test('cancelling a slow search keeps the draft and discards late results', async ({ page }) => {
+  const start = sample('start')
+  let pending
+  await page.route('**/api/story/start', route => { pending = route })
+  await page.goto('/')
+  const question = 'Where is the basilica?'
+  await submit(page, question)
+  await page.getByRole('button', { name: 'Cancel search' }).click()
+  await expect(page.locator('#question')).toHaveValue(question)
+  await pending.fulfill({ json: start })
+  await page.route('**/api/story/start', route => route.fulfill({ json: { ...start, story_id: 'fresh' } }))
+  await submit(page, 'Which hill?')
+  await expect(page).toHaveURL(/story=fresh$/)
+  await expect(page.locator('.spread')).toHaveCount(1)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('the adult question switch also survives reloading a kids link', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/?mode=kids')
+  const adult = page.getByRole('button', { name: 'Switch to adult questions' })
+  await expect(adult).toBeVisible()
+  await fits(page)
+  await adult.click()
+  await expect(page).toHaveURL(/mode=adult/)
+  await page.reload()
+  await expect(page.locator('#question')).toBeVisible()
+  await expect(adult).toHaveCount(0)
+  await fits(page)
+})
