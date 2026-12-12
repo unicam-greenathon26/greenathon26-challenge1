@@ -57,8 +57,8 @@ def satchel():
     return bag,perch
 
 
-def anatomy(perch):
-    bird,head,eyes,arms = owl_model(perch,(0,0,0),1)
+def anatomy(perch, at=(0,0,0), scale=1):
+    bird,head,eyes,arms = owl_model(perch,at,scale)
     wings = []
     for side,arm in zip((-1,1),arms):
         # The outer primaries fold behind the short coverts on the rail.

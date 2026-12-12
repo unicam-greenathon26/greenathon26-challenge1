@@ -25,7 +25,7 @@ def recipe(piece, material, colour):
         return BRASS
     if material == 'Enamel':
         return GLAZE
-    if piece in ('Flight feather', 'Ostrich plume', 'Pip', 'Owl gaze'):
+    if piece in ('Flight feather', 'Primary feathers', 'Tail fan', 'Ostrich plume', 'Pip', 'Owl gaze'):
         return GLAZE if colour in TRIM or colour==paint('FFA727') else DOWN
     if piece == 'Drumstick':
         return BRASS if colour in TRIM else OAK
