@@ -104,18 +104,33 @@ def anatomy(parent=None,at=(0,0,0),scale=1):
                 (s*.092,-.304,.113),(s*.177,-.351,.121),(s*.217,-.366,.122)]
         body.line(stem,[.0034,.0037,.003,.004,.007],DARK,6)
         body.oval(stem[-1],(.008,.015,.008),'594430',(0,0,s*.939),n=7)
-        for k in range(3):
-            y = -.067+.052*k
-            forward = (k-1)*.064
-            limb = [(s*.019,y,-.021),(s*.033,y,-.062),
-                    (s*.061,y+forward,-.049),(s*.084,y+forward,-.124),
-                    (s*.091,y+forward*1.52,-.142)]
-            body.line(limb,[.0065,.005,.006,.0035,.003],DARK,6)
         wing = Sheet('Swallowtail',body,(s*.043,0,.033),(s*.982,0,0),6)
         membrane(wing,s)
         ocelli(wing,s)
         wings.append((s,wing))
     return body,wings
+
+
+SOLE = -.145
+
+
+def legs(body):
+    pairs = []
+    for k in (-1,0,1):
+        limb = Part('Tarsi',body,(0,-.015+.052*k,-.021))
+        fore = k*.064
+        for s in (-1,1):
+            limb.line([(s*.019,0,0),(s*.033,0,-.041),(s*.061,fore,-.028),
+                       (s*.084,fore,-.103),(s*.091,fore*1.52,-.120)],
+                      [.0065,.005,.006,.0035,.003],DARK,7)
+            limb.oval((s*.091,fore*1.52,SOLE+.026),(.004,.006,.0054),DARK,n=7)
+        pairs.append(limb)
+    return pairs
+
+
+def tuck(pairs,frame,lift):
+    for limb,angle in zip(pairs,(-.367,.513,.486),strict=True):
+        limb.key(frame,rot=(angle*lift,0,0))
 
 
 def flutter(wings,frame,phase,strength):
@@ -170,8 +185,9 @@ def orbit(n):
 def visit(flower,level,scale=.288):
     body,wings = anatomy(flower,scale=scale)
     tube = proboscis(body)
+    pairs = legs(body)
     body.obj.rotation_mode = 'QUATERNION'
-    perch = level - scale*min(v.z for v in body.points)+.00065
+    perch = level-scale*SOLE+.00065
     for f,t in frames(1):
         n = f-1
         at,q,flit = orbit(n)
@@ -183,6 +199,7 @@ def visit(flower,level,scale=.288):
         q.make_compatible(body.obj.rotation_quaternion)
         body.obj.rotation_quaternion = q
         body.obj.keyframe_insert(data_path='rotation_quaternion',frame=f)
+        tuck(pairs,f,ease((n-36)/11)*ease((148-n)/12))
         flutter(wings,f,phase,.16+.203*air+.571*flit)
         drink(tube,f,1-ease((n-10)/17)*ease((181-n)/21))
     return body
