@@ -5,12 +5,26 @@
 // Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus
 // Defence and Space GmbH 2014-2018 provided under COPERNICUS by the
 // European Union and ESA; all rights reserved.
-const profile = [
+const stations = [
   [30, 0], [52, 1.65], [105, 7.16], [165, 11.42], [221, 16.9], [259, 20.62],
   [315, 27.1], [356, 31.3], [390, 34.04], [411, 35.1], [483, 35.1],
   [514, 37.03], [585, 40.94], [617, 41.56], [720, 41.56], [768, 39.51],
   [818, 36.49], [870, 33.25], [920, 30.17], [946, 29.16], [957, 29],
 ];
+
+// Round the changes of gradient so a pair of planted boots can straddle
+// a station. Each short straight chord is also a cut in the street mesh.
+const profile = stations.flatMap(([u, h], i) => {
+  const a = stations[i-1], b = stations[i+1];
+  const before = a ? (h-a[1])/(u-a[0]) : 0;
+  const after = b ? (b[1]-h)/(b[0]-u) : 0;
+  if (Math.abs(after-before) < .004) return [[u,h]];
+  const span = 5;
+  return Array.from({ length: 6 }, (_, j) => {
+    const d = 2*span*j/5;
+    return [u-span+d, h+before*(d-span)+(after-before)*d*d/(4*span)];
+  });
+});
 
 export const cuts = profile.map(([along]) => along);
 export const along = (x, z) => -.8*x + .6*z;
@@ -40,7 +54,7 @@ export const ground = (x, z) => level(along(x,z));
 export function onGrade(matrix, offset = 0) {
   const m = matrix.elements;
   const u = along(m[12],m[14]);
-  const grade = grades[interval(u)] || 0;
+  const grade = (level(u+.75)-level(u-.75))/1.5;
   m[13] = offset + level(u);
   for (const i of [0,4,8]) m[i+1] += grade*along(m[i],m[i+2]);
   return matrix;
