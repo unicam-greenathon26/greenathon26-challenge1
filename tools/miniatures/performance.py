@@ -5,7 +5,16 @@ from actors import GOLD, IVORY, LEATHER, SUN, BROWN, Player
 from model import frames, paint
 
 
-def stride(player, running=True, cycles=9, phase=0):
+def roll_sole(foot, pitch, release):
+    # World height of the lowest vertex of the pitched boot. Rest the sole
+    # directly on the road and rotate about the toe when lifting the heel.
+    c, s = cos(pitch), sin(pitch)
+    clearance = -min(p.y*s + p.z*c for p in foot.points)
+    roll = (.303*(1-c) + .162*s) * (1-release)**3 if pitch > 0 else 0
+    return clearance+.001, roll
+
+
+def stride(player, running=True, cycles=9, phase=0, fit_soles=False):
     """Solve the two leg joints from the foot path. The foot moves at constant
     speed through the contact interval. Lift the heel before bringing it forward.
     """
@@ -37,6 +46,11 @@ def stride(player, running=True, cycles=9, phase=0):
                 pitch = ((.684 if running else .317)*(1-frac)
                          +(.89 if running else .36)*flight*cos(frac*pi))
                 ankle = .176+.136*max(0,pitch)+flight*(.412 if running else .121)*(1.25-frac)
+            if fit_soles:
+                clearance, roll = roll_sole(foot, pitch, 0 if u < contact else frac)
+                lift = 0 if u < contact else flight*(.412 if running else .121)*(1.25-frac)
+                ankle = clearance + lift
+                y -= roll
             dz = hip-ankle
             length = min(.8799,hypot(dz,y))
             knee = 2*acos(length/.88)
