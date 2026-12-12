@@ -38,10 +38,16 @@ def blocks(town, ridge):
     details = Part('Shutters and chimneys')
     rng = Random(1450)
     for building in town['buildings']:
+        # Two footprints have bespoke geometry. The portico is mapped
+        # separately at the front of the main San Venanzio nave.
+        if building.get('mark') == 'rocca' or [24.31, 1.82] in building['p']:
+            continue
         points = path(building['p'])
         heights = ridge.height(*np.array(points).T)
         # Each cornice is level even when streets rise past the building.
         top = max(heights.max()+3, heights.mean()+building['h']*1.17)
+        if building.get('mark') == 'santamaria':
+            top -= 4  # leave the terracotta pediment clear of the nave
         count = len(points)
         sides = [(i, (i+1)%count, (i+1)%count+count, i+count) for i in range(count)]
         # Keep normals pointing outwards regardless of OSM winding.
