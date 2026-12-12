@@ -92,6 +92,9 @@ def portable(source, dest):
     if not meshes or not scene.camera or not bpy.data.actions:
         raise ValueError(f'Missing geometry, camera or animation in {source}')
     scene.render.filepath = '//renders/' + source.stem + '-'
+    if dest.parent.name == 'Sets':
+        from workshop import dress
+        dress(scene)
     if dest.stem == 'guide':
         guide_takes(scene)
     studio_view(scene)
