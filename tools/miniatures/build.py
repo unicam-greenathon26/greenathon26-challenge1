@@ -9,7 +9,7 @@ import chapters
 from model import reset
 from studio import save, export
 
-CHAPTERS = ('camerino', 'vigilia', 'corteo', 'corsa', 'spada')
+CHAPTERS = ('camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio')
 parser = argparse.ArgumentParser()
 parser.add_argument('scenes',nargs='*')
 parser.add_argument('--glb', type=Path, default=HERE.parents[1]/'frontend/public/game/assets/stage')

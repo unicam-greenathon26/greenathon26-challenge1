@@ -172,3 +172,65 @@ def spada():
             paper.key(f,at=(2.618*cos(a)+.328*sin(t*4+j),1.344*sin(a)-.397,4.59-u*4.4),
                       rot=(a+t*4,a*2+t*3,t*2),scale=k)
     return dict(focus=1.664,width=9.6,azimuth=.175)
+
+
+def archivio():
+    from math import tau, cos, sin, pi
+    from random import Random
+    from actors import GOLD, IVORY, GREEN, LEATHER, DARK
+    from scenery import WOOD, candle
+    from model import Part, frames, X
+    rng = Random(31)
+    p = stage('The archive',grass=False)
+    p.cylinder((0,-.339,.054),2.441,.062,RED,n=48)
+    p.cylinder((0,-.339,.087),2.263,.043,GOLD,n=48)
+    p.cylinder((0,-.339,.114),2.195,.044,'922C39',n=48)
+    for i in (-1,0,1):
+        shelf = Part('Shelves',p,(i*2.045,1.71-i*i*.854,.062),(0,0,-i*.542))
+        h = 4.12-i*i*.654
+        shelf.box((0,.192,h/2),(2.157,.205,h),LEATHER)
+        shelf.box((0,0,h),(2.377,.893,.194),WOOD)
+        shelf.box((0,0,h-.151),(2.248,.77,.13),GOLD)
+        for side in (-1,1):
+            shelf.box((side*1.014,0,h/2),(.155,.761,h),WOOD,.031)
+        for row in range(4):
+            z = .156+row*(h-.416)/4
+            shelf.box((0,-.033,z),(2.061,.769,.095),WOOD,.022)
+            for k in range(9):
+                x = (k-4)*.201
+                height = (h-.48)*rng.uniform(.128,.214)
+                ink = rng.choice([RED,'117264',DARK,'E4803F',BLUE,'763A3F','DB9233'])
+                shelf.box((x,-.087,z+height/2+.033),(.195,.44,height),ink,.021,seg=1)
+                for offset in (.16,.857):
+                    shelf.box((x,-.311,z+height*offset+.037),(.174,.011,.035),GOLD,0)
+    for i in (-1,1):
+        volume(p,(i*2.652,-1.053,.052),i*.25,BLUE if i==1 else GREEN,1.21)
+        volume(p,(i*2.61,-1.077,.324),i*-.07,RED)
+        candle(p,i*2.56,-1.049,.541,1.151)
+    volume(p,(0,.246,.13),.18,LEATHER,1.952)
+    volume(p,(0,.139,.588),-.154,RED,1.712)
+    owl(p,(0,0,.987),1.713)
+    book = Part('Open book',p,(0,-1.61,.426),(.367,0,0))
+    book.cylinder((0,0,0),.142,1.53,LEATHER,.012,X)
+    for side in (-1,1):
+        cover = Part('Gilt cover',book)
+        cover.box((side*.753,0,0),(1.54,1.566,.138),LEATHER,.043)
+        cover.box((side*.747,0,.066),(1.514,1.527,.043),GOLD,.015)
+        cover.box((side*.736,0,.156),(1.437,1.47,.177),IVORY,.043)
+        for j in range(7):
+            cover.box((side*.757,.488-j*.16,.249),(rng.uniform(.69,1.04),.028,.009),WOOD,0)
+        for f,t in frames(2):
+            cover.key(f,rot=(0,-side*(.138+.532*max(0,cos(t-.814))**9),0))
+    for j in range(3):
+        page = Part('Page turn',book,(0,0,.249))
+        page.box((.68,0,0),(1.365,1.447,.018),IVORY,.007,seg=1)
+        for k in range(7):
+            page.box((.676,.48-k*.16,0),(rng.uniform(.73,1.015),.027,.023),WOOD,0)
+        for f,t in frames(1):
+            u = (t/tau+j/3+.135)%1
+            arc = min(1,max(0,(u-.321)/.323))
+            visibility = max(.001,min(1,(u-.321)*25,(.642-u)*25))
+            opening = .152+.532*max(0,cos(t-.814))**9
+            angle = opening+(pi-2*opening)*(.5-.5*cos(pi*arc))
+            page.key(f,rot=(0,-angle,0),scale=(visibility,visibility,1))
+    return dict(focus=1.69,width=9.6,azimuth=.19)
