@@ -4,6 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
+import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
 import { flyColours } from './bunting.js';
 import { dressTown, squarePaving } from './piazza.js';
@@ -509,6 +510,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     lookAt(x, z) { st.target = x == null ? null : { x, z }; },
     setSky(hex) { scene.fog.color.set(hex); tintHills(); },
     project(x, y, z) { v.set(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
+    map(stops) { return townMap(T, R, at(st.s), stops.map(at)); },
     pointAt: at,
   };
 }

@@ -189,3 +189,50 @@
     background: linear-gradient(transparent 88%, #162e4938);
   }
 }
+
+.xp-place {
+  text-align: left; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; color: white; border: 0; background: transparent; min-height: 44px;
+}
+.xp-place svg { width: 21px; height: 21px; stroke-width: 1.65; color: #ffce6c }
+.xp-place:hover .xp-label { text-decoration: underline; text-underline-offset: 3px }
+.xp-stops .sheet-head h2::before { background: var(--orange) }
+.xp-stops .sheet-body:has(.xp-plan) {
+  display: grid; grid-template-columns: minmax(0, .96fr) 1.04fr; gap: 21px;
+}
+.xp-plan {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden;
+  border-radius: 20px; background: #e1ece0; position: relative; gap: 6px;
+}
+.walk-map { width: 100%; height: auto }
+.walk-line { stroke-dasharray: 1; animation: map-trace 1.4s ease both }
+@keyframes map-trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+.xp-plan span { font-size: 15px; font-weight: 700 }
+.xp-plan span::before {
+  content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid currentColor; margin-right: 7px; background: var(--orange);
+}
+.xp-plan a { color: inherit; font-size: 12px; position: absolute; bottom: 10px }
+.xp-stops ol { list-style: none; padding: 0; margin: 0 }
+.xp-stops li button {
+  display: flex; width: 100%; align-items: center; gap: 12px; padding: 9px;
+  border: none; background: transparent; font: 800 17px var(--display);
+  text-align: left; border-radius: 12px;
+}
+.xp-stops li span {
+  display: grid; place-items: center; border-radius: 50%; flex: none;
+  width: 34px; height: 34px; background: #f0ebdc; font-size: 16px;
+}
+.xp-stops li svg { margin-left: auto }
+.xp-stops li button[aria-current=location] { background: var(--ink); color: white }
+.xp-stops li button[aria-current=location] span { color: var(--ink); background: var(--orange) }
+.xp-stops li button:hover { background: #ffe8ac; color: var(--ink) }
+@media (max-width: 680px) {
+  .xp-stops .sheet-body:has(.xp-plan) { display: block }
+  .xp-stops .sheet-body { padding-inline: 14px }
+  .xp-plan { gap: 2px; padding: 9px; margin-bottom: 10px }
+  .xp-plan a { position: static; font-size: 11px }
+  .walk-map { height: 135px }
+  .xp-place { gap: 6px }
+  .xp-place svg { width: 18px; height: 18px }
+}

@@ -192,6 +192,8 @@ const TXT = {
   offline: { en: 'The archive cannot be reached right now, so there is nothing to show for this place.', it: 'In questo momento l’archivio non è raggiungibile: non c’è nulla da mostrare per questo luogo.' },
   questions: { en: 'Ask about this place', it: 'Chiedi di questo luogo' },
   questionsAny: { en: 'Ask anything about Camerino and the festival', it: 'Chiedi quello che vuoi su Camerino e la festa' },
+  chooseStop: { en: 'Choose a stop', it: 'Scegli una tappa' },
+  youAreHere: { en: 'You are here', it: 'Sei qui' },
   places: { en: 'Places on the street', it: 'Luoghi lungo la via' },
   loading: { en: 'Getting the street ready…', it: 'Preparo la via…' },
 };
@@ -242,7 +244,11 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     <div class="xp-stick" role="img"><i></i></div>
     <div class="xp-hud" role="group">
       <button type="button" class="pager-btn prev xp-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="xp-place" aria-live="polite"><span class="xp-where"></span><strong class="xp-label"></strong></div>
+      <button type="button" class="xp-place" aria-haspopup="dialog">
+        <span aria-live="polite"><span class="xp-where"></span><strong class="xp-label"></strong></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21zM9 3v15.5M15 5.5V21"/></svg>
+        <span class="vh"></span>
+      </button>
       <button type="button" class="btn primary xp-act" hidden></button>
       <button type="button" class="pager-btn prev xp-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
@@ -252,7 +258,10 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   const pick = document.createElement('dialog');
   pick.className = 'sheet xp-pick';
   pick.setAttribute('aria-labelledby', 'xp-pick-title');
-  document.body.appendChild(pick);
+  const stops = document.createElement('dialog');
+  stops.className = 'sheet xp-stops';
+  stops.setAttribute('aria-labelledby', 'xp-stops-title');
+  document.body.append(pick, stops);
 
   const $ = (s) => root.querySelector(s);
   const pinsEl = $('.xp-pins'), panel = $('.xp-panel'), veil = $('.veil'), stick = $('.xp-stick');
@@ -275,6 +284,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       pin(p) { return Math.abs(p.pin[2] - street.z) > 30 ? null : street.project(p.pin[0], p.pin[1], p.pin[2]); },
       pos(p) { return -p.stand[1]; }, here() { return -street.z; }, step: 1.2,
       goTo(p) { return street.walkTo(p.stand[0], p.stand[1], p.face); },
+      jump(p) { street.place(...p.stand, p.face); },
       stop: street.stop,
       setInput(x, y, run) { street.setInput(x, y, run); }, setOffset(ox, oy) { street.setOffset(ox, oy); }, setTint(c) { street.setTint(c); },
       skyIndex() { return street.segment < 4 ? 0 : street.segment < 10 ? 3 : 4; }, setSky(hex) { street.setSky(hex); },
@@ -302,6 +312,12 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       pin(p) { return Math.abs(p.at - town.s) > 170 ? null : town.project(p.pin[0], p.pin[1], p.pin[2]); },
       pos(p) { return p.at; }, here() { return town.s; }, step: 5,
       goTo(p) { return town.walkTo(p.at); },
+      map() { return town.map(list.map((p) => p.at)); },
+      jump(p) {
+        town.place(p.at);
+        if (p.at === 0 || p.id === 'bonfire') this.focus(p);
+        else this.focus(null);
+      },
       stop: town.stop,
       setInput(x, y, run) { town.setInput(x, y, run); }, setOffset(ox, oy) { town.setOffset(ox, oy); }, setTint(c) { town.setTint(c); },
       skyIndex() { const f = town.s / town.length; return f < 0.34 ? 0 : f < 0.85 ? 3 : 4; }, setSky(hex) { town.setSky(hex); },
@@ -326,6 +342,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     $('.xp-about').innerHTML = real
       ? `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t(TXT.realTown))}</a>`
       : esc(t(TXT.schematic));
+    $('.xp-place .vh').textContent = t(TXT.chooseStop);
+    $('.xp-place').title = t(TXT.chooseStop);
     $('.xp-prev').setAttribute('aria-label', t(TXT.prev));
     $('.xp-next').setAttribute('aria-label', t(TXT.next));
     stick.setAttribute('aria-label', t(TXT.stick));
@@ -405,6 +423,44 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (k !== sky) { sky = k; drv.setSky(paintScene(k)); }
     positionPins();
   }
+
+  function chooseStop() {
+    if (busy || !drv) return;
+    stopMoving();
+    stops.innerHTML = `
+      <div class="sheet-head"><h2 id="xp-stops-title">${esc(t(TXT.chooseStop))}</h2>
+        <button class="sheet-close" type="button" aria-label="${esc(t(TXT.close))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="sheet-body">
+        ${drv.map ? `<div class="xp-plan">${drv.map()}
+          <span>${esc(t(TXT.youAreHere))}</span>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t(TXT.realTown))}</a>
+        </div>` : ''}
+        <ol>${places().map((p, i) => `<li><button type="button" data-jump="${i}" aria-current="${p === near ? 'location' : 'false'}">
+          <span>${i + 1}</span> ${esc(t(p.label))}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button></li>`).join('')}</ol>
+      </div>`;
+    stops.showModal();
+    stops.querySelector('[aria-current="location"]')?.focus({ preventScroll: true });
+  }
+  stops.addEventListener('click', async (e) => {
+    if (e.target === stops || e.target.closest('.sheet-close')) return stops.close();
+    const jump = e.target.closest('[data-jump]');
+    if (!jump) return;
+    const id = visit;
+    busy = true;
+    stops.close();
+    veil.classList.add('on');
+    await wait(230);
+    if (id !== visit) return;
+    drv.jump(places()[Number(jump.dataset.jump)]);
+    await wait(120);
+    if (id !== visit) return;
+    veil.classList.remove('on');
+    busy = false;
+    world.renderer.domElement.focus({ preventScroll: true });
+  });
 
   // ------------------------------------------------------------------ walking by itself
   async function walkTo(p) {
@@ -631,6 +687,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   });
   root.addEventListener('click', async (e) => {
     const el = e.target.closest('button'); if (!el) return;
+    if (el.classList.contains('xp-place')) return chooseStop();
     if (el.classList.contains('xp-help')) return toggleHelp($('.xp-hint').hidden);
     if (el.dataset.place != null) { const p = places()[Number(el.dataset.place)]; return p === near ? act() : walkTo(p); }
     if (el.dataset.xq != null) return runAsk(t(panelFor.ask[Number(el.dataset.xq)]));
