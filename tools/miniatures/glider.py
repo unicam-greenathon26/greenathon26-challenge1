@@ -101,7 +101,9 @@ def deck(ride):
 
 def wings(p):
     for side in (-1,1):
-        wing = Part('Wing fold',p,(side*.221,0,-.019))
+        # At street scale even the outer crease stays within the 1.1 m
+        # clearance on either side of the route.
+        wing = Part('Wing fold',p,(side*.221,0,-.019),scale=(.912,.963,1))
         def cut(outline,z,col,thickness=0):
             paper(wing,[(side*x,y) for x,y in outline],z,col,thickness,INK)
         # Each half shows a blue lining under a cream sheet, with the
