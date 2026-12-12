@@ -172,7 +172,8 @@ def clock(p, y, z):
 
 
 def sanctuary(p, closeup=False):
-    p.box((0,.922,1.941),(3.357,2.13,3.892),BRICK,.052)
+    import in_via
+    p.box((0,.922,1.941),(3.357,2.13,3.892),in_via.BRICK if closeup else BRICK,.052)
     p.cut([(-1.765,3.844),(1.765,3.844),(0,4.363)],.92,2.234,ROOF)
     p.cut([(-1.778,3.84),(1.778,3.84),(0,4.389)],-.224,.116,PALE)
     p.cut([(-.909,3.886),(.909,3.886),(0,4.317)],-.281,.061,STONE)
@@ -223,6 +224,10 @@ def sanctuary(p, closeup=False):
     p.box((0,-.313,2.527),(.038,.02,.426),SAND,.006)
     p.box((0,-.313,2.55),(.326,.02,.031),SAND,.006)
     clock(p,-.216,3.323)
+    if closeup:
+        in_via.returns(p)
+        in_via.belfry(p)
+        return
     # The small domed belfry sits to the left behind the facade.
     x,y = -1.982,.94
     p.cylinder((x,y,1.4),.396,2.81,BRICK,.035,n=24)
