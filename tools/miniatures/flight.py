@@ -186,11 +186,12 @@ def rooftops(scene):
     crumbs = Part('Piccioni',at=(0,0,-.08))
     piccione(crumbs,-1.261,5.2,.37,1.3,1.4)
     piccione(crumbs,.124,4.81,-2.19,1.21,.196)
-    for y,levels in [(-42,(2,2,3)),(-31,(3,2,2)),(-19.89,(2,3,2))]:
+    # Offset the two tallest chimneys so both clocks are visible on the climb.
+    for y,levels,offset in [(-42,(2,2,3),None),(-31,(3,2,2),-.187),(-19.89,(2,3,2),-.392)]:
         for j,h in enumerate(levels):
             left = .37 if not j or h>levels[j-1] else 0
             right = .37 if j==2 or h>levels[j+1] else 0
-            st.house((j-1)*9.78,y,3,h,eaves=(left,right))
+            st.house((j-1)*9.78,y,3,h,eaves=(left,right),chimney=offset if h==3 else None)
 
 
 def race(scene):

@@ -27,7 +27,7 @@ def standard_tree(p):
     cypress(p, 0, 0, 5.41)
 
 
-def pitched_roof(p, w, d, h, shade, detail, rng, eaves):
+def pitched_roof(p, w, d, h, shade, detail, rng, eaves, chimney):
     """Two sloping tiled faces. Carry the ridges slightly over the soffit."""
     step = d*.5+.32
     rise = d*.19
@@ -49,11 +49,17 @@ def pitched_roof(p, w, d, h, shade, detail, rng, eaves):
         gutters(p,span,centre,d,h,step)
     # Chimneys with open sides below their caps.
     for j in range(1+(w>12)):
-        x = w*rng.uniform(-.347,.347)
+        x = w*(rng.uniform(-.347,.347) if chimney is None or j else chimney)
         y = d*(.282+.46*j)
         p.box((x,y,h+rise-.013),(.632,.693,1.63),'C5774B',.02)
         p.box((x,y,h+rise+.714),(.774,.772,.147),STONE,.032)
         if detail:
+            base = h+rise*(1-abs(y-d/2)/step)
+            p.box((x,y,base+.181),(.881,1.083,.112),'9A543D',.024,((1-2*j)*angle,0,0))
+            p.box((x,y,h+rise+.514),(.689,.741,.082),'E19355',.02)
+            for k in range(4):
+                p.box((x+(-1)**k*.169,y-.354,h+rise-.072+.146*k),(.261,.031,.099),
+                      'D8824F' if k%3 else 'B25F3E',.011,seg=1)
             for a,b in ((1,1),(-1,1),(1,-1),(-1,-1)):
                 p.box((x+.227*a,y+.261*b,h+rise+.92),(.12,.12,.294),shade,.01)
             p.box((x,y,h+rise+1.116),(.812,.82,.127),shade,.03)
@@ -82,14 +88,14 @@ class Street:
         return ob
 
     def house(self, x, y, bays, floors, yaw=0, depth=6.9, base=0, detail=True,
-              eaves=(.37,.37)):
+              eaves=(.37,.37), chimney=None):
         rng = self.rng
         width = bays*3.26
         height = 3.6+3.1*floors
         paintwork = rng.choice(PLASTER)
         wall = Part('Casa', at=(x,y,base), rot=(0,0,yaw))
         wall.box((0,depth/2,height/2-.49),(width,depth,height+.98),paintwork,.026,seg=1)
-        pitched_roof(wall, width, depth, height, rng.choice(TILES), detail, rng, eaves)
+        pitched_roof(wall, width, depth, height, rng.choice(TILES), detail, rng, eaves, chimney)
         if not detail:
             for k in range(bays):
                 a = ((k+.5)/bays-.5)*width
