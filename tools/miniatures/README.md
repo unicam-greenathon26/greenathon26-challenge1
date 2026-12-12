@@ -77,6 +77,14 @@ Each drumstick pivots within its player’s grip. The end reaches the head on th
 
 For the footrace, `track.py` moves the paving backwards. The toe stays with the same stone during a push and the knee bends to reach it. This constraint draws on [Kovar, Schreiner and Gleicher on foot contact](https://graphics.cs.wisc.edu/Papers/2002/KSG02/). The race and podium use 96 motion samples per second on the web to preserve the contacts between film frames. The editable projects keep the 24 fps timeline with fractional keys. The sound effects use the same staggered rhythm as the runners.
 
+### The eve
+
+Compare the portico and the wheel of the window with the [local photograph](../../frontend/public/game/assets/photos/basilica-san-venanzio.jpg) and [the city guide](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/). The stage reuses the carved entrance and six columns from the street, with the back wall shortened to suit the oval plinth. The scene brings together a few moments of the celebration in one setting.
+
+Select **Column of fire** in `vigilia.blend` and open the Shader Editor. A four-dimensional noise field rises through a tapering volume. Two coordinates trace a circle so that the last frame meets the first. The [volume coefficients](https://docs.blender.org/manual/en/5.3/render/shader_nodes/shader/volume_coefficients.html) set absorption and emitted light independently. The [procedural fire work by Fuller and colleagues](https://web.cs.ucdavis.edu/~hamann/FullerKrishnanMahrousHamannJoyFirePaperFor_I3D2007AsSubmitted11012006.pdf#page=1) informed the moving shape. No simulation cache is needed.
+
+The interactive scene reads the height of the animated flame meshes in Blender’s export. It draws 28 or 44 sections of a [small 3D texture](https://threejs.org/docs/pages/Data3DTexture.html) in a single call, from back to front. The [volume slicing technique](https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-39-volume-rendering-techniques) lets the near logs and falling shadows remain visible through the fire while you turn the stage.
+
 ### Silk and confetti
 
 Each standard in the podium scene has a connected chain of fourteen bones. A small permanent gather runs across the fabric. The traveling wave moves the fabric, metallic trim and stitches together. The game and the film use the same deformation. In Blender, select one of the **Standard folds** armatures and enter Pose Mode to adjust a ripple.
