@@ -89,7 +89,10 @@ html:has(.cinema[open]) { overflow: hidden }
   .cinema { width: min(100vw, calc(100dvh * 16 / 9)); max-height: 100dvh; border-radius: 0 }
   .cinema header { position: absolute; z-index: 1; padding: 0; right: 12px; top: 8px }
   .cinema .return { background: #0e223cd1 }
-  .cinema h2, .cinema .length { position: absolute; clip-path: inset(100%); pointer-events: none }
+  .cinema h2, .cinema .length {
+    position: absolute; left: 0; width: 1px; height: 1px;
+    clip-path: inset(100%); white-space: nowrap; overflow: hidden; pointer-events: none;
+  }
 }
 
 /* Keep the film visible beside the descriptions on wider screens. */
