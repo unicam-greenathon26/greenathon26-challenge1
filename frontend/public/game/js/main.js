@@ -2,6 +2,7 @@ import { readPreference, savePreference } from './preferences.js';
 import { initSound } from './foley.js';
 import { initCinema } from './cinema.js';
 import { initSpy } from './spy.js';
+import { detailBar } from './lens.js';
 import { initReadingRoom } from './reading.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
@@ -86,6 +87,7 @@ if (world) {
     zoom.valueAsNumber = value;
     world.setZoom(zoom.valueAsNumber);
   };
+  const details = detailBar(closeup, world, t, zoom, setZoom);
   const spy = initSpy({ t, chapters: SECTIONS, world, paintScene, setZoom });
   $('.spy').hidden = false;
   let opener;
@@ -98,12 +100,13 @@ if (world) {
     closeup.showModal();
     world.resize();
     if (opener === $('.spy')) spy.open(current);
-    else setZoom(innerHeight > innerWidth ? 1.3 : 1.06);
+    else if (!details.open()) setZoom(innerHeight > innerWidth ? 1.3 : 1.06);
   }
   $('.expand').addEventListener('click', inspect);
   $('.spy').addEventListener('click', inspect);
   $('.return', closeup).addEventListener('click', () => closeup.close());
   closeup.addEventListener('close', () => {
+    details.close();
     spy.close(current);
     position.replaceWith(stage);
     setZoom(1);

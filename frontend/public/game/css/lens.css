@@ -1,0 +1,87 @@
+/* Detail selector inside the landmark viewer. */
+.focus-view header:has(.viewpoints) {
+  gap: 20px;
+  background: linear-gradient(#edfaffbd, transparent);
+}
+.focus-view:has(.viewpoints) .return {
+  order: 1;
+  background: var(--paper);
+  flex: none;
+}
+.focus-view:has(.viewpoints) .turntable > *:not([aria-pressed=true]) {
+  background: #fffbf1ed;
+}
+.focus-view:has(.viewpoints) .showcase::before { display: none }
+.focus-view:has(.viewpoints) #focus-title {
+  color: var(--ink);
+  text-shadow: 0 0 15px #f4fcff, 0 0 6px #f4fcff;
+  font-size: clamp(24px, 2.45vw, 42px);
+}
+.viewpoints {
+  display: flex;
+  gap: 3px;
+  pointer-events: auto;
+  margin-left: auto;
+  padding: 5px;
+  border-radius: 32px;
+  background: #fffbf1f5;
+  box-shadow: 0 6px 20px #362b1012, 0 1px 3px #352a0a13;
+  color: var(--ink);
+}
+.viewpoints button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 15px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  font: 800 16px/1.1 var(--display);
+}
+.viewpoints svg { width: 23px; height: 23px; stroke-width: 1.65 }
+@media (hover: hover) {
+  .viewpoints button:hover { background: #ffde8d88 }
+}
+.viewpoints button[aria-pressed=true] {
+  background: var(--ink);
+  color: white;
+}
+.viewpoints button[aria-pressed=true] svg { color: #ffd578 }
+@media (max-width: 980px) and (min-height: 561px) {
+  .viewpoints {
+    position: absolute;
+    top: calc(var(--header) - 6px);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 560px) and (min-height: 561px) {
+  .viewpoints { border-radius: 22px; gap: 0 }
+  .viewpoints button {
+    border-radius: 18px;
+    flex-direction: column;
+    gap: 4px;
+    min-width: clamp(56px, 18vw, 82px);
+    min-height: 61px;
+    padding: 2px clamp(6px, 2.6vw, 13px);
+    font-size: clamp(13px, 3.65vw, 15px);
+  }
+}
+@media (max-height: 560px) {
+  .focus-view header:has(.viewpoints) {
+    justify-content: space-between;
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+    gap: 6px;
+    height: calc(68px + env(safe-area-inset-top));
+  }
+  .focus-view:has(.viewpoints) #focus-title { display: none }
+  .viewpoints { margin-left: 0; gap: 0; padding: 3px }
+  .viewpoints button { padding: 0 10px; font-size: 14px; gap: 4px }
+  .viewpoints svg { width: 19px; height: 19px }
+}
+@media (max-height: 560px) and (max-width: 445px) {
+  .viewpoints button { font-size: 13px; padding: 0 7px; min-width: 40px }
+  .viewpoints svg { display: none }
+}
