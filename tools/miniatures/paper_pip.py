@@ -2,7 +2,8 @@
 from math import cos, exp, sin
 
 from companion import anatomy, shoulder
-from model import Part, frames
+from binding import GOLD, LIGHT
+from model import Part, X, frames
 from paper_fold import ease
 from scenery import volume
 
@@ -14,6 +15,16 @@ def pulse(f, a, b, c, d):
 def performer(desk):
     # The perch is a second, smaller book, just clear of the turning cover.
     stack = volume(desk,(.512,2.079,.0076),-.127,'A83121',1.31)
+    tooling = Part('Spine foil',stack,finish='Gilding')
+    # Inlaid bosses and gold-tooling on the second book.
+    for j in range(-2,3):
+        tooling.box((j*.049,-.414,.114),(.021,.004,.021),LIGHT if j%2 else GOLD,
+                    .001,(0,.785,0))
+    for side in (-1,1):
+        for x in (.238,.482):
+            tooling.cylinder((side*x,-.39,.113),.016,.005,GOLD,.001,X,12)
+        for z in (.059,.171):
+            tooling.stick((.193*side,-.389,z),(.306*side,-.389,z),.004,GOLD)
     perch = Part('Pip perch',stack,(0,0,.2366),(0,0,.146),.85)
     bird,head,eyes,wings,tail = anatomy(perch)
     for f,t in frames(1):
