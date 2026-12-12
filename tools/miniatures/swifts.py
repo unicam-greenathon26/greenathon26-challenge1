@@ -54,8 +54,8 @@ def primaries(body,side):
     return shoulder, hand
 
 
-def anatomy():
-    body = Part('Apus')
+def anatomy(parent=None, name='Apus', scale=1):
+    body = Part(name,parent,scale=scale)
     body.turn((0,0,0),[
         (-.054,.003,.005),(-.036,.016,.018),(-.011,.0205,.0205),
         (.017,.017,.017),(.042,.012,.011,0,-.002),(.064,.005,.004,0,-.005),
@@ -77,20 +77,25 @@ def anatomy():
     return body, rig
 
 
-def animate(body, rig):
+def animate(body, rig, phase=0, path=None):
     """Three short flurries in a long glide. Slow the strokes to a readable
     3.5 cycles per second for a 24 fps film. The wrists lag the shoulders and
     fold on the rising stroke. Fan the fork when swinging into each turn.
     """
     for f,t in frames(1):
+        t += phase
         turn = .41*sin(t+.9) + .17*sin(2*t-.44)
         stroke = 28*t + .35*sin(3*t)
         effort = max(0, min(1, (cos(3*t-2) - .38)*2.65))
         effort = effort*effort*(3-2*effort)
         beat = effort*sin(stroke)
         fold = effort*max(0,cos(stroke))
-        body.key(f, at=(0,0,-.0031*beat),
-                 rot=(.07*sin(3*t-.21)-.037*beat,turn,.14*sin(2*t+1)))
+        if path:
+            at,rot = path(t,beat,turn)
+        else:
+            at = (0,0,-.0031*beat)
+            rot = (.07*sin(3*t-.21)-.037*beat,turn,.14*sin(2*t+1))
+        body.key(f,at=at,rot=rot)
         for s,shoulder,hand,tail in rig:
             lift = .055 + .64*beat + .06*sin(t*4+s)
             sweep = .036 + .094*fold + .05*cos(3*t+.57)
