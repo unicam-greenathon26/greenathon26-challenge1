@@ -7,6 +7,7 @@ import Icon from './Icon.vue'
 import Wordmark from './Wordmark.vue'
 import TownSky from './TownSky.vue'
 import AtlasMap from './AtlasMap.vue'
+import MeetPip from './MeetPip.vue'
 import StampsButton from './StampsButton.vue'
 
 type Coords = { lat: number; lon: number }
@@ -146,6 +147,7 @@ async function aroundMe() {
         </li>
       </ul>
       <AtlasMap :busy="busy" @ask="submit" />
+      <MeetPip :game="GAME_URL" />
       <footer>
         <div>
           <p>Answers cite local sources. If the archive can’t answer, we’ll tell you.</p>
