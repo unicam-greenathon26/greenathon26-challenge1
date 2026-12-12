@@ -58,3 +58,52 @@ def belfry(p,x=-1.982,y=.94):
     p.cylinder((x,y,3.063),.179,.012,GOLD,.004,n=18)
     p.stick((x,y,2.986),(x,y,3.1),.012,BROWN)
     p.oval((x,y,3.003),.028,GOLD,n=10)
+
+
+def returns(p):
+    """Continue the brick and cornice around the three less visible walls."""
+    rng = Random(4965)
+    for x,y,a,width,bays in [
+        (1.678,.922,pi/2,2.13,3),(-1.678,.922,-pi/2,2.13,3),
+        (0,1.987,pi,3.356,4),
+    ]:
+        rot = (0,0,a)
+        def panel(u,v,z,w,d,h,colour,bevel=.004):
+            place = x+u*cos(a)+v*sin(a),y+u*sin(a)-v*cos(a),z
+            p.box(place,(w,d,h),colour,bevel,rot,seg=1)
+        for z,h,d,c in [(.144,.29,.098,BAND),(.295,.04,.131,LIME),
+                        (1.996,.088,.087,BAND),(2.066,.054,.107,LIME),
+                        (3.595,.094,.084,BAND),(3.668,.04,.116,SHADE),
+                        (3.715,.065,.132,LIME),(3.776,.044,.138,BAND)]:
+            panel(0,0,z,width+.117,d,h,c)
+        pitch = (width-.213)/bays
+        for i in range(bays+1):
+            u = pitch*(i-bays/2)
+            for bottom,top in ((.304,1.973),(2.076,3.573)):
+                panel(u,.016,(bottom+top)/2,.125,.061,top-bottom,'E4AC7C')
+                panel(u,.026,top-.038,.166,.074,.068,BAND)
+                panel(u,.033,top-.084,.144,.069,.021,LIME)
+            if i>=bays:
+                continue
+            u += pitch/2
+            # A recessed panel with a pale sill, centre mullion and
+            # two differently lit panes. Leave the tower abutment clear.
+            if x<0 and i==1:
+                continue
+            panel(u,.008,2.987,.337,.042,.575,'EDB884')
+            panel(u,.029,2.994,.242,.023,.47,'423D3B')
+            for side in (-1,1):
+                panel(u+.053*side,.039,2.992,.083,.012,.417,'677D80' if side>0 else '526A71',0)
+            panel(u,.049,3.038,.232,.021,.022,'352F30')
+            panel(u,.017,2.702,.424,.129,.054,LIME)
+            panel(u,.016,3.287,.391,.089,.044,BAND)
+            for row in range(34):
+                h = .387+.092*row
+                if 2.599<h<3.397 or 1.822<h<2.266:
+                    continue
+                count = 2 if row%2 else 3
+                for j in range(count):
+                    if rng.random()<.563:
+                        continue
+                    panel(u+.164*(j-(count-1)/2),.001,h,.152,.014,.078,
+                          rng.choice(('D59464','EBAD7B','DB9063','E9A673')),0)
