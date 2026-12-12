@@ -54,3 +54,28 @@ export function footlights(root, chapter) {
     }
   };
 }
+
+// Use the existing animated flame geometry to drive both colour and a small
+// luminous halo. The bonfire’s main point light illuminates the surroundings.
+export function lightFlame(flame) {
+  const { position, color } = flame.geometry.attributes;
+  const tone = new THREE.Color();
+  const base = new THREE.Color(0xffef99);
+  const tip = new THREE.Color(0xfb3c0c);
+  for (let i = 0; i < position.count; i++) {
+    const height = position.getY(i);
+    tone.fromBufferAttribute(color, i)
+      .lerp(base, Math.max(0, 1 - height * 1.7))
+      .lerp(tip, Math.max(0, height - .52) * 1.86);
+    color.setXYZ(i, tone.r, tone.g, tone.b);
+  }
+  color.needsUpdate = true;
+  if (flame.parent.userData.name === 'Bonfire' && flame.scale.y < 1.7) return;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: falloff(), color: 0xff912e, opacity: .46, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  sprite.scale.set(2.42, 1.8, 1);
+  sprite.position.y = .46;
+  flame.add(sprite);
+}

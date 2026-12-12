@@ -1,7 +1,7 @@
 // The Blender models use Z-up in the studio. The GLB exporter has already
 // transformed their bones, normals and animation tracks to Three's Y-up frame.
 import * as THREE from '../vendor/three.module.min.js';
-import { footlights } from './contact.js';
+import { footlights, lightFlame } from './contact.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -47,7 +47,10 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
           if (!obj.isMesh) return;
           const emissive = obj.material.name === 'Light';
           obj.castShadow = obj.receiveShadow = !emissive;
-          if (emissive) obj.material = glow;
+          if (emissive) {
+            obj.material = glow;
+            if (obj.userData.name?.startsWith('Flicker')) lightFlame(obj);
+          }
           else obj.material.side = THREE.FrontSide;
         });
         // glTF reuses each time array across many joints. Move the first
