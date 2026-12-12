@@ -198,7 +198,8 @@ def rooftops(scene):
 
 def race(scene):
     from landmarks import sanctuary
-    from race_day import course, audience, celebrate
+    from confetti import burst
+    from race_day import course, audience, LINE
     pip = glider(scene,.429)
     fly(pip,[
         (0,-3.3,-21.207,10.69,11,-8,163),
@@ -233,7 +234,7 @@ def race(scene):
     sanctuary(Part('Santa Maria in Via',scale=4.25))
     course()
     audience()
-    celebrate()
+    burst(LINE)
     for side in (-1,1):
         st.flank(side,12.391,-31,[(4,2,0),(3,3,0),(3,2,0),(3,3,1.34),(4,2,0)])
         st.avenue(side*10,-22,6,5.113)

@@ -94,36 +94,6 @@ def audience():
             person.obj.location.z = .0011*size
 
 
-def celebrate():
-    """Tumbling paper arcs. Linear drag gives the falling pieces a terminal speed."""
-    from math import exp, sin
-
-    rng = Random(496)
-    for i in range(156):
-        ribbon = Part('Coriandoli')
-        tone = rng.choice((IVORY,RED,GOLD,GOLD,BLUE,GREEN))
-        width = rng.uniform(.041,.114)
-        ribbon.box((0,0,0),(width,.009,width*1.72),tone,.002,seg=1)
-        side = 1 if i%2 else -1
-        start = rng.randint(94,117)
-        vx = rng.uniform(2.54,8.35)
-        vy = rng.uniform(-5.65,4.52)
-        lift = rng.uniform(4.66,11.02)
-        spin = rng.uniform(-9.612,10.405)
-        fall = rng.uniform(2.931,4.397)
-        phase = rng.random()*tau
-        drag = 9.81/fall
-        ribbon.key(1,scale=0)
-        ribbon.key(start-1,scale=0)
-        for f in range(start,148,2):
-            t = (f-start)/24
-            run = (1-exp(-drag*t))/drag
-            x = side*(4.279-vx*run+.224*sin(t*9.67+phase)*t)
-            y = LINE+vy*run+side*.893*t
-            z = max(.097,1.914+(lift+fall)*run-fall*t)
-            ribbon.key(f,at=(x,y,z),rot=(t*spin,phase+t*7.62,phase+t*spin*.67),scale=1)
-
-
 def sole_edges():
     """Keep the contact plane when rounding the leather above it."""
     from model import paint, parts
