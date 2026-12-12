@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Quaternion
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -56,3 +56,73 @@ def satchel():
     scroll.oval((.554,.114,.013),(.039,.01,.038),'EE613A',n=10)
     perch = Part('Perch',bag,(-.686,.738,.677),(0,0,pi),.484)
     return bag,perch
+
+
+def anatomy(perch):
+    bird,head,eyes,arms = owl_model(perch,(0,0,0),1)
+    wings = []
+    for side,arm in zip((-1,1),arms):
+        # The outer primaries fold behind the short coverts on the rail.
+        wrist = Part('Primary feathers',arm,(side*.259,.063,-.279))
+        for i in range(6):
+            # Layer the ends within one feather outline, leaving a fine
+            # tawny crescent as the primaries fan through a downstroke.
+            angle = .584-.048*i
+            reach = .365-.023*i
+            pos = (side*(.157-.018*i),-.155+.068*i,-.229+.018*i)
+            rot = (.145*(i-2),-side*angle,0)
+            wrist.oval(pos,(.097,.064,reach),('7D422D','6E352A','945037')[i%3],rot,n=12)
+            tip = (pos[0]+side*.023,pos[1],pos[2]-.034)
+            wrist.oval(tip,(.078,.053,reach-.014),'DA8A46',rot,n=10)
+        for i in range(3):
+            arm.oval((side*(.175+.077*i),.063,-.282+.053*i),(.084,.082,.131),
+                     ('B06039','A94C22','A45C2D')[i],(0,-side*.718,0),n=10)
+        wings.append((side,arm,wrist))
+    tail = Part('Tail fan',bird,(0,.27,.273))
+    for i in range(-2,3):
+        tail.oval((i*.067,.117,-.038),(.083,.216-.016*abs(i),.044),
+                  ('8F4B2D','63352A')[i%2],(-.19,0,-.183*i),n=10)
+    # A row of lighter markings reads clearly from the chase camera.
+    for i in range(-2,3):
+        head.oval((.15*i,.405-.024*i*i,.077-.031*(i%2)),(.038,.024,.054),
+                  'E19449',(-.216,0,-.265*i),n=9)
+    return bird,head,eyes,wings,tail
+
+
+def shoulder(arm, frame, pitch, sweep, lift):
+    # Lift in the horizontal flight frame, not around the tilted body.
+    arm.obj.rotation_mode = 'QUATERNION'
+    arm.obj.rotation_quaternion = (Quaternion((1,0,0), -pitch) @
+                                   Quaternion((0,0,1), sweep) @
+                                   Quaternion((0,1,0), lift))
+    arm.obj.keyframe_insert(data_path='rotation_quaternion', frame=frame)
+
+
+def animate(rig, flying):
+    bird,head,eyes,wings,tail = rig
+    for f,t in frames(1):
+        # Twelve beats in four seconds. Stretch into two short glides,
+        # then lift the wrists a fraction of a beat after the shoulders.
+        stroke = 12*t + .46*sin(2*t)
+        effort = 1-(.5+.5*cos(2*t-1.621))**6
+        if flying:
+            pitch = .792+.053*cos(2*t)+.042*effort*cos(stroke+.72)
+            roll = .106*sin(t)
+            heave = .06*sin(t*3)-.067*effort*cos(stroke-.84)
+            bird.key(f,at=(0,0,.148+heave),rot=(pitch,roll,.065*cos(3*t)))
+            head.key(f,rot=(-pitch+.063,-roll*.91,.263*cos(t*2)))
+            tail.key(f,rot=(-.552+.184*sin(2*t)+.115*effort*cos(stroke-1.16),.14*sin(t),0))
+            for s,arm,wrist in wings:
+                lift = .954+.702*effort*cos(stroke)
+                shoulder(arm,f,pitch-.118,s*(.197+.111*sin(stroke-.5)),-s*lift)
+                wrist.key(f,rot=(.16+.46*effort*sin(stroke-.61),
+                                 -s*(.058+.41*effort*cos(stroke-.88)),s*.104*cos(stroke)))
+        else:
+            bird.key(f,at=(0,0,0),rot=(.033*cos(t*3),.043*cos(t*2),.091*sin(t)))
+            head.key(f,rot=(-.196+.091*sin(t*3),.167*sin(2*t),.33*cos(2*t)+.214*sin(t)))
+            tail.key(f,rot=(.063*cos(4*t),.08*sin(t*3),.241*cos(t*2)))
+            for s,arm,wrist in wings:
+                shoulder(arm,f,-.178,0,-s*(.026+.078*sin(t*3)))
+                wrist.key(f,rot=(1.14+.073*cos(3*t),s*.168,-s*.268))
+        blink = max(0,cos(t*2+1.23))**54
+        eyes.key(f,scale=(1,1,1-.94*blink))
