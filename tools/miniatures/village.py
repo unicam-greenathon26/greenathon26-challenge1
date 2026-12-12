@@ -122,3 +122,55 @@ class Street:
                 self.instance(facades.upstairs,(s*width/2,depth*.53,5.13+j*3.1),
                               s*pi/2,1,wall,tone,False)
         return wall
+
+    def hillside(self, rear=29, sides=32):
+        """Continue the streets into a belt of gardens and tile roofs."""
+        rng = self.rng
+
+        def elevation(x,y):
+            r = max(0, y-rear, abs(x)-sides)
+            return -.41 - .143*r + min(1,r*.057)*(
+                2.67*sin(.107*x+.066*y)-3.5*cos(.149*y+.031*x))
+
+        hill = Part('Hill')
+        count = 68
+        for j in range(50):
+            for i in range(count):
+                x,y = (i-count/2)*3, (j-15)*3
+                height = elevation(x,y)
+                hill.points.append(Vector((x,y,height)))
+                color = ['86A158','98AD64','A9B854','A3B15D'][rng.randrange(4)]
+                hill.colors.append(paint(color))
+                if i and j:
+                    k = i+j*count
+                    hill.faces.append((k-count-1,k-count,k,k-1))
+        for k in range(4):
+            for i in range(-7,7):
+                x = (i+.5*(k%2))*10.66+rng.uniform(-.91,.91)
+                y = rear+10.5*k+rng.uniform(-1.6,1.3)
+                if rng.random() < .22:
+                    continue
+                self.house(x,y,rng.choice((2,2,3)),rng.choice((1,1,2,2,3)),
+                           rng.uniform(-.31,.27),5.83,elevation(x,y)-1.12,False)
+        for i in range(615):
+            x = rng.uniform(-86,86)
+            y = rng.uniform(-36,83)
+            if y < rear-4.1 and abs(x) < sides:
+                continue
+            tree = rng.choice((gardens.pine, gardens.oak, gardens.oak, gardens.spire))
+            altitude = elevation(x,y)
+            self.instance(tree,(x,y,altitude-.31),rng.random()*tau,rng.uniform(.78,1.73))
+
+    def flank(self, side, x, front, row):
+        """Stitch a series of houses along the left or right side of a square."""
+        y = front
+        for bays, floors, gap in row:
+            run = bays*3.26
+            self.house(side*x,y+run/2,bays,floors,-side*pi/2)
+            y += run+gap
+
+    def avenue(self, x, y, count, spacing, size=1):
+        for i in range(count):
+            at = (x,y+i*spacing,0)
+            self.instance(standard_tree,at,self.rng.random()*tau,self.rng.uniform(.91,1.09)*size)
+            self.instance(bouquet,(x-.51,y+i*spacing-.68,0),self.rng.random()*tau,.85*size)
