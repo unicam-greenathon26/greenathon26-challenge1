@@ -6,7 +6,10 @@ import sys
 import bpy
 
 HERE = Path(__file__).resolve().parent
-CHAPTERS = ('camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio')
+sys.path.insert(0,str(HERE))
+from films import PALIO, FLIGHT
+
+CHAPTERS = PALIO.shots
 TOWN = ('guide', 'pip', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
 
 
@@ -49,9 +52,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--studio', type=Path, default=HERE / 'renders')
     parser.add_argument('--out', type=Path, default=HERE / 'renders' / 'portable')
+    parser.add_argument('--with-flight', action='store_true', help='Also include the five flight scenes')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     source, dest = args.studio.resolve(), args.out.resolve()
     for name in CHAPTERS + TOWN:
         portable(source / (name + '.blend'), dest / 'Sets' / (name + '.blend'))
-    for i, name in enumerate(CHAPTERS, 1):
-        portable(source / 'film' / (name + '.blend'), dest / 'Shots' / f'{i:02} {name}.blend')
+    for film in ((PALIO,FLIGHT) if args.with_flight else (PALIO,)):
+        for i, name in enumerate(film.shots, 1):
+            portable(source / film.footage / (name + '.blend'),
+                     dest / film.projects / f'{i:02} {name}.blend')
