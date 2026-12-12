@@ -362,7 +362,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   }
 
   let updatePiazza;
-  const piazza = dressTown({ scene, spots, markEdges, reducedMotion })
+  const piazza = dressTown({ scene, spots, markEdges, reducedMotion, route: { at, indoors, length: LENGTH } })
     .then((update) => { updatePiazza = update; })
     .catch((error) => {
       console.warn('Using illustrations for the square.', error);
@@ -465,7 +465,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
     hills.position.set(p.x, 0, p.z);
-    updatePiazza?.(dt, st.s);
+    updatePiazza?.(dt, st.s, p, camPos);
     renderer.render(scene, camera);
   }
 

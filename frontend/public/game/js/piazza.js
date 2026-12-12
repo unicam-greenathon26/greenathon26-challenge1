@@ -5,7 +5,7 @@ import { shadow } from './contact.js';
 
 // The front of the church faces along the footprint's outward normal.
 // Use the same named positions for the drawing fallback and HTML markers.
-export async function dressTown({ scene, spots, markEdges, reducedMotion }) {
+export async function dressTown({ scene, spots, markEdges, reducedMotion, route }) {
   const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/piazza.glb'));
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
@@ -20,13 +20,122 @@ export async function dressTown({ scene, spots, markEdges, reducedMotion }) {
   fire.add(pool);
   const light = new THREE.PointLight(0xff8119, 18, 6);
   light.position.set(x, 1.26, z);
+  const showFurniture = furnish(root, scene, edge, route);
   scene.add(root, light);
 
-  return (dt, distance) => {
-    root.visible = distance < 145;
+  return (dt, distance, point, camera) => {
+    showFurniture(point, camera);
+    root.visible = distance < 175;
     if (root.visible && !reducedMotion) {
       mixer.update(dt);
       light.intensity = 18 + Math.sin(mixer.time * 17) * 2 + Math.sin(mixer.time * 23) * 3;
+    }
+  };
+}
+
+// One shared mesh per design, even along the full 1.3 km route. Rebuild
+// the visible instance lists only after the visitor moves a few metres.
+function furnish(root, scene, edge, { at, indoors, length }) {
+  const designs = ['Orange', 'Cypress', 'Geranium', 'Bench', 'Lantern'];
+  const placements = Object.fromEntries(designs.map((name) => [name, []]));
+  const prop = new THREE.Object3D();
+  function place(name, x, z, turn, scale = 1) {
+    prop.position.set(x, .023, z);
+    prop.rotation.y = turn;
+    prop.scale.setScalar(scale);
+    prop.updateMatrix();
+    placements[name].push({ x, z, matrix: prop.matrix.clone() });
+  }
+
+  // Face the benches into the square and plant along the two sight lines
+  // to the church. Leave the compass and the approach to the steps clear.
+  const heading = Math.atan2(edge.nx, edge.nz);
+  for (const sign of [-1, 1]) {
+    const row = (name, across, forward, size, rotation = 0) => {
+      const x = edge.mx + edge.nx * forward + edge.nz * across * sign;
+      const z = edge.mz + edge.nz * forward - edge.nx * across * sign;
+      if (!indoors(x, z)) place(name, x, z, heading + sign * rotation, size);
+    };
+    row('Cypress', 10.1, 5.3, 1.23);
+    row('Orange', 12.2, 7.6, 1.26);
+    row('Geranium', 9.84, 6.63, 1.52);
+    row('Geranium', 8.53, 6.23, .95);
+    row('Lantern', 6.5, 8.55, 1.19);
+    row('Geranium', 7.05, 8.89, .93);
+    row('Bench', 8.08, 12.8, 1.29, -1.23);
+    row('Orange', 8.73, 15.58, 1.31);
+    row('Geranium', 7.47, 15.63, 1.32);
+    row('Lantern', 9.3, 19.5, 1.18);
+    row('Bench', 9.1, 21.8, 1.34, -1.43);
+    row('Cypress', 9.1, 24.62, 1.28);
+    row('Geranium', 8.01, 24.25, 1.3);
+  }
+
+  // The mapped streets squeeze between houses in places. Test each side
+  // against the footprints and the neighbouring span before adding a prop.
+  const pattern = ['Orange', 'Geranium', 'Lantern', 'Bench', 'Cypress', 'Geranium'];
+  for (let k = 0; k < 15; k++) {
+    const x = -26 + k * 2.8, z = 19 + 3 * Math.cos(k * 23);
+    if (!indoors(x, z)) place(k % 3 ? 'Cypress' : 'Orange', x, z, k * 2, 1 + .43 * Math.sin(k * 7.42));
+  }
+  let seq = 1;
+  for (let d = 14.7; d < length; d += 6.7) {
+    const a = at(d);
+    for (const sign of [-1, 1]) {
+      const kind = pattern[(seq + (sign < 0 ? 2 : 0)) % pattern.length];
+      const size = .89 + .12 * Math.cos(d * sign + .52) + (kind === 'Geranium' ? .35 : 0);
+      if (d < 30 && sign > 0) continue;
+      const offset = sign * (kind === 'Orange' ? 4.1 : 3.21 + .45 * Math.sin(seq * 9));
+      const x = a.x + Math.cos(a.yaw) * offset;
+      const z = a.z - Math.sin(a.yaw) * offset;
+      const r = kind === 'Bench' ? 1.12 : kind === 'Orange' ? 1.36 : .63;
+      if (indoors(x, z) || indoors(x + r, z) || indoors(x - r, z)
+          || indoors(x, z + r) || indoors(x, z - r)) continue;
+      const clear = [-3, 3].every((delta) => {
+        const b = at(d + delta);
+        return (b.x - x) ** 2 + (b.z - z) ** 2 > (r + 1.4) ** 2;
+      });
+      if (clear) place(kind, x, z, a.yaw - sign * Math.PI / 2, size);
+    }
+    seq++;
+  }
+
+  const batches = designs.map((name) => {
+    const sample = root.getObjectByName(name);
+    sample.removeFromParent();
+    const items = placements[name];
+    const mesh = new THREE.InstancedMesh(sample.geometry, sample.material, items.length);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.name = name;
+    scene.add(mesh);
+    const radius = { Orange: 1.74, Cypress: .85, Lantern: .36, Bench: .45, Geranium: .5 }[name];
+    return { mesh, items, radius };
+  });
+  let px = Infinity, pz = Infinity, cx = Infinity, cz = Infinity;
+  return ({ x, z }, camera) => {
+    if ((px - x) ** 2 + (pz - z) ** 2 < .36 &&
+        (camera.x - cx) ** 2 + (camera.z - cz) ** 2 < .36) return;
+    px = x;
+    pz = z;
+    cx = camera.x;
+    cz = camera.z;
+    // Keep objects clear of the line of sight as the camera turns a corner.
+    const dx = cx - px, dz = cz - pz, lens = dx * dx + dz * dz || 1;
+    for (const { mesh, items, radius } of batches) {
+      mesh.count = 0;
+      for (const item of items) {
+        const u = item.x - x, v = item.z - z;
+        const distance = u * u + v * v;
+        if (distance > 106 ** 2) continue;
+        if (distance < 220) {
+          const t = THREE.MathUtils.clamp((u * dx + v * dz) / lens, 0, 1);
+          if ((u - t * dx) ** 2 + (v - t * dz) ** 2 < (radius + .76) ** 2) continue;
+        }
+        mesh.setMatrixAt(mesh.count++, item.matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
     }
   };
 }
