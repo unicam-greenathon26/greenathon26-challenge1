@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { linkedSite, plan, sites } from '../atlas'
 import clips from '../atlas-clips.json'
-import { paused } from '../landscape'
+import { allowMotionClip, paused, reducedMotion } from '../landscape'
 import Icon from './Icon.vue'
 import AtlasMove from './AtlasMove.vue'
 import AtlasCredits from './AtlasCredits.vue'
@@ -11,7 +11,6 @@ defineProps<{ busy: boolean }>()
 defineEmits<{ ask: [question: string] }>()
 
 const narrow = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 509px)')
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const portrait = ref(narrow.matches)
 const layout = computed(() => portrait.value ? 'tall' : 'wide')
 const labels = computed(() => plan(layout.value))
@@ -27,12 +26,6 @@ const failed = ref(false)
 const moving = ref(false)
 const crossfade = ref(false)
 let approach: IntersectionObserver | undefined
-
-function allowCamera() {
-  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  return !reduced.matches && !paused.value && !net?.saveData
-    && !net?.effectiveType?.endsWith('2g') && !matchMedia('(prefers-reduced-data: reduce)').matches
-}
 
 function stop() {
   moving.value = false
@@ -65,7 +58,7 @@ function readLink() {
 onMounted(() => {
   readLink()
   window.addEventListener('hashchange', readLink)
-  reduced.addEventListener('change', stop)
+  reducedMotion.addEventListener('change', stop)
   narrow.addEventListener('change', orient)
   approach = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
@@ -77,7 +70,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', readLink)
-  reduced.removeEventListener('change', stop)
+  reducedMotion.removeEventListener('change', stop)
   narrow.removeEventListener('change', orient)
   approach?.disconnect()
 })
@@ -85,7 +78,7 @@ onBeforeUnmount(() => {
 async function choose(index: number, restoring = false) {
   const overview = !current.value
   if (current.value && loaded.value && !moving.value) previous.value = current.value.id
-  moving.value = overview && !restoring && allowCamera() && clips.includes(layout.value + '/' + sites[index]?.id)
+  moving.value = overview && !restoring && allowMotionClip() && clips.includes(layout.value + '/' + sites[index]?.id)
   crossfade.value = !moving.value && !restoring
   loaded.value = failed.value = false
   selected.value = (index + sites.length) % sites.length
@@ -97,7 +90,7 @@ async function choose(index: number, restoring = false) {
     const bounds = region.value!.getBoundingClientRect()
     if (restoring || bounds.top < 0 || bounds.bottom > innerHeight) {
       region.value?.scrollIntoView({
-        block: 'center', behavior: restoring || paused.value || reduced.matches ? 'instant' : 'smooth',
+        block: 'center', behavior: restoring || paused.value || reducedMotion.matches ? 'instant' : 'smooth',
       })
     }
   }

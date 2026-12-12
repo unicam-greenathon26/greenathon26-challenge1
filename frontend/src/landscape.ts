@@ -24,3 +24,15 @@ watch([selected, paused], ([index, still]) => {
     sessionStorage.setItem(key, skies[index]!.id + '/' + (still ? 'paused' : 'playing'))
   } catch { /* Storage is optional. */ }
 })
+
+
+// Camera moves and the pop-up illustration both have still versions.
+export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+export const reducedData = matchMedia('(prefers-reduced-data: reduce)')
+type Connection = Partial<EventTarget> & { saveData?: boolean; effectiveType?: string }
+export const connection = (navigator as Navigator & { connection?: Connection }).connection
+
+export function allowMotionClip() {
+  return !paused.value && !reducedMotion.matches && !reducedData.matches
+    && !connection?.saveData && !connection?.effectiveType?.endsWith('2g')
+}
