@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useApproach } from '../useApproach'
 import { linkedSite, plan, sites } from '../atlas'
 import clips from '../atlas-clips.json'
 import { allowMotionClip, paused, reducedMotion } from '../landscape'
@@ -19,13 +20,12 @@ const selected = ref(-1)
 const current = computed(() => sites[selected.value])
 const region = ref<HTMLElement>()
 const title = ref<HTMLElement>()
-const near = ref(false)
+const near = useApproach(region, 320)
 const loaded = ref(false)
 const previous = ref('')
 const failed = ref(false)
 const moving = ref(false)
 const crossfade = ref(false)
-let approach: IntersectionObserver | undefined
 
 function stop() {
   moving.value = false
@@ -60,19 +60,11 @@ onMounted(() => {
   window.addEventListener('hashchange', readLink)
   reducedMotion.addEventListener('change', stop)
   narrow.addEventListener('change', orient)
-  approach = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      near.value = true
-      approach?.disconnect()
-    }
-  }, { rootMargin: '320px 0px' })
-  approach.observe(region.value!)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', readLink)
   reducedMotion.removeEventListener('change', stop)
   narrow.removeEventListener('change', orient)
-  approach?.disconnect()
 })
 
 async function choose(index: number, restoring = false) {
