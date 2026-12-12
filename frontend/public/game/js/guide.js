@@ -23,7 +23,7 @@ export function createGuide(scene) {
   const patch = shadow(1, .77, .55);
   patch.position.y = .04;
   person.add(patch);
-  const feet = [patch];
+  const feet = [{ joint: patch }];
 
   let contact = 0;
   let mixer, current, fly, tint = '#D2382E';
@@ -38,7 +38,9 @@ export function createGuide(scene) {
   const load = async (id) => {
     const model = await loader.loadAsync('assets/stage/' + id + '.glb');
     model.scene.traverse((part) => {
-      if (part.userData.name?.startsWith('Hip')) feet.push(part);
+      if (part.isMesh && part.userData.name?.startsWith('Boot')) {
+        feet.push({ joint: part.parent.parent, boot: part });
+      }
       if (!part.isMesh) return;
       part.castShadow = part.receiveShadow = true;
       part.material.side = THREE.FrontSide;
@@ -93,12 +95,27 @@ export function createGuide(scene) {
   // Fit the two leg chains and their contact patch to the local slope.
   // Leave the torso, hat, satchel and owl in their authored poses.
   const inverse = new THREE.Matrix4();
+  const ankle = new THREE.Matrix4();
   function plant(elevation) {
-    for (const part of feet) {
+    for (const { joint: part, boot } of feet) {
       part.parent.updateWorldMatrix(true, false);
       part.matrixAutoUpdate = false;
       part.updateMatrix();
       const pose = part.matrix.premultiply(part.parent.matrixWorld);
+      if (boot) {
+        // The GLB anchors the soles at keyframes. Interpolation and the
+        // short crossfade between gaits can still pull a toe underground.
+        boot.parent.updateMatrix();
+        boot.updateMatrix();
+        const m = ankle.copy(pose).multiply(boot.parent.matrix).multiply(boot.matrix).elements;
+        const vertices = boot.geometry.attributes.position;
+        let lift = 0;
+        for (let i = 0; i < vertices.count; i++) {
+          const y = m[1]*vertices.getX(i) + m[5]*vertices.getY(i) + m[9]*vertices.getZ(i) + m[13];
+          lift = Math.max(lift, person.position.y-y);
+        }
+        pose.elements[13] += lift;
+      }
       onGrade(pose, pose.elements[13]-elevation);
       pose.premultiply(inverse.copy(part.parent.matrixWorld).invert());
     }
