@@ -16,6 +16,7 @@ from model import reset, finish
 from paper_fold import ease
 from paper_light import glow, lamps, surfaces
 from paper_pip import performer, pulse
+from paper_print import sky
 from paper_stage import table, lantern, rooftops
 from paper_town import town
 
@@ -59,6 +60,7 @@ def build():
     lantern(desk)
     rooftops(desk)
     pages = binding(desk)
+    sky(pages[1])
     town(pages)
     performer(desk)
     finish(0)
