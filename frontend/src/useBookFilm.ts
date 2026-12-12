@@ -96,27 +96,42 @@ export function useBookFilm(film: Ref<HTMLVideoElement | null>) {
     void sync()
   }
 
-  const approach = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      nearby.value = true
-      approach.disconnect()
-    }
-  }, { rootMargin: '280px 0px' })
-
-  const view = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio >= .7) inView = true
-      if (!entry.isIntersecting) inView = false
-    }
+  // On a tall phone the entire picture can be visible *below* the map.
+  // Wait for its centre to enter the reading area. An explicit play only
+  // needs part of the picture in view. Measure only while the book is near.
+  function position() {
+    const rect = film.value?.getBoundingClientRect()
+    if (!rect) return
+    const centre = rect.top + rect.height / 2
+    const showing = intent === 'play'
+      ? rect.bottom > 0 && rect.top < innerHeight
+      : centre > 0 && centre < innerHeight * .6
+    if (showing === inView) return
+    inView = showing
     void sync()
-  }, { threshold: [0, .7] })
+  }
+
+  function leave() {
+    window.removeEventListener('scroll', position)
+    window.removeEventListener('resize', position)
+    inView = false
+    if (playing.value) hold()
+  }
+
+  const approach = new IntersectionObserver(entries => {
+    if (!entries.at(-1)?.isIntersecting) return leave()
+    nearby.value = true
+    if (!available.value) return
+    window.addEventListener('scroll', position, { passive: true })
+    window.addEventListener('resize', position)
+    position()
+  }, { rootMargin: '280px 0px' })
 
   watch(paused, preferences)
   onMounted(() => {
     const video = film.value!
     approach.observe(video)
     if (!video.canPlayType('video/mp4')) return failed()
-    view.observe(video)
     document.addEventListener('visibilitychange', sync)
     reducedMotion.addEventListener('change', preferences)
     reducedData.addEventListener('change', preferences)
@@ -124,7 +139,7 @@ export function useBookFilm(film: Ref<HTMLVideoElement | null>) {
   })
   onBeforeUnmount(() => {
     approach.disconnect()
-    view.disconnect()
+    leave()
     document.removeEventListener('visibilitychange', sync)
     reducedMotion.removeEventListener('change', preferences)
     reducedData.removeEventListener('change', preferences)
