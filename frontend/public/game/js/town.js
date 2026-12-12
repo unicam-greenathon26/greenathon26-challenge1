@@ -4,7 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import { stoneMaps } from './stone.js';
-import { wallShade } from './masonry.js';
+import { wallMaterials, wallShade } from './masonry.js';
 import { FLOOR } from './facades.js';
 import { drape, paving } from './drape.js';
 import { ground } from './grade.js';
@@ -263,7 +263,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       return [q[0] + (ax + bx) * k, q[1] + (az + bz) * k];
     });
     const GROUND = 3.6, EAVE = 0.4, APRON = 4, TILE = 1.6;      // street-level storey, roof overhang, paving beside a house, one roof picture (metres)
-    const lo = { p: [], n: [], c: [], u: [] }, hi = { p: [], n: [], c: [], u: [] }, rf = { p: [], n: [], c: [], u: [] }, pv = { p: [], n: [], u: [] };
+    const materials = wallMaterials(streetLevel);
+    const wallsByFinish = materials.map(() => ({ p: [], n: [], c: [], u: [] }));
+    const hi = { p: [], n: [], c: [], u: [] }, rf = { p: [], n: [], c: [], u: [] }, pv = { p: [], n: [], u: [] };
     const col = new THREE.Color(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), nn = new THREE.Vector3();
     // one wall panel between heights y0 and y1; shade0/shade1 darken its bottom and top edge
     const panel = (to, a, c, y0, y1, nx, nz, flip, u0, u1, vTop, shade0, shade1, vBottom = 0) => {
@@ -290,6 +292,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       cx /= n; cz /= n;
       const out = area2 > 0 ? 1 : -1;                           // which side of each edge is outside
       col.set(PLASTER[b.k % PLASTER.length]); if (b.mark) col.set(0xf6e6c4);
+      const lo = wallsByFinish[b.k === 4 || b.k === 3 ? 1 : b.k === 2 ? 2 : 0];
       const g0 = b.h < GROUND + 1.6 ? b.h : GROUND;
       const floors = Math.max(1, Math.round((b.h - g0) / FLOOR));
       for (let i = 0; i < n; i++) {
@@ -365,7 +368,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     };
     mesh(pv, lit(cobble), false);
     wallShade(scene, walls);
-    mesh(lo, lit({ map: streetLevel, vertexColors: true }));
+    materials.forEach((material, i) => mesh(wallsByFinish[i], lit({ ...material, vertexColors: true })));
     mesh(hi, lit({ map: facade, vertexColors: true }));
     mesh(rf, lit({ map: tiles, vertexColors: true }));
   }
