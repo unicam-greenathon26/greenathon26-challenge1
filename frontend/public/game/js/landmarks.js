@@ -82,7 +82,10 @@ const [cx, cz] = court(10.49, -7.2);
 const [px, pz] = court(14.75, -6.68);
 export const palaceDoor = { x: px, z: pz, y: 4.12 };
 export const palaceWalls = [court(0,-7.2), court(21.1,-7.2), court(21.1,-19), court(0,-19)];
-export const forecourt = [origin, corner, court(21.1,0), ...palaceWalls.slice(2)];
+export const forecourt = [
+  origin, corner, court(19.1,3.4), court(31.6,3.7),
+  court(35.1,4.6), court(35.1,-19), court(0,-19),
+];
 
 export function palace(scene) {
   return onApproach(scene, 'ducale', palaceDoor, asset => {
