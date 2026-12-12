@@ -201,8 +201,11 @@ function answerHtml(q, res) {
     ? `<ol class="claims">${res.claims.map((c) => `
         <li>${badge(c.status, statusLabel(c.status))}
           <p class="claim">${esc(c.text)}</p>
-          ${c.why.length ? `<p class="why"><b>${esc(t(ASK_UI.why))}:</b> ${esc(c.why[0])}</p>` : ''}
-          ${c.sources.length ? `<ul class="srcs">${c.sources.map(srcLine).join('')}</ul>` : (c.status === 'grey' ? '' : `<p class="why">${esc(t(ASK_UI.noSource))}</p>`)}
+          ${c.why.length ? `<p class="why">${esc(c.why[0])}</p>` : ''}
+          ${c.sources.length ? `<details class="evidence">
+            <summary>${esc(t(ASK_UI.sourcesFor))} · ${c.sources.length}</summary>
+            <ul class="srcs">${c.sources.map(srcLine).join('')}</ul>
+          </details>` : (c.status === 'grey' ? '' : `<p class="why">${esc(t(ASK_UI.noSource))}</p>`)}
         </li>`).join('')}</ol>`
     : `<p class="claim">${esc(res.answer)}</p>${res.fallbackSources.length ? `<ul class="srcs">${res.fallbackSources.map(srcLine).join('')}</ul>` : ''}`;
   return head + `<h3>${esc(t(ASK_UI.answerTitle))}</h3>` + body + mode + `<p class="fine">${esc(t(ASK_UI.labelNote))}</p>`;

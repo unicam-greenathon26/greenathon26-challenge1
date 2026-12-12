@@ -92,11 +92,17 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .notice { background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; }
 .notice.busy { border-style: dashed; }
 .claims { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 12px; }
-.claims > li { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--line); }
+.claims > li { min-width: 0; background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--line); }
 .claim { margin: 8px 0 0; font-size: 19px; }
 .why { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
 .srcs { margin: 10px 0 0; padding: 10px 0 0 18px; border-top: 1px solid var(--line); font-size: 15px; display: grid; gap: 4px; }
 .srcs a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+
+.evidence { margin-top: 6px; }
+.evidence summary { min-height: 36px; width: fit-content; padding: 7px 4px 5px 0; cursor: pointer; font: 800 16px/1.35 var(--display); }
+.evidence summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.evidence .srcs { margin: 0; padding-block: 12px 4px; gap: 12px; }
+.evidence .srcs a { display: inline-block; padding: 4px 2px; }
 
 /* ---------- sheet ---------- */
 .sheet { border: 0; padding: 0; border-radius: 26px; width: min(760px, calc(100vw - 24px)); max-height: min(86vh, 860px); background: var(--paper); color: var(--ink); box-shadow: 0 40px 100px -20px rgba(0, 0, 0, .6); overflow: hidden; }
@@ -105,9 +111,9 @@ svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-wi
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 12px; }
 .sheet-head h2::before { content: ""; display: block; width: 48px; height: 6px; border-radius: 3px; background: var(--accent); margin-bottom: 10px; }
 .sheet-head h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.02em; }
-.sheet-close { border: 2px solid var(--ink); background: transparent; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+.sheet-close { flex: none; border: 2px solid var(--ink); background: transparent; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
 .sheet-close:hover { background: var(--ink); color: var(--paper); }
-.sheet-body { overflow: auto; padding: 4px 22px 24px; }
+.sheet-body { overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; padding: 4px 22px 24px; }
 .sheet-body h3 { font-family: var(--display); font-size: 20px; margin: 8px 0 10px; }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .facts li { background: #fff; border-radius: 16px; padding: 14px 16px; border: 1px solid var(--line); }
