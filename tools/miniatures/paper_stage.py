@@ -47,7 +47,7 @@ LAMP = (-2.016,.711,0)
 
 
 def lantern(desk):
-    frame = Part('Reading lamp',desk,LAMP,(0,0,.273),finish='Enamel')
+    frame = Part('Reading lamp',desk,LAMP,(0,0,-.213),finish='Enamel')
     gilt = Part('Filigree',frame,finish='Gilding')
     bronze = '774A27'
     patina = '1C5E5D'
@@ -117,9 +117,9 @@ def rooftops(desk):
                 mass.oval((x,y-.4,eave-.136),(.164,.168,.916),'0A2130')
             for j in range(3):
                 for i in range(2):
-                    if rng.random()>.35:
+                    if rng.random()>.234:
                         continue
                     u,v = x+(i+1)*w/3, eave-.247-.442*j
                     tone = rng.choice(('FF9C32','FF8138','FFDD8B','FFAF58','82DEFF'))
-                    windows.box((u,y-.269,v),(.064,.021,rng.uniform(.064,.13)),tone,0)
+                    windows.oval((u,y-.269,v),(.033,.023,rng.uniform(.034,.063)),tone,n=10)
             x += w+.003

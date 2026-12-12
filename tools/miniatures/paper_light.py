@@ -69,7 +69,7 @@ def surfaces(scene):
     emission('Glow',24)
     emission('Twilight',.931)
     emission('Haze',.713)
-    emission('Distant',7.9)
+    emission('Distant',4.2)
     windows = emission('Lamplight',0)
     for f,level in [(1,0),(55,0),(74,3.9),(92,1.53),(110,2.1),(193,2.02)]:
         windows.default_value = level
@@ -101,7 +101,7 @@ def lamps(scene, scale):
     source = Vector((LAMP[0]+.061,LAMP[1]-.062,.625))*scale
     wick = point('Wick','FFA14A',.15,.025,source)
     for f in range(0,194,2):
-        wick.data.energy = .33+.016*cos(.419*f)+.024*sin(.167*f)
+        wick.data.energy = .457+.016*cos(.419*f)+.024*sin(.167*f)
         wick.data.keyframe_insert(data_path='energy',frame=f)
     bounce = point('Candlelight','FFB249',0,.139,Vector((-.465,.352,1.247))*scale)
     for f,w in [(1,0),(46,0),(66,.32),(84,.58),(104,.33),(193,.241)]:
