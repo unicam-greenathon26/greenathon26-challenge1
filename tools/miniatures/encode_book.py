@@ -69,7 +69,7 @@ if __name__ == '__main__':
     if not args.posters_only:
         for f in range(1,FRAMES+1):
             source(args.source,f)
-        encode(args.source,args.web/'book.mp4',1440,20)
-        encode(args.source,args.web/'book-small.mp4',800,21)
+        encode(args.source,args.web/'book.mp4',1440,23)
+        encode(args.source,args.web/'book-small.mp4',800,23)
         if args.master:
             encode(args.source,args.master,1920,14)
