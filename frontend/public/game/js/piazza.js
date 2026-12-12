@@ -85,6 +85,11 @@ function furnish(root, scene, edge, { at, indoors, length, members }) {
     const x = -26 + k * 2.8, z = 19 + 3 * Math.cos(k * 23);
     if (!indoors(x, z)) place(k % 3 ? 'Cypress' : 'Orange', x, z, k * 2, 1 + .43 * Math.sin(k * 7.42));
   }
+  // Keep the view through to the five arches open on the bend in
+  // Piazza Cavour. Both legs of the bend share this group of planters.
+  place('Orange', -393.55, 246.37, -.35, .91);
+  place('Cypress', -393.97, 244.91, .21, .89);
+  place('Geranium', -394.81, 246.32, .27, 1.12);
   let seq = 1;
   for (let d = 14.7; d < length; d += 6.7) {
     const a = at(d);
@@ -96,6 +101,7 @@ function furnish(root, scene, edge, { at, indoors, length, members }) {
       const x = a.x + Math.cos(a.yaw) * offset;
       const z = a.z - Math.sin(a.yaw) * offset;
       const r = kind === 'Bench' ? 1.12 : kind === 'Orange' ? 1.36 : .63;
+      if (x > -396.7 && x < -389 && z > 242 && z < 249) continue;
       if (indoors(x, z) || indoors(x + r, z) || indoors(x - r, z)
           || indoors(x, z + r) || indoors(x, z - r)) continue;
       const clear = [-3, 3].every((delta) => {
@@ -211,5 +217,7 @@ export function squarePaving(scene, paint) {
   compass.receiveShadow = true;
   scene.add(compass);
   return [[[-29, -4], [-21, -9], [8, -14], [23, -8], [28, 17], [9, 24],
-    [-13, 16], [-27, 8]]];
+    [-13, 16], [-27, 8]],
+  // Extend the illustrated stone apron beneath the lamps and bench.
+  [[-392.9, 252.09], [-383.42, 235.16], [-377.4, 240.8], [-382.9, 258.35], [-388.8, 257.3]]];
 }
