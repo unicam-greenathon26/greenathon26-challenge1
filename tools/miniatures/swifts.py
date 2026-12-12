@@ -1,0 +1,77 @@
+"""An original common swift. The shoulder, wrist and tail animate separately.
+
+Dimensions are in metres, Blender -Y is forward. Reuse the same performance
+for a small WebGL bird and for the Cycles skyline sequence.
+"""
+from argparse import ArgumentParser
+from math import cos, sin, pi, tau
+from pathlib import Path
+import sys
+
+import bpy
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
+
+from model import frames, Part, reset
+from studio import export, save
+
+BACK = '33323A'
+CHEST = '534643'
+SOOT = '242433'
+X = (-pi/2,0,0)
+
+
+def primaries(body,side):
+    """The leading edge is slightly bowed. Sweep the primaries back and
+    taper their trailing edge, with a second hinge at the carpal joint.
+    """
+    s = side
+    shoulder = Part('Arm wing',body,(s*.014,-.018,.006))
+    rot = (0,s*pi/2,0)
+    shoulder.turn((0,0,0),[
+        (-.005,.006,.021,0,.009),
+        (.024,.007,.029,-s*.002,.007),
+        (.055,.006,.031,-s*.003,-.002),
+        (.082,.004,.03,-s*.001,-.002),
+        (.092,.003,.026,0,0),
+    ],'3B3843',12,rot)
+    hand = Part('Hand wing',shoulder,(s*.082,-.001,.001))
+    hand.turn((0,0,0),[
+        (-.009,.003,.025,0,-.001),
+        (.005,.0046,.029,0,0),
+        (.039,.0038,.026,s*.002,.008),
+        (.072,.0027,.019,s*.003,.023),
+        (.099,.0017,.011,s*.002,.046),
+        (.121,.0005,.001,s*.005,.078),
+    ],BACK,12,rot)
+    # Reveal thin overlapping vanes along the inside of the sickle.
+    for j in range(5):
+        d = j*.015
+        y = .024+.0019*j+.00064*j*j
+        hand.oval((s*(d+.016),y,-.0018),(.002,.006,.014),
+                  ('423D48','373643')[j%2],(0,s*pi/2,s*(.19+.106*j)),n=8)
+    return shoulder, hand
+
+
+def anatomy():
+    body = Part('Apus')
+    body.turn((0,0,0),[
+        (-.054,.003,.005),(-.036,.016,.018),(-.011,.0205,.0205),
+        (.017,.017,.017),(.042,.012,.011,0,-.002),(.064,.005,.004,0,-.005),
+    ],CHEST,18,X)
+    body.oval((0,-.001,.008),(.021,.055,.014),BACK,n=18)
+    body.oval((0,-.043,.005),(.017,.019,.016),BACK,n=18)
+    body.oval((0,-.048,-.0045),(.0115,.014,.0067),'91897E',n=14)
+    body.turn((0,0,.004),[(-.072,.0006,.00055),(-.064,.005,.002),
+              (-.056,.009,.0035)],'2D2431',10,X)
+    rig = []
+    for side in (-1,1):
+        body.oval((side*.013,-.052,.008),.00367,'120F19',n=10)
+        body.oval((side*.0145,-.0545,.0095),.00079,'F7F1DC',n=8)
+        tail = Part('Forked tail',body,(side*.004,.038,.002))
+        tail.turn((0,0,0),[(0,.009,.003),(.031,.012,.003),(.042,.013,.002),
+                  (.053,.009,.0013,side*.012),(.065,.0004,.0007,side*.018)],
+                  SOOT,10,X)
+        rig.append((side,*primaries(body,side),tail))
+    return body, rig
