@@ -205,3 +205,36 @@ def detailing(p):
         opening(trim,0,1.648,.909,1.786,True)
     p.box((10.496,5.331,4.938),(.298,10.692,10.104),'D59867',.039,seg=1)
     p.box((10.483,5.357,10.066),(.594,10.804,.171),CLAY,.032,seg=1)
+
+
+def standard(p, side):
+    """Linked cloth under the rail. The wave travels toward the weighted tip."""
+    x = GATE + side*2.098
+    first = (x,-1.093,6.927)
+    crimson, linen = 'B82F35', 'FFEDC0'
+    cloth, motif = (crimson,linen) if side==1 else (linen,crimson)
+    top = Part('Festival rose',p,first)
+    for pin in (-.43,0,.43):
+        p.stick((x+pin,-1.114,7.006),(x+pin,-1.008,6.866),.049,GOLD,n=7)
+    lower = Part('Pleat',top,(0,0,-1.381))
+    edge = Part('Damask',lower,(0,0,-.644))
+    tip = Part('Weighted tip',edge,(0,0,-.526))
+    for j,(part,h) in enumerate([(top,1.391),(lower,.654),(edge,.536)]):
+        part.box((0,0,-h/2),(1.155,.044,h),cloth,0)
+        for sx in (-1,1):
+            part.box((sx*.528,-.026,-h/2),(.045,.018,h),GOLD,0)
+            part.box((sx*.451,-.027,-h/2),(.027,.016,h),motif,0)
+    rose(top,0,-.094,-.841,.383,motif,GOLD)
+    for h in [-.352,-.297,-.149]:
+        edge.box((0,-.026,h),(.857,.019,.042),GOLD if h==-.297 else motif,0)
+    tip.cut([(-.577,0),(0,-.529),(.577,0)],0,.044,cloth)
+    tip.line([(-.536,-.035,-.028),(0,-.035,-.478),(.536,-.035,-.028)],.029,GOLD,6)
+    tip.oval((0,0,-.546),.061,GOLD,n=7)
+    for f,t in frames(2):
+        wave = 3*t+side*.88
+        gust = .124*sin(wave)+.074*sin(5*t+side)+.036*sin(7*t)
+        top.key(f,rot=(-.267+gust,0,0))
+        for i,joint in enumerate((lower,edge,tip)):
+            lag = .841*(i+1)
+            angle = .152*cos(wave-lag) + .106*sin(5*t+side-1.6*lag)
+            joint.key(f,rot=(angle,.036*sin(4*t-lag),.046*cos(wave-lag)))
