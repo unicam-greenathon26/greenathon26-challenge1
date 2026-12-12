@@ -232,7 +232,9 @@ h1 {
   gap: 15px; padding: 8px 8px 8px 24px; color: var(--ink-blue); background: var(--ivory); border-radius: 100px;
   box-shadow: 0 12px 30px #04182730; transition: box-shadow .35s, transform .35s;
 }
-.question:focus-within { box-shadow: 0 0 0 4px #ffda9755, 0 12px 36px #001c3944; transform: translateY(-2px) }
+.question:focus-within { box-shadow: 0 0 0 3px var(--ink-blue), 0 0 0 5px var(--gold), 0 12px 36px #001c3944; transform: translateY(-2px) }
+.question input:focus-visible { outline: none }
+.question button:focus-visible { outline: 2px solid var(--ink-blue); outline-offset: 3px }
 .question input { height: 46px; min-width: 0; flex: 1; background: transparent; outline: none; font-size: clamp(16px,1.21vw,21px); caret-color: var(--ink-blue) }
 .question input::placeholder { color: #53606a; opacity: 1 }
 .question button {
