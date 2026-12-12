@@ -56,7 +56,9 @@ function ramp(values, delta) {
 
 export function tracking(points, step, reach) {
   const yaw = soften(soften(bearings(points, reach), 3), 3);
-  const distance = yaw.map((angle, k) => reach(...points[k], angle, ARM, .5));
+  // Keep a little extra room along the arm as the lens sweeps an arc
+  // between samples. Full-length views remain unchanged on open streets.
+  const distance = yaw.map((angle, k) => reach(...points[k], angle, ARM+.15, .5)-.15);
   ramp(distance, .37*step);
   // Cap the turn rate during fast travel. Limiting the change of squared
   // speed over distance gives constant acceleration into and out of bends.
