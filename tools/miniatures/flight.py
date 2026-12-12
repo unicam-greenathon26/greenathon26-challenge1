@@ -245,7 +245,7 @@ def race(scene):
 
 def landing(scene):
     from aerial import sunset
-    from last_light import BOOK, COVER, garden
+    from last_light import BOOK, COVER, afterglow, garden
     pip = glider(scene,.446,touchdown=117)
     fly(pip,[
         (0,-4.58,-24.94,9.792,13,7,179),
@@ -289,6 +289,7 @@ def landing(scene):
     countryside()
     cloudbank(scene,-.226,low=True,sunset=True)
     garden()
+    afterglow(scene,pool)
 
 
 SHOTS = {

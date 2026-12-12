@@ -154,3 +154,32 @@ def terraces(st):
                         .441*i,st.rng.uniform(1.13,1.774))
         for i in range(7):
             st.instance(pine,(s*24,-22.49+i*6.86,0),s*i,st.rng.uniform(1.342,1.706))
+
+
+def afterglow(scene,pool):
+    """Separate the pool reflection from the amber light on the feathers."""
+    import bpy
+    from mathutils import Vector
+    from aerial import bounce
+    from paper_light import glow
+
+    def receivers(name,root):
+        group = bpy.data.collections.new(name)
+        for obj in scene.objects[root].children_recursive:
+            group.objects.link(obj)
+        return group
+
+    pool.light_linking.receiver_collection = receivers('Light on the water','Fonte')
+    feathers = receivers('Light on Pip','Perch')
+    rim = bounce('Last ray',(-.91,2.1,10.4),(-3.133,-14.125,5.61),4.5,1625,'FFD37F')
+    rim.light_linking.receiver_collection = feathers
+    edge = bpy.data.lights.new('Golden hour','SUN')
+    edge.energy = 3.6
+    edge.angle = .225
+    edge.color = (1,.635,.21)
+    edge.use_shadow = False
+    sun = bpy.data.objects.new('Golden hour',edge)
+    scene.collection.objects.link(sun)
+    sun.rotation_euler = Vector((.134,-.91,-.365)).to_track_quat('-Z','Y').to_euler()
+    sun.light_linking.receiver_collection = feathers
+    glow(scene,.55,1.18,.182,name='Sunset')
