@@ -3,6 +3,7 @@
 // streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import { streetBlocks } from './blocks.js';
 import { stoneMaps } from './stone.js';
 import { wallMaterials, wallShade } from './masonry.js';
 import { FLOOR } from './facades.js';
@@ -31,6 +32,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const { points: R, distances: CUM, step } = walkingLine(T);
   const LENGTH = T.length;
   const scene = new THREE.Scene();
+  const blocks = streetBlocks();
   scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
   const camera = new THREE.PerspectiveCamera(57, 1, 0.3, 600);
   // Cooler sky above, warm light bouncing back up from the stone.
@@ -114,7 +116,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    lay(new THREE.Mesh(surface.add(drape(geo), .02), lit({ ...cobble, side: THREE.DoubleSide })));
+    blocks.track(lay(new THREE.Mesh(surface.add(drape(geo), .02), lit({ ...cobble, side: THREE.DoubleSide }))));
     const slabs = stoneMaps(true, maxAniso);
     for (const sq of squares) {
       const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
@@ -369,10 +371,12 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2));
       if (d.c) g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3));
       if (d === pv) surface.add(drape(g), -.03);
-      const m = lay(new THREE.Mesh(g, mat)); m.castShadow = casts; return m;
+      const m = lay(new THREE.Mesh(g, mat));
+      m.castShadow = casts;
+      blocks.track(m);
     };
     mesh(pv, lit(cobble), false);
-    wallShade(scene, walls);
+    blocks.track(wallShade(scene, walls));
     materials.forEach((material, i) => mesh(wallsByFinish[i], lit({ ...material, vertexColors: true })));
     mesh(hi, lit({ map: facade, vertexColors: true }));
     mesh(rf, lit({ map: tiles, vertexColors: true }));
@@ -537,6 +541,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     updateDuomo(elapsed, p);
     updateSanctuary(elapsed, p);
     if (elapsed) flutter?.(elapsed);
+    blocks.draw(camera, sun);
     renderer.render(scene, camera);
   }
 

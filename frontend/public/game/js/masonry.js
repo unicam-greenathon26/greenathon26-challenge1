@@ -38,6 +38,7 @@ export function wallShade(scene, walls) {
   const mesh = new THREE.Mesh(drape(geometry),paint);
   mesh.name = 'Masonry contact';
   scene.add(mesh);
+  return mesh;
 }
 
 // The same four bays underlie the 3D windows and the distant painted houses.
