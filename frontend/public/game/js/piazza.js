@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
 import { mountFacades } from './facades.js';
+import { lightStreet } from './lanterns.js';
 import { shadow } from './contact.js';
 
 // The front of the church faces along the footprint's outward normal.
@@ -26,10 +27,12 @@ export async function dressTown({ scene, spots, markEdges, route }) {
   light.position.set(x, 1.26, z);
   const showFurniture = furnish(root, scene, edge, route);
   scene.add(root, light);
+  const lights = lightStreet(scene);
 
-  return (dt, distance, point, camera) => {
+  return (dt, distance, point, camera, sunset) => {
     showFurniture(point, camera.position);
     showFacades?.(camera);
+    lights(sunset, camera);
     root.visible = distance < 175;
     if (root.visible && dt) {
       mixer.update(dt);

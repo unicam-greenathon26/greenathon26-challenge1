@@ -493,7 +493,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const elapsed = reducedMotion ? 0 : dt;
     const sunset = updateSky(elapsed, p, st.s / LENGTH);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45, sunset);       // most of the shadow box lies ahead, where the view is
-    updatePiazza?.(elapsed, st.s, p, camera);
+    updatePiazza?.(elapsed, st.s, p, camera, sunset);
     updateCrowds?.(elapsed, p, camPos);
     updateDuomo(elapsed, p);
     if (elapsed) flutter?.(elapsed);

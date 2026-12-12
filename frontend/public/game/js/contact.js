@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 
 let texture;
-function falloff() {
+export function falloff() {
   if (!texture) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 96;
