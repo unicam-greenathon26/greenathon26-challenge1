@@ -240,14 +240,42 @@ def standard(p, side):
             joint.key(f,rot=(angle,.036*sin(4*t-lag),.046*cos(wave-lag)))
 
 
+def court_end(p):
+    """Low side street in the set. Leave the main entrance above its eaves."""
+    from facades import opening as street_opening
+    annex = Part('Side arcade',p,(17.51,2.833,0))
+    annex.box((0,3.38,4.441),(14.11,6.795,9.116),'D88D69',.044,seg=1)
+    for i in range(-2,3):
+        x = i*2.821
+        bay = Part('Piazza bay',annex,(x,-.041,0))
+        street_opening(bay,i==0)
+        for z,h in [(4.73,1.675),(7.305,1.268)]:
+            opening(annex,x,z,1.157,h)
+    for z,depth,thick,tone in [(3.417,.297,.151,PALE),(8.669,.557,.231,STONE)]:
+        annex.box((0,-.076,z),(14.198,depth,thick),tone,.021,seg=1)
+    annex.box((0,3.051,9.221),(14.565,7.535,.186),CLAY,.033,rot=(.112,0,0))
+    for j in range(45):
+        x = -7.102+j*.323
+        annex.stick((x,-.65,8.898),(x,6.76,9.717),.127,'CE653C',n=6)
+    # A low parapet leaves a view over the valley.
+    for j in range(7):
+        y = 1.83-j*2.028
+        annex.box((6.774,y-.964,.655),(.78,2.076,1.372),'E4B38A',.02,seg=1)
+        annex.box((6.751,y-.964,1.41),(.926,2.035,.152),PALE,.029,seg=1)
+        annex.box((6.741,y-.036,.912),(.964,.662,1.918),STONE,.034,seg=1)
+        annex.box((6.741,y-.036,1.91),(1.028,.727,.139),PALE,.018,seg=1)
+
+
 def palace():
     p = Part('CorteDucale')
     wing(p)
     gateway(p)
     corridor(p)
     detailing(p)
+    court_end(p)
     for side in (-1,1):
         standard(p,side)
+    return p
 
 
 def main():
@@ -257,9 +285,12 @@ def main():
     parser.add_argument('--preview', action='store_true')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     scene = reset(8)
-    palace()
+    building = palace()
     export(scene,'ducale',args.glb,12)
-    save(scene,'ducale',args.studio,args.preview,width=26.8,focus=5.54,azimuth=.189,elevation=.264)
+    # Centre the full width in the editable portrait. Keep the web
+    # pivot on the original wing for alignment in Piazza Cavour.
+    building.obj.location.x = -7.02
+    save(scene,'ducale',args.studio,args.preview,width=43,focus=5.54,azimuth=.152,elevation=.411)
 
 
 if __name__ == '__main__':
