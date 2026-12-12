@@ -47,6 +47,10 @@ def check(name):
     scene.render.resolution_x,scene.render.resolution_y = 1920,1080
     head = scene.objects['Owl gaze']
     bird = list(scene.objects['Perch'].children_recursive)
+    toes = [o for o in bird if o.name.startswith('Grip')]
+    if len(toes)!=2:
+        raise ValueError(f'{name}: missing feet')
+    graph = bpy.context.evaluated_depsgraph_get()
     obstacles = [o for o in scene.objects if o.type=='MESH' and o.data.vertices and o not in bird]
     fixed = [(o,bounds(o)) for o in obstacles if not mobile(o)]
     moving = [o for o in obstacles if mobile(o)]
@@ -64,31 +68,34 @@ def check(name):
         direction = target-origin
         length = direction.length
         ray = tuple((min(u,v),max(u,v)) for u,v in zip(origin,target))
-        pieces = {o:bounds(o) for o in bird}
+        pieces = {o:bounds(o.evaluated_get(graph)) for o in bird}
         span = tuple((min(lo for lo,hi in v), max(hi for lo,hi in v)) for v in zip(*pieces.values()))
         pose = {}
         def geometry(o):
             cache = pose if mobile(o) else static_meshes
             if o not in cache:
-                cache[o] = mesh(o)
+                cache[o] = mesh(o.evaluated_get(graph))
             return cache[o]
 
         touched = set()
-        for o,box in fixed+[(o,bounds(o)) for o in moving]:
+        for o,box in fixed+[(o,bounds(o.evaluated_get(graph))) for o in moving]:
             if overlap(ray,box) and geometry(o).ray_cast(origin,direction,length)[0] is not None:
                 raise ValueError(f'{where}: camera blocked by {o.name}')
             if overlap(span,box):
                 for part,b in pieces.items():
                     if overlap(b,box) and geometry(part).overlap(geometry(o)):
                         touched.add((part.name,o.name))
-        expected = set()
-        if name=='departure' and frame<=38:
-            expected.add(('Pip','Parchment'))
-        if name=='landing' and frame>=117:
-            expected.add(('Pip','Bound volume'))
-        if touched != expected:
-            raise ValueError(f'{where}: expected {expected}, found {touched}')
-        contacts += bool(touched)
+        if touched:
+            raise ValueError(f'{where}: collision {touched}')
+        if name=='departure' and frame<=38 or name=='landing' and frame>=117:
+            support = geometry(scene.objects['Parchment' if name=='departure' else 'Bound volume'])
+            for foot in toes:
+                posed = foot.evaluated_get(graph)
+                gap = min(support.find_nearest(posed.matrix_world @ v.co)[3]
+                          for v in posed.data.vertices)
+                if gap<.0001 or gap>.0007:
+                    raise ValueError(f'{where}: {foot.name} is {gap*1000:.3f} mm off the perch')
+            contacts += 1
     print(f'{name}: {DURATION} clear frames, {contacts} perched',flush=True)
 
 
