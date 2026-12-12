@@ -187,12 +187,15 @@ def sanctuary(p, closeup=False):
         sanctuary_tiles(p)
     p.stick((0,-.172,4.374),(0,-.172,4.748),.026,WOOD)
     p.stick((-.104,-.172,4.637),(.104,-.172,4.637),.022,WOOD)
-    rng = Random(1503)
-    for i in range(220):
-        x,z = rng.uniform(-1.59,1.59), .15+.088*rng.randrange(41)
-        if abs(x) > .73 or z > 1.65:
-            p.box((x,-.144,z),(rng.uniform(.09,.193),.014,.061),
-                  rng.choice(['CA7959','D98459','C07149','E29565']),0)
+    if closeup:
+        in_via.facade(p)
+    else:
+        rng = Random(1503)
+        for i in range(220):
+            x,z = rng.uniform(-1.59,1.59), .15+.088*rng.randrange(41)
+            if abs(x) > .73 or z > 1.65:
+                p.box((x,-.144,z),(rng.uniform(.09,.193),.014,.061),
+                      rng.choice(['CA7959','D98459','C07149','E29565']),0)
     for z,h,d,c in [(.126,.265,.182,STONE),(.282,.054,.224,SAND),
                        (1.977,.173,.261,STONE),(2.083,.076,.368,PALE),
                        (2.169,.101,.243,SAND),(3.737,.124,.261,STONE),
@@ -212,8 +215,9 @@ def sanctuary(p, closeup=False):
         for z in (.483,.983):
             p.box((side*.198,-.305,z),(.249,.037,.396),BROWN,.014)
         p.oval((side*.058,-.32,.734),.027,GOLD,n=10)
-        for z in (.859,1.466,2.79,3.246):
-            p.box((side*1.132,-.152,z),(.41,.028,.359),'D5845E',.016,seg=1)
+        if not closeup:
+            for z in (.859,1.466,2.79,3.246):
+                p.box((side*1.132,-.152,z),(.41,.028,.359),'D5845E',.016,seg=1)
     p.box((0,-.259,1.481),(1.13,.221,.112),PALE,.016)
     p.line([(x,-.28,z) for x,z in arc(0,1.001,.741,.711,pi-.711)],.055,PALE)
     rosette(p,0,-.231,1.611,.109)
