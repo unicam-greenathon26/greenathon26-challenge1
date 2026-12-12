@@ -17,7 +17,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   const R = T.route, CUM = T.cum, LENGTH = T.length;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 600);
+  const camera = new THREE.PerspectiveCamera(57, 1, 0.3, 600);
   // sky light is the smaller share, so shade reads as shade: about a third as bright as sunlit ground
   scene.add(new THREE.HemisphereLight(0xfffdff, 0xf0c6b6, 1.68));
   const sun = new THREE.DirectionalLight(0xffebce, 2.48);
@@ -442,17 +442,20 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     // camera: behind the direction of travel; ← → look around and it swings back when released
     if (moving || Math.abs(st.input.x) > 0.12) st.target = null;                 // walking or looking around releases the view
     const want = st.target ? diff(Math.atan2(st.target.x - p.x, st.target.z - p.z), st.cam) : (Math.abs(st.input.x) > 0.12 ? -st.input.x * 1.25 : 0);
-    st.look += diff(want, st.look) * (reducedMotion ? 1 : Math.min(1, dt * 3));
+    st.look += diff(want, st.look) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 3));
     st.cam += diff(p.yaw, st.cam) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 2.4));
-    const yaw = st.cam + st.look, portrait = w / h < 0.85, far = portrait ? 9 : 7.2;
+    const yaw = st.cam + st.look, portrait = w / h < 0.85;
+    // Leave room for the bell tower above and the street controls below.
+    const arrival = st.target && st.s < 1;
+    const far = arrival ? 10 : (portrait ? 9.6 : 7.65);
     let back = 2.8;                                                // step back from the person until a wall would be in the way
     const sx = Math.cos(yaw) * 0.5, sz = -Math.sin(yaw) * 0.5;     // also keep a little room on both sides of the camera
     const blocked = (d) => { const x = p.x - Math.sin(yaw) * d, z = p.z - Math.cos(yaw) * d; return indoors(x, z) || indoors(x + sx, z + sz) || indoors(x - sx, z - sz); };
     while (back < far && !blocked(back + 0.9)) back += 0.4;
     st.back += (back - st.back) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 4)); back = st.back;
-    const up = (portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
+    const up = (arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
-    desAt.set(p.x + Math.sin(yaw) * lead, 1.9, p.z + Math.cos(yaw) * lead);
+    desAt.set(p.x + Math.sin(yaw) * lead, arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
     desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
     const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
     st.snap = false;
