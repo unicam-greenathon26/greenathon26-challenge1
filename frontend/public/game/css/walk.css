@@ -178,3 +178,14 @@
   .xp-panel .xp-close { margin-top: 2px }
   .explore .room-image { width: 40vw }
 }
+
+.explore .showcase.inside::after {
+  content: ''; pointer-events: none; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 38% 50%, transparent 48%, #2d140a30);
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px) {
+  .explore .showcase.inside { height: 47dvh }
+  .explore .showcase.inside::after {
+    background: linear-gradient(transparent 88%, #162e4938);
+  }
+}

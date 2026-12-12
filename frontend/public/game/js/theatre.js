@@ -37,7 +37,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let angle = .16, aim = .16, tilt = .31, targetTilt = .31, drag = null;
   let spin = null, drift = 0, sway = 0;
   let zoom = 1, targetZoom = 1;
-  let last = performance.now(), frameId, room = null, roomId = 0;
+  let last = performance.now(), frameId, room = null, roomId = 0, interior;
   const loader = new GLTFLoader();
   const sets = new Map();
 
@@ -107,7 +107,14 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       dirty = true;
       return;
     }
-    if (!current || room) return;
+    if (room) {
+      if (!document.querySelector('dialog[open]') && (!paused || dirty)) {
+        room.frame?.(dt, paused);
+        dirty = false;
+      }
+      return;
+    }
+    if (!current) return;
     const still = paused || document.querySelector('dialog[open]:not(.focus-view)');
     if (still && !dirty) return;
     if (!still) {
@@ -196,6 +203,20 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     },
     async showRoom(def) {
       const id = ++roomId;
+      if (def.interior) {
+        try {
+          interior ??= import('./navata.js').then(({ makeInterior }) => makeInterior(renderer));
+          const hall = await interior;
+          if (roomId !== id) return;
+          room = hall;
+          stage.classList.add('inside');
+          resize();
+          return;
+        } catch (error) {
+          interior = null;
+          console.warn('Using the interior illustration.', error);
+        }
+      }
       const image = new Image();
       image.className = 'room-image';
       image.alt = '';
@@ -205,7 +226,13 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       room = image;
       stage.append(image);
     },
-    closeRoom() { roomId++; room?.remove(); room = null; dirty = true; },
+    closeRoom() {
+      roomId++;
+      room?.remove?.();
+      room = null;
+      stage.classList.remove('inside');
+      dirty = true;
+    },
   };
   new ResizeObserver(resize).observe(canvas);
   resize();

@@ -202,7 +202,7 @@ const ICON = {
 const INFO = Object.fromEntries(PLACES.map((p) => [p.id, p]));
 const photo = (name) => `assets/photos/${name}.jpg`;
 const TOWN_PLACES = [
-  { id: 'basilica', kind: 'enter', mark: 'basilica', photo: photo('basilica-san-venanzio'), room: room('room_basilica_real'), roomPhoto: photo('basilica-interno'), drawn: true },
+  { id: 'basilica', kind: 'enter', mark: 'basilica', photo: photo('basilica-san-venanzio'), room: { ...room('room_basilica_real'), interior: true }, roomPhoto: photo('basilica-interno'), drawn: true },
   { id: 'bonfire', kind: 'look', at: 24, photo: photo('falo-2026'), drawn: true },
   { id: 'banners', kind: 'look', street: 'Piazza dei Costanti', photo: photo('palio') },
   { id: 'race', kind: 'look', street: 'Via Roma', photo: photo('corsa-mathias-zagaglia') },
