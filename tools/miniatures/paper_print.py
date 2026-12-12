@@ -2,7 +2,25 @@
 from math import cos, sin, tau
 from random import Random
 
-from binding import Part, star, INK, LIGHT, PALE, VELLUM, GOLD
+from binding import star, INK, LIGHT, PALE, VELLUM, GOLD
+from model import Part
+
+
+def groves(page):
+    """Three small woodcuts beside the red route, printed flat to the leaf."""
+    trees = Part('Cypress woodcuts',page,finish='Paper')
+    for origin,y in [(-.641,-.707),(-.012,-.971),(.74,-.721)]:
+        for i in range(-1,2):
+            x = origin+i*.077
+            height = .176-.051*abs(i)
+            col = ('639274','376E5B','BFA960')[i+1]
+            trees.add([(x,y,0),(x+.032,y+height*.41,0),(x+.011,y+height*.888,0),
+                       (x,y+height,0),(x-.021,y+height*.716,0),(x-.033,y+height*.31,0)],
+                      [(0,1,2,3,4,5)],col,(0,0,-.02113))
+            trees.add([(x-.005,y-.011,0),(x+.005,y-.011,0),(x,y+height*.7,0)],
+                      [(0,1,2)],INK,(0,0,-.02076))
+        for j in range(2):
+            trees.box((origin,y-.013-j*.017,-.02112),(.312-.086*j,.005,.00049),PALE,0)
 
 
 def sky(page):
