@@ -32,24 +32,24 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
   const camera = new THREE.PerspectiveCamera(57, 1, 0.3, 600);
-  // sky light is the smaller share, so shade reads as shade: about a third as bright as sunlit ground
-  const fill = new THREE.HemisphereLight(0xfffdff, 0xf0c6b6, 1.68);
+  // Cooler sky above, warm light bouncing back up from the stone.
+  const fill = new THREE.HemisphereLight(0xe0ebff, 0xffc7a6, 1.62);
   scene.add(fill);
-  const sun = new THREE.DirectionalLight(0xffebce, 2.48);
+  const sun = new THREE.DirectionalLight(0xffe6ba, 2.95);
   // The sun casts real shadows. Its shadow box follows the walker in whole shadow-map pixels, so shadow edges do not crawl.
   const coarse = matchMedia('(pointer: coarse)').matches;          // phones and tablets get a smaller shadow map
-  const SUN = new THREE.Vector3(-75, 110, 24).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
-  const SH_HALF = coarse ? 75 : 100, SH_MAP = coarse ? 1024 : 2048, SH_TEXEL = (SH_HALF * 2) / SH_MAP;
+  const SUN = new THREE.Vector3(-75, 96, 38).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
+  const SH_HALF = coarse ? 41 : 49, SH_MAP = coarse ? 1024 : 2048, SH_TEXEL = (SH_HALF * 2) / SH_MAP;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   sun.castShadow = true; sun.shadow.mapSize.set(SH_MAP, SH_MAP);
   Object.assign(sun.shadow.camera, { left: -SH_HALF, right: SH_HALF, top: SH_HALF, bottom: -SH_HALF, near: 60, far: 340 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
+  sun.shadow.bias = -0.00008; sun.shadow.normalBias = 0.022;
   scene.add(sun, sun.target);
   const sunX = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN).normalize(), sunY = new THREE.Vector3().crossVectors(SUN, sunX);
   function aimSun(x, z, sunset = 0) {
     // Let the sun sink towards the horizon without changing its bearing.
-    SUN.set(-75, 110 - 68 * sunset, 24).normalize();
+    SUN.set(-75, 96 - 54 * sunset, 38).normalize();
     sunY.crossVectors(SUN, sunX);
     const y = ground(x,z);
     const a = Math.round((x * sunX.x + z * sunX.z) / SH_TEXEL) * SH_TEXEL;

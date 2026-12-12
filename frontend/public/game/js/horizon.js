@@ -118,6 +118,7 @@ export function horizon(scene, sun, fill) {
   // The route covers a whole festival day. Tint the miniature at the
   // finish by distance, so revisiting a stop restores the same lighting.
   const day = [sun.color, fill.color, fill.groundColor, ...layers.map(layer => layer.material.color)];
+  const key = sun.intensity, sky = fill.intensity;
   const noon = day.map(color => color.clone());
   const evening = [0xffb05e, 0xcbd6ff, 0xffb693, 0xffc7ba, 0xffd5c2, 0xffe6c6].map(c => new THREE.Color(c));
   let last = 0;
@@ -125,8 +126,8 @@ export function horizon(scene, sun, fill) {
     const sunset = THREE.MathUtils.smoothstep(progress, .77, .98);
     if (sunset !== last) {
       day.forEach((color, i) => color.lerpColors(noon[i], evening[i], sunset));
-      sun.intensity = 2.48 + 1.36 * sunset;
-      fill.intensity = 1.68 + .375 * sunset;
+      sun.intensity = THREE.MathUtils.lerp(key, 3.84, sunset);
+      fill.intensity = THREE.MathUtils.lerp(sky, 2.055, sunset);
       last = sunset;
     }
     for (const layer of layers) layer.position.set(p.x, ground(p.x,p.z), p.z);
