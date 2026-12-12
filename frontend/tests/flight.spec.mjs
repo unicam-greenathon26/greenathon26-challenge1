@@ -65,3 +65,54 @@ for (const lang of ['en', 'it']) {
     await expect(page.locator('.film-open')).toBeFocused()
   })
 }
+
+test('fly to all five map stops, including the first costume choice and repeat visits', async ({ page }) => {
+  await page.goto(game + '#corteo')
+  await page.locator('.cinema video').evaluate(v => { v.muted = true })
+  await page.locator('.film-open').click()
+  await page.locator('.film-switch').click()
+  const labels = ['Venanzio', 'Palazzo Ducale', 'Cathedral', 'Santa Maria in Via', 'Rocca Borgesca']
+  for (const i of [2, 0, 3, 1, 4]) {
+    if (i !== 2) {
+      await page.locator('.xp-place').click()
+      await page.locator('.xp-film').click()
+      await expect(page.locator('.xp-stops')).toBeHidden()
+    }
+    await expect(page.locator('.cinema')).toBeVisible()
+    await expect(page.locator('.cinema .visit')).toContainText('Walk here')
+    await seek(page, i)
+    await page.locator('.cinema .visit').click()
+    if (i === 2) await page.locator('[data-avatar="3"]').click()
+    await expect(page.locator('.xp-label')).toContainText(labels[i])
+    await expect(page.locator('.xp .veil')).not.toHaveClass(/\bon\b/)
+    await expect(page.locator('.cinema video')).not.toHaveAttribute('src')
+  }
+  await page.locator('.xp-place').click()
+  await page.locator('.xp-film').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.xp-place')).toBeFocused()
+  await expect(page.locator('.xp-label')).toContainText('Rocca')
+  await page.locator('.xp-exit').click()
+  await expect(page).toHaveURL(/#corteo$/)
+})
+
+test('the guide links back to a story when both WebGL and the film are unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (name, ...args) {
+      return name.includes('webgl') ? null : getContext.call(this, name, ...args)
+    }
+  })
+  await page.route('**/*.mp4', route => route.abort())
+  await page.goto(game)
+  await page.locator('.film-open').click()
+  await page.locator('.film-switch').click()
+  const film = page.locator('.cinema')
+  await expect(film.locator('.film-error')).toBeVisible()
+  await expect(film.locator('.visit')).toContainText('Explore scene')
+  await film.locator('summary').click()
+  await expect(film.locator('li p').nth(3)).toContainText('runners')
+  await film.locator('li button').nth(3).click()
+  await expect(page).toHaveURL(/#corsa$/)
+  await expect(page.locator('[data-go="3"]')).toBeFocused()
+})
