@@ -117,12 +117,59 @@ def slats(scene):
     print(f'road: {ROWS*samples*SHOT_FRAMES//LAPS} adjacent pairs clear',flush=True)
 
 
+def reading_room(scene, objects):
+    """Check all four page turns at quarter-frame intervals."""
+    from folio import COLUMNS, ROWS, WIDTH, GUTTER
+    from shots import direct, SHOTS
+    direct(scene,'archivio')
+    graph = bpy.context.evaluated_depsgraph_get()
+    cut = SHOTS['archivio'][0][0]+1
+    book = [p for p in objects if p.owner and title(p.owner)=='Open book']
+    bird = [p for p in objects if p.owner and title(p.owner)=='Pip']
+    pages = [p for p in book if p.rigged]
+    if len(pages)!=2 or not bird:
+        raise ValueError('Missing book or owl in archive')
+    error = 0
+    margin = 1
+    for f in steps(scene,4):
+        for p in objects:
+            p.pose(graph)
+        camera = scene.camera
+        clip = np.array(camera.calc_matrix_camera(graph,x=1920,y=1080) @ camera.matrix_world.inverted())
+        for p in pages:
+            # Measure the flexible mid-surface. The outer and inner
+            # skins naturally take different paths around the curl.
+            sheet = p.xyz.reshape(2,COLUMNS+1,ROWS+1,3).mean(axis=0)
+            widths = np.linalg.norm(np.diff(sheet,axis=0),axis=-1).sum(axis=0)
+            error = max(error,abs(widths-(WIDTH-GUTTER)).max())
+            for q in objects:
+                if p!=q:
+                    p.check(q,f'leaf at frame {f:g}')
+        for p in book if f<cut else bird:
+            # The close-up crops the body at the bottom of frame.
+            # Keep the whole face in view and check wing room on each side.
+            proj = p.xyz @ clip[:,:3].T + clip[:,3]
+            xy = proj[:,:2]/proj[:,3:] * .5 + .5
+            edge = min(xy[:,0].min(), 1-xy.max())
+            if f<cut or p.name in {'Owl gaze','Owl blink','Wink'}:
+                edge = min(edge,xy[:,1].min())
+            if edge<.035 or proj[:,3].min()<=0:
+                raise ValueError(f'frame {f:g}: cropped {p.obj.name}')
+            margin = min(margin,edge)
+    # Allow at most 0.02% strain from interpolation between the bones.
+    if error/(WIDTH-GUTTER)>.0002:
+        raise ValueError(f'paper width changed by {error:.6f} m')
+    print(f'archive: paper error {error:.7f} m, margin {margin:.2%}',flush=True)
+
+
 def check(name):
     scene = reset(SHOT_FRAMES//FPS)
     getattr(chapters,name)()
     finish(0)
     objects = [Surface(p) for p in parts if p.points and title(p.obj) not in EFFECTS]
     actors(scene,name,objects)
+    if name=='archivio':
+        reading_room(scene,objects)
     if name=='corsa':
         slats(scene)
 
