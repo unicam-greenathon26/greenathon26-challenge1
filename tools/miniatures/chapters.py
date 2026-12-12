@@ -141,8 +141,8 @@ def spada():
         hero.top.key(f,rot=(.02*sin(4*t)-.19*crouch,.058*cos(2*t),.105*sin(2*t)+.224*sin(t)))
         for j,((upper,lower),(thigh,shin,foot)) in enumerate(zip(hero.arms,hero.legs)):
             side = j*2-1
-            upper.key(f,rot=(-.247,-side*(1.917+.418*cos(3*t)-.476*crouch),0))
-            lower.key(f,rot=(-.106,-side*.291,0))
+            upper.key(f,rot=(-.247,-side*(1.897+.318*cos(3*t)-.476*crouch),0))
+            lower.key(f,rot=(-.185,-side*.206,0))
             bend = acos(1-.161*crouch/.88)
             thigh.key(f,rot=(-bend-.39*jump,-side*.48*jump,0))
             shin.key(f,rot=(2*bend+j*1.78*jump,0,0))
