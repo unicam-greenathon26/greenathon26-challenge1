@@ -32,7 +32,7 @@ def glance(site,n):
     if site=='duomo':
         notice = gesture(n,5,56,11)+gesture(n,67,112,14)+gesture(n,132,165,11)
         # Watch the beak, including the dip to pick up a crumb.
-        return notice,point('Colombino.001',(0,-.167,.093))
+        return notice,point('Colombino.001',(0,-.211,.076))
     if site=='santamaria':
         if n<109:
             return gesture(n,60,109,14),point('Swift.001')

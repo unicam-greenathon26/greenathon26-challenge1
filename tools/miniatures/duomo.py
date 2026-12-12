@@ -180,8 +180,6 @@ def cathedral():
         flowers(base,side*2.265,-1.137,.896)
         flowers(base,side*2.614,-1.546,.783)
         flowers(base,side*1.887,-2.116,.662)
-    piccione(base,1.251,-1.567,-1.034,1.123,.2)
-    piccione(base,.15,-1.984,1.764,.941,1.456)
+    from doves import square
+    square(base)
     perch(base,'duomo',.54,.083,[(-1.296,-1.64,-.248,RED,.531)])
-    for x,y in [(.461,-1.904),(.776,-1.886),(.581,-1.641),(.941,-1.722),(.763,-2.086)]:
-        base.oval((x,y,.097),(.031,.024,.021),'FFD887',n=6)

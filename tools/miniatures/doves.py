@@ -84,3 +84,59 @@ def face(body):
               '493646',12,(pi/2+.377,0,0))
     head.oval((0,-.13,.124),(.028,.03,.015),'FBEAD4',(.149,0,0),n=12)
     return head
+
+# Two short visual fixations before a very fast approach to the grain.
+# Each peck gets its own bearing. The last three poses are the recovery.
+TIMING = ((-21,0),(-15,.208),(-12,.208),(-7,.553),(-4,.553),
+          (0,1),(3,.646),(7,.471),(13,-.061),(19,0))
+SEEDS = (.176,-.183,0)
+FIRST = (58,20)
+
+
+def approach(delta):
+    for (a,start),(b,end) in zip(TIMING,TIMING[1:]):
+        if a<=delta<=b:
+            t = (delta-a)/(b-a)
+            return start+(end-start)*t*t*(3-2*t)
+    return 0
+
+
+def visitor(base,x,y,yaw,size,index):
+    feet = stand(base,x,y,yaw,size)
+    body = plumage(feet)
+    head = face(body)
+    # Solve the vertical extension of the neck to meet the TOP of a kernel
+    # with the actual lowest vertex of the bill. The grain is made in the
+    # foot frame, so the two birds can differ in size or ground orientation.
+    pitch, lean = .635,.437
+    trunk = Euler((lean,0,0)).to_matrix()
+    skull = Euler((pitch,0,0)).to_matrix()
+    neck = Vector((0,-.116,.061))
+    bill = min((trunk@(neck+skull@v) for v in head.points),key=lambda p:p.z)
+    gap = .0245-body.obj.location.z-bill.z
+    correction = trunk.transposed()@Vector((0,0,gap))
+    for angle in SEEDS:
+        point = Euler((0,0,angle)).to_matrix()@bill
+        feet.turn((point.x,point.y,0),[(0,.011,.007),(.005,.017,.01),
+                  (.015,.021,.014),(.021,.016,.009),(.024,.009,.006)],
+                  'FFC256',10,(0,0,angle))
+    for f,t in frames(1):
+        age = f-1-FIRST[index]
+        cycle = (age+32)//64
+        delta = age-64*cycle
+        dip = approach(delta)
+        u = t+.75*index
+        free = min(1,max(0,(abs(delta)-12)/11))
+        free = free*free*(3-2*free)
+        swivel = SEEDS[cycle%3]*(1-free)
+        body.key(f,rot=(lean*dip+.028*free*sin(5*u),0,swivel))
+        head.key(f,at=neck+correction*dip,rot=(pitch*dip+free*(.049*sin(8*u)-.122),
+                 .118*free*sin(4*u),.47*free*cos(3*u)))
+    linear([body,head])
+
+
+def square(base):
+    visitor(base,1.335,-1.686,-1.299,1.123,0)
+    visitor(base,.148,-2.077,1.742,.941,1)
+    for x,y in [(.501,-1.801),(.776,-1.954),(.581,-1.641),(.824,-1.722),(.735,-2.086)]:
+        base.oval((x,y,.097),(.026,.017,.014),'FFD887',n=8)
