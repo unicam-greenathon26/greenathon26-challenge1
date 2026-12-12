@@ -6,7 +6,7 @@ Open **Kids mode** from the homepage. Pick **Watch film** for *Pip and the Palio
 
 The film follows the festival from the first bonfire to the finish, then visits the archive. Each scene links back to a live, rotatable miniature. Captions describe the music and sounds. The English and Italian scene guides describe the action and also work if the film cannot play. Browsers fetch the movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 14 binary glTF files contain 16 animation clips. The guide carries separate idle, walk and run actions. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 15 binary glTF files contain 18 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `spada` | The finish | The podium, cheering and falling confetti |
 | `archivio` | The archive | Pip and a turning page |
 | `guide` | The visitor | Three gaits with four selectable liveries |
+| `pip` | The flying companion | Feather strokes, gliding, landing and blinking on the guide’s satchel |
 | `piazza` | San Venanzio | Church square, greenery and flickering fire |
 | `navata` | The basilica interior | The gathering, chandeliers and candles |
 | `festa` | The street cast | Banners and spectators in staggered groups |
@@ -37,6 +38,7 @@ render_project() {
 }
 render_project build.py --preview
 render_project walker.py --preview
+render_project companion.py
 render_project piazza.py
 render_project navata.py
 render_project festa.py
@@ -71,6 +73,8 @@ render_project edit.py
 ```
 
 Open `renders/portable/Pip and the Palio.blend`. The top-level scene contains six [scene strips](https://docs.blender.org/manual/en/5.3/video_editing/edit/montage/strips/scene.html), fades and the packed stereo score. The playhead opens on frame 73. Return to frame 1 for the start. Use the scene selector to edit any chapter, then return to **00 Pip and the Palio** for the full cut. The timeline uses a Solid preview. Render a frame to see the Cycles lighting and focus. The separate **Sets** and **Shots** files are independent copies. Their output paths point to a relative `renders` folder.
+
+**Sets/pip.blend** has a complete eight-second takeoff and landing on the guide. The web version blends the two flight tracks as the visitor starts and stops. A separate pivot tracks the stitched satchel while perched. In flight, the owl banks clear of the hat and the guide’s footsteps no longer rock its wings. When motion is paused Pip stays on the rolled map.
 
 Every shot has a moving camera, focus distance and aperture. The camera markers switch lenses at the cut. Keys extend just beyond each cut so [Cycles motion blur](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html) samples the intended movement. The interactive version uses [Three.js AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) on the same poses. The audio scripts synthesize the melody, bells, percussion, wind, birds, movement and page sounds from scratch.
 
