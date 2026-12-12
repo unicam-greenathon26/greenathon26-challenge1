@@ -84,7 +84,8 @@ def vigilia():
 
 def spada():
     from math import acos, pi, tau, cos, sin
-    from model import Part, frames, X
+    from model import Part, frames, linear, X
+    from track import samples
     from actors import GOLD, IVORY, GREEN, LEATHER
     from scenery import teams
     p = stage('The Palio')
@@ -118,16 +119,16 @@ def spada():
         shrub(p,side*1.35,.657,1.18)
         shrub(p,side*2.166,.558,.82)
     hero.top.cylinder((0,-.339,.418),.12,.038,GOLD,.018,X,24)
-    for f,t in frames(1):
+    for f,t in samples():
         seconds = ((3*t/tau+.5)%1-.5)*2
         # Half a second of ballistic flight. Compress on landing and rise
         # more slowly. Let the cheering torso twist over planted shoes.
         jump = max(0, 4.905*(.25**2-seconds**2))
         elapsed = max(0, abs(seconds)-.25)
-        if elapsed < .126:
-            crouch = sin(pi*.5*elapsed/.126)
+        if elapsed < .16:
+            crouch = sin(pi*.5*elapsed/.16)**2
         else:
-            crouch = cos(pi*.5*min(1,(elapsed-.126)/.292))**2
+            crouch = cos(pi*.5*min(1,(elapsed-.16)/.27))**2
         hero.body.key(f,at=(0,-.964,.667+jump))
         hero.root.key(f,at=(0,0,1.056-.161*crouch))
         hero.top.key(f,rot=(.02*sin(4*t)-.19*crouch,.058*cos(2*t),.105*sin(2*t)+.224*sin(t)))
@@ -139,6 +140,7 @@ def spada():
             thigh.key(f,rot=(-bend-.39*jump,-side*.48*jump,0))
             shin.key(f,rot=(2*bend+j*1.78*jump,0,0))
             foot.key(f,rot=(-bend+.33*jump,0,0))
+    linear([hero.body, hero.root, *(part for leg in hero.legs for part in leg)])
     # Every strip has independent tumble and is invisible at its wrap.
     for j in range(34):
         paper = Part('Paper ribbon',p)

@@ -23,5 +23,5 @@ for name in args.scenes or CHAPTERS:
         parser.error('Unknown scene '+name)
     scene = reset(6)
     lens = getattr(chapters,name)()
-    export(scene,name,args.glb.resolve(),args.ao,rate=SUBFRAMES if name=='corsa' else 1)
+    export(scene,name,args.glb.resolve(),args.ao,rate=SUBFRAMES if name in ('corsa','spada') else 1)
     save(scene,name,args.studio.resolve(),args.preview,**lens)
