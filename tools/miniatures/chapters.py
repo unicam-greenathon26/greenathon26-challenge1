@@ -102,27 +102,13 @@ def spada():
     from model import Part, frames, linear, X
     from track import samples
     from actors import GOLD, IVORY, GREEN, LEATHER
-    from scenery import teams
+    from silk import standards
     p = stage('The Palio')
     garden(p)
     for sign in (-1,1):
-        tree(p,sign*2.75,.263,3.126)
-        cypress(p,sign*2.308,1.346,3.682)
-    for k,(main,other) in enumerate(teams):
-        x = (k-1)*1.51
-        p.cylinder((x+.612,1.213,2.073),.045,4.132,LEATHER,n=12)
-        p.oval((x+.612,1.213,4.217),.105,GOLD)
-        p.stick((x-.752,1.209,3.993),(x+.725,1.209,3.993),.051,GOLD)
-        pennant = Part('Standard',p,(x,1.2,3.974))
-        pennant.cut([(-.562,0),(-.562,-1.815),(0,-2.16),(.562,-1.815),(.562,0)],0,.043,main)
-        for side in (-1,1):
-            pennant.box((side*.47,-.028,-.883),(.064,.021,1.765),other,.004,seg=1)
-        pennant.cylinder((0,-.044,-.696),.369,.037,GOLD,.013,X)
-        pennant.cylinder((0,-.07,-.696),.326,.026,other,.01,X)
-        for i in (-1,0,1):
-            pennant.box((i*.159,-.091,-.704),(.105,.026,.354-abs(i)*.135),main,.011)
-        for f,t in frames():
-            pennant.key(f,rot=(.079*sin(3*t+k)+.145,0,.058*sin(3*t-k)))
+        tree(p,sign*3.12,.025,2.745)
+        cypress(p,sign*2.604,1.276,3.581)
+    standards(p)
 
     for j in range(3):
         p.box((0,-.942,.186+j*.191),(3.054-.336*j,1.844-.253*j,.198),'A93927',.052)
