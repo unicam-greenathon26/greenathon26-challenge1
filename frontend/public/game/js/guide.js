@@ -29,6 +29,7 @@ export function createGuide(scene) {
   let mixer, current, fly, ride, glider, tint = '#D2382E';
   const actions = {};
   const fabrics = new Set();
+  let weights = [], duration = 0, elapsed = 0;
   function setTint(hex) {
     tint = hex;
     for (const fabric of fabrics) fabric.color.set(hex);
@@ -66,30 +67,59 @@ export function createGuide(scene) {
     person.visible = true;
   });
 
+  const stepping = action => action === actions.walk || action === actions.run;
+  function change(action, snap) {
+    // Capture the current weights so cancelling a trip halfway through
+    // takeoff can reverse the blend without briefly extending both arms.
+    weights = Object.values(actions).filter(a => a.isRunning())
+      .map(a => [a, a.getEffectiveWeight()]);
+    elapsed = 0;
+    duration = snap ? 0 : (action === actions.glide || current === actions.glide) ? .34 : .16;
+    if (!action.isRunning()) {
+      action.reset().setEffectiveWeight(0).play();
+      weights.push([action, 0]);
+    }
+    if (stepping(action) && stepping(current)) {
+      // Preserve left and right foot phase between the two strides.
+      const cycles = a => a === actions.walk ? 4 : 7;
+      action.time = (current.time * cycles(current) % 4) / cycles(action);
+    }
+    current = action;
+  }
+
+  function blend(dt) {
+    if (!weights.length) return;
+    elapsed += dt;
+    const t = duration ? THREE.MathUtils.smoothstep(elapsed, 0, duration) : 1;
+    for (const [action, amount] of weights) {
+      action.setEffectiveWeight(THREE.MathUtils.lerp(amount, Number(action === current), t));
+      if (t === 1 && action !== current) action.stop();
+    }
+    if (t === 1) weights = [];
+  }
+
   function animate(speed, dt, reducedMotion) {
     if (!mixer) return;
     const pace = Math.abs(speed);
-    const gait = !pace ? 'idle' : pace < 2.2 ? 'walk' : 'run';
+    const glide = actions.glide && !reducedMotion && pace > 5.2;
+    const gait = !pace ? 'idle' : glide ? 'glide' : pace < 2.2 ? 'walk' : 'run';
     const action = actions[gait];
     const firstStep = pace && current === actions.idle;
-    if (action !== current) {
-      action.reset().setEffectiveWeight(1).play();
-      if (gait !== 'idle' && current !== actions.idle) {
-        // Match left and right foot phase through a change in stride length.
-        const oldCycles = current === actions.walk ? 4 : 7;
-        action.time = (current.time * oldCycles % 4) / (gait === 'walk' ? 4 : 7);
-      }
-      action.crossFadeFrom(current, .16);
-      current = action;
-    }
-    if (pace) action.timeScale = THREE.MathUtils.clamp(pace / speedAtNormalRate[gait], .48, 1.8);
+    if (action !== current) change(action, reducedMotion && glider?.visible);
+    if (reducedMotion) duration = 0;
+    blend(dt);
+    if (stepping(action)) action.timeScale = THREE.MathUtils.clamp(pace / speedAtNormalRate[gait], .48, 1.8);
     // Each four-second take has four walking or seven running strides.
     // Read contact from the clip so it follows speed changes and reversals.
     const stepsPerSecond = action === actions.walk ? 2 : 3.5;
     const before = Math.floor(action.time * stepsPerSecond);
     // Finish a blend into idle before freezing a reduced-motion pose.
     mixer.update(reducedMotion && !pace && action.time >= .2 ? 0 : dt);
-    if (pace && dt && (firstStep || before !== Math.floor(action.time * stepsPerSecond))) {
+    const spread = glider?.scale.x > .0001 ? glider.scale.x : 0;
+    if (glider) glider.visible = spread > 0;
+    patch.scale.set(1+.76*spread, .77+.74*spread, 1);
+    patch.material.opacity = .55-.24*spread;
+    if (stepping(action) && spread < .2 && dt && (firstStep || before !== Math.floor(action.time * stepsPerSecond))) {
       playSound('step' + contact, gait === 'walk' ? .64 : .81);
       contact = (contact + 1) % 4;
     }
