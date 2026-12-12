@@ -109,3 +109,57 @@ test('crossing the line triggers one short celebration that can be paused and re
   })
   expect(states).toEqual([false, false, true, true, false, false, false, true])
 })
+
+test('Pip leaves the rail, follows either gait and lands under reduced motion', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  const result = await page.evaluate(async () => {
+    const { Scene, Vector3 } = await import('./vendor/three.module.min.js')
+    const { createGuide, WALK, RUN } = await import('./js/guide.js')
+    const guide = createGuide(new Scene())
+    await guide.ready
+    const { person, animate } = guide
+    const rail = person.getObjectByName('Rail')
+    const owl = person.getObjectByName('Pip')
+    const wing = person.getObjectByName('Flight_feather')
+    const sample = (speed, frames, reduced = false) => {
+      for (let i = 0; i < frames; i++) {
+        person.rotation.y += .02
+        person.position.z += speed / 60
+        animate(speed, 1 / 60, reduced)
+      }
+      return rail.getWorldPosition(new Vector3()).distanceTo(owl.getWorldPosition(new Vector3()))
+    }
+    const start = sample(0, 3)
+    const high = sample(WALK, 64)
+    const pose = wing.quaternion.clone()
+    const flapping = sample(RUN, 7) > 1 && pose.angleTo(wing.quaternion) > .01
+    const turn = sample(-RUN, 28)
+    const land = sample(0, 63)
+    sample(WALK, 25)
+    const reduced = sample(RUN, 2, true)
+    const paused = wing.quaternion.clone()
+    const held = sample(WALK, 60, true)
+    return { start, high, flapping, turn, land, reduced, held, still: paused.equals(wing.quaternion) }
+  })
+  for (const key of ['start', 'land', 'reduced', 'held']) expect(result[key]).toBeLessThan(.001)
+  expect(result.high).toBeGreaterThan(1)
+  expect(result.turn).toBeGreaterThan(1)
+  expect(result.flapping && result.still).toBe(true)
+})
+
+test('the guide can still walk without the optional companion file', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.route('**/pip.glb', route => route.abort())
+  await page.goto('/game/index.html')
+  expect(await page.evaluate(async () => {
+    const { Scene } = await import('./vendor/three.module.min.js')
+    const { createGuide, WALK } = await import('./js/guide.js')
+    const guide = createGuide(new Scene())
+    await guide.ready
+    const boot = guide.person.getObjectByName('Boot')
+    const before = boot.quaternion.clone()
+    guide.animate(WALK, .2, false)
+    return guide.person.visible && !guide.person.getObjectByName('Pip') && !boot.quaternion.equals(before)
+  })).toBe(true)
+})
