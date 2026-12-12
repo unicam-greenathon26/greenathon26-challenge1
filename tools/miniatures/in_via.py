@@ -108,3 +108,49 @@ def returns(p):
                         continue
                     panel(u+.164*(j-(count-1)/2),.001,h,.152,.014,.078,
                           rng.choice(('D59464','EBAD7B','DB9063','E9A673')),0)
+
+
+def dial(p,y,z):
+    """Ivory dial with sixty minute marks and thin radial Roman figures."""
+    from model import Part
+    ink = '2D2835'
+    p.cylinder((0,y,z),.313,.064,'C7895F',.015,X,n=64)
+    p.cylinder((0,y-.029,z),.294,.037,LIME,.009,X,n=64)
+    p.cylinder((0,y-.048,z),.279,.028,IVORY,.007,X,n=72)
+    p.cylinder((0,y-.061,z),.19,.006,'CF9B63',.002,X,n=56)
+    p.cylinder((0,y-.065,z),.187,.006,'F9E7C5',.002,X,n=56)
+    for k in range(60):
+        a = k*tau/60
+        height = .022 if k%5==0 else .011
+        p.box((.261*sin(a),y-.063,.261*cos(a)+z),(.004,.004,height),ink,0,(0,a,0))
+    for k,numeral in enumerate(('XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI')):
+        a = k*tau/12
+        def stroke(x1,z1,x2,z2):
+            def tip(x,h):
+                return x*cos(a)+h*sin(a),y-.064,z+h*cos(a)-x*sin(a)
+            p.stick(tip(x1,z1),tip(x2,z2),.003,ink,6)
+        sizes = [.014 if letter=='I' else .032 for letter in numeral]
+        cursor = -.5*sum(sizes)
+        for letter,w in zip(numeral,sizes,strict=True):
+            u = cursor+.5*w
+            cursor += w
+            if letter=='I':
+                stroke(u,.201,u,.241)
+                for h in (.201,.241):
+                    stroke(u-.004,h,u+.004,h)
+            else:
+                for s in (-1,1):
+                    stroke(u+s*.012,.241,u-(s*.012 if letter=='X' else 0),.201)
+
+    for name,length,breadth,depth,angle in (
+        ('Ore',.139,.014,.078,-.96),('Minuti',.204,.009,.101,1.047),
+    ):
+        hand = Part(name,p,(0,y-depth,z),(0,angle,0))
+        hand.stick((0,0,-.049),(0,0,length*.88),breadth*.63,ink,9)
+        hand.oval((0,0,-.051),(.014,.007,.018),ink,n=10)
+        hand.cut([(-breadth,.54*length),(0,.308*length),(breadth,.54*length),
+                  (.38*breadth,.83*length),(0,length),(-.38*breadth,.83*length)],
+                 0,.012,ink)
+        hand.oval((0,-.005,.54*length),(breadth*.46,.003,.008),GOLD,n=8)
+    p.cylinder((0,y-.094,z),.022,.069,'A77039',.003,X,n=16)
+    p.oval((0,y-.131,z),.016,GOLD,n=14)
