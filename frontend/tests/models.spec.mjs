@@ -5,7 +5,7 @@ test('all Blender sets decode with synchronized joints, finite poses and the rig
   await page.route('**/api/**', route => route.abort())
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
-  const longer = ['swift', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca']
+  const longer = ['ducale', 'swift', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca']
   const actions = { guide: ['idle', 'walk', 'run'], pip: ['idle', 'flight'] }
   const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', 'medal', 'mercato', ...longer, ...Object.keys(actions)]
   const rows = await page.evaluate(async names => {
