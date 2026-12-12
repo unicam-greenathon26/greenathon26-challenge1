@@ -79,3 +79,66 @@ test('the phone camera keeps the guide between the controls on turns and on a re
   expect(result.degrees).toBeLessThan(5)
   expect(result.distance).toBeLessThan(1.3)
 })
+
+test('clouds drift independently of the sun and the evening pass loads near the finish', async ({ page }) => {
+  const files = []
+  page.on('request', request => {
+    if (request.url().includes('/clouds-')) files.push(request.url().split('/').pop())
+  })
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  expect(files).toEqual([])
+  const metrics = await page.evaluate(async () => {
+    const { Scene, Vector3, WebGLRenderer, PerspectiveCamera, Fog } = await import('./vendor/three.module.min.js')
+    const { atmosphere } = await import('./js/atmosphere.js')
+    const renderer = new WebGLRenderer()
+    const w = 240, h = 132
+    renderer.setSize(w,h)
+    const gl = renderer.getContext()
+    const scene = new Scene()
+    scene.fog = new Fog(0xffffff,40,190)
+    const camera = new PerspectiveCamera(35, w/h, .3, 600)
+    const sun = new Vector3(-75,96,44).normalize()
+    const weather = atmosphere(scene,sun)
+    const sky = scene.children[0].material.uniforms
+    async function waitFor(test) {
+      for (let i=0; i<200; i++) {
+        if (test()) return
+        await new Promise(resolve => setTimeout(resolve,20))
+      }
+      throw Error('Cloud bank did not arrive')
+    }
+    function image() {
+      renderer.render(scene,camera)
+      const pixels = new Uint8Array(w*h*4)
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+      return pixels
+    }
+    const compare = (a,b) => a.reduce((s,n,i) => s+Math.abs(n-b[i]),0)
+    await waitFor(() => !sky.clearSky.value)
+    const single = sky.noonCloud.value === sky.amberCloud.value
+    camera.lookAt(1,.4,.59)
+    weather(0,.15,0)
+    const day = image()
+    weather(0,.15,0)
+    const pause = compare(day,image())
+    weather(24,.15,0)
+    const breeze = compare(day,image())
+    sun.set(-75,30,44).normalize()
+    weather(0,1,1)
+    await waitFor(() => sky.noonCloud.value !== sky.amberCloud.value)
+    camera.lookAt(sun)
+    const evening = image()
+    const center = 4*((h/2)*w+w/2)
+    const disc = [...evening.slice(center,center+3)]
+    const error = gl.getError()
+    renderer.dispose()
+    return { pause, breeze, single, disc, error }
+  })
+  expect(files).toEqual(['clouds-day.webp', 'clouds-evening.webp'])
+  expect(metrics.single).toBe(true)
+  expect(metrics.pause).toBe(0)
+  expect(metrics.breeze).toBeGreaterThan(50000)
+  expect(Math.min(...metrics.disc)).toBeGreaterThan(220)
+  expect(metrics.error).toBe(0)
+})
