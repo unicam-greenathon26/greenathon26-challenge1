@@ -11,7 +11,7 @@ from actors import RED, BLUE, GREEN
 from aerial import daylight, dolly, ridges, bounce, countryside
 from cinema import render_frames
 from cloudbank import cloudbank
-from films import FLIGHT
+from films import FLIGHT, street_beats
 from flight_path import fly, glider, CURB
 from model import reset, Part, finish
 from performance import noble, drummer
@@ -68,7 +68,9 @@ def departure(scene):
         for i in range(3):
             y = -6.31-i*4.4
             street_banner((i+s)%3,s*5.856,y,-s*.937,1.13)
-            drummer(None,(s*4.74,y-.994,CURB if i==1 else 0),.605,(RED,GREEN,BLUE)[i],(2*i+s)%4,-s*1.18,.36*i)
+            spot = (s*4.74,y-.994,CURB if i==1 else 0)
+            drummer(None,spot,.605,(RED,GREEN,BLUE)[i],(2*i+s)%4,-s*1.18,.36*i,
+                    beats=street_beats('departure'))
         noble(None,(s*2.295,-5.693,0),.68,'812E3F' if s>0 else BLUE,1 if s>0 else 2,-s*.21)
     for x1,x2 in [(-14,-7.89),(7.89,14)]:
         garland(flags,(x1,-3.552,7.29),(x2,-3.552,7.29),10,.78)

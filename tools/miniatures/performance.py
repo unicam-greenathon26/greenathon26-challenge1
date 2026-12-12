@@ -61,7 +61,7 @@ def stride(player, running=True, cycles=9, phase=0, fit_soles=False):
             foot.key(f,rot=(pitch-hip_angle-knee,0,0))
 
 
-def drummer(base,at,scale,cloth,look,yaw,phase,role=None):
+def drummer(base,at,scale,cloth,look,yaw,phase,role=None,beats=()):
     p = Player(base,at,scale,cloth,look,yaw,role=role,satchel=False)
     p.root.obj.location.z = 1.056
     for side in (-1,1):
@@ -75,7 +75,7 @@ def drummer(base,at,scale,cloth,look,yaw,phase,role=None):
         sign = (-1)**i
         p.top.stick((.391*cos(a),-.562+.391*sin(a),.177*sign),
                     (.391*cos(b),-.562+.391*sin(b),-.177*sign),.014,IVORY,7)
-    rhythm(p, phase)
+    rhythm(p,phase,beats)
     for frame,t in frames(1):
         beat = t*6+phase
         p.top.key(frame,rot=(.026*cos(beat*2),.052*cos(beat),.065*sin(beat)))
