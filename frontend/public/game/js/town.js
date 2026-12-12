@@ -5,6 +5,7 @@
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
+import { finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
@@ -123,7 +124,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       }
       grain(g, S, S, 1200, ['rgba(70,60,48,0.08)', 'rgba(255,252,244,0.10)'], 2.5);
     });
-    for (const sq of [...T.squares, portico, ...squarePaving(scene, paint)]) {
+    for (const sq of [...T.squares, portico, finishSquare(scene, paint, at(LENGTH)), ...squarePaving(scene, paint)]) {
       const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
       const u = g.attributes.uv, p2 = g.attributes.position;
       for (let i = 0; i < u.count; i++) u.setXY(i, p2.getX(i) / 4, p2.getY(i) / 4);
