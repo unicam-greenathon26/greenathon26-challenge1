@@ -11,7 +11,11 @@
 }
 .focus-view[data-spy] .return { flex: none }
 .focus-view[data-spy] .showcase { top: calc(86px + env(safe-area-inset-top)) }
-.focus-view[data-spy] #world { cursor: pointer }
+.focus-view[data-spy=looking] #world { cursor: pointer }
+.focus-view .showcase.awarded::before {
+  display: block; inset: 9% 12% 13%; width: auto; height: auto;
+  background: radial-gradient(closest-side, #fff8acb3, #fff3ac00);
+}
 .focus-view[data-spy] #world:active { cursor: grabbing }
 .riddle {
   display: flex; align-items: center; gap: 24px; margin-right: auto;

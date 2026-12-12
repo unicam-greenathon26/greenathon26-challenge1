@@ -60,6 +60,15 @@ export function initSpy({ t, chapters, world, paintScene, setZoom }) {
       ? t({ en: 'Back to story', it: 'Torna alla storia' }) : t({ en: 'Next clue', it: 'Avanti' });
     next.hidden = false;
     next.focus({ preventScroll: true });
+    if (complete) {
+      const turn = generation;
+      setZoom(1);
+      world.showMedal().then(ready => {
+        if (!ready || turn !== generation) return;
+        canvas.setAttribute('aria-label', t({ en: 'Pip’s medal with six gold stars. Drag or use arrow keys to turn it.',
+          it: 'La medaglia di Pip con sei stelle dorate. Trascina o usa le frecce per girarla.' }));
+      });
+    }
   }
 
   async function showRound() {
