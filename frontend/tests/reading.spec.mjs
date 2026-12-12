@@ -162,3 +162,37 @@ test('read all the illustrated stills on a phone without WebGL', async ({ page }
   await page.locator('.reading-room .return').click()
   await expect(page.locator('.read-book')).toBeFocused()
 })
+
+test('a late archive can only mount in the current reading session', async ({ page }) => {
+  const unexpected = []
+  page.on('pageerror', err => unexpected.push(err.message))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/archivio.glb', async route => {
+    await gate
+    await route.continue()
+  })
+  await page.goto(game)
+  const book = page.locator(room)
+  const open = page.locator('.read-book')
+  await open.click()
+  await expect(book).toHaveAttribute('data-render', 'waiting')
+  await page.keyboard.press('Escape')
+  await expect(open).toBeFocused()
+  await open.click()
+  await page.keyboard.press('End')
+  const still = book.locator('img')
+  await expect(still).toHaveAttribute('src', /spread-3\.webp$/)
+  await still.evaluate(img => img.decode())
+  await expect(still).toBeVisible()
+  release()
+  await expect(book).toHaveAttribute('data-render', 'live')
+  await expect(book.locator('#world')).toBeVisible()
+  await expect(still).toBeHidden()
+  await expect(book.locator('.book-number')).toHaveText('Pages 5 – 6')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.showcase.playing #world')).toBeVisible()
+  await expect(open).toBeFocused()
+  expect(unexpected).toEqual([])
+})
