@@ -56,3 +56,86 @@ def direction(target,attention,body,angles,neck,roll,t):
     rest = 1-attention
     return (rest*(-.153+.046*cos(4*t))+attention*pitch,roll,
             rest*(-.056+.104*sin(2*t))+attention*yaw)
+
+
+def flourish(site,n,t,side):
+    if site=='palazzo':
+        return gesture(n,154,183,12) if side==1 else 0
+    if site=='rocca':
+        # Recoil from two splashes.
+        return .39*(gesture(n,42,61,8)+gesture(n,117,139,8))
+    if site=='santamaria':
+        # Answer the two swifts on opposite wings.
+        return .64*gesture(n,76,108,14) if side==-1 else .74*gesture(n,129,161,13)
+    return (.625+.15*sin(9*t))*gesture(n,89,118,10) if side==1 else 0
+
+
+def feathers(rig,site,f,t,phase,spread,pitch):
+    _,_,_,wings,tail = rig
+    tail.key(f,rot=(.044*cos(t*4)-spread*(.306-.15*sin(phase-.85)),
+                    .118*spread*sin(3*t),.148*sin(t*2)))
+    for s,arm,wrist in wings:
+        wave = flourish(site,f-1,t,s)
+        lift = .078+.04*sin(3*t)+wave*(.978+.136*sin(14*t))
+        lift += spread*(.846+.553*cos(phase))
+        sweep = .151+.119*spread*sin(phase-.5)-.153*wave
+        shoulder(arm,f,pitch-.118,s*sweep,-s*lift)
+        wrist.key(f,rot=(1.828+.051*cos(3*t)-spread*(1.59-.428*sin(phase-.61))-.665*wave,
+                         s*(.415-spread*(.473+.368*cos(phase-.84))-.194*wave),
+                         s*(.635+spread*(-.635+.104*cos(phase))-.447*wave)))
+
+
+def watch(book,site,scale):
+    yaw,blinks,winking = CUES[site]
+    shelf = max(v.z for v in book.points)
+    size = scale/book.obj.scale.x
+    home = Vector((0,0,shelf))
+    facing = (0,0,yaw-book.obj.rotation_euler.z)
+    pivot = Part('Perch',book,home,facing,size)
+    rig = anatomy(pivot,separate_eyes=True,fixed_toes=False)
+    bird,head,eyes,_,_ = rig
+    head.obj.rotation_mode = 'YXZ'
+    speckles(bird,head)
+    for i,eye in enumerate(eyes):
+        iris(eye,2*i-1)
+    feet = [Foot(pivot,side,0) for side in (-1,1)]
+    lashes = [lid(head) for _ in eyes]
+    scene = bpy.context.scene
+    for f,t in frames(1):
+        scene.frame_set(f)
+        n = f-1
+        phase = (n-47)*tau/8
+        flight = site=='palazzo'
+        air = gesture(n,52,134,21) if flight else 0
+        spread = gesture(n,43,143,12) if flight else 0
+        tucked = gesture(n,53,128,9) if flight else 0
+        reach = gesture(n,119,134,6) if flight else 0
+        bounce = gesture(n,41,52,5)+gesture(n,130,142,5) if flight else 0
+        turn = -.176*air+.048*air*cos(t*4)
+        angles = (.163*air-.06*reach,.127*sin(2*t)*air,turn)
+        shift = Vector((-.387+.089*cos(t*3),-.284,1.027-.062*cos(phase-.86)))
+        at = home+shift*air*size
+        if flight:
+            pivot.key(f,at=at)
+        rise = .064+.009*cos(t*3)+air*.073-.042*bounce
+        body = Vector((0,0,rise))
+        bird.key(f,at=body,rot=angles)
+        for foot in feet:
+            foot.settle(f,tucked,rise,reach)
+        feathers(rig,site,f,t,phase,spread,angles[0])
+
+        attention,focus = glance(site,n)
+        transform = Matrix.LocRotScale(at,Euler(facing),Vector((size,)*3))
+        target = (book.obj.matrix_world@transform).inverted()@focus
+        roll = .09*cos(2*t)-.139*gesture(n,24,52,9)-angles[1]*.83
+        if site=='rocca':
+            roll += .173*gesture(n,105,143,15)
+        high = .108*attention if site=='santamaria' else 0
+        neck = Vector((0,-.011,.86-.024*bounce+high))
+        head.key(f,at=neck,rot=direction(target,attention,body,angles,neck,roll,t))
+        blink = min(smooth(abs(n-b)/(2.1 if n<=b else 3.2)) for b in blinks)
+        for i,eye in enumerate(eyes):
+            side = 2*i-1
+            wink = gesture(n,172,184,4) if side==winking else 0
+            eyelid(eye,lashes[i],f,side,1-blink*(1-wink))
+    linear([pivot,*feet])
