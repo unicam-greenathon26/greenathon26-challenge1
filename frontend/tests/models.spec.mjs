@@ -6,18 +6,35 @@ test('all Blender sets decode with synchronized joints, finite poses and the rig
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/game/index.html')
   const longer = ['ducale', 'swift', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca']
+  const tabletop = [...SECTIONS.map(s => s.id), 'medal', 'palazzo', 'duomo', 'santamaria', 'rocca']
   const actions = { guide: ['idle', 'walk', 'run', 'glide'], pip: ['idle', 'flight'] }
   const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', 'medal', 'mercato', ...longer, ...Object.keys(actions)]
-  const rows = await page.evaluate(async names => {
+  const rows = await page.evaluate(async ({ names, tabletop }) => {
     const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
     const { AnimationMixer, LoopOnce } = await import('./vendor/three.module.min.js')
     const { playSet } = await import('./js/miniature.js')
     const loader = new GLTFLoader()
     const clips = []
+    const finishes = new Set()
     for (const id of names) {
       const model = await loader.loadAsync('assets/stage/' + id + '.glb')
       if (!model.asset.generator.includes('Blender')) throw Error('Unexpected exporter for ' + id)
       const root = model.scene
+      if (tabletop.includes(id)) root.traverse(node => {
+        if (!node.isMesh || node.material.name === 'Light') return
+        const mesh = node.geometry
+        const codes = mesh.getAttribute('_finish')
+        if (codes?.count !== mesh.attributes.position.count) throw Error('Missing finish on ' + node.name)
+        // The shader uses flat interpolation. Every vertex of a face
+        // must agree, irrespective of how a GPU orders the triangle.
+        for (let i=0; i<mesh.index.count; i+=3) {
+          const code = codes.getX(mesh.index.getX(i))
+          if (codes.getX(mesh.index.getX(i+1)) !== code || codes.getX(mesh.index.getX(i+2)) !== code) {
+            throw Error('Split finish on ' + node.name)
+          }
+          finishes.add(code)
+        }
+      })
       const pose = () => {
         root.updateMatrixWorld(true)
         const values = []
@@ -49,13 +66,14 @@ test('all Blender sets decode with synchronized joints, finite poses and the rig
         clips.push({ id, name: clip.name, seconds: Math.round(clip.duration * 1000) / 1000, moving, returns, aligned })
       }
     }
-    return clips
-  }, ids)
+    return { clips, finishes: [...finishes].sort() }
+  }, { names: ids, tabletop })
   const expected = ids.flatMap(id => (actions[id] ?? [id]).map(name => ({
     id, name, seconds: id === 'medal' ? 3 : actions[id] ? 4 : longer.includes(id) ? 8 : 6,
     moving: true, returns: id !== 'medal', aligned: true,
   })))
-  expect(rows).toEqual(expected)
+  expect(rows.clips).toEqual(expected)
+  expect(rows.finishes).toEqual([0,1,2,3,4,5,6,7,8])
 })
 
 test('street landmarks load on approach, preserve the stage shadows and respect pause', async ({ page }) => {
