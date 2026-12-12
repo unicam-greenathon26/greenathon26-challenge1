@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 
 from actors import GOLD, IVORY, LEATHER, CHESTNUT, owl_model
 from model import Part, X, Y, finish, frames, reset
+from perching import BIRD_SCALE, PARCHMENT_RADIUS, YAW
 from studio import studio, stash, export_tracks
 
 TAN = 'C4723A'
@@ -40,8 +41,8 @@ def satchel():
                   (side*.286,-.178,.548),(side*.31,-.081,.411),
                   (side*.304,.177,.344),(side*.236,.332,.291)],.037,LEATHER)
     # Parchment with exposed spiral ends and two burnished leather ties.
-    scroll = Part('Parchment',bag,(-.177,.607,.584),(0,0,-.249))
-    scroll.cylinder((0,0,0),.103,1.52,PARCHMENT,.012,Y,22)
+    scroll = Part('Parchment',bag,(-.177,.607,.584),(0,0,YAW))
+    scroll.cylinder((0,0,0),PARCHMENT_RADIUS,1.52,PARCHMENT,.012,Y,22)
     for side in (-1,1):
         scroll.cylinder((side*.76,0,0),.093,.01,TAN,.002,Y,20)
         scroll.cylinder((side*.767,0,0),.071,.009,IVORY,.002,Y,20)
@@ -53,7 +54,7 @@ def satchel():
                   (side*.237,.516,.582),(side*.233,.392,.523)],.031,LEATHER)
     scroll.oval((.554,.094,.013),(.068,.025,.074),WAX,n=12)
     scroll.oval((.554,.114,.013),(.039,.01,.038),'EE613A',n=10)
-    perch = Part('Perch',bag,(-.686,.738,.677),(0,0,pi),.484)
+    perch = Part('Perch',bag,(-.686,.738,.677),(0,0,pi),BIRD_SCALE)
     return bag,perch
 
 
