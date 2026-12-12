@@ -28,6 +28,8 @@ def recipe(piece, material, colour):
         return GLAZE
     if piece in ('Flight feather', 'Primary feathers', 'Tail fan', 'Ostrich plume', 'Pip', 'Owl gaze'):
         return GLAZE if colour in TRIM or colour==paint('FFA727') else DOWN
+    if piece == 'Grip':
+        return GLAZE
     if piece == 'Drumstick':
         return BRASS if colour in TRIM else OAK
     if piece in ('Paper ribbon', 'Coriandoli', 'Page turn', 'Frontispiece'):

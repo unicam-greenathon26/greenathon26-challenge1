@@ -155,7 +155,7 @@ def dress_flight(scene):
     from finishes import mark_finishes
     from model import parts
     costume = {
-        'Pip','Owl gaze','Owl blink','Wink','Flight feather','Primary feathers','Tail fan',
+        'Pip','Grip','Owl gaze','Owl blink','Wink','Flight feather','Primary feathers','Tail fan',
         'Smile','Grin','Brows','Blink','Ostrich plume','Doublet','Hip','Knee','Balance',
         'Cuff','Boot','Sleeve','Drumstick','Hand','Face','Applause','Gaze','Satchel',
         'Parchment','Bound volume','Standard','Bunting','Traguardo','Coriandoli',
