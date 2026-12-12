@@ -10,7 +10,7 @@ from model import frames, Part
 # Start and end of the thought, horizontal turn, nod and sideways tilt.
 # Positive Z looks screen right. Positive X looks down.
 LOOKS = {
-    'welcome': [(29,102,.76,.53,-.154), (114,141,.226,.103,.071)],
+    'welcome': [(27,107,1.023,.664,-.096), (115,141,.27,.12,.071)],
     'ember-red': [(12,35,.122,.365,-.094), (53,121,.397,.08,.102)],
     'ember-blue': [(7,46,-.278,.147,-.046), (69,101,-.473,.014,-.122), (108,136,.117,.263,.071)],
     'court-left': [(28,91,.545,.029,.083), (99,137,-.163,.09,-.082)],
@@ -24,7 +24,7 @@ LOOKS = {
 }
 
 BLINKS = {
-    'welcome': (30,104),
+    'welcome': (28,109),
     'ember-red': (36,119),
     'ember-blue': (17,76,133),
     'court-left': (42,94),
@@ -58,6 +58,15 @@ def action(role, n):
         glance += yaw*(.107*eyes-.068*body)
         lift += body
         surprise += gesture(n,start-2,start+18,7)
+    if role == 'welcome':
+        from greeting import flight
+        t = tau*n/144
+        tracking = gesture(n,29,110)
+        _,rise,height = flight(n)
+        # Keep a three-quarter view as the lens swings around the two
+        # faces. Counter the little wave of the head as Pip climbs.
+        pitch -= tracking*(.403*height+.066*cos(4*t))
+        turn += tracking*(.09*rise-.105*sin(t)-.097*sin(2*t))
     if role == 'winner':
         lift = .5+.5*cos(tau*n/48)
         surprise = lift**4
