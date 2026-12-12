@@ -41,34 +41,40 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   const loader = new GLTFLoader();
   const sets = new Map();
 
-  function load(i) {
-    if (!sets.has(i)) {
-      const file = 'assets/stage/' + chapters[i].id + '.glb';
+  function load(id) {
+    if (!sets.has(id)) {
+      const file = 'assets/stage/' + id + '.glb';
       const request = loader.loadAsync(file).then((gltf) => {
         const { root, mixer } = playSet(gltf);
-        return { root, mixer, updateContacts: footlights(root, chapters[i].id) };
+        return { root, mixer, updateContacts: footlights(root, id) };
       }).catch((error) => {
-        sets.delete(i);
+        sets.delete(id);
         console.warn('Using the rendered still for ' + file, error);
         return null;
       });
-      sets.set(i, request);
+      sets.set(id, request);
     }
-    return sets.get(i);
+    return sets.get(id);
   }
 
   async function show(i) {
-    if (i === index) return;
+    if (i === index || stage.classList.contains('exhibit')) return;
     index = i;
     stage.classList.remove('playing');
     if (current) scene.remove(current.root);
     current = null;
-    const set = await load(i);
-    // A fast swipe can finish on a different chapter before this GLB decodes.
-    if (!set || index !== i) return;
+    const set = await load(chapters[i].id);
+    // A swipe or trip into the town can finish before this GLB decodes.
+    if (!set || index !== i || stage.classList.contains('exhibit')) return;
+    mount(set, chapters[i].id);
+    if (i + 1 < chapters.length && !navigator.connection?.saveData) load(chapters[i + 1].id);
+  }
+
+  function mount(set, id) {
+    if (current) scene.remove(current.root);
     current = set;
     scene.add(set.root);
-    const night = chapters[i].id === 'vigilia';
+    const night = id === 'vigilia';
     hemisphere.intensity = night ? 1.02 : 1.63;
     hemisphere.color.set(night ? 0x92adff : 0xe3edff);
     key.color.set(night ? 0xc3cdff : 0xffdeba);
@@ -82,7 +88,6 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     aim = .16;
     angle = paused ? aim : -.19;
     tilt = targetTilt = .31;
-    if (i + 1 < chapters.length && !navigator.connection?.saveData) load(i + 1);
   }
 
   function resize() {
@@ -203,6 +208,18 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     },
     async showRoom(def) {
       const id = ++roomId;
+      if (def.model) {
+        // Use the same light rig and orbit controls as the story. Keep index
+        // pointing to the reader’s chapter so the walk can always return.
+        const set = await load(def.model);
+        if (roomId !== id) return;
+        if (set) {
+          stage.classList.add('exhibit');
+          mount(set, def.model);
+          resize();
+          return;
+        }
+      }
       if (def.interior) {
         try {
           interior ??= import('./navata.js').then(({ makeInterior }) => makeInterior(renderer));
@@ -220,7 +237,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       const image = new Image();
       image.className = 'room-image';
       image.alt = '';
-      image.src = small ? def.small : def.large;
+      image.src = def.model ? 'assets/stage/' + def.model + '.webp' : (small ? def.small : def.large);
       await image.decode();
       if (roomId !== id) return;
       room = image;
@@ -231,6 +248,13 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       room?.remove?.();
       room = null;
       stage.classList.remove('inside');
+      if (stage.classList.contains('exhibit')) {
+        stage.classList.remove('exhibit');
+        const chapter = index;
+        index = -1;
+        show(chapter);
+        resize();
+      }
       dirty = true;
     },
   };
