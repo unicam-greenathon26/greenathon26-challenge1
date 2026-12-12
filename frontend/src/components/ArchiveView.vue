@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { backdrop } from '../landscape'
 import { computed, onMounted, ref } from 'vue'
 import type { Reading } from '../archive'
 import { featuredPlaces } from '../places'
@@ -29,7 +30,7 @@ function submit(question = next.value) {
 <template>
   <main class="reading">
     <div class="cover">
-      <img :src="photo?.img ?? '/panorama/sunset.webp'" :alt="photo?.alt ?? ''" :class="photo?.pos" />
+      <img :src="photo?.img ?? backdrop" :alt="photo?.alt ?? ''" :class="photo?.pos" />
       <header>
         <Wordmark />
         <button type="button" class="back" @click="reset"><Icon name="arrow-left" :size="18" /> Back</button>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { backdrop, paused } from '../landscape'
 import { store, cancelSearch } from '../store'
 import Wordmark from './Wordmark.vue'
 </script>
 
 <template>
-  <main class="waiting" aria-busy="true">
+  <main class="waiting" aria-busy="true" :class="{ paused }" :style="{ '--scene': `url('${backdrop}')` }">
     <Wordmark />
     <button type="button" @click="cancelSearch">Cancel search</button>
     <div>
@@ -27,7 +28,7 @@ import Wordmark from './Wordmark.vue'
 .waiting {
   position: relative; display: grid; place-items: center;
   min-height: 100dvh; padding: 100px 6vw; text-align: center;
-  background: linear-gradient(165deg, #04192ed6, #09233bab 50%, #031427ed), url('/panorama/sunset.webp') 61% center / cover;
+  background: linear-gradient(165deg, #04192ed6, #09233bab 50%, #031427ed), var(--scene) 61% center / cover;
   color: #fffaf0;
 }
 .waiting :deep(.wordmark) { position: absolute; top: max(4svh,24px,env(safe-area-inset-top)); left: 5vw }
@@ -51,6 +52,7 @@ h1 {
 }
 p { margin-top: 25px; font-size: clamp(15px,1.2vw,20px) }
 p span { animation: pulse 1.33s ease-in-out infinite alternate }
+.paused .compass, .paused p span { animation: none }
 @keyframes pulse { from { opacity: .2 } }
 @keyframes turn {
   0%, 100% { transform: rotate(-20deg) }

@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useSoundscape } from '../soundscape'
+import { skies, selected, paused } from '../landscape'
 import Icon from './Icon.vue'
 
-const skies = [
-  { id: 'day', name: 'Morning', icon: 'sun' },
-  { id: 'sunset', name: 'Sunset', icon: 'sunset' },
-  { id: 'night', name: 'Night', icon: 'moon' },
-]
-const selected = ref(1)
-const paused = ref(false)
 const visible = ref(true)
 const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()

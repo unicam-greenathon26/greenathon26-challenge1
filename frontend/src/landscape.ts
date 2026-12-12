@@ -1,0 +1,26 @@
+import { computed, ref, watch } from 'vue'
+
+export const skies = [
+  { id: 'day', name: 'Morning', icon: 'sun' },
+  { id: 'sunset', name: 'Sunset', icon: 'sunset' },
+  { id: 'night', name: 'Night', icon: 'moon' },
+]
+export const selected = ref(1)
+export const paused = ref(false)
+export const backdrop = computed(() => '/panorama/' + skies[selected.value]!.id + '.webp')
+
+// Keep the light and motion choice for this tab, including after a cancelled
+// question. Audio is opt-in on each visit and never stored here.
+const key = 'camerino-landscape'
+try {
+  const [name, motion] = (sessionStorage.getItem(key) ?? '').split('/')
+  const choice = skies.findIndex(sky => sky.id === name)
+  if (choice >= 0) selected.value = choice
+  paused.value = motion === 'paused'
+} catch { /* The in-memory choice still works with storage disabled. */ }
+
+watch([selected, paused], ([index, still]) => {
+  try {
+    sessionStorage.setItem(key, skies[index]!.id + '/' + (still ? 'paused' : 'playing'))
+  } catch { /* Storage is optional. */ }
+})

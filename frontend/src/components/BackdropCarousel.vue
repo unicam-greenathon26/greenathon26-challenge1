@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { backdrop } from '../landscape'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Image } from '../types'
 import { domain } from '../ui'
@@ -38,7 +39,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="stage" class="photo-stage">
-    <img v-if="!shown.length" src="/panorama/sunset.webp" alt="" class="on" />
+    <img v-if="!shown.length" :src="backdrop" alt="" class="on" />
     <img
       v-for="img in shown" :key="img.url" :src="img.url"
       :alt="img === current ? img.alt : ''" :class="{ on: img === current }"
