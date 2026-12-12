@@ -1,0 +1,60 @@
+"""Architectural details visible from the swift's circling camera.
+
+An imagined pre-2016 festival view of Santa Maria in Via. The public walk
+uses one batched mesh for this building, including the open belfry.
+"""
+from math import cos, sin, pi, tau
+from random import Random
+
+from actors import BROWN, GOLD, IVORY
+from model import X
+
+BRICK = 'DA996C'
+LIME = 'FCD8A4'
+SHADE = 'B87350'
+BAND = 'EDB680'
+LEAD = '687383'
+
+
+def belfry(p,x=-1.982,y=.94):
+    """Octagonal shaft, open arched lights and a ribbed dome."""
+    rot = (0,0,pi/8)
+    p.turn((x,y,0),[(0,.418),(.156,.418),(.166,.397),(2.776,.397),
+                    (2.842,.411)],BRICK,8,rot)
+    for z,r,h,c in (
+        (.18,.426,.106,BAND),(1.38,.417,.058,BAND),(2.172,.427,.106,BAND),
+        (2.733,.418,.058,SHADE),(2.782,.435,.048,LIME),(2.846,.418,.086,BAND),
+        (3.594,.412,.12,BRICK),(3.654,.443,.068,LIME),(3.711,.42,.064,BAND),
+    ):
+        p.cylinder((x,y,z),r,h,c,min(.008,h*.22),rot,n=8)
+    r = .119
+    arch = [(r*cos(pi-i*pi/12),3.374+r*sin(i*pi/12)) for i in range(13)]
+    opening = [(-.152,2.847),(-r,2.847),*arch,(r,2.847),(.152,2.847),
+               (.152,3.567),(-.152,3.567)]
+    for k in range(8):
+        a = k*pi/4
+        def at(u,v,z):
+            return x+u*cos(a)+v*sin(a),y+u*sin(a)-v*cos(a),z
+        if k%2==0:
+            p.cut(opening,0,.074,BRICK,at(0,.331,0),(0,0,a))
+            p.line([at(u,.372,z) for u,z in arch],.016,LIME,7)
+            for s in (-1,1):
+                p.box(at(s*.136,.336,3.361),(.069,.106,.034),BAND,.004,(0,0,a))
+        else:
+            p.box(at(0,.332,3.213),(.311,.074,.713),BRICK,.005,(0,0,a))
+            p.box(at(0,.371,3.213),(.212,.022,.713),BAND,.005,(0,0,a))
+        for side in (-1,1):
+            p.box(at(side*.133,.356,2.451),(.038,.044,.48),BAND,.005,(0,0,a))
+        # The eight radial seams meet under the ball of the finial.
+        p.line([at(0,.366*cos(i*pi/16),3.735+.379*sin(i*pi/16))
+                for i in range(9)],.012,'90A2A8',7)
+    p.oval((x,y,3.733),(.363,.363,.377),LEAD,n=24)
+    p.turn((x,y,4.087),[(0,.063),(.047,.063),(.054,.028),(.172,.015)],BROWN,12)
+    p.oval((x,y,4.162),.039,GOLD,n=12)
+    p.stick((x-.055,y,4.211),(x+.055,y,4.211),.01,BROWN,8)
+    p.box((x,y,3.467),(.74,.065,.077),BROWN,.008)
+    p.turn((x,y,3.043),[(0,.174),(.018,.178),(.053,.151),(.143,.107),
+                        (.279,.089),(.315,.069),(.331,.028),(.399,.018)],'8C6844',18)
+    p.cylinder((x,y,3.063),.179,.012,GOLD,.004,n=18)
+    p.stick((x,y,2.986),(x,y,3.1),.012,BROWN)
+    p.oval((x,y,3.003),.028,GOLD,n=10)
