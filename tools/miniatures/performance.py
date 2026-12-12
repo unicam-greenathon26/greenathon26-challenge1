@@ -1,7 +1,8 @@
 """Rehearsed motions in local coordinates for the joint hierarchy in actors.py."""
 from math import acos, atan2, cos, hypot, pi, sin, tau
 
-from actors import GOLD, IVORY, LEATHER, SUN, BROWN, Player
+from actors import GOLD, IVORY, LEATHER, SUN, Player
+from percussion import rhythm
 from model import frames, paint
 
 
@@ -74,18 +75,11 @@ def drummer(base,at,scale,cloth,look,yaw,phase):
         sign = (-1)**i
         p.top.stick((.391*cos(a),-.562+.391*sin(a),.177*sign),
                     (.391*cos(b),-.562+.391*sin(b),-.177*sign),.014,IVORY,7)
-    for side,(a,b) in zip((-1,1),p.arms):
-        tip = (-side*.353,.038,-.588)
-        b.stick((side*.118,-.02,-.331),tip,.025,BROWN)
-        b.oval(tip,.046,SUN,n=12)
+    rhythm(p, phase)
     for frame,t in frames(1):
         beat = t*6+phase
         p.top.key(frame,rot=(.026*cos(beat*2),.052*cos(beat),.065*sin(beat)))
         p.head.key(frame,rot=(-.215+.091*cos(beat*2),.096*sin(beat),.157*sin(beat*.5)))
-        for side,(a,b) in zip((-1,1),p.arms):
-            raise_stick = .5+.5*side*cos(beat)
-            a.key(frame,rot=(-.552-.172*raise_stick,-side*.079,0))
-            b.key(frame,rot=(-1.159-.845*raise_stick,0,0))
     return p
 
 

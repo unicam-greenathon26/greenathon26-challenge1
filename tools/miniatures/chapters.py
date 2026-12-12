@@ -1,4 +1,6 @@
 """One builder per chapter of the animated story."""
+from math import pi
+
 from actors import BLUE, RED, Player, owl
 from scenery import (stage, garden, casa, cathedral, tree, cypress, garland,
                      flowerbox, volume)
@@ -35,7 +37,7 @@ def corteo():
     noble(p,(.702,-.407,.083),.933,RED,2,-.196)
     noble(p,(-.739,-.31,.083),.93,'353350',0,.151)
     drummer(p,(-2.154,-1.232,.083),.808,BLUE,1,.25,0)
-    drummer(p,(2.111,-1.273,.083),.847,GREEN,0,-.204,1.57)
+    drummer(p,(2.111,-1.273,.083),.847,GREEN,0,-.204,pi/2)
     return dict(focus=1.48,width=9.55,azimuth=.48)
 
 
@@ -77,7 +79,7 @@ def vigilia():
         for j in range(3):
             candle(p,side*(1.18+j*.36),-2.084+j*.127,.082,.39+.152*j)
     drummer(p,(-1.928,-.836,.083),.952,RED,0,.553,0)
-    drummer(p,(1.951,-.862,.083),.914,BLUE,1,-.556,3.14)
+    drummer(p,(1.951,-.862,.083),.914,BLUE,1,-.556,pi)
     bonfire(Part('Bonfire',p,(0,-1.336,0)))
     return dict(focus=1.575,width=9.6,azimuth=.104,night=True)
 
