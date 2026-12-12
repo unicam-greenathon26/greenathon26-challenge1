@@ -3,8 +3,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { plan, sites } from '../atlas'
 import { paused } from '../landscape'
 import Icon from './Icon.vue'
+import AtlasMove from './AtlasMove.vue'
 
-defineProps<{ busy: boolean }>()
+const props = defineProps<{ busy: boolean; animate?: boolean }>()
 defineEmits<{ ask: [question: string] }>()
 
 const narrow = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 509px)')
@@ -20,14 +21,33 @@ const title = ref<HTMLElement>()
 const near = ref(false)
 const loaded = ref(false)
 const failed = ref(false)
+const moving = ref(false)
+const crossfade = ref(false)
 let approach: IntersectionObserver | undefined
 
+function allowCamera() {
+  const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  return !!props.animate && !reduced.matches && !paused.value && !net?.saveData
+    && !net?.effectiveType?.endsWith('2g') && !matchMedia('(prefers-reduced-data: reduce)').matches
+}
+
+function stop() {
+  moving.value = false
+}
+
+function skip() {
+  stop()
+  title.value?.focus({ preventScroll: true })
+}
+
 function orient() {
+  stop()
   portrait.value = narrow.matches
   loaded.value = failed.value = false
 }
 
 onMounted(() => {
+  reduced.addEventListener('change', stop)
   narrow.addEventListener('change', orient)
   approach = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
@@ -38,12 +58,15 @@ onMounted(() => {
   approach.observe(region.value!)
 })
 onBeforeUnmount(() => {
+  reduced.removeEventListener('change', stop)
   narrow.removeEventListener('change', orient)
   approach?.disconnect()
 })
 
 async function choose(index: number) {
   const overview = !current.value
+  moving.value = overview && allowCamera()
+  crossfade.value = !moving.value
   loaded.value = failed.value = false
   selected.value = (index + sites.length) % sites.length
   await nextTick()
@@ -60,6 +83,7 @@ async function choose(index: number) {
 
 async function reset() {
   if (!current.value) return
+  stop()
   const place = current.value.id
   selected.value = -1
   await nextTick()
@@ -84,7 +108,8 @@ async function reset() {
       <img v-if="near" :src="base + 'town.webp'" alt="Illustrated model of Camerino on its ridge" decoding="async">
       <template v-if="current">
         <img :key="current.id" :src="base + current.id + '.webp'" :alt="'Model of ' + current.name"
-          class="detail" :class="{ loaded }" @load="loaded = true" @error="failed = true">
+          class="detail" :class="{ loaded: loaded && (!moving || paused), crossfade }" @load="loaded = true" @error="failed = true">
+        <AtlasMove v-if="moving && !paused" :src="base + current.id + '.mp4'" @finish="stop" @skip="skip" />
         <button class="back" type="button" @click="reset"><Icon name="arrow-left" :size="19" /> Town map</button>
         <div class="arrows">
           <button type="button" aria-label="Previous landmark" @click="choose(selected - 1)"><Icon name="chevron-left"/></button>
@@ -225,7 +250,7 @@ summary { white-space: nowrap; padding: 8px 0 }
   .hint :deep(svg) { display: none }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #map:not(.still) .detail.loaded { transition: opacity .32s ease }
+  #map:not(.still) .detail.loaded.crossfade { transition: opacity .32s ease }
   #map:not(.still) [data-site] .place { animation: stamp .59s var(--ease-out-expo) }
 }
 @keyframes stamp { from { opacity: 0; transform: scale(.89) translateY(7px) } }
