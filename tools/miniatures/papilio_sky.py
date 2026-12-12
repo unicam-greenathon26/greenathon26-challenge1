@@ -29,8 +29,11 @@ def flight(n):
     y = -.8*sin(a)
     z = (3.17+.24*sin(3.5*a))*sin(.5*a)+.25*sin(2*a)
     direction = atan2(.45*cos(a)-1.24*sin(a),.8*cos(a))
-    bank = -.337+.24*sin(a-.35)
-    moving = Euler((-.35*cos(.5*a),bank,direction)).to_quaternion()
+    # Lean into the turn. Stagger the body motions so the wings still
+    # read as they cross the eye line on the smaller phone screens.
+    bank = .55+.158*sin(2*a+.731)
+    pitch = -.289-.18*cos(.5*a)+.125*sin(2*a+.761)
+    moving = Euler((pitch,bank,direction)).to_quaternion()
     rest = Quaternion((0,0,1),1.132)
     return Vector((x,y,z)),rest.slerp(moving,air),air
 
