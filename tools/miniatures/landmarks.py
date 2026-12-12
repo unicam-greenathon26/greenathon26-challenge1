@@ -40,11 +40,12 @@ def rosette(p, x, y, z, size):
                (size*.331, .021, size*.169), PALE, (0,-a,0), n=6)
 
 
-def gallery(base, bays, at, yaw):
+def gallery(base, bays, at, yaw, open_back=False):
     """Through arches, including the actual reveals and the space behind."""
     g = Part('Loggia', base, at, (0,0,yaw))
     width = bays*1.04
-    g.box((0,.586,1.58), (width+.18,.245,3.04), 'D48A59', .032)
+    if not open_back:
+        g.box((0,.586,1.58), (width+.18,.245,3.04), 'D48A59', .032)
     g.box((0,.233,2.503), (width+.18,.576,1.21), PALE, .015)
     g.box((0,.236,3.089), (width+.276,.857,.098), ROOF, .02)
     g.box((0,.213,3.022), (width+.246,.709,.068), WOOD, .012)
@@ -83,7 +84,7 @@ def gallery(base, bays, at, yaw):
         g.box((x,-.119,2.51),(.047,.079,.709),TRIM,.008,seg=1)
         g.box((x,-.119,2.638),(.489,.079,.045),TRIM,.008,seg=1)
         g.box((x,-.111,2.152),(.636,.171,.067),TRIM,.012,seg=1)
-        if i % 2:
+        if i % 2 and not open_back:
             arch(g,x,.443,.123,.45,.887,WOOD,STONE)
 
 
