@@ -111,3 +111,42 @@ def light_hearth(scene):
     bounds.materials.append(flame_shader())
     scene.cycles.volume_biased = True
     scene.cycles.volume_step_rate = .563
+
+
+def light_wicks(scene):
+    from paper_light import point
+    flames = [o for o in scene.objects if o.name.startswith('Flicker')
+              and o.parent and o.parent.name in ('The eve','The archive')]
+    if not flames:
+        return
+    mat = bpy.data.materials.new('Wax and flame')
+    mat.use_nodes = True
+    tree = mat.node_tree
+    tree.nodes.clear()
+    tex = tree.nodes.new('ShaderNodeTexCoord')
+    tex.location = (-1052,81)
+    xyz = tree.nodes.new('ShaderNodeSeparateXYZ')
+    xyz.location = (-823,87)
+    tree.links.new(tex.outputs['Generated'],xyz.inputs[0])
+    ramp = tree.nodes.new('ShaderNodeValToRGB')
+    ramp.location = (-599,112)
+    elements = ramp.color_ramp.elements
+    elements.remove(elements[1])
+    for i,(z,tone) in enumerate([(0,'563A8F'),(.128,'FF7614'),(.359,'FFEB87'),
+                                 (.542,'FFD037'),(.936,'FD6118'),(1,'DE3607')]):
+        el = elements.new(z) if i else elements[0]
+        el.color = (*paint(tone),1)
+    tree.links.new(xyz.outputs['Z'],ramp.inputs[0])
+    light = tree.nodes.new('ShaderNodeEmission')
+    light.location = (-261,19)
+    light.inputs['Strength'].default_value = 5.2
+    tree.links.new(ramp.outputs[0],light.inputs[0])
+    tree.links.new(light.outputs[0],tree.nodes.new('ShaderNodeOutputMaterial').inputs[0])
+    for i,flame in enumerate(flames):
+        flame.data.materials[0] = mat
+        lit = point('Candlewick','FFAC47',1,.079,(0,0,.434))
+        lit.parent = flame
+        for f in range(0,147,2):
+            t = tau*(f-1)/144
+            lit.data.energy = 1.321+.19*cos(11*t+i)+.184*sin(17*t-i)
+            lit.data.keyframe_insert(data_path='energy',frame=f)

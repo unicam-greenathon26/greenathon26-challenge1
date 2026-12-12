@@ -115,11 +115,14 @@ def lighting(scene, name):
     shader.inputs['Roughness'].default_value = .54
     paint_layer.links.new(grain.outputs['Fac'],bump.inputs['Height'])
     paint_layer.links.new(bump.outputs['Normal'],shader.inputs['Normal'])
+    if name in ('vigilia','archivio'):
+        from firelight import light_wicks
+        from paper_light import glow
+        light_wicks(scene)
+        glow(scene,strength=.332,threshold=1.043,size=.234)
     if name == 'vigilia':
         from firelight import light_hearth
-        from paper_light import glow
         light_hearth(scene)
-        glow(scene,strength=.332,threshold=1.043,size=.234)
         scene.world.color = (.059,.071,.248)
         bpy.data.lights['Edge'].energy = 1130
         lamp = bpy.data.lights['Firelight']
