@@ -69,7 +69,7 @@ def garden():
             y = -2.874-6.403*i
             st.instance(bench,(side*8.367,y,0),-side*pi/2)
             st.instance(bouquet,(side*8.524,y+1.654,0))
-            st.instance(lantern,(side*8.275,y-2.337,0))
+            st.instance(lantern,(side*8.095,y-4.034,0),0,.895)
         for j in range(11):
             a = (j/10-.5)*1.937
             st.instance(bouquet,(side*5.527*cos(a),-6.998+5.527*sin(a),0),a,.717)
@@ -131,7 +131,7 @@ def doors(st):
             for x in (.189,.514,1.303,1.65):
                 leaves.oval((x*side,-.144,h),.034,GOLD,n=8)
         leaves.oval((side*.341,-.137,2.214),(.151,.128,.151),GOLD)
-        st.instance(lantern,(side*3.481,3.431,0),0,1.284)
+        st.instance(lantern,(side*3.169,3.431,0),0,1.021)
         for j in (0,1):
             st.instance(bouquet,(side*(2.837+j*.604),2.886-j*.991,0),side*j,1.172)
     leaves.box((0,-.015,.057),(4.25,.78,.127),'ECCDA3',.024)
