@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 import score
-from films import BELLS, FLIGHT, FPS, SHOT_FRAMES, strikes
+from films import BAR, BELLS, FLIGHT, FPS, SHOT_FRAMES, drum_slots, strikes
 from score import TAU, RATE, PI, rng, seconds, hiss, play, pitch, pluck, chime, bows, drum
 
 CHORDS = {
@@ -42,7 +42,7 @@ def flute(start,note,duration,level,pan):
 
 def ensemble():
     for i,notes in enumerate(CALL):
-        at = i*1.5
+        at = i*BAR/FPS
         chapter = i//4
         bass,*tones = CHORDS[CHANGES[i]]
         accent = (.92,.823,.964,1.08,.72)[chapter]
@@ -64,12 +64,14 @@ def ensemble():
                 flute(offset+.022,note,.25*(end-j)-.019,.063*strength,.116)
             if j==0 or i in (0,2,7,10,19):
                 chime(offset+.036,note,.038*strength,-.089)
-        if 2<=i<=16:
-            drum(at,.137*accent,.198)
-            drum(at+.751,.087*accent,-.335,True)
-            if 12<=i<=15:
-                for j in (2,4,5):
-                    drum(at+j*.25,.052+(.059 if j==2 else 0),.21,True)
+        for slot in drum_slots(i):
+            hit = at+slot/FPS
+            if slot==0:
+                drum(hit,.137*accent,.198)
+            elif slot==BAR//2:
+                drum(hit+.001,.087*accent,-.335,True)
+            else:
+                drum(hit,.052+(.059 if slot==12 else 0),.21,True)
     chime(22.479,85,.036,.47)
     chime(22.585,88,.034,.15)
     chime(22.686,93,.028,-.24)

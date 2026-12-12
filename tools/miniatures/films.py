@@ -30,6 +30,22 @@ BELLS = (
 STRIDES = 11
 
 
+# Four 6/8 bars per shot. The downbeat and answer come first so the
+# score can voice them separately from the race's quicker syncopation.
+BAR = SHOT_FRAMES//4
+
+
+def drum_slots(bar):
+    if not 2<=bar<=16:
+        return ()
+    return (0,18,12,24,30) if 12<=bar<=15 else (0,18)
+
+
+def street_beats(shot):
+    first = FLIGHT.shots.index(shot)*4
+    return sorted(i*BAR+slot for i in range(4) for slot in drum_slots(first+i))
+
+
 def stagger(lane):
     return (.738+1.92*lane)/tau
 
