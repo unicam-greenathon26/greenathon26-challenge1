@@ -139,3 +139,19 @@ test('the mobile clip waits for a deliberate play when autoplay is denied', asyn
   await expect(video).toHaveClass('revealed')
   await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(.07)
 })
+
+
+test('a tall map view does not start a second camera on the page', async ({ page }) => {
+  const media = assets(page)
+  for (const [width,height] of [[412,915],[820,1180],[1024,1366]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      document.querySelector('#map').scrollIntoView({ block: 'start', behavior: 'instant' })
+    })
+    await expect.poll(() => page.locator('#pip img').evaluate(i => i.naturalWidth)).toBe(1280)
+    await expect(page.locator('#pip video')).not.toHaveAttribute('src', /.+/)
+  }
+  expect(media.filter(path => path.endsWith('.mp4'))).toEqual([])
+})
