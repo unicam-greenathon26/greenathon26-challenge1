@@ -9,6 +9,22 @@ SHOT_FRAMES = FPS*6
 LEAVES = ((2,30,106,133),(34,61,83,110))
 
 
+@dataclass(frozen=True)
+class Toll:
+    at: float  # seconds from the first rooftop frame
+    side: int
+    note: int
+    level: float
+    pan: float
+
+
+BELLS = (
+    Toll(.481, -1, 62, .031, -.47),
+    Toll(1.594, 1, 67, .023, .47),
+    Toll(3.026, -1, 62, .030, -.369),
+)
+
+
 # Eleven cycles per runner through the Santa Maria shot. The soundtrack
 # and the leg solver both use the same stagger in fractions of a cycle.
 STRIDES = 11

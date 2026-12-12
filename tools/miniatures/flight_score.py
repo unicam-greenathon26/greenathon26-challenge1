@@ -5,7 +5,7 @@ import sys
 import numpy as np
 
 import score
-from films import strikes
+from films import BELLS, FLIGHT, FPS, SHOT_FRAMES, strikes
 from score import TAU, RATE, PI, rng, seconds, hiss, play, pitch, pluck, chime, bows, drum
 
 CHORDS = {
@@ -96,9 +96,9 @@ def location_sound():
     landscape.breeze()
     landscape.reply(.315,1948,-.52,.022,2)
     landscape.reply(4.529,1539,.65,.017,3)
-    landscape.bell(12.481,62,.031,-.47)
-    landscape.bell(13.594,67,.023,.47)
-    landscape.bell(15.026,62,.03,-.369)
+    rooftops = FLIGHT.shots.index('rooftops')*SHOT_FRAMES/FPS
+    for toll in BELLS:
+        landscape.bell(rooftops+toll.at,toll.note,toll.level,toll.pan)
     landscape.crickets(24.314,5.044,.654,.008)
     landscape.crickets(25.735,3.376,-.653,.0064)
     score.mix += landscape.audio*.789
