@@ -8,6 +8,7 @@ Explore Camerino, Italy, through a changing panorama, a map of six landmarks and
 
 - On the homepage, switch the light, choose a photograph or open **Map**. Each pin brings the camera down to a building. The page also accepts direct links such as `/#map/cavour`.
 - **Kids mode** opens the interactive theatre at `/game/`. Turn a miniature, play **I spy**, or use **Watch film** to see *Pip and the Palio* and *Pip over Camerino*. The scene guide jumps to each chapter. **Walk here** leads from the flight to the corresponding stop on the illustrated course.
+- To share a film, copy the address while it is open. `/game/?film=palio` and `/game/?film=flight` both wait on a silent cover for the viewer to press play.
 - The separate question mode at `/?mode=kids` keeps the shorter stories, missions and stamps.
 - See [the Blender workshop](tools/miniatures/README.md) for the sets, original music, references, animation scripts and instructions to rebuild the media. The [panorama notes](tools/panorama-prompts.md) document the illustrated skies.
 
