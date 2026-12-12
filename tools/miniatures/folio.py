@@ -123,7 +123,10 @@ def boards(book):
 
 def open_book(base):
     stand(base)
-    book = Part('Open book',base,(0,-1.619,.544),(.342,0,0))
+    return bind(Part('Open book',base,(0,-1.619,.544),(.342,0,0)))
+
+
+def bind(book):
     boards(book)
     leaf(book,0)
     leaf(book,1)
