@@ -48,7 +48,8 @@ def belfry(p,x=-1.982,y=.94):
         # The eight radial seams meet under the ball of the finial.
         p.line([at(0,.366*cos(i*pi/16),3.735+.379*sin(i*pi/16))
                 for i in range(9)],.012,'90A2A8',7)
-    p.oval((x,y,3.733),(.363,.363,.377),LEAD,n=24)
+    p.turn((x,y,3.733),[(.377*sin(i*pi/20),.363*cos(i*pi/20))
+                         for i in range(10)]+[(.377,.003)],LEAD,24)
     p.turn((x,y,4.087),[(0,.063),(.047,.063),(.054,.028),(.172,.015)],BROWN,12)
     p.oval((x,y,4.162),.039,GOLD,n=12)
     p.stick((x-.055,y,4.211),(x+.055,y,4.211),.01,BROWN,8)
