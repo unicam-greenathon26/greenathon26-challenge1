@@ -2,6 +2,7 @@
 import { ref, onBeforeUnmount, onMounted } from 'vue'
 import { useSoundscape } from '../soundscape'
 import { skies, selected, paused } from '../landscape'
+import HillsideLights from './HillsideLights.vue'
 import Icon from './Icon.vue'
 
 const visible = ref(true)
@@ -23,6 +24,7 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
         :src="'/panorama/' + sky.id + '.webp'" alt="" :fetchpriority="i === 1 ? 'high' : 'low'"
         :class="{ lit: i === selected }"
       />
+      <HillsideLights />
     </div>
     <div class="flocks">
       <div v-for="group of 2" :key="group" class="flock">
@@ -66,10 +68,10 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
 
 <style scoped>
 .panorama, .landscape, .shade, .landscape img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-.panorama { z-index: -1; overflow: hidden; background: #112e47 }
+.panorama { --vista-x: 76%; --vista-y: 21%; container-type: size; z-index: -1; overflow: hidden; background: #112e47 }
 .landscape img {
   object-fit: cover;
-  object-position: 76% 21%;
+  object-position: var(--vista-x) var(--vista-y);
   opacity: 0;
   transition: opacity 1.5s cubic-bezier(.4,0,.25,1);
 }
@@ -100,7 +102,7 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
 .times button:hover :deep(svg) { transform: scale(1.13) rotate(12deg) }
 @keyframes appear { from { transform: translateY(6px); opacity: 0 } }
 @media (max-aspect-ratio: 6/5) {
-  .landscape img { object-position: 85% 34% }
+  .panorama { --vista-x: 85%; --vista-y: 34% }
   .shade { background: linear-gradient(180deg,#071d36aa, transparent 26%, #071b31c9 62%, #071729be 100%) }
 }
 @media (max-aspect-ratio: 6/5) and (max-height: 780px) {
