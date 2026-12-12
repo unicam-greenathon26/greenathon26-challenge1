@@ -27,15 +27,19 @@ def camerino():
 
 def corteo():
     from performance import drummer, noble
-    from actors import GREEN
+    from actors import GREEN, GOLD, LEATHER
     p = stage('Procession')
     garden(p)
     for j in range(4):
-        casa(p,-2.445+j*1.613,1.08 if j in (1,2) else .26,1.536,2.52+j%2*.71,
+        casa(p,-2.445+j*1.613,1.153 if j in (1,2) else .81,1.536,2.52+j%2*.71,
              ('DC7644','F7C58F','F59266','FFCE73')[j],.245-.181*j)
-    garland(p,(-3.172,.22,2.86),(3.16,.22,3.54),12,.472)
-    noble(p,(.702,-.407,.083),.933,RED,2,-.196,role='court-right')
-    noble(p,(-.739,-.31,.083),.93,'353350',0,.151,role='court-left')
+    ends = ((-3.117,.463,2.86),(3.117,.463,3.54))
+    for x,y,z in ends:
+        p.cylinder((x,y,z/2),.037,z,LEATHER,n=12)
+        p.oval((x,y,z+.035),.076,GOLD,n=12)
+    garland(p,*ends,12,.472)
+    noble(p,(.702,-.656,.083),.933,RED,2,-.196,role='court-right')
+    noble(p,(-.739,-.577,.083),.93,'353350',0,.151,role='court-left')
     drummer(p,(-2.154,-1.232,.083),.808,BLUE,1,.25,0,role='march-blue')
     drummer(p,(2.111,-1.273,.083),.847,GREEN,0,-.204,pi/2,role='march-green')
     return dict(focus=1.48,width=9.55,azimuth=.48)
@@ -79,8 +83,8 @@ def vigilia():
         cypress(p,side*2.545,.976,2.855)
         for j in range(3):
             candle(p,side*(1.18+j*.36),-2.084+j*.127,.082,.39+.152*j)
-    drummer(p,(-1.928,-.836,.083),.952,RED,0,.553,0,role='ember-red')
-    drummer(p,(1.951,-.862,.083),.914,BLUE,1,-.556,pi,role='ember-blue')
+    drummer(p,(-1.928,-1.043,.083),.952,RED,0,.553,0,role='ember-red')
+    drummer(p,(1.951,-1.127,.083),.914,BLUE,1,-.556,pi,role='ember-blue')
     bonfire(Part('Bonfire',p,(0,-1.336,0)))
     return dict(focus=1.575,width=9.6,azimuth=.104,night=True)
 
