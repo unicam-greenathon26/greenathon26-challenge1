@@ -4,6 +4,20 @@ export const overview = {
   key: 'all', en: 'All', it: 'Tutto', at: [0, 1.69, 0], yaw: .16, pitch: .31, zoom: 1,
 };
 
+// Interpolate the frame width and centre on one path (van Wijk & Nuij).
+// A long traverse pulls back to reveal the space between the subjects.
+// The normalized weights allow either end of the move to be in motion.
+export function lensPath(from, to, metres, progress) {
+  const close = 1 / from, far = 1 / to;
+  const span = 2 * metres / 9; // full view covers nine metres
+  const length = Math.acosh(1 + (span ** 2 + (close - far) ** 2) / (2 * close * far));
+  const t = progress ** 2 * (3 - 2 * progress);
+  if (length < 1e-6) return { zoom: from + t * (to - from), fraction: t };
+  const a = from * Math.sinh((1 - t) * length);
+  const b = to * Math.sinh(t * length);
+  return { zoom: Math.max(1, (a + b) / Math.sinh(length)), fraction: b / (a + b) };
+}
+
 function pip(at, zoom) {
   return {
     key: 'pip', en: 'Pip', it: 'Pip', at, yaw: -.12, pitch: .19, zoom,

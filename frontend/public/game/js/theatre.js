@@ -6,6 +6,7 @@ import { footlights } from './contact.js';
 import { bonfire } from './bonfire.js';
 import { makePicker } from './picking.js';
 import { playSet } from './miniature.js';
+import { lensPath } from './lens.js';
 import { clockwork } from './dial.js';
 import { stageFinish } from './finishes.js';
 import { softboxes } from './softboxes.js';
@@ -50,7 +51,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let reader = null;
   let zoom = 1, targetZoom = 1;
   const centre = new THREE.Vector3(0, 1.69, 0), mark = centre.clone(), start = centre.clone();
-  let inspection, follow, transit = 1, bearing = 0;
+  let inspection, follow, transit = 1, bearing = 0, startZoom = 1, travel;
   let last = performance.now(), frameId, room = null, roomId = 0, interior;
   const loader = new GLTFLoader();
   const sets = new Map();
@@ -180,6 +181,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       drift = damp(drift, drag || spin ? 0 : .129 * Math.sin(time * .57), 3, dt);
       sway = damp(sway, drag || spin ? 0 : .029 * Math.cos(time * .51), 3, dt);
     }
+    const changingView = inspection && transit < 1;
     if (inspection) {
       // Blend towards the moving point itself instead of smoothing its
       // coordinates each frame. Once settled there is no tracking lag.
@@ -187,8 +189,12 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
         follow.getWorldPosition(mark);
         bearing = Math.atan2(mark.x, mark.z);
       }
-      transit = still ? 1 : Math.min(1, transit + dt / .73);
-      centre.lerpVectors(start, mark, 1 - (1 - transit) ** 3);
+      if (changingView) {
+        transit = still ? 1 : Math.min(1, transit + dt / travel);
+        const path = lensPath(startZoom, targetZoom, start.distanceTo(mark), transit);
+        centre.lerpVectors(start, mark, path.fraction);
+        zoom = transit === 1 ? targetZoom : path.zoom;
+      } else if (follow) centre.copy(mark);
     }
     const calm = inspection ? 1 / zoom : 1;
     const yaw = angle + bearing + drift * calm;
@@ -198,7 +204,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       ? Math.max(4.78, 3.78 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360))
       : distance;
     let d = framing * (1 + .067 * Math.exp(-elapsed * 5));
-    if (zoom !== targetZoom) {
+    if (!changingView && zoom !== targetZoom) {
       zoom = still ? targetZoom : damp(zoom, targetZoom, 9, dt);
       if (Math.abs(zoom - targetZoom) < .001) zoom = targetZoom;
     }
@@ -282,6 +288,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       follow = view.track ? current.root.getObjectByName(view.track) : null;
       if (follow) follow.getWorldPosition(mark);
       else mark.fromArray(view.at);
+      startZoom = zoom;
+      travel = .64 + Math.min(.51, .12 * Math.abs(Math.log(view.zoom / zoom)) + .07 * start.distanceTo(mark));
       bearing = follow ? Math.atan2(mark.x, mark.z) : 0;
       angle = lastYaw - bearing;
       aim = angle + Math.atan2(Math.sin(view.yaw - angle), Math.cos(view.yaw - angle));
