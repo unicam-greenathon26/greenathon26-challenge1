@@ -98,3 +98,59 @@ def layer(scene, high):
         phase = tau*(f-1)/192
         wind.location = (.86*sin(phase),0,.211*sin(2*phase))
         wind.keyframe_insert(data_path='location',frame=f)
+
+def build(width, samples):
+    scene = reset(8)
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = samples
+    scene.cycles.volume_bounces = 2
+    scene.cycles.max_bounces = 4
+    scene.cycles.transparent_max_bounces = 72
+    scene.cycles.use_denoising = True
+    scene.cycles.adaptive_threshold = .012
+    scene.render.resolution_x = width
+    scene.render.resolution_y = width//4
+    scene.render.resolution_percentage = 100
+    scene.render.film_transparent = True
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.image_settings.color_mode = 'RGBA'
+    scene.view_settings.view_transform = 'AgX'
+    scene.world = bpy.data.worlds.new('Reflected skylight')
+    scene.world.color = (.39,.46,.66)
+    camera = bpy.data.cameras.new('Valley section')
+    camera.type = 'ORTHO'
+    camera.ortho_scale = 96
+    scene.camera = bpy.data.objects.new('Valley section',camera)
+    scene.collection.objects.link(scene.camera)
+    scene.camera.location = (0,-73,0)
+    scene.camera.rotation_euler = (pi/2,0,0)
+    sun = bpy.data.lights.new('Beneath the clouds','SUN')
+    sun.energy = 3.78
+    sun.angle = .36
+    sun.color = (1,.82,.59)
+    key = bpy.data.objects.new('Beneath the clouds',sun)
+    scene.collection.objects.link(key)
+    key.location = (27,54,-7)
+    key.rotation_euler = (-key.location).to_track_quat('-Z','Y').to_euler()
+    layer(scene,True)
+    layer(scene,False)
+    scene.frame_set(1)
+    return scene
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--out',type=Path,default=HERE/'renders')
+    parser.add_argument('--width',type=int,default=2048)
+    parser.add_argument('--samples',type=int,default=160)
+    parser.add_argument('--metal',action='store_true')
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    target = args.out.resolve()
+    target.mkdir(exist_ok=True,parents=True)
+    s = build(args.width,args.samples)
+    s.render.filepath = '//renders/valley-'
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=str(target/'valley.blend'),compress=True)
+    device(s,args.metal)
+    s.render.filepath = str(target/'valley.png')
+    bpy.ops.render.render(write_still=True)
