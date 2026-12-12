@@ -181,6 +181,12 @@ const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45
   .motion { left: 49%; bottom: calc(var(--bottom) + 3px) }
   .daylight { bottom: calc(var(--bottom) + 3px) }
 }
+@media (min-aspect-ratio: 6/5) and (max-height: 520px) {
+  .daylight > span { display: none }
+  .times { --side: 38px; padding: 3px }
+  .times::before { inset: 3px auto auto 3px }
+  .motion { width: 38px; height: 38px; left: auto; right: calc(var(--edge) + 138px); transform: none; bottom: calc(var(--bottom) + 4px) }
+}
 @media (prefers-reduced-motion: reduce) {
   .motion, .flocks, .lights, .falling-star { display: none }
   .panorama, .landscape { animation: none !important }

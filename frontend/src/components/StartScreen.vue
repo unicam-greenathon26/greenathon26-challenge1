@@ -304,6 +304,43 @@ h1 {
   .question { width: max(330px,55vw) }
 }
 
+@media (min-aspect-ratio: 6/5) and (max-height: 700px) {
+  .guide {
+    --edge: max(4.5vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .masthead { padding-top: max(14px, env(safe-area-inset-top)) }
+  .welcome { padding: 18px 0 78px }
+  h1 { font-size: min(13vw, 21svh) }
+  .intro { font-size: 17px; max-width: 32ch; line-height: 1.37 }
+  .region { font-size: 11px }
+  .region svg { width: 25px; height: 25px }
+  .question { padding: 5px 5px 5px 17px; margin-top: 17px; gap: 10px; width: clamp(320px, 42vw, 490px) }
+  .question button { width: 43px }
+  .question input { height: 42px; font-size: 16px }
+  .shortcuts { margin: 4px 0 0 3px }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 520px) {
+  .masthead { padding-top: max(8px, env(safe-area-inset-top)) }
+  .masthead :deep(.wordmark) { font-size: 22px }
+  .family { padding: 0 14px; min-height: 40px }
+  .welcome { padding: 8px 0 10px; margin-left: 0 }
+  .region { display: none }
+  h1 { font-size: min(12vw, 20svh) }
+  .intro { font-size: 15px; max-width: min(37ch, 51vw); text-shadow: 0 1px 5px #061832 }
+  .question { margin-top: 12px }
+  .shortcuts { font-size: 13px; gap: 16px }
+  .scroll-to { font-size: 0; gap: 0; right: calc(var(--edge) + 188px); height: 46px }
+  .scroll-to span { width: 38px; height: 38px }
+}
+@media (max-width: 630px) and (min-aspect-ratio: 6/5) and (max-height: 520px) {
+  .question { width: min(60vw, 320px) }
+  .question > :deep(svg) { display: none }
+  .shortcuts { font-size: 12px; gap: 10px }
+  .scroll-to { display: none }
+  .nav-link[href="#places"] { display: flex }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :global(html:has(.guide)) { scroll-behavior: smooth }
   h1 { overflow: clip; padding: 0 .11em .04em .03em; margin-left: -.065em; margin-bottom: .07em }
