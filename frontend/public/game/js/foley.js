@@ -125,8 +125,10 @@ export function initSound(t) {
 export function stageSounds(id, time, dt, gain = 1) {
   if (!live?.loops || !dt || !gain) return;
   const crossed = (period, offset = 0) => {
-    const t = (time - offset) / period;
-    return Math.floor(t) !== Math.floor(t - dt / period);
+    // A summed 24 fps step can land a few ulps before a keyed strike.
+    // Use the same tolerance on both ends so the next step stays quiet.
+    const since = time - offset + 1e-8;
+    return Math.floor(since / period) !== Math.floor((since - dt) / period);
   };
   if (id === 'vigilia' || id === 'corteo') {
     // performance.py raises the right stick half a second after the left.

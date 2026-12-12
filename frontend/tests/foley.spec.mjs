@@ -134,7 +134,7 @@ test('the two cathedral clappers strike over the square in time with their own n
     // Cross both ends of a full loop, measuring each actual glTF rotation.
     for (let frame = 1; frame <= 192; frame++) {
       const was = bells().length
-      draw(1/24 + 1e-10, entrance)
+      draw(1/24, entrance)
       const peak = Math.max(...clappers.map(c => 2 * Math.acos(Math.abs(c.quaternion.w))))
       if (peak > .378 || bells().length !== was) {
         strikes.push({ frame, peak, rate: bells()[was]?.rate })
