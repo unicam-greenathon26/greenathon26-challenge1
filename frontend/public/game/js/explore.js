@@ -217,7 +217,8 @@ const WALK_MODE = new URLSearchParams(location.search).get('walk') === 'street' 
 export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(pointer: coarse)').matches;
-  const narrow = () => window.innerWidth / window.innerHeight < 0.85;
+  const narrow = () => matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px)').matches;
+  let panelOpener = null;
   let drv = null, on = false, busy = false, panelFor = null, inRoom = false, near = null, sky = -1;
   let avatarId = AVATARS.find((a) => a.id === Number(readPreference('avatar')))?.id || 0;
 
@@ -430,7 +431,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   // slide the picture away from the panel: it sits on the right on wide screens, at the bottom on phones
   function frame() {
-    const ox = panelFor && !narrow() ? 0.17 : 0, oy = panelFor && narrow() ? 0.2 : 0;
+    const ox = panelFor && !narrow() ? 0.19 : 0, oy = panelFor && narrow() ? 0.316 : 0;
     if (!inRoom) drv.setOffset(ox, oy);
   }
 
@@ -441,8 +442,15 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     const basis = !drv.town || p.kind === 'ask' ? '' : pic
       ? `<figure class="xp-src"><img src="${esc(pic)}" alt="" loading="lazy"><figcaption>${esc(t(p.drawn || inRoom ? TXT.photoBasis : TXT.photoReal))}</figcaption></figure>`
       : `<p class="notice">${esc(t(TXT.noPhoto))}</p>`;
+    const opening = panel.hidden;
+    if (opening) panelOpener = document.activeElement;
     panel.hidden = false;
     panel.innerHTML = `
+      <button type="button" class="btn xp-close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M11 5l-7 7 7 7"/></svg>
+        ${esc(t(inRoom ? TXT.leave : TXT.close))}
+      </button>
+      <div class="xp-details" tabindex="0">
       ${here ? `<p class="eyebrow">${esc(here)}</p>` : ''}
       <h2 class="title" id="xp-title">${esc(t(p.label))}</h2>
       ${note ? `<p class="fine xp-note">${esc(t(note))}</p>` : ''}
@@ -455,9 +463,9 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
         <input id="xp-q" name="q" type="text" maxlength="300" required placeholder="${esc(t(ASK_UI.placeholder))}">
         <button type="submit" class="btn primary">${esc(t(ASK_UI.ask))}</button>
       </form>
-      <button type="button" class="btn xp-close">${esc(t(inRoom ? TXT.leave : TXT.close))}</button>`;
-    panel.scrollTop = 0;
+      </div>`;
     hud(true);
+    if (opening) $('.xp-close').focus({ preventScroll: true });
     if (!p.query) return;
     search(p.query, document.documentElement.lang).then((res) => {
       if (panelFor !== p) return;
@@ -482,6 +490,11 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       veil.classList.remove('on');
     }
     frame(); hud(true);
+    if (!panelOpener?.isConnected || !panelOpener.getClientRects().length || panelOpener.closest('.xp-pins')) {
+      panelOpener = near ? $('.xp-act') : $('.xp-any');
+    }
+    panelOpener.focus({ preventScroll: true });
+    panelOpener = null;
   }
 
   // ------------------------------------------------------------------ start / stop
@@ -553,7 +566,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       if (!$('.xp-hint').hidden) return toggleHelp(false);
       return panelFor ? closePanel() : close();
     }
-    if (typing) return;
+    if (typing || panelFor) return;
     if (e.key === 'Shift') { keys.add('run'); return pushKeys(); }
     if (KEY[e.code]) { e.preventDefault(); if (!panelFor && !busy) { keys.add(KEY[e.code]); pushKeys(); } return; }
     if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); act(); }

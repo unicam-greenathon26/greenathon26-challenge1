@@ -136,3 +136,45 @@
   .pin { padding: 5px }
   .pin span { display: none }
 }
+
+/* An independent reading area keeps the exit reachable at any scroll depth. */
+.xp:has(.xp-panel:not([hidden])) :is(.xp-hud,.xp-tip,.xp-stick,.xp-help,.xp-hint,.xp-pins) { display: none }
+.xp-panel {
+  position: absolute; top: var(--header); right: var(--side); bottom: var(--low);
+  width: min(475px, 42vw); max-height: none; padding: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  color: var(--ink); background: var(--paper);
+  animation: rise .3s ease-out both;
+}
+.xp-panel::before { display: none }
+.xp-panel .xp-close {
+  flex-shrink: 0; align-self: flex-start; min-height: 44px;
+  margin: 8px 12px 4px; background: transparent; padding: 4px 11px;
+  color: var(--ink); font: 800 16px var(--display); border: none; border-radius: 999px;
+}
+.xp-panel .xp-close:hover { background: #e9e9dc }
+.xp-details {
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 6px clamp(19px, 2vw, 29px) 25px; overflow-wrap: anywhere;
+}
+.xp-details:focus-visible { outline-offset: -3px }
+.xp-details .eyebrow { font-size: 13px; color: #875124; margin-bottom: 5px }
+.xp-details .btn.primary { color: white; border: 0; background: var(--ink) }
+.xp-details .q:hover { background: #fff1cd }
+.explore .room-image {
+  inset: var(--header) auto 4vh 3vw; width: 49vw;
+  height: calc(96dvh - var(--header)); object-fit: contain;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px) {
+  .xp-panel { top: 43dvh; left: 10px; right: 10px; width: auto }
+  .xp.in-room .xp-panel { bottom: calc(10px + env(safe-area-inset-bottom)) }
+  .explore .room-image {
+    inset: var(--header) 2vw auto; width: 96vw;
+    height: calc(42dvh - var(--header));
+  }
+}
+@media (max-height: 465px) and (min-aspect-ratio: 1/1) {
+  .xp-panel { width: 52vw; right: 10px; bottom: 10px }
+  .xp-panel .xp-close { margin-top: 2px }
+  .explore .room-image { width: 40vw }
+}
