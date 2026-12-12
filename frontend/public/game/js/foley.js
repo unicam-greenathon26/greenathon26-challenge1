@@ -106,3 +106,35 @@ export function initSound(t) {
   window.addEventListener('pagehide', stop);
   return label;
 }
+
+// Advance from the Blender mixer, so a held frame or a chapter left out of
+// view cannot schedule an extra note. Every clip returns to the same phase.
+export function stageSounds(id, time, dt) {
+  if (!live?.loops || !dt) return;
+  const crossed = (period, offset = 0) => {
+    const t = (time - offset) / period;
+    return Math.floor(t) !== Math.floor(t - dt / period);
+  };
+  if (id === 'vigilia' || id === 'corteo') {
+    // performance.py raises the right stick half a second after the left.
+    if (crossed(.5)) playSound('drum', .81);
+    if (id === 'corteo' && crossed(.5, .25)) playSound('rim', .64);
+  } else if (id === 'corsa') {
+    // The runners share nine strides per scene, 2.1 radians apart.
+    for (let lane = -1; lane <= 1; lane++) {
+      if (crossed(1/3, -lane*2.1/(3*Math.PI))) playSound('step' + (lane+1), lane ? .32 : .68);
+    }
+  } else if (id === 'spada' && crossed(2, 1.83)) {
+    playSound('cheer', .59);
+  } else if (id === 'archivio' && crossed(2, 1.77)) {
+    playSound('pages', .76);
+  } else if (id === 'duomo' && crossed(8, .86)) {
+    playSound('bell', .72);
+  } else if (id === 'palazzo' && crossed(8, 2)) {
+    playSound('wings', .71);
+  } else if (id === 'santamaria' && crossed(8, 5.85)) {
+    playSound('wings', .54);
+  } else if (id === 'camerino' && crossed(18, .64)) {
+    playSound('pip', .8);
+  }
+}

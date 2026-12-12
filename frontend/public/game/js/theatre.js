@@ -1,6 +1,6 @@
 // The Blender models use Z-up in the studio. The GLB exporter has already
 // transformed their bones, normals and animation tracks to Three's Y-up frame.
-import { ambience } from './foley.js';
+import { ambience, stageSounds } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { footlights } from './contact.js';
 import { playSet } from './miniature.js';
@@ -129,6 +129,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       time += dt;
       elapsed += dt;
       current.mixer.update(dt);
+      stageSounds(current.id, current.mixer.time, dt);
     }
     if (spin && !still) {
       spin.time += dt;
