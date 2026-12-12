@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { backdrop } from '../landscape'
+import { linkedSite } from '../atlas'
 import { computed, onMounted, ref } from 'vue'
 import type { Reading } from '../archive'
 import { featuredPlaces } from '../places'
@@ -9,6 +10,13 @@ import Wordmark from './Wordmark.vue'
 
 const props = defineProps<{ reading: Reading }>()
 const places = featuredPlaces()
+const mapURL = linkedSite() >= 0 ? location.href : null
+
+function goBack() {
+  reset()
+  if (mapURL) history.replaceState(null, '', mapURL)
+}
+
 const related = computed(() => places.filter((p) => p.q !== props.reading.question))
 const photo = computed(() => {
   const q = props.reading.question
@@ -33,7 +41,9 @@ function submit(question = next.value) {
       <img :src="photo?.img ?? backdrop" :alt="photo?.alt ?? ''" :class="photo?.pos" />
       <header>
         <Wordmark />
-        <button type="button" class="back" @click="reset"><Icon name="arrow-left" :size="18" /> Back</button>
+        <button type="button" class="back" @click="goBack"><Icon name="arrow-left" :size="18" />
+          {{ mapURL ? 'Back to map' : 'Back' }}
+        </button>
       </header>
       <div>
         <span class="kicker"><Icon name="book" :size="20" /> {{ reading.nearby ? 'Near you' : 'Your question' }}</span>
