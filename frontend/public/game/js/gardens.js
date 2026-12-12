@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { mountScenery } from './scenery.js';
 
 const REACH = 133;
 
@@ -54,49 +55,16 @@ export function gardenPlots({ route, buildings, roads }, squares) {
 export function gardens(scene, kit, town, squares) {
   const plots = gardenPlots(town, squares);
   const prop = new THREE.Object3D();
-  const batches = kit.children.map(({ name, geometry, material }) => {
-    const slots = plots.filter(slot => slot.name === name);
-    const mesh = new THREE.InstancedMesh(geometry, material, slots.length);
-    mesh.castShadow = mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    mesh.name = name;
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const batches = kit.children.map(item => {
+    const slots = plots.filter(slot => slot.name === item.name);
     for (const slot of slots) {
       prop.position.set(slot.x, -.1, slot.z);
       prop.rotation.y = slot.turn;
       prop.scale.setScalar(slot.scale);
       prop.updateMatrix();
       slot.pose = prop.matrix.clone();
-      slot.sphere = geometry.boundingSphere.clone().applyMatrix4(slot.pose);
-      slot.sphere.radius += 6;
     }
-    scene.add(mesh);
-    return { mesh, slots };
+    return { item, slots };
   });
-
-  const view = new THREE.Frustum(), clip = new THREE.Matrix4();
-  const last = new THREE.Vector3(Infinity, Infinity, Infinity);
-  const direction = new THREE.Quaternion(), projection = new THREE.Matrix4();
-  return camera => {
-    if (camera.position.distanceToSquared(last) < 2 &&
-        camera.quaternion.angleTo(direction) < .036 && projection.equals(camera.projectionMatrix)) return;
-    last.copy(camera.position);
-    direction.copy(camera.quaternion);
-    projection.copy(camera.projectionMatrix);
-    camera.updateMatrixWorld();
-    view.setFromProjectionMatrix(clip.multiplyMatrices(projection, camera.matrixWorldInverse));
-    for (const { mesh, slots } of batches) {
-      mesh.count = 0;
-      for (const slot of slots) {
-        if ((slot.x - last.x)**2 + (slot.z - last.z)**2 > REACH**2 || !view.intersectsSphere(slot.sphere)) continue;
-        mesh.setMatrixAt(mesh.count++, slot.pose);
-      }
-      mesh.visible = mesh.count > 0;
-      if (mesh.visible) {
-        mesh.instanceMatrix.clearUpdateRanges();
-        mesh.instanceMatrix.addUpdateRange(0, mesh.count*16);
-        mesh.instanceMatrix.needsUpdate = true;
-      }
-    }
-  };
+  return mountScenery(scene, batches, { reach: REACH, margin: 6, step: 1.4, angle: .036 });
 }
