@@ -138,10 +138,9 @@ def save(scene, name, folder, preview=False, **lens):
 
 
 def render_poster(scene, name):
-    from films import PALIO
-    if name in PALIO.shots:
-        from workshop import tabletop
-        tabletop(scene,name)
+    # The same materials as the editable sets, including the four landmarks.
+    from workshop import tabletop
+    tabletop(scene,name)
     scene.frame_set(1)
     bpy.ops.render.render(write_still=True)
 
