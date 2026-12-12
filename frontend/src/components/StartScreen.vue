@@ -100,7 +100,7 @@ async function aroundMe() {
 
 <template>
   <main class="guide">
-    <section class="vista" aria-labelledby="town">
+    <section class="vista" id="home" aria-labelledby="town">
       <header class="masthead">
         <Wordmark />
         <nav aria-label="Explore Camerino">
@@ -153,40 +153,33 @@ async function aroundMe() {
       </a>
       <TownSky />
     </section>
-    <div id="places" class="mx-auto max-w-[1360px] px-5 pb-12 sm:px-12">
-      <section class="mt-12" aria-labelledby="places-title">
-        <h2 id="places-title" class="text-[22px] font-semibold tracking-[-0.015em]">
-          {{ kids ? 'Pick a place to start' : 'Start with a place' }}
-        </h2>
-        <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 lg:grid-cols-4">
-          <li v-for="p in PLACES" :key="p.name">
-            <button type="button" class="group block w-full text-left disabled:opacity-60" :disabled="busy" @click="submit(p.q)">
-              <span class="block aspect-[4/5] overflow-hidden rounded-2xl bg-well">
-                <img
-                  :src="p.img"
-                  :alt="p.alt"
-                  loading="lazy"
-                  class="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
-                  :class="p.pos"
-                />
-              </span>
-              <span class="mt-2.5 block text-[16px] font-semibold leading-snug">{{ p.name }}</span>
-              <span class="mt-0.5 block text-[14px] leading-snug text-ink-2">{{ p.q }}</span>
-            </button>
-          </li>
-        </ul>
-        <p class="mt-5 text-[12px] text-ink-3">
-          Photos:
-          <a href="https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/" target="_blank" rel="noopener" class="underline hover:text-ink-2">comune.camerino.mc.it</a>,
-          <a href="https://www.corsaallaspada.it/di-corsa-a-camerino/" target="_blank" rel="noopener" class="underline hover:text-ink-2">corsaallaspada.it</a>,
-          <a href="https://www.corsaallaspada.it/" target="_blank" rel="noopener" class="underline hover:text-ink-2">Associazione Corsa alla Spada e Palio</a>
-        </p>
-      </section>
-
-      <p class="mt-10 max-w-[62ch] text-[14px] leading-relaxed text-ink-3">
-        Every answer comes only from verified pages about Camerino and shows its sources. When we don’t know something, we say so.
-      </p>
-    </div>
+    <section id="places" aria-labelledby="places-title">
+      <h2 id="places-title">Where to <i>begin?</i></h2>
+      <p>Pick a question to hear a story from the local archive.</p>
+      <ul class="windows">
+        <li v-for="(p, i) of PLACES" :key="p.name">
+          <button type="button" :disabled="busy" @click="submit(p.q)">
+            <span class="arch">
+              <img :src="p.img" :alt="p.alt" loading="lazy" :class="p.pos"/>
+              <span class="index" aria-hidden="true">0{{ i + 1 }}</span>
+              <span class="open"><Icon name="arrow-ne" :size="26" /></span>
+            </span>
+            <strong>{{ p.name }}</strong>
+            <span>{{ p.q }}</span>
+          </button>
+        </li>
+      </ul>
+      <footer>
+        <div>
+          <p>Answers cite local sources. If the archive can’t answer, we’ll tell you.</p>
+          <p>Illustrated skyline · Photography by
+            <a href="https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/" target="_blank" rel="noopener">Comune di Camerino</a>
+            and <a href="https://www.corsaallaspada.it/" target="_blank" rel="noopener">Corsa alla Spada e Palio</a>
+          </p>
+        </div>
+        <a href="#home" aria-label="Back to the top"><Icon name="arrow-up" :size="22" /></a>
+      </footer>
+    </section>
   </main>
 </template>
 
@@ -341,5 +334,55 @@ h1 {
 @keyframes send {
   49% { transform: translateX(40px) }
   50% { transform: translateX(-40px) }
+}
+
+#places { margin: auto; padding: clamp(56px, 7vw, 130px) var(--edge) 32px; text-align: center; max-width: 1780px }
+#places h2 { font: 500 clamp(54px, 6vw, 108px)/1 var(--serif); letter-spacing: -.05em }
+#places i { color: #985328 }
+#places p { margin: 14px auto 0; color: #445563; text-wrap: balance }
+.windows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3vw; margin-block: clamp(42px,5vw,90px) }
+.windows button { display: block; width: 100%; color: #455566; line-height: 1.4; font-size: 15px; text-wrap: balance }
+.windows strong { display: block; font: 600 clamp(25px,2.1vw,38px)/1.05 var(--serif); color: var(--ink-blue); margin: 24px auto 9px; letter-spacing: -.038em }
+.arch {
+  position: relative; display: block; width: 100%; aspect-ratio: .86; border-radius: 50% 50% 3px 3px / 43% 43% 3px 3px;
+  overflow: hidden; background: #d3b68c; outline: 1px solid #bc976e99; outline-offset: 6px;
+}
+.arch img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.15s var(--ease-out-expo) }
+.arch::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg,#06152280, transparent 40%) }
+.index, .open { position: absolute; z-index: 1; bottom: 14px }
+.index { left: 18px; font: italic 500 34px/1 var(--serif); color: var(--ivory) }
+.open {
+  display: grid; place-items: center; right: 14px; height: 44px; width: 44px; border-radius: 50%;
+  color: var(--ink-blue); background: var(--ivory); transition: transform .6s var(--ease-out-expo), background .4s;
+}
+.windows button:is(:hover, :focus-visible) img { transform: scale(1.09) }
+.windows button:is(:hover, :focus-visible) .open { transform: rotate(45deg); background: var(--gold) }
+footer { border-top: 1px solid #bfaf91; padding-top: 24px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 20px }
+#places footer p { margin: 4px 0; font-size: 13px; text-wrap: pretty }
+footer p a { text-decoration: underline }
+footer > a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #bfaf91; border-radius: 50%; flex: none }
+footer > a:hover { background: var(--gold) }
+@media (max-width: 980px) {
+  .windows { grid-template-columns: 1fr 1fr; gap: 36px 6vw }
+}
+@media (max-width: 680px) {
+  #places { padding-inline: 6.5vw }
+  #places p { font-size: 15px }
+  .windows strong { font-size: 23px; margin: 16px auto 6px }
+  .windows button { font-size: 13px }
+  .arch { outline-offset: 3px }
+  .index, .open { bottom: 8px }
+  .index { left: 9px; font-size: 25px }
+  .open { right: 8px; width: 32px; height: 32px }
+  .open :deep(svg) { width: 19px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .windows li {
+      animation: arch-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
+    }
+    .windows li:nth-child(even) { animation-range: entry 0% entry 75% }
+    @keyframes arch-in { from { opacity: .1; transform: translateY(36px) } }
+  }
 }
 </style>
