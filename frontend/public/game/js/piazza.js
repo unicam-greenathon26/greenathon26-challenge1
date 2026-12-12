@@ -226,8 +226,8 @@ export function squarePaving(scene, paint) {
   compass.rotation.x = -Math.PI / 2;
   compass.receiveShadow = true;
   scene.add(compass);
-  return [[[-29, -4], [-21, -9], [8, -14], [23, -8], [28, 17], [9, 24],
-    [-13, 16], [-27, 8]],
+  return [[[-32.8, -4.8], [-21, -9], [8, -14], [23, -8], [28, 17], [9, 24],
+    [-13, 16], [-24.5, 13.1], [-32.8, 11.6]],
   // Extend the illustrated stone apron beneath the lamps and bench.
   [[-392.9, 252.09], [-383.42, 235.16], [-377.4, 240.8], [-382.9, 258.35], [-388.8, 257.3]]];
 }
