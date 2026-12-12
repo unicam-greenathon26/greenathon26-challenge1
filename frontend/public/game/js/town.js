@@ -501,7 +501,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
         THREE.MathUtils.clamp(delta * (1 - Math.exp(-dt * 9)), -dt*4.8, dt*4.8);
     }
     const turn = st.snap || !dt ? 0 : diff(st.yaw, person.rotation.y) / dt;
-    animate(moving ? speed : 0, dt, reducedMotion, turn, st.snap);
+    const spread = animate(moving ? speed : 0, dt, reducedMotion, turn, st.snap);
     const elevation = ground(p.x,p.z);
     person.position.set(p.x, elevation+ROUTE_HEIGHT, p.z);
     person.rotation.y = st.yaw;
@@ -557,7 +557,15 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     // the camera doesn't bounce in time with the walk cycle.
     if (dockHeight && !st.oy && !st.ox) {
       camera.updateMatrixWorld();
-      const bottom = (1 - v.copy(person.position).project(camera).y) * .5 * h;
+      v.copy(person.position);
+      if (spread) {
+        // Allow for a near wing even on a short, wide phone. Use a
+        // stable envelope so the lens does not bob with the paper.
+        v.x -= dx * 1.07 * spread;
+        v.z -= dz * 1.07 * spread;
+        v.y += .14 * spread;
+      }
+      const bottom = (1 - v.project(camera).y) * .5 * h;
       const hidden = bottom + dockHeight + 10 - h;
       if (hidden > 0) camera.setViewOffset(w, h, st.cox * w, st.coy * h + hidden, w, h);
     }

@@ -99,7 +99,7 @@ export function createGuide(scene) {
   }
 
   function animate(speed, dt, reducedMotion, turn = 0, snap = false) {
-    if (!mixer) return;
+    if (!mixer) return 0;
     const pace = Math.abs(speed);
     const glide = actions.glide && !reducedMotion && pace > 5.2;
     const gait = !pace ? 'idle' : glide ? 'glide' : pace < 2.2 ? 'walk' : 'run';
@@ -128,6 +128,7 @@ export function createGuide(scene) {
       contact = (contact + 1) % 4;
     }
     fly?.(pace / RUN, dt, reducedMotion);
+    return spread;
   }
   // Fit the leg chains to the slope on foot or the local deck in flight.
   // The contact shadow always stays on the road.
