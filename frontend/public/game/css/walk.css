@@ -48,7 +48,7 @@
 .xp-about a:hover { text-decoration: underline }
 .xp.in-room .xp-about, .xp.in-room .xp-tip, .xp.in-room .xp-help { display: none }
 @media (pointer: coarse), (max-width: 1170px) { .xp-tip { display: none } }
-@media (max-width: 960px) {
+@media (max-width: 1280px) {
   .xp-about { bottom: env(safe-area-inset-bottom); left: 0; border-radius: 0 9px 0 0; padding: 3px 7px; font-size: 11px; max-width: none }
 }
 @media (max-width: 860px), (max-height: 560px) {
@@ -95,10 +95,10 @@
 }
 .xp-stick i { width: 44%; aspect-ratio: 1; background: var(--ink); border-radius: 50%; box-shadow: 0 3px 0 #071726; pointer-events: none }
 @media (pointer: coarse) { .xp-stick { display: grid } }
-@media (max-width: 960px) {
-  .xp { --low: calc(env(safe-area-inset-bottom) + 29px) }
+@media (max-width: 1280px) {
+  .xp { --low: calc(env(safe-area-inset-bottom) + 24px) }
 }
-@media (max-width: 680px), (max-height: 560px) {
+@media (max-width: 860px), (max-height: 560px) {
   .xp-hud { gap: 4px; padding: 6px; width: min(475px, 96vw); max-width: none }
   .xp-hud .pager-btn { width: 44px; height: 44px }
   .xp-place { flex: 1; min-width: 0; padding: 0 6px }
@@ -106,7 +106,7 @@
   .xp-where { font-size: 11px; letter-spacing: .04em }
   .xp-hud .xp-act { font-size: 15px; padding: 0 12px; min-height: 44px }
 }
-@media (max-width: 470px) {
+@media (max-width: 470px), (max-height: 500px) {
   .xp-where { display: none }
   .xp-act span:first-child { display: none }
   .xp-act span + span { display: inline }
@@ -114,7 +114,7 @@
 }
 @media (max-height: 465px) and (min-width: 640px) {
   .xp-stick { bottom: var(--low) }
-  .xp-hud { max-width: 65vw }
+  .xp-hud { max-width: calc(100vw - 2 * var(--side) - 196px) }
 }
 
 .xp-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
