@@ -3,15 +3,15 @@ from math import acos, atan2, cos, hypot, pi, sin, sqrt, tau
 
 from mathutils import Matrix
 
-from model import FPS, linear
+from films import FPS, SHOT_FRAMES
+from model import linear
 from performance import roll_sole
-from track import ROAD, SPEED
+from track import ROAD, SPEED, samples
 
 # Five frames in contact, eleven in the air. The offsets spread all three
 # landings across whole film frames for the effects track and stage sounds.
 CYCLE = 16
 STANCE = 5
-SUBFRAMES = 4
 START = -.353
 
 
@@ -21,7 +21,7 @@ def position(t, lane):
 
 def foot_path(boot, t, lane, size, age):
     """Plant in road coordinates, then swing to the next heel strike."""
-    t0 = t - tau*age/144
+    t0 = t - tau*age/SHOT_FRAMES
     start = position(t0, lane)
     y = (start-position(t, lane))/size + START
     if age <= STANCE:
@@ -33,7 +33,7 @@ def foot_path(boot, t, lane, size, age):
         release = (age-STANCE)/(CYCLE-STANCE)
         air = sin(pi*release)
         # Match the road's velocity at both ends of a cubic Hermite swing.
-        next_step = position(t0+tau*CYCLE/144, lane)
+        next_step = position(t0+tau*CYCLE/SHOT_FRAMES, lane)
         travelled = SPEED*STANCE/FPS
         span = SPEED*(CYCLE-STANCE)/FPS
         a = release*release*(3-2*release)
@@ -62,9 +62,7 @@ def solve(limb, target, hip, sway, frame):
 
 def run(player, lane):
     size = player.body.obj.scale.x
-    for i in range(144*SUBFRAMES+1):
-        f = 1 + i/SUBFRAMES
-        t = tau*(f-1)/144
+    for f,t in samples():
         age = (f-1+5*lane)%CYCLE
         angle = tau*age/CYCLE
         load = cos(2*angle-tau*STANCE/CYCLE)

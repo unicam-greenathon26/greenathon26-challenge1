@@ -2,11 +2,13 @@
 from math import cos, floor, pi, sin, tau
 
 from actors import GOLD, IVORY, LEATHER
-from model import frames, Part, Y
+from model import linear, Part, Y
+from films import FPS, SHOT_FRAMES
 
 LENGTH = 5.84
 LAPS = 4
-SPEED = LAPS*LENGTH/6
+SUBFRAMES = 4
+SPEED = LAPS*LENGTH*FPS/SHOT_FRAMES
 ROAD = .227
 ROWS = 27
 PITCH = LENGTH/ROWS
@@ -16,6 +18,11 @@ NEAR, FAR = -.653-SPAN/2, -.653+SPAN/2
 DEPTH = .055
 LEVEL = ROAD-DEPTH/2
 AXLE = LEVEL-RADIUS
+
+
+def samples():
+    for i in range(SHOT_FRAMES*SUBFRAMES+1):
+        yield 1+i/SUBFRAMES, tau*i/(SHOT_FRAMES*SUBFRAMES)
 
 
 def route(turns):
@@ -55,6 +62,7 @@ def treadmill(base):
         if j%3 != 0:
             for side in (-1,1):
                 row.box((side*.816,0,DEPTH/2+.001),(.043,PITCH-.035,.005),IVORY,0)
-        for f,t in frames(1):
+        for f,t in samples():
             y,z,angle = route(t/tau*LAPS+j/ROWS)
             row.key(f,at=(0,y,z),rot=(angle,0,0))
+        linear([row])
