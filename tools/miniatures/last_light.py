@@ -7,6 +7,7 @@ from gardens import oak, hedge, pine, spire
 from landmarks import keep, fontana
 from model import Part, frames
 from piazza import lantern, bench, bouquet
+from ramblers import borders
 from scenery import volume
 from village import Street, paving
 
@@ -75,6 +76,7 @@ def garden():
             st.instance(bouquet,(side*5.527*cos(a),-6.998+5.527*sin(a),0),a,.717)
     terraces(st)
     doors(st)
+    borders(st)
     parapet()
     lights()
 
