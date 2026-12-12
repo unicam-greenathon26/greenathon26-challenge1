@@ -25,7 +25,7 @@ test.beforeEach(async ({ page, browserName }) => {
     const start = AudioBufferSourceNode.prototype.start
     window.notes = []
     AudioBufferSourceNode.prototype.start = function (when, offset, duration) {
-      window.notes.push({ offset, duration, loop: this.loop, start: this.loopStart, end: this.loopEnd })
+      window.notes.push({ offset, duration, loop: this.loop, start: this.loopStart, end: this.loopEnd, rate: this.playbackRate.value })
       return start.apply(this, arguments)
     }
   }, browserName === 'chromium')
@@ -107,4 +107,50 @@ test('an interrupted sound download never starts later and a failed download can
   await page.locator('[data-lang=it]').click()
   await expect(sound).toHaveAttribute('aria-label', 'Disattiva suoni')
   await sound.click()
+})
+
+test('the two cathedral clappers strike over the square in time with their own notes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/game/index.html')
+  const sound = page.locator('.sound')
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-busy', 'false')
+  await expect.poll(() => page.evaluate(() => window.ctx?.state)).toBe('running')
+  const { strikes, near, held, far } = await page.evaluate(async offset => {
+    const { Scene } = await import('./vendor/three.module.min.js')
+    const { cathedral } = await import('./js/landmarks.js')
+    const { entrance } = await import('./js/cavour.js')
+    const scene = new Scene()
+    const draw = cathedral(scene)
+    draw(0, entrance)
+    for (let i = 0; i < 140 && !scene.getObjectByName('Duomo'); i++) {
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    const clappers = []
+    scene.traverse(obj => { if (obj.name.startsWith('Battaglio')) clappers.push(obj) })
+    if (clappers.length !== 2) throw Error('Missing cathedral clapper')
+    const bells = () => window.notes.filter(n => n.offset === offset)
+    const strikes = []
+    // Cross both ends of a full loop, measuring each actual glTF rotation.
+    for (let frame = 1; frame <= 192; frame++) {
+      const was = bells().length
+      draw(1/24 + 1e-10, entrance)
+      const peak = Math.max(...clappers.map(c => 2 * Math.acos(Math.abs(c.quaternion.w))))
+      if (peak > .378 || bells().length !== was) {
+        strikes.push({ frame, peak, rate: bells()[was]?.rate })
+      }
+    }
+    const near = bells().length
+    for (let i = 0; i < 192; i++) draw(0, entrance)
+    const held = bells().length
+    const distant = { ...entrance, x: entrance.x + 120 }
+    for (let i = 0; i < 192; i++) draw(1/24, distant)
+    return { strikes, near, held, far: bells().length }
+  }, cues.bell[0])
+  expect([near, held, far]).toEqual([3, 3, 3])
+  expect(strikes.map(hit => hit.frame)).toEqual([21, 64, 137])
+  for (const [i, hit] of strikes.entries()) {
+    expect(hit.peak).toBeCloseTo(.378198, 4)
+    expect(hit.rate).toBeCloseTo(i === 1 ? 2 ** (5/12) : 1, 5)
+  }
 })
