@@ -15,6 +15,7 @@ const P: Record<string, string> = {
   muted: '<path d="M3 9h4l5-4v14l-5-4H3zM16.5 9.5l5 5m0-5-5 5"/>',
   speaker: '<path d="M3 9h4l5-4v14l-5-4H3zM16 8.5a5 5 0 0 1 0 7m2.8-9.8a9 9 0 0 1 0 12.6"/>',
   pause: '<path d="M8 5v14m8-14v14" stroke-width="3"/>',
+  replay: '<path d="M4.3 7.8a8.6 8.6 0 1 1-.2 8M4 3v5.5h5.5" />',
   play: '<path d="m6 4 13 8-13 8z" fill="currentColor"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
   locate: '<path d="M3.5 11.2 20 4l-7.2 16.5-2-7.3z"/>',
