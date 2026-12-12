@@ -93,7 +93,7 @@ def vigilia():
             candle(p,side*(1.076+j*.365),-2.21+j*.088,.082,.39+.152*j)
     drummer(p,(-1.928,-1.104,.083),.952,RED,0,.553,0,role='ember-red')
     drummer(p,(1.951,-1.127,.083),.914,BLUE,1,-.556,pi,role='ember-blue')
-    bonfire(Part('Bonfire',p,(0,-1.336,.032)))
+    bonfire(Part('Bonfire',p,(0,-1.336,.032)),detail=True)
     return dict(focus=1.575,width=9.6,azimuth=.104,night=True)
 
 

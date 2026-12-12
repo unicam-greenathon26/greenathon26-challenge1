@@ -278,11 +278,15 @@ def candle(p,x,y,z,height=1):
     flame(p,(x,y,z+height+.032),.277,'FF8A15',x*4+y)
 
 
-def bonfire(p):
+def bonfire(p, detail=False):
+    if detail:
+        from kindling import hearth
+        hearth(p)
     for i in range(9):
         a = i*tau/9
-        p.stick((.938*cos(a),.884*sin(a),.138),(.231*cos(a),.237*sin(a),.685),.108,WOOD)
-        p.oval((.947*cos(a),.896*sin(a),.149),.089,'B9763B',n=10)
+        if not detail:
+            p.stick((.938*cos(a),.884*sin(a),.138),(.231*cos(a),.237*sin(a),.685),.108,WOOD)
+            p.oval((.947*cos(a),.896*sin(a),.149),.089,'B9763B',n=10)
         flame(p,(.376*cos(a),.375*sin(a),.247),1.004+.27*sin(a*3),'FF5906',a)
     flame(p,(0,0,.33),2.514,'FF6506',4.3)
     flame(p,(.07,-.32,.42),1.494,'FFA511',2.52)
