@@ -208,6 +208,7 @@ function answerHtml(q, res) {
           </details>` : (c.status === 'grey' ? '' : `<p class="why">${esc(t(ASK_UI.noSource))}</p>`)}
         </li>`).join('')}</ol>`
     : `<p class="claim">${esc(res.answer)}</p>${res.fallbackSources.length ? `<ul class="srcs">${res.fallbackSources.map(srcLine).join('')}</ul>` : ''}`;
+  if (!res.claims.length) return head + `<h3>${esc(t(ASK_UI.answerOnly))}</h3>` + body;
   return head + `<h3>${esc(t(ASK_UI.answerTitle))}</h3>` + body + mode + `<p class="fine">${esc(t(ASK_UI.labelNote))}</p>`;
 }
 
