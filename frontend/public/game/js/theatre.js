@@ -48,6 +48,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let spin = null, drift = 0, sway = 0;
   let reader = null;
   let zoom = 1, targetZoom = 1;
+  const centre = new THREE.Vector3(0, 1.69, 0), mark = centre.clone(), start = centre.clone();
+  let inspection, follow, transit = 1, bearing = 0;
   let last = performance.now(), frameId, room = null, roomId = 0, interior;
   const loader = new GLTFLoader();
   const sets = new Map();
@@ -174,23 +176,40 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       drift = damp(drift, drag || spin ? 0 : .129 * Math.sin(time * .57), 3, dt);
       sway = damp(sway, drag || spin ? 0 : .029 * Math.cos(time * .51), 3, dt);
     }
-    const yaw = angle + drift;
-    const pitch = tilt + sway;
+    if (inspection) {
+      // Blend towards the moving point itself instead of smoothing its
+      // coordinates each frame. Once settled there is no tracking lag.
+      if (follow) {
+        follow.getWorldPosition(mark);
+        bearing = Math.atan2(mark.x, mark.z);
+      }
+      transit = still ? 1 : Math.min(1, transit + dt / .73);
+      centre.lerpVectors(start, mark, 1 - (1 - transit) ** 3);
+    }
+    const calm = inspection ? 1 / zoom : 1;
+    const yaw = angle + bearing + drift * calm;
+    const pitch = tilt + sway * calm;
     const medal = current.id === 'medal';
     const framing = medal
       ? Math.max(4.78, 3.78 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360))
       : distance;
-    const d = framing * (1 + .067 * Math.exp(-elapsed * 5));
+    let d = framing * (1 + .067 * Math.exp(-elapsed * 5));
     if (zoom !== targetZoom) {
       zoom = still ? targetZoom : damp(zoom, targetZoom, 9, dt);
       if (Math.abs(zoom - targetZoom) < .001) zoom = targetZoom;
-      camera.zoom = zoom;
+    }
+    // Move the eye as well as the lens. Limit the dolly so that an orbit
+    // around a detail can never put the camera inside a wall.
+    const dolly = inspection ? Math.min(Math.sqrt(zoom), framing / 10) : 1;
+    d /= dolly;
+    if (camera.zoom !== zoom / dolly) {
+      camera.zoom = zoom / dolly;
       camera.updateProjectionMatrix();
     }
-    const focus = (medal ? -.29 : 1.69) + .38 * (zoom - 1);
-    camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), focus + d * Math.sin(pitch),
-      d * Math.cos(yaw) * Math.cos(pitch));
-    camera.lookAt(0, focus, 0);
+    if (!inspection) centre.set(0, (medal ? -.29 : 1.69) + .38 * (zoom - 1), 0);
+    camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), d * Math.sin(pitch),
+      d * Math.cos(yaw) * Math.cos(pitch)).add(centre);
+    camera.lookAt(centre);
     if (fire.visible) fire.intensity = 9 + 1.6 * Math.sin(14*time) + 1.14 * Math.cos(27*time);
     current.updateContacts();
     renderer.render(scene, camera);
@@ -241,6 +260,39 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   // interior as a static reference alongside the archive, outside the theatre.
   const api = {
     setZoom(value) { targetZoom = value; dirty = true; },
+    get exhibit() { return stage.classList.contains('exhibit') ? current?.id : null; },
+    inspect(view, options, onPick) {
+      if (!api.exhibit) return;
+      if (!inspection) {
+        inspection = { angle, tilt };
+        picker.listen(current.root, Object.keys(options), part => {
+          if (part && inspection) onPick(options[part]);
+        });
+      }
+      spin = drag = null;
+      start.copy(centre);
+      transit = 0;
+      // Preserve the eye's direction when entering or leaving a moving orbit.
+      const lastYaw = angle + bearing;
+      follow = view.track ? current.root.getObjectByName(view.track) : null;
+      if (follow) follow.getWorldPosition(mark);
+      else mark.fromArray(view.at);
+      bearing = follow ? Math.atan2(mark.x, mark.z) : 0;
+      angle = lastYaw - bearing;
+      aim = angle + Math.atan2(Math.sin(view.yaw - angle), Math.cos(view.yaw - angle));
+      targetTilt = view.pitch;
+      dirty = true;
+    },
+    endInspection() {
+      if (!inspection) return;
+      angle = aim = inspection.angle;
+      tilt = targetTilt = inspection.tilt;
+      picker.clear();
+      inspection = follow = drag = spin = null;
+      bearing = 0;
+      zoom = targetZoom = 1;
+      dirty = true;
+    },
     renderer, show, resize, rotate, picker, onFrame: null, onBook: null, override: null,
     faceFront() {
       spin = drag = null;
@@ -323,6 +375,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       stage.append(image);
     },
     closeRoom() {
+      api.endInspection();
       roomId++;
       room?.remove?.();
       room = null;
