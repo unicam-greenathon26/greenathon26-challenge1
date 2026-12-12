@@ -1,4 +1,4 @@
-"""Blender studies for three stops on the Camerino walk.
+"""Blender studies for four stops on the Camerino walk.
 
 These are deliberately compressed theatrical models. Geometry, staging and
 small details such as pots and books are original, with the city's inventory
@@ -17,6 +17,7 @@ from model import Part, X, frames, reset
 from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE, owl
 from scenery import stage, arch, flowers, shrub, volume, tree, PINE, WOOD, STONE, ROOF, TERRACOTTA
 from studio import save, export
+from duomo import cathedral
 
 PALE = 'FFDFB1'
 SAND = 'EDB680'
@@ -333,7 +334,7 @@ def rocca():
     owl(base,(1.567,-1.231,.213),.557,fly=False)
 
 
-BUILDERS = {'rocca': rocca, 'santamaria': santamaria, 'palazzo': palazzo}
+BUILDERS = {'duomo': cathedral, 'rocca': rocca, 'santamaria': santamaria, 'palazzo': palazzo}
 
 
 if __name__ == '__main__':

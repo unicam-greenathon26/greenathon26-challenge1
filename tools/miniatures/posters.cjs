@@ -7,7 +7,7 @@ const renders = resolve(__dirname, 'renders')
 const stage = resolve(__dirname, '../../frontend/public/game/assets/stage')
 const sets = [
   'camerino', 'vigilia', 'corteo', 'corsa', 'spada', 'archivio',
-  'palazzo', 'santamaria', 'rocca', 'guide-1', 'guide-2', 'guide-3', 'guide-4', 'film',
+  'palazzo', 'duomo', 'santamaria', 'rocca', 'guide-1', 'guide-2', 'guide-3', 'guide-4', 'film',
 ]
 
 async function poster(name, verify) {
