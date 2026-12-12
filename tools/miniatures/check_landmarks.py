@@ -22,6 +22,31 @@ def child_of(obj,name):
     return False
 
 
+def grains(pigeons, ground, f):
+    """Check all six actual bill contacts and the support under toes and grain."""
+    from doves import FIRST, PAVING
+    for i,(feet,head) in enumerate(pigeons):
+        if f == 1:
+            for x,y,z in feet.xyz:
+                if z > PAVING+.003:
+                    continue
+                point = ground.geometry().ray_cast(Vector((x,y,z)),Vector((0,0,-1)),.003)[0]
+                if point is None or abs(point.z-PAVING)>.0001:
+                    raise ValueError(f'{feet.obj.name}: foot or kernel over a paving joint')
+        # The three flat caps on the kernels sit .024 above the local feet.
+        cap = feet.obj.location.z+.024*feet.obj.scale.z
+        gap = head.lo[2]-cap
+        if gap<.0004:
+            raise ValueError(f'{head.obj.name} crosses a kernel at {f:g}')
+        if (f-1-FIRST[i])%64:
+            continue
+        tip = head.xyz[head.xyz[:,2].argmin()]
+        kernel = [p for p in feet.xyz if abs(p[2]-cap)<.00001
+                  and (p[0]-tip[0])**2+(p[1]-tip[1])**2<.012**2]
+        if gap>.0006 or len(kernel)!=10:
+            raise ValueError(f'{head.obj.name}: off target at {f:g}')
+
+
 def inspect(site):
     scene = reset(8)
     BUILDERS[site]()
@@ -41,12 +66,20 @@ def inspect(site):
     checks = list(product(bird,stage))+list(product(eyes+feet,wings))+list(product(swifts,church))
     if len(eyes)!=4 or len(wings)!=4 or len(feet)!=2 or (site=='santamaria' and len(swifts)!=14):
         raise ValueError(f'{site}: missing joints')
+    if site=='duomo':
+        def item(name):
+            return next(m for m in stage if m.obj.name==name)
+        pairs = [(item('Piccione'+s),item('Colombino'+s)) for s in ('','.001')]
+        stones = item('PiazzaCavour')
+        checks.extend((head,feet) for feet,head in pairs)
     previous = {}
     held = 0
     worst = 0
     for f in steps(scene,4,192):
         for s in meshes:
             s.pose(graph)
+        if site=='duomo':
+            grains(pairs,stones,f)
         for a,b in checks:
             a.check(b,f'{site}, frame {f:g}')
         book = next(s for s in stage if s.obj==cover)
