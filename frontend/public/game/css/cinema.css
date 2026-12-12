@@ -182,3 +182,17 @@ html:has(.cinema[open]) { overflow: hidden }
   body:not(.still) .reel-cover img { transition: transform .75s ease-out }
   body:not(.still) .reel-cover:hover img { transform: scale(1.035) }
 }
+
+/* A compact title identifies a linked film on a landscape phone. The
+   playing picture keeps the whole screen. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .cinema:has(.reel-cover:not([hidden])) header {
+    left: 0; right: 0; top: 0; padding: 8px 12px 28px 5%;
+    background: linear-gradient(#07182cbd, transparent); pointer-events: none;
+  }
+  .cinema:has(.reel-cover:not([hidden])) h2 {
+    position: static; width: auto; height: auto; clip-path: none;
+    font-size: clamp(18px, 4vw, 25px); text-shadow: 0 1px 5px #03112555;
+  }
+  .cinema .return { pointer-events: auto }
+}
