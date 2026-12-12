@@ -47,6 +47,34 @@ test('a denied location leaves the question field usable', async ({ page }) => {
   await expect(page.locator('#question')).toBeEnabled()
 })
 
+test('playback clears the shortcuts and denied location message on a short phone', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 300 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: (_, denied) => denied({ code: 1, PERMISSION_DENIED: 1 }) },
+    })
+  })
+  await page.goto('/?mode=kids')
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.shortcuts').evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)))
+  async function checkRow(selector) {
+    const row = await page.locator(selector).boundingBox()
+    for (const controls of ['.playback', '.times']) {
+      const area = await page.locator(controls).boundingBox()
+      expect(row.y + row.height).toBeLessThanOrEqual(area.y)
+    }
+  }
+  await checkRow('.shortcuts')
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  await expect(page.getByText(/Location access is off/)).toBeVisible()
+  await checkRow('.location-error')
+  await checkRow('.adult')
+  await page.setViewportSize({ width: 568, height: 320 })
+  await checkRow('.location-error')
+  await checkRow('.adult')
+})
+
 test('photo, citations and additional answers fit on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const start = sample('start')
