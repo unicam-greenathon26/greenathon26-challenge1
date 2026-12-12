@@ -3,6 +3,7 @@
 // streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import { wallShade } from './masonry.js';
 import { FLOOR } from './facades.js';
 import { drape } from './drape.js';
 import { ground } from './grade.js';
@@ -377,6 +378,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       const m = lay(new THREE.Mesh(g, mat)); m.castShadow = casts; return m;
     };
     mesh(pv, lit({ map: cobble }), false);
+    wallShade(scene, walls);
     mesh(lo, lit({ map: streetLevel, vertexColors: true }));
     mesh(hi, lit({ map: facade, vertexColors: true }));
     mesh(rf, lit({ map: tiles, vertexColors: true }));
