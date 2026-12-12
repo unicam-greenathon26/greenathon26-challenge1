@@ -85,8 +85,15 @@ def ripple(flag, phase):
         flag.bend(f,poses)
 
 
+def hang(stage, team, at, phase):
+    flag = Sheet('Standard',stage,at,(0,0,-LENGTH),FOLDS)
+    fabric(flag,*teams[team])
+    embroidery(flag,team,panel)
+    ripple(flag,phase)
+
+
 def standards(stage):
-    for k,(main,other) in enumerate(teams):
+    for k,(main,_) in enumerate(teams):
         x,y,z = (k-1)*1.51,1.21,3.994
         stage.cylinder((x+.631,y,2.117),.044,4.14,LEATHER,n=12)
         stage.oval((x+.631,y,4.217),.099,GOLD)
@@ -94,7 +101,4 @@ def standards(stage):
         for i in range(-2,3):
             stage.stick((x+i*.225-.057,y,z),(x+i*.225+.057,y,z),.063,main,n=14)
         stage.oval((x-.702,y,z),.063,SUN,n=12)
-        flag = Sheet('Standard',stage,(x,y,z-.018),(0,0,-LENGTH),FOLDS)
-        fabric(flag,main,other)
-        embroidery(flag,k,panel)
-        ripple(flag,k*.802)
+        hang(stage,k,(x,y,z-.018),k*.802)
