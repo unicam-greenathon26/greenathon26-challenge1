@@ -34,6 +34,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let width, height, distance, current, index = -1;
   let time = 0, elapsed = 0, dirty = true, paused = reducedMotion;
   let angle = .16, aim = .16, tilt = .31, targetTilt = .31, drag = null;
+  let spin = null, drift = 0, sway = 0;
   let last = performance.now(), frameId, room = null;
   const loader = new GLTFLoader();
   const sets = new Map();
@@ -95,7 +96,9 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     key.intensity = night ? .81 : 2.18;
     edge.color.set(night ? 0x909aff : 0xffddaa);
     fire.visible = night;
-    elapsed = 0;
+    elapsed = paused ? 10 : 0;
+    spin = drag = null;
+    drift = sway = 0;
     dirty = true;
     aim = .16;
     angle = paused ? aim : -.19;
@@ -115,7 +118,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
 
   function frame(now) {
     frameId = requestAnimationFrame(frame);
-    const dt = Math.min(.09, (now - last) / 1000);
+    const dt = clamp((now - last) / 1000, 0, .09);
     last = now;
     if (api.override) {
       api.override(dt);
@@ -131,11 +134,21 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       elapsed += dt;
       current.mixer.update(dt);
     }
-    const ease = still ? Infinity : drag ? 23 : 5;
-    angle = damp(angle, aim, ease, dt);
-    tilt = damp(tilt, targetTilt, ease, dt);
-    const yaw = angle + (drag ? 0 : .129 * Math.sin(time * .57));
-    const pitch = tilt + .029 * Math.cos(time * .51);
+    if (spin && !still) {
+      spin.time += dt;
+      const t = Math.min(1, spin.time / 2.45);
+      angle = aim = spin.start + 2 * Math.PI * t*t * (3 - 2*t);
+      if (t >= 1) spin = null;
+    }
+    const ease = drag ? 24 : 5;
+    angle = still ? aim : damp(angle, aim, ease, dt);
+    tilt = still ? targetTilt : damp(tilt, targetTilt, ease, dt);
+    if (!still) {
+      drift = damp(drift, drag || spin ? 0 : .129 * Math.sin(time * .57), 3, dt);
+      sway = damp(sway, drag || spin ? 0 : .029 * Math.cos(time * .51), 3, dt);
+    }
+    const yaw = angle + drift;
+    const pitch = tilt + sway;
     const d = distance * (1 + .067 * Math.exp(-elapsed * 5));
     const focus = 1.69;
     camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), focus + d * Math.sin(pitch),
@@ -149,11 +162,16 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   }
 
   function rotate(amount) {
-    aim += amount;
+    spin = null;
+    if (amount === Math.PI * 2 && !paused) spin = { start: angle, time: 0 };
+    else aim += amount;
     dirty = true;
   }
   canvas.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button || api.override || room) return;
+    spin = null;
+    aim = angle;
+    targetTilt = tilt;
     canvas.setPointerCapture(event.pointerId);
     drag = { x: event.clientX, y: event.clientY, angle: aim, pitch: targetTilt, id: event.pointerId };
   });
@@ -169,7 +187,10 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       rotate(event.key === 'ArrowLeft' ? .34 : -.34);
     } else if (event.key === 'Home') {
-      aim = .16; targetTilt = .31; dirty = true;
+      spin = null;
+      aim = angle - Math.atan2(Math.sin(angle - .16), Math.cos(angle - .16));
+      targetTilt = .31;
+      dirty = true;
     } else return;
     event.preventDefault();
     event.stopPropagation();
@@ -179,7 +200,11 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   // interior as a static reference alongside the archive, outside the theatre.
   const api = {
     renderer, show, resize, rotate, onFrame: null, override: null,
-    setPaused(value) { paused = value; dirty = true; },
+    setPaused(value) {
+      paused = value;
+      if (paused) { aim = angle; targetTilt = tilt; }
+      dirty = true;
+    },
     async showRoom(def) {
       const image = new Image();
       image.className = 'room-image';
