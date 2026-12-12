@@ -16,11 +16,11 @@ from shots import SHOTS, direct
 
 # Ground, horizon and zenith colours
 HORIZON = {
-    'camerino': ('F1CE91','FFF1C2','68BFE7'),
-    'vigilia': ('644158','633F64','141638'),
-    'corteo': ('F0A861','FFE8AE','92B3BF'),
-    'corsa': ('FDCF84','FFF5CF','74CADA'),
-    'spada': ('EB8543','FFE889','F68A53'),
+    'camerino': ('EECF85','75CDFA','2676C1'),
+    'vigilia': ('8F4143','38376F','100D3A'),
+    'corteo': ('EAB375','B9D2C5','77A3BF'),
+    'corsa': ('ECAF74','69D7E6','3676A5'),
+    'spada': ('E7824B','FFCC57','FC704C'),
     'archivio': ('734F78','DAA080','50305C'),
 }
 
@@ -31,7 +31,8 @@ def backdrop(scene, name):
     curve = [(-35,-.69,ground), (3,-.69,ground)]
     for i in range(1,17):
         angle = tau/4*i/16
-        color = tuple(c+(s-c)*sin(angle) for c,s in zip(ground,sky))
+        t = sin(angle)
+        color = tuple(c*(1-t) + s*t*(1-t**6) + h*t**7 for c,s,h in zip(ground,sky,high))
         curve.append((3+5*sin(angle),4.31-5*cos(angle),color))
     curve.extend([(10,11,high),(12,38,high)])
     vertices = [(x,y,z) for y,z,_ in curve for x in (-65,65)]
@@ -78,8 +79,8 @@ def dust(scene, name):
             scene.collection.objects.link(obj)
         obj.visible_shadow = obj.visible_diffuse = obj.visible_glossy = False
         obj.visible_transmission = False
-        x,y,z = rng.uniform(-8,8),rng.uniform(1.6,6),rng.uniform(.8,8.7)
-        scale = rng.uniform(.009,.034)
+        x,y,z = rng.uniform(-8,8),rng.uniform(1.21,5),rng.uniform(.9,5.7)
+        scale = rng.uniform(.016,.054)
         for f in range(1,146,8):
             phase = f*tau/144
             obj.location = (x+.34*sin(phase+i),y+.21*cos(phase+i*.1),z+.53*sin(phase*.5+i))
@@ -102,6 +103,8 @@ def lighting(scene, name):
     paint_layer.links.new(grain.outputs['Fac'],bump.inputs['Height'])
     paint_layer.links.new(bump.outputs['Normal'],shader.inputs['Normal'])
     if name == 'vigilia':
+        scene.world.color = (.059,.071,.248)
+        bpy.data.lights['Edge'].energy = 1130
         lamp = bpy.data.lights['Firelight']
         for f in range(0,147,2):
             lamp.energy = 185+26*sin(f*.34)+17*cos(f*.85)+14*sin(f*.568)
