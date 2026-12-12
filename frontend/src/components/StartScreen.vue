@@ -120,7 +120,9 @@ async function aroundMe() {
           </svg>
           <span>Le Marche, Italy</span>
         </div>
-        <h1 id="town">Camerino</h1>
+        <h1 id="town" aria-label="Camerino">
+          <span v-for="(letter, i) of 'Camerino'" :key="i" :style="{ '--i': i }" aria-hidden="true">{{ letter }}</span>
+        </h1>
         <p class="intro">
           {{ kids ? 'Ask a question, complete a mission and collect a stamp.' : 'Explore the people, places and traditions of this Italian hill town.' }}
         </p>
@@ -305,5 +307,39 @@ h1 {
   h1 { font-size: 14vw }
   .welcome { padding-top: 32px; padding-bottom: 90px; margin-left: 0 }
   .question { width: max(330px,55vw) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:has(.guide)) { scroll-behavior: smooth }
+  h1 { overflow: clip; padding: 0 .11em .04em .03em; margin-left: -.065em; margin-bottom: .07em }
+  h1 span {
+    display: inline-block;
+    transform-origin: 0 100%;
+    animation: title-in 1.1s var(--ease-out-expo) calc(60ms + var(--i) * 47ms) backwards;
+  }
+  .masthead, .region, .intro, .question, .shortcuts, .scroll-to {
+    animation: rise .9s var(--ease-out-expo) backwards;
+  }
+  .region svg { animation: turn 1.8s var(--ease-out-expo) backwards }
+  .region::after { animation: trail 1s .3s var(--ease-out-expo) backwards; transform-origin: left }
+  .intro { animation-delay: .32s }
+  .question { animation-delay: .42s }
+  .shortcuts { animation-delay: .52s }
+  .scroll-to { animation-delay: .65s }
+  .scroll-to :deep(svg) { animation: point 1.5s .8s 2 ease-in-out }
+  .question button { overflow: hidden }
+  .question button:hover :deep(svg) { animation: send .45s var(--ease-out-quart) }
+  .question:focus-within > :deep(svg) { animation: turn 1s var(--ease-out-expo) }
+}
+@keyframes title-in {
+  from { opacity: 0; transform: translateY(95%) rotate(9deg) }
+  45% { opacity: 1 }
+}
+@keyframes trail { from { transform: scaleX(0) } }
+@keyframes turn { from { transform: rotate(-130deg) scale(.5) } }
+@keyframes point { 50% { transform: translateY(4px) } }
+@keyframes send {
+  49% { transform: translateX(40px) }
+  50% { transform: translateX(-40px) }
 }
 </style>
