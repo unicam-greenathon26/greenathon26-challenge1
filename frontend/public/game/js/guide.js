@@ -1,5 +1,6 @@
 // The articulated guide shares its costume and proportions with the book scenes.
 import * as THREE from '../vendor/three.module.min.js';
+import { mountPip } from './companion.js';
 import { shadow } from './contact.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
@@ -21,7 +22,7 @@ export function createGuide(scene) {
   patch.position.y = .04;
   person.add(patch);
 
-  let mixer, current, tint = '#D2382E';
+  let mixer, current, fly, tint = '#D2382E';
   const actions = {};
   const fabrics = new Set();
   function setTint(hex) {
@@ -29,18 +30,28 @@ export function createGuide(scene) {
     for (const fabric of fabrics) fabric.color.set(hex);
   }
 
-  const ready = new GLTFLoader().loadAsync('assets/stage/guide.glb').then((gltf) => {
-    gltf.scene.traverse((part) => {
+  const loader = new GLTFLoader();
+  const load = async (id) => {
+    const model = await loader.loadAsync('assets/stage/' + id + '.glb');
+    model.scene.traverse((part) => {
       if (!part.isMesh) return;
       part.castShadow = part.receiveShadow = true;
       part.material.side = THREE.FrontSide;
       if (part.material.name === 'Livery') fabrics.add(part.material);
     });
+    return model;
+  };
+  // Losing the companion download must still leave a playable walk.
+  const ready = Promise.all([load('guide'), load('pip').catch(() => null)]).then(([gltf, pip]) => {
     person.add(gltf.scene);
     mixer = new THREE.AnimationMixer(gltf.scene);
     for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
     current = actions.idle.play();
     mixer.update(0);
+    if (pip) {
+      fly = mountPip(person, gltf.scene.getObjectByName('Doublet'), pip);
+      fly(0, 0, false);
+    }
     setTint(tint);
     person.visible = true;
   });
@@ -63,6 +74,7 @@ export function createGuide(scene) {
     if (pace) action.timeScale = THREE.MathUtils.clamp(pace / speedAtNormalRate[gait], .48, 1.8);
     // Finish a blend into idle before freezing a reduced-motion pose.
     mixer.update(reducedMotion && !pace && action.time >= .2 ? 0 : dt);
+    fly?.(pace / RUN, dt, reducedMotion);
   }
   return { person, setTint, ready, animate };
 }
