@@ -94,3 +94,32 @@ def lantern(desk):
     for f,t in frames(2):
         fire.key(f,rot=(.057*cos(17*t),.105*sin(6*t)+.059*cos(21*t),0),
                  scale=(1,1,1+.132*sin(17*t)+.087*cos(11*t)))
+
+
+def rooftops(desk):
+    """Warm pinpricks of light among the blue silhouettes beyond the desk."""
+    rng = Random(534)
+    sky = Part('Twilight',desk,finish='Twilight')
+    sky.box((0,21,0),(60,.04,24),'204D67',0)
+    for row in range(3):
+        mass = Part('Hillside',desk,finish='Haze')
+        windows = Part('Distant glow',desk,finish='Distant')
+        x = -17
+        while x < 15:
+            w = rng.uniform(.68,1.48)
+            y = rng.uniform(5,6)+row*3.1
+            crest = .36*sin(x*1.638+row*3)+.29*cos(x*.819+row*2)
+            ridge = rng.uniform(-.761,.234)+.461*row+crest
+            eave = ridge-rng.uniform(.09,.31)
+            walls = ('0D263B','123147','194059')[row]
+            mass.cut([(x,-7),(x+w,-7),(x+w,eave),(x+w/2,ridge),(x,eave)],y,.51,walls)
+            if rng.random()<.2:
+                mass.oval((x,y-.4,eave-.136),(.164,.168,.916),'0A2130')
+            for j in range(3):
+                for i in range(2):
+                    if rng.random()>.35:
+                        continue
+                    u,v = x+(i+1)*w/3, eave-.247-.442*j
+                    tone = rng.choice(('FF9C32','FF8138','FFDD8B','FFAF58','82DEFF'))
+                    windows.box((u,y-.269,v),(.064,.021,rng.uniform(.064,.13)),tone,0)
+            x += w+.003
