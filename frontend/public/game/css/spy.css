@@ -105,3 +105,9 @@
   #riddle-choices button { height: 40px; padding-inline: 9px }
   .focus-view[data-spy] .magnification input { width: 12vw }
 }
+
+@media (orientation: landscape) and (max-height: 304px) {
+  body:not(.explore) > .showcase.playing .turntable { display: grid; grid-template-columns: 40px 40px; gap: 5px }
+  body > .showcase .spy { position: static }
+  body > .showcase .expand { grid-column: 2 }
+}
