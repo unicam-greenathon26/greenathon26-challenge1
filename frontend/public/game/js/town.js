@@ -17,6 +17,7 @@ import { celebration, finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
 import { circling } from './swifts.js';
 import { townMap } from './town-map.js';
+import { tracking } from './tracking.js';
 import { streetClearance } from './clearance.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -25,7 +26,6 @@ import { dressTown, squarePaving } from './piazza.js';
 import { createGuide, WALK, RUN } from './guide.js';
 
 const ROUTE_HEIGHT = .057;
-const AUTO = 20;  // fast travel between distant landmarks along the route
 const BAY = 3.3; // metres between openings
 const PLASTER = [0xf2dfbd, 0xecc793, 0xe7b9a0, 0xd9cdbb, 0xf3e9d2, 0xdfb98a];
 const ROOF = [0xc9764a, 0xb9603a, 0xd0855a];
@@ -414,6 +414,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   // ---- which points are inside a building (so the camera can stay out of walls) -----------------
   const { indoors, reach } = streetClearance([...T.buildings, { p: portico }, { p: palaceWalls }]);
 
+  const track = tracking(R, step, reach);
   const members = arrangeFestival({ at, indoors, length: LENGTH, streets: T.streets, line: R, spots,
     palace: nearestOnRoute(spots.palazzo.x, spots.palazzo.z) });
   let updateCrowds;
@@ -450,7 +451,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   // ---- state and one step of time ---------------------------------------------------------------
   const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, cam: at(0).yaw, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
   let dockHeight = 0;
-  const camPos = new THREE.Vector3(), camAt = new THREE.Vector3(), desPos = new THREE.Vector3(), desAt = new THREE.Vector3();
+  const camPos = new THREE.Vector3(), camAt = new THREE.Vector3();
+  let height = 0, focus = 0;
   const diff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   function update(dt) {
@@ -465,7 +467,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     } else if (st.auto) {
       const d = st.auto.s - st.s;
       if (reducedMotion) st.snap = true;
-      if (!reducedMotion && Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(AUTO, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
+      if (!reducedMotion && Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(track(st.s).speed, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
       else { const a = st.auto; st.auto = null; st.s = a.s; a.done(true); }
     }
     if (speed) st.s = Math.max(0, Math.min(LENGTH, st.s + speed * dt));
@@ -480,9 +482,13 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
 
     // camera: behind the direction of travel; ← → look around and it swings back when released
     if (moving || Math.abs(st.input.x) > 0.12) st.target = null;                 // walking or looking around releases the view
+    const view = track(st.s);
+    st.cam = view.yaw;
+    const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
     const want = st.target ? diff(Math.atan2(st.target.x - p.x, st.target.z - p.z), st.cam) : (Math.abs(st.input.x) > 0.12 ? -st.input.x * 1.25 : 0);
-    st.look += diff(want, st.look) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 3));
-    st.cam += diff(p.yaw, st.cam) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 2.4));
+    const delta = diff(want, st.look);
+    st.look += st.snap || reducedMotion ? delta :
+      THREE.MathUtils.clamp(delta * (1-Math.exp(-dt*4)), -dt*2.35, dt*2.35);
     const yaw = st.cam + st.look, portrait = w / h < 0.85;
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && (st.s < 1 || st.target.x === spots.santamaria.x);
@@ -495,34 +501,26 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const short = 1 - THREE.MathUtils.smoothstep(h, 375, 530);
     const lens = courtyard ? 60 + 10*narrow : opening ? 60 + 11*narrow + 4*short : 57;
     const far = courtyard ? 12.95 : duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
-    const available = reach(p.x, p.z, yaw, far);
-    st.back = st.snap || reducedMotion ? available : Math.min(available, st.back + dt * 5);
+    const desired = st.target ? far : Math.min(far, view.back);
+    st.back += (desired - st.back) * a;
+    st.back = Math.min(st.back, reach(p.x, p.z, yaw, Math.max(st.back, desired)));
     const back = st.back;
     // Clear the guide's hat so all three performers are visible at the finish.
     const arrivalLift = THREE.MathUtils.smoothstep(st.s, LENGTH - 6, LENGTH);
     const up = (courtyard ? 3.03 : duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45 + arrivalLift;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
     const aim = courtyard ? 4.01 : opening ? 3.38 + .13*narrow - .15*short : duomo ? 4.35 : arrival ? 3.05 : 1.8;
-    desAt.set(p.x + Math.sin(yaw) * lead, aim, p.z + Math.cos(yaw) * lead);
-    desPos.set(p.x - Math.sin(yaw) * back, up, p.z - Math.cos(yaw) * back);
-    // Track the local pitch with a gentle lead instead of pitching the
-    // horizon through every grade change in a single frame.
-    desAt.y += elevation + .45*(ground(desAt.x,desAt.z)-elevation);
-    desPos.y += elevation + .58*(ground(desPos.x,desPos.z)-elevation);
-    const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
+    // Orbit a single anchor on the walker. Smoothing two world positions
+    // independently lets a fast-moving subject outrun the camera at a bend.
+    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    camAt.set(p.x + dx*lead, 0, p.z + dz*lead);
+    camPos.set(p.x - dx*back, 0, p.z - dz*back);
+    height += (up + .58*(ground(camPos.x,camPos.z)-elevation) - height) * a;
+    focus += (aim + .45*(ground(camAt.x,camAt.z)-elevation) - focus) * a;
+    camPos.y = elevation + height;
+    camAt.y = elevation + focus;
     st.snap = false;
     camera.fov += (lens - camera.fov) * a;
-    camPos.lerp(desPos, a); camAt.lerp(desAt, a);
-    if (a < 1) {
-      // The eased camera may take a shortcut through a corner between two
-      // valid poses. Clip that last leg too, especially during fast travel.
-      const dx = camPos.x - p.x, dz = camPos.z - p.z, d = Math.hypot(dx, dz) || .01;
-      const visible = reach(p.x, p.z, Math.atan2(-dx, -dz), d);
-      if (visible < d) {
-        camPos.x = p.x + dx * visible / d;
-        camPos.z = p.z + dz * visible / d;
-      }
-    }
     st.cox += (st.ox - st.cox) * a; st.coy += (st.oy - st.coy) * a;
     camera.position.copy(camPos); camera.lookAt(camAt);
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
