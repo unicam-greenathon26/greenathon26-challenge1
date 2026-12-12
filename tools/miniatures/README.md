@@ -6,7 +6,7 @@ Open **Kids mode** from the homepage. Pick **Watch film** for *Pip and the Palio
 
 The film follows the festival from the first bonfire to the finish, then visits the archive. Each scene links back to a live, rotatable miniature. Captions describe the music and sounds. The English and Italian scene guides describe the action and also work if the film cannot play. Browsers fetch the movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 13 binary glTF files contain 15 animation clips. The guide carries separate idle, walk and run actions. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 14 binary glTF files contain 16 animation clips. The guide carries separate idle, walk and run actions. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `navata` | The basilica interior | The gathering, chandeliers and candles |
 | `festa` | The street cast | Banners and spectators in staggered groups |
 | `palazzo` | Palazzo Ducale | Pip in the courtyard |
+| `duomo` | Camerino Cathedral | A pair of swinging bells and two pigeons |
 | `santamaria` | Santa Maria in Via | Swifts above the church |
 | `rocca` | Rocca Borgesca | The tower and fountain |
 
@@ -39,7 +40,7 @@ render_project walker.py --preview
 render_project piazza.py
 render_project navata.py
 render_project festa.py
-render_project landmarks.py --preview palazzo santamaria rocca
+render_project landmarks.py --preview palazzo duomo santamaria rocca
 ```
 
 The function above uses Bash or Zsh. Use `render_project build.py --preview vigilia` to rebuild a single chapter. Blender writes editable sets to `renders/` and exports the glTF files to the web folder. Preview renders provide still images for the guide picker, reduced-capability devices and loading states.
@@ -79,7 +80,11 @@ The goal is to help visitors recognize a place and choose a story. The homepage 
 
 The festival association’s [three districts](https://www.corsaallaspada.it/i-terzieri/) and [drummers](https://www.corsaallaspada.it/i-gruppi/tamburini-emma-magini/) informed the banner colours and performances. The guide, owl, choreography and podium result are fictional. The score is original. The miniatures are interpretations of the architecture, with simplified proportions, invented details and visual shortcuts for small screens. Visitor information and photographs remain separate from the illustrated views.
 
-The municipal references cover [San Venanzio](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/), [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/), [Santa Maria in Via](https://turismo.comune.camerino.mc.it/luogo/santuario-di-santa-maria-in-via/) and [Rocca Borgesca](https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/). The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
+The municipal references cover [San Venanzio](https://turismo.comune.camerino.mc.it/luogo/basilica-di-san-venanzio/), [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/), [Santa Maria in Via](https://turismo.comune.camerino.mc.it/luogo/santuario-di-santa-maria-in-via/) and [Rocca Borgesca](https://turismo.comune.camerino.mc.it/luogo/rocca-borgesca/).
+
+For the cathedral, see the city’s [building record](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/cattedrale/) and [guide to Piazza Cavour](https://turismo.comune.camerino.mc.it/luogo/piazza-cavour/). The street version reuses the five arches, both towers and bell tracks from the tabletop model. It fits the front to the edge of the square in the map. The street façades use ten modular designs for doors, shutters, stonework and other details, informed by [photographs of the corso](https://www.ansa.it/sisma_ricostruzione/photogallery/2021/02/27/dopo-oltre-4-anni-dal-sisma-riaperto-a-camerino-corso-principale_672cbf7f-e705-4838-8d2b-31c52ad5f61c.html).
+
+The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
 
 ## Run the checks
 
