@@ -1,0 +1,198 @@
+.film-open, .visit {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 19px; flex: none;
+  color: var(--ink); background: var(--orange); font: 800 16px/1.1 var(--display);
+  border: none; border-radius: 100px; box-shadow: 0 3px #d77909;
+  transition: background .2s, transform .2s;
+}
+.film-open svg, .visit svg { width: 21px; height: 21px }
+.explore .film-open, .film-open[hidden] { display: none }
+.film-open:hover, .visit:hover { background: #ffce63; transform: translateY(-2px) }
+.film-open:active, .visit:active { transform: translateY(3px) }
+html:has(.cinema[open]) { overflow: hidden }
+.cinema {
+  width: min(94vw, 1160px, calc((100dvh - 190px) * 16 / 9));
+  max-width: 100%; max-height: 96dvh; padding: 0;
+  background: #0e223c; border-radius: 24px; border: 0;
+  color: var(--paper); box-shadow: 0 18px 78px #05133199; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #fffa #0e223c;
+}
+.cinema::backdrop { background: #081728c9; backdrop-filter: blur(9px) }
+.cinema[open] { animation: rise .35s ease-out both }
+.cinema header, .cinema footer {
+  display: flex; align-items: center; gap: 16px; padding: 12px 19px;
+  font: 800 17px/1.2 var(--display);
+}
+.cinema h2 { font-size: clamp(24px, 2.25vw, 34px); letter-spacing: -.037em; margin: 0 }
+.cinema .length { opacity: .76; font-size: 15px; font-variant-numeric: tabular-nums }
+.cinema .return {
+  margin-left: auto; height: 42px; width: 42px; flex: none;
+  color: var(--paper); background: #ffffff21;
+}
+.cinema .return:hover { background: #ffffff52 }
+.cinema :focus-visible { outline: 3px solid #fff2aa; outline-offset: 3px }
+.cinema video { width: 100%; display: block; aspect-ratio: 16/9; background: #061423; object-fit: contain }
+.cinema video:focus-visible { outline-offset: -3px }
+.cinema .film-error { margin: 12px 19px }
+.cinema footer { justify-content: space-between; padding-bottom: 5px }
+.cinema .visit { height: 42px; padding-inline: 16px }
+.cinema summary {
+  font: 700 16px/1.24 var(--display); cursor: pointer;
+  padding: 7px 19px 15px; width: fit-content; color: #ffda92;
+}
+.cinema ol {
+  margin: 0; padding: 0 19px 24px; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(224px,100%),1fr)); gap: 14px 28px;
+}
+.cinema li { border-top: 1px solid #fff3 }
+.cinema li button {
+  background: none; font: 800 17px/1.3 var(--display); text-align: left;
+  min-height: 44px; padding: 5px 0; border: none; text-decoration: underline; text-underline-offset: 3px;
+}
+.cinema li button:is(:hover,[aria-current=step]) { color: #ffcd67 }
+.cinema li p { margin: 0; font-size: 16px; line-height: 1.375; color: #d6e5f7 }
+@media (max-width: 750px), (max-aspect-ratio: 1/1), (max-height: 560px) {
+  .film-open { height: 42px; padding: 0 13px; font-size: 14px; gap: 6px }
+}
+@media (max-width: 715px) {
+  .film-open { padding: 0; width: 42px }
+  .film-open span { display: none }
+}
+@media (max-width: 600px) {
+  .cinema { border-radius: 18px }
+  .cinema header, .cinema footer { gap: 9px; font-size: 15px; padding-inline: 12px }
+  .cinema footer { align-items: center }
+  .cinema .visit { font-size: 14px; padding-inline: 12px }
+  .cinema summary { padding-inline: 12px; font-size: 15px }
+}
+@media (max-width: 415px) {
+  .top { gap: 6px }
+  .brand { gap: 5px }
+  .brand-name { font-size: 18px }
+  .film-open, .explore-top, .top .return { width: 39px; height: 39px }
+  .lang { height: 39px }
+  .lang button { width: 33px }
+}
+@media (max-width: 365px) {
+  .top .return { width: 25px; background: none; color: var(--text-color) }
+  .brand-name { font-size: 16px }
+  .cinema h2 { font-size: 21px }
+  .cinema .length { display: none }
+}
+@media (max-width: 345px) {
+  .brand { gap: 1px }
+  .top { gap: 5px }
+  .brand-name { font-size: 15px }
+  .lang button { width: 31px }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .cinema { width: min(100vw, calc(100dvh * 16 / 9)); max-height: 100dvh; border-radius: 0 }
+  .cinema header { position: absolute; z-index: 1; padding: 0; right: 12px; top: 8px }
+  .cinema .return { background: #0e223cd1 }
+  .cinema h2, .cinema .length {
+    position: absolute; left: 0; width: 1px; height: 1px;
+    clip-path: inset(100%); white-space: nowrap; overflow: hidden; pointer-events: none;
+  }
+}
+
+/* Keep the film visible beside the descriptions on wider screens. */
+@media (min-width: 930px) and (min-height: 610px) {
+  .cinema:has(details[open]) { width: min(94vw, 1330px, calc((100dvh - 160px) * 16 / 9 + 340px)) }
+  .cinema article:has(details[open]) { display: grid; grid-template-columns: minmax(0, 1fr) 340px }
+  .cinema header { grid-column: 1 / -1 }
+  .cinema video, .cinema .reel-cover, .cinema .film-error, .cinema footer { grid-column: 1 }
+  .cinema:has(details[open]) footer { padding-bottom: 16px }
+  .cinema details[open] {
+    grid-area: 2 / 2 / 5 / 3; min-height: 0; overflow-y: auto;
+    contain: size; scrollbar-width: thin; border-left: 1px solid #fff2;
+  }
+  .cinema details[open] summary {
+    width: 100%; position: sticky; top: 0; background: #0e223c; padding-top: 11px;
+  }
+  .cinema li { scroll-margin-block: 48px 6px }
+}
+@media (max-width: 929px) and (min-height: 541px) {
+  .cinema header { position: sticky; top: 0; background: #0e223c; z-index: 1 }
+  .cinema ol {
+    max-height: max(12rem, calc(96dvh - 53vw - 194px));
+    overflow-y: auto; scrollbar-width: thin;
+    background: #0a1c32;
+  }
+}
+
+/* A second short is always a separate play action. */
+.film-switch {
+  display: flex; align-items: center; gap: 12px;
+  width: calc(100% - 32px); margin: 0 16px 16px;
+  padding: 5px 14px 5px 5px; background: #193551; color: var(--paper);
+  border: 1px solid #fff2; border-radius: 15px; text-align: left;
+}
+.film-switch[hidden] { display: none }
+.film-switch:hover { background: #214766; border-color: #ffe8ac75 }
+.film-preview { position: relative; display: flex; flex: none; align-items: center }
+.film-preview img { width: 76px; height: auto; border-radius: 10px }
+.film-preview svg {
+  background: var(--orange); width: 22px; height: 22px; padding: 3px; border-radius: 50%;
+  position: absolute; right: -5px; color: var(--ink); fill: currentColor;
+}
+.film-link { display: grid; gap: 2px; font: 800 16px/1.15 var(--display) }
+.film-link small { color: #ffda92; font-size: 13px; font-weight: 700 }
+/* Put both controls in the same header row. The switch must stay
+   above the sticky background when the guide opens on a tablet. */
+@media (min-width: 692px) and (min-height: 541px) {
+  .cinema article { display: grid; grid-template-columns: minmax(0,1fr) }
+  .cinema header { grid-area: 1 / 1 / 2 / -1; min-height: 74px }
+  .cinema .film-switch {
+    grid-area: 1 / 1 / 2 / -1; place-self: start end;
+    position: sticky; top: 9px; z-index: 2; width: auto; margin: 9px 77px 0 0;
+  }
+}
+@media (min-width: 692px) and (min-height: 541px) and (max-height: 637px),
+       (min-width: 692px) and (max-width: 771px) and (min-height: 541px) {
+  .cinema header { min-height: 66px }
+  .cinema h2 { font-size: 22px }
+  .cinema .length { display: none }
+  .film-preview img { width: 61px }
+  .film-link { font-size: 15px }
+}
+
+/* Keep the cover at the exact size of the film, even on a narrow phone. */
+.reel-cover {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
+  padding: 0; border: 0; overflow: hidden; background: #061423; isolation: isolate;
+}
+.reel-cover img { display: block; width: 100%; height: auto }
+.reel-cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(24deg,#081729a8,transparent 40%);
+}
+.reel-cover span {
+  position: absolute; bottom: 8%; left: 5%; z-index: 1;
+  display: flex; align-items: center; gap: .42em;
+  font: 800 clamp(16px,2vw,22px)/1.1 var(--display);
+  border-radius: 100px; background: var(--orange); color: var(--ink);
+  padding: .65em 1.15em .65em .87em; box-shadow: 0 3px #d77909, 0 8px 18px #30180b52;
+}
+.reel-cover svg { width: 1.28em; height: 1.28em; fill: currentColor; stroke: none }
+.reel-cover strong { font-weight: inherit }
+.reel-cover:is(:hover,:focus-visible) span { background: #ffce63 }
+.cinema .reel-cover:focus-visible { outline: none }
+.reel-cover:focus-visible span { outline: 3px solid white; outline-offset: 4px }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body:not(.still) .reel-cover img { transition: transform .75s ease-out }
+  body:not(.still) .reel-cover:hover img { transform: scale(1.035) }
+}
+
+/* A compact title identifies a linked film on a landscape phone. The
+   playing picture keeps the whole screen. */
+@media (max-height: 540px) and (orientation: landscape) {
+  .cinema:has(.reel-cover:not([hidden])) header {
+    left: 0; right: 0; top: 0; padding: 8px 12px 28px 5%;
+    background: linear-gradient(#07182cbd, transparent); pointer-events: none;
+  }
+  .cinema:has(.reel-cover:not([hidden])) h2 {
+    position: static; width: auto; height: auto; clip-path: none;
+    font-size: clamp(18px, 4vw, 25px); text-shadow: 0 1px 5px #03112555;
+  }
+  .cinema .return { pointer-events: auto }
+}

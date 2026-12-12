@@ -1,0 +1,71 @@
+<!doctype html>
+<html data-archive="saved" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corsa alla Spada e Palio · Camerino</title>
+<meta name="description" content="Fly through Camerino and its May festival, the Corsa alla Spada e Palio, then ask the archive: an AI guide that answers only from official sources.">
+<meta name="theme-color" content="#14110F">
+<link rel="preload" href="vendor/bricolage-grotesque-vf-latest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/photos3d/camerino.jpg" as="image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFF7EA'/%3E%3Crect x='7' y='7' width='5' height='18' rx='1.5' fill='%23C8372D'/%3E%3Crect x='13.5' y='7' width='5' height='18' rx='1.5' fill='%232F7FC1'/%3E%3Crect x='20' y='7' width='5' height='18' rx='1.5' fill='%232F8F5B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#story" data-ui="skipToContent">Skip to the story</a>
+
+<div class="sky" aria-hidden="true"><img class="on" src="assets/photos3d/camerino.jpg" alt=""><img src="assets/photos3d/camerino.jpg" alt=""></div>
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="stills" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#camerino" aria-label="Corsa alla Spada e Palio, Camerino">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="brand-name">Corsa alla Spada e Palio</span>
+  </a>
+  <button type="button" class="mode" role="switch" aria-checked="true" aria-label="Festival"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5V3.5M5 4.5h12l-2.5 4 2.5 4H5"/></svg><span>Festival</span><i></i></button>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="it" aria-pressed="false">IT</button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Stops on the journey"><ol></ol></nav>
+
+<main id="story"></main>
+
+<div class="pager">
+  <button type="button" class="pager-btn prev" aria-label="Previous stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="pager-btn next"><span class="next-label">Next</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<p class="note" role="note"></p>
+<div class="hint" aria-hidden="true"><span></span><i></i></div>
+
+<dialog class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <h2 id="sheet-title"></h2>
+    <button type="button" class="sheet-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="sheet-body"></div>
+</dialog>
+
+<div class="loader" role="status"><span></span></div>
+<noscript><p class="noscript">This page needs JavaScript to fly the camera through Camerino.</p></noscript>
+<script type="importmap">
+{ "imports": { "three": "./vendor/splat/three.module.min.js", "three/addons/": "./vendor/splat/addons/", "@sparkjsdev/spark": "./vendor/splat/spark.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+<script>
+// Festival switch: on while you are on this page. Turning it off goes back to Camerino Story, the app this page is opened from.
+(() => {
+  const sw = document.querySelector('.mode');
+  sw.addEventListener('click', () => {
+    sw.setAttribute('aria-checked', 'false');
+    setTimeout(() => { location.href = '../'; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+  });
+  window.addEventListener('pageshow', () => sw.setAttribute('aria-checked', 'true'));   // coming back with the browser's Forward button
+})();
+</script>
+</body>
+</html>
