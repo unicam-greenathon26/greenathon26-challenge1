@@ -116,11 +116,15 @@ def lighting(scene, name):
     paint_layer.links.new(grain.outputs['Fac'],bump.inputs['Height'])
     paint_layer.links.new(bump.outputs['Normal'],shader.inputs['Normal'])
     if name == 'vigilia':
+        from firelight import light_hearth
+        from paper_light import glow
+        light_hearth(scene)
+        glow(scene,strength=.332,threshold=1.043,size=.234)
         scene.world.color = (.059,.071,.248)
         bpy.data.lights['Edge'].energy = 1130
         lamp = bpy.data.lights['Firelight']
         for f in range(0,147,2):
-            lamp.energy = 185+26*sin(f*.34)+17*cos(f*.85)+14*sin(f*.568)
+            lamp.energy = 108+16*sin(f*.34)+10*cos(f*.85)+9*sin(f*.568)
             lamp.keyframe_insert(data_path='energy',frame=f)
     if name == 'archivio':
         scene.world.color = (.23,.16,.29)
