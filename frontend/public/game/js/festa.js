@@ -1,3 +1,4 @@
+import { ground, onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
@@ -95,7 +96,7 @@ export async function welcomeCrowds(scene, members) {
     const actors = members.filter(m => m.design === design);
     actors.forEach((m, i) => {
       m.phase = i % casts.length;
-      transform.position.set(m.x, .031, m.z);
+      transform.position.set(m.x, ground(m.x,m.z)+.031, m.z);
       transform.rotation.y = m.yaw;
       transform.scale.setScalar(m.scale);
       transform.updateMatrix();
@@ -146,7 +147,7 @@ export async function welcomeCrowds(scene, members) {
         }
         count++;
         matrix.copy(actor.pose);
-        matrix.elements[13] = .075;
+        onGrade(matrix, .075);
         shade.setMatrixAt(shade.count++, matrix);
       }
       for (const { mesh } of joints) {

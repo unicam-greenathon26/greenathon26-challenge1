@@ -1,3 +1,4 @@
+import { ground, onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
@@ -65,7 +66,7 @@ function furnish(root, scene, edge, { at, indoors, length, members }) {
   function place(name, x, z, turn, scale = 1) {
     const space = { Orange: 1.26, Cypress: .76, Lantern: .34, Bench: 1.24, Geranium: .47 }[name];
     if (members.some(m => (m.x - x)**2 + (m.z - z)**2 < (m.radius + space*scale)**2)) return;
-    prop.position.set(x, .023, z);
+    prop.position.set(x, ground(x,z)+.023, z);
     prop.rotation.y = turn;
     prop.scale.setScalar(scale);
     prop.updateMatrix();
@@ -180,7 +181,7 @@ function furnish(root, scene, edge, { at, indoors, length, members }) {
         }
         mesh.setMatrixAt(mesh.count++, item.matrix);
         footprint.makeScale(width, 1, depth).premultiply(item.matrix);
-        footprint.elements[13] = .049;
+        onGrade(footprint, .049);
         patches.setMatrixAt(patches.count++, footprint);
       }
       mesh.instanceMatrix.needsUpdate = true;

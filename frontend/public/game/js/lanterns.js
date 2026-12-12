@@ -1,3 +1,4 @@
+import { onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { falloff } from './contact.js';
 
@@ -84,7 +85,7 @@ export function lightStreet(scene) {
         pool.scale.setScalar((wall ? 3.27 : 6.96) * fade);
         pool.updateMatrix();
         pool.matrix.premultiply(local);
-        if (!wall) pool.matrix.elements[13] = .045;
+        if (!wall) onGrade(pool.matrix, .047);
         patch.setMatrixAt(n++, pool.matrix);
       }
     }

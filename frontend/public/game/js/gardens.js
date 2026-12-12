@@ -1,3 +1,4 @@
+import { ground } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { mountScenery } from './scenery.js';
 
@@ -58,7 +59,7 @@ export function gardens(scene, kit, town, squares) {
   const batches = kit.children.map(item => {
     const slots = plots.filter(slot => slot.name === item.name);
     for (const slot of slots) {
-      prop.position.set(slot.x, -.1, slot.z);
+      prop.position.set(slot.x, ground(slot.x,slot.z)-.1, slot.z);
       prop.rotation.y = slot.turn;
       prop.scale.setScalar(slot.scale);
       prop.updateMatrix();

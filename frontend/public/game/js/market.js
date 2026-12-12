@@ -1,3 +1,4 @@
+import { ground, onGrade } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
@@ -58,20 +59,26 @@ export function shopSites({ walls, at, length, indoors, members }) {
 export async function openShops(scene, sites) {
   if (!sites.length) return;
   const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/mercato.glb'));
-  const cream = shadow(3.54, 2.36, .51);
+  const patch = shadow(3.54, 2.36, .51);
   const stores = sites.map(site => {
     const { x, z, nx, nz, sx, sy, design } = site;
     const source = root.getObjectByName(design);
     const shop = source.clone(true);
-    shop.position.set(x, .01, z);
+    const y = ground(x,z);
+    shop.position.set(x, .01+y, z);
     shop.rotation.y = Math.atan2(nx, nz);
     shop.scale.set(sx, sy, 1);
-    const contact = cream.clone();
+    const contact = patch.clone();
     contact.position.set(0, .04, .54);
+    shop.updateMatrix();
+    contact.updateMatrix();
+    contact.matrixAutoUpdate = false;
+    onGrade(contact.matrix.premultiply(shop.matrix), .052);
+    contact.matrix.premultiply(shop.matrix.clone().invert());
     shop.add(contact);
     shop.visible = false;
     scene.add(shop);
-    const centre = new THREE.Vector3(x + nx*.65, 1.77, z + nz*.65);
+    const centre = new THREE.Vector3(x + nx*.65, y+1.77, z + nz*.65);
     return { shop, source, site, sphere: new THREE.Sphere(centre, 2.85) };
   });
   const view = new THREE.Frustum(), clip = new THREE.Matrix4();
