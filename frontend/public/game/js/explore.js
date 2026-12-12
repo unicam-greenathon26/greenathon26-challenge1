@@ -218,7 +218,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(pointer: coarse)').matches;
   const narrow = () => matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px)').matches;
-  let panelOpener = null;
+  let panelOpener = null, visit = 0, loading = null;
   let drv = null, on = false, busy = false, panelFor = null, inRoom = false, near = null, sky = -1;
   let avatarId = AVATARS.find((a) => a.id === Number(readPreference('avatar')))?.id || 0;
 
@@ -309,6 +309,10 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
 
   function relabel() {
+    if (on) {
+      sky = -1;
+      world.renderer.domElement.setAttribute('aria-label', t(WALK_MODE === 'town' ? TXT.exploreTown : TXT.explore));
+    }
     for (const [name, text] of [['exit', TXT.back], ['who', TXT.change], ['any', TXT.askAny], ['help', TXT.controls]]) {
       const button = $('.xp-' + name);
       button.querySelector('span').textContent = t(text);
@@ -413,17 +417,24 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   // ------------------------------------------------------------------ going inside / looking closer
   async function act() {
+    const id = visit;
     const p = near;
     if (busy || panelFor || !p) return;
     busy = true;
     stopMoving();
     if (p.kind === 'enter') {
       veil.classList.add('on'); await wait(260);
+      if (id !== visit) return;
       try {
         await world.showRoom(p.room);
+        if (id !== visit) return;
         drv.show(false); inRoom = true;
         root.classList.add('in-room');
-      } catch (err) { console.warn('Room picture failed to load.', err); world.closeRoom(); }
+      } catch (err) {
+        if (id !== visit) return;
+        console.warn('Room picture failed to load.', err);
+        world.closeRoom();
+      }
     }
     panelFor = p; frame(); openPanel(p);
     if (!inRoom) drv.focus?.(p);                              // turn to face the place you are looking at
@@ -469,9 +480,9 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     hud(true);
     if (opening) $('.xp-close').focus({ preventScroll: true });
     if (!p.query) return;
+    const box = panel.querySelector('.xp-hits');
     search(p.query, document.documentElement.lang).then((res) => {
-      if (panelFor !== p) return;
-      const box = panel.querySelector('.xp-hits'); if (!box) return;
+      if (panelFor !== p || !box.isConnected) return;
       if (!res.ok) { box.innerHTML = `<p class="notice">${esc(t(TXT.offline))}</p>`; return; }
       if (!res.hits.length) { box.innerHTML = `<p class="notice">${esc(t(TXT.nothing))}</p>`; return; }
       box.innerHTML = `<ol class="hits">${res.hits.map((h) => `
@@ -486,7 +497,11 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (!panelFor) return;
     panelFor = null; panel.hidden = true;
     if (inRoom) {
+      const id = visit;
+      busy = true;
       veil.classList.add('on'); await wait(240);
+      if (id !== visit) return;
+      busy = false;
       world.closeRoom(); drv.show(true); inRoom = false;
       root.classList.remove('in-room');
       veil.classList.remove('on');
@@ -508,17 +523,23 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
 
   async function start() {
+    const id = ++visit;
     on = true; root.hidden = false; near = null; panelFor = null; inRoom = false; busy = true; sky = -1;
     panel.hidden = true;
     document.body.classList.add('explore');
     document.documentElement.style.overflow = 'hidden';
     veil.classList.add('on', 'loading');
     try {
-      if (!drv) { drv = WALK_MODE === 'town' ? await townDriver() : streetDriver(); relabel(); }
-      await drv.ready;
+      loading ??= WALK_MODE === 'town' ? townDriver() : Promise.resolve(streetDriver());
+      const driver = await loading;
+      await driver.ready;
+      if (id !== visit) return;
+      drv = driver;
+      relabel();
     } catch (err) {
+      if (id !== visit) return;
       console.warn('The walk could not be started.', err);
-      drv = null;
+      loading = drv = null;
       return close();
     }
     if (!on) return;
@@ -528,8 +549,10 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     drv.focus?.(drv.nearest());                              // open on the place you start beside
     world.onFrame = eachFrame;
     await wait(350);
+    if (id !== visit) return;
     veil.classList.remove('on', 'loading');
     busy = false; hud(true);
+    world.renderer.domElement.focus({ preventScroll: true });
   }
 
   let returnTo = 0;
@@ -541,6 +564,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   function close() {
     if (!on) return;
+    visit++;
     toggleHelp(false);
     on = false; root.hidden = true; panelFor = null; panel.hidden = true; inRoom = false;
     root.classList.remove('in-room');
@@ -550,7 +574,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     world.override = null;
     document.body.classList.remove('explore');
     document.documentElement.style.overflow = '';
-    goTo(returnTo);
+    goTo(returnTo, true);
+    document.querySelector('.explore-top').focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------------ input
@@ -603,7 +628,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   document.addEventListener('pointerdown', (e) => {
     if (on && !e.target.closest('.xp-help, .xp-hint')) toggleHelp(false);
   });
-  root.addEventListener('click', (e) => {
+  root.addEventListener('click', async (e) => {
     const el = e.target.closest('button'); if (!el) return;
     if (el.classList.contains('xp-help')) return toggleHelp($('.xp-hint').hidden);
     if (el.dataset.place != null) { const p = places()[Number(el.dataset.place)]; return p === near ? act() : walkTo(p); }
@@ -614,7 +639,16 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     if (el.classList.contains('xp-close')) return closePanel();
     if (el.classList.contains('xp-exit')) return close();
     if (el.classList.contains('xp-who')) { stopMoving(); return pick.showModal(); }
-    if (el.classList.contains('xp-any')) { if (busy) return; if (panelFor === GENERAL) return closePanel(); (panelFor ? closePanel() : Promise.resolve()).then(() => { stopMoving(); panelFor = GENERAL; frame(); openPanel(GENERAL); }); }
+    if (el.classList.contains('xp-any')) {
+      if (busy) return;
+      if (panelFor === GENERAL) return closePanel();
+      if (panelFor) await closePanel();
+      if (!on) return;
+      stopMoving();
+      panelFor = GENERAL;
+      frame();
+      openPanel(GENERAL);
+    }
   });
   root.addEventListener('submit', (e) => {
     const f = e.target.closest('form.xp-ask'); if (!f) return;

@@ -296,9 +296,9 @@ function present(i) {
 }
 
 const stops = () => $$('.spacer > div');
-function goTo(i) {
+function goTo(i, refresh = false) {
   const k = Math.max(0,Math.min(N-1,i));
-  if (k !== current) present(k);
+  if (refresh || k !== current) present(k);
   window.scrollTo({ top: stops()[k].offsetTop, behavior: 'instant' });
 }
 window.addEventListener('scroll', () => {

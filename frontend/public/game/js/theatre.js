@@ -37,7 +37,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let angle = .16, aim = .16, tilt = .31, targetTilt = .31, drag = null;
   let spin = null, drift = 0, sway = 0;
   let zoom = 1, targetZoom = 1;
-  let last = performance.now(), frameId, room = null;
+  let last = performance.now(), frameId, room = null, roomId = 0;
   const loader = new GLTFLoader();
   const sets = new Map();
 
@@ -195,15 +195,17 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       dirty = true;
     },
     async showRoom(def) {
+      const id = ++roomId;
       const image = new Image();
       image.className = 'room-image';
       image.alt = '';
       image.src = small ? def.small : def.large;
       await image.decode();
+      if (roomId !== id) return;
       room = image;
       stage.append(image);
     },
-    closeRoom() { room?.remove(); room = null; dirty = true; },
+    closeRoom() { roomId++; room?.remove(); room = null; dirty = true; },
   };
   new ResizeObserver(resize).observe(canvas);
   resize();
