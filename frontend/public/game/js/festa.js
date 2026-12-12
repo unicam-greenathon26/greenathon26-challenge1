@@ -78,7 +78,7 @@ export function arrangeFestival({ at, indoors, length, streets, line, spots, pal
 
 // Animate three staggered copies of the templates. Every visible visitor of
 // the same design shares the body, face, sleeves and hands as instanced meshes.
-export async function welcomeCrowds(scene, members, still) {
+export async function welcomeCrowds(scene, members) {
   const gltf = await new GLTFLoader().loadAsync('assets/stage/festa.glb');
   const { root, mixer } = playSet(gltf);
   const casts = [{ root, mixer }];
@@ -125,7 +125,7 @@ export async function welcomeCrowds(scene, members, still) {
 
   return (dt, point, camera) => {
     for (const cast of casts) {
-      if (!still) cast.mixer.update(dt);
+      if (dt) cast.mixer.update(dt);
       cast.root.updateMatrixWorld(true);
     }
     const dx = camera.x - point.x, dz = camera.z - point.z, size = dx*dx + dz*dz || 1;

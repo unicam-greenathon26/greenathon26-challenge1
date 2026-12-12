@@ -8,7 +8,7 @@ import { createGuide, WALK, RUN } from './guide.js';
 export const SEG = 12;                       // length of one named street segment
 const TURN = 9;
 
-export function createStreet({ renderer, canvas, reducedMotion = false, route, buildings, props, halfAt, squares = [], bannerAt }) {
+export function createStreet({ renderer, canvas, isPaused = () => false, route, buildings, props, halfAt, squares = [], bannerAt }) {
   const LENGTH = route.length * SEG;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdcecf5, 28, 110);
@@ -110,7 +110,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
   }
 
   // ---- the person -------------------------------------------------------------------------------
-  const { person, ready, setTint, animate } = createGuide(scene, reducedMotion);
+  const { person, ready, setTint, animate } = createGuide(scene);
 
   // ---- state ------------------------------------------------------------------------------------
   const st = { x: 0, z: -3, yaw: Math.PI, camYaw: Math.PI, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
@@ -127,6 +127,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
   }
 
   function update(dt) {
+    const reducedMotion = isPaused();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w !== st.vw || h !== st.vh) { st.vw = w; st.vh = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const portrait = w / h < 0.85;
@@ -175,7 +176,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
       } else { st.auto = null; a.done(true); }
     }
     if (moving) { st.x += Math.sin(st.yaw) * speed * dt; st.z += Math.cos(st.yaw) * speed * dt; clampPos(); }
-    animate(moving ? speed : 0, dt);
+    animate(moving ? speed : 0, dt, reducedMotion);
     person.position.set(st.x, 0, st.z); person.rotation.y = st.yaw;
 
     // --- camera: behind and above the person
@@ -211,7 +212,7 @@ export function createStreet({ renderer, canvas, reducedMotion = false, route, b
     /** Walk to a point by itself; resolves true on arrival, false if the visitor took over. */
     walkTo(x, z, face = null) {
       st.auto && st.auto.done(false);
-      if (reducedMotion) { st.x = x; st.z = z; if (face != null) st.yaw = st.camYaw = face; st.snap = true; return Promise.resolve(true); }
+      if (isPaused()) { st.x = x; st.z = z; if (face != null) st.yaw = st.camYaw = face; st.snap = true; return Promise.resolve(true); }
       return new Promise((done) => { st.auto = { x, z, face, done }; });
     },
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },

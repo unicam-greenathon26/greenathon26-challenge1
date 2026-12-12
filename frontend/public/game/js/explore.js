@@ -224,8 +224,7 @@ const TOWN_PLACES = [
 ];
 const WALK_MODE = new URLSearchParams(location.search).get('walk') === 'street' ? 'street' : 'town';   // ?walk=street opens the earlier invented street
 
-export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused }) {
   const touch = matchMedia('(pointer: coarse)').matches;
   const narrow = () => matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px) and (min-height: 500px)').matches;
   let panelOpener = null, visit = 0, loading = null;
@@ -272,7 +271,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   const $ = (s) => root.querySelector(s);
   const pinsEl = $('.xp-pins'), panel = $('.xp-panel'), veil = $('.veil'), stick = $('.xp-stick');
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+  const wait = (ms) => new Promise((r) => setTimeout(r, isPaused() ? 0 : ms));
   const avatar = () => AVATARS.find((a) => a.id === avatarId) || AVATARS[0];
   const places = () => (drv ? drv.places : []);
 
@@ -280,7 +279,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   function streetDriver() {
     const marks = PLACES.filter((p) => p.building).map((p) => p.building);
     const props = [...PLACES.filter((p) => p.prop).map((p) => p.prop), ...EXTRAS];
-    const street = createStreet({ renderer: world.renderer, canvas: world.renderer.domElement, reducedMotion: reduced, route: ROUTE,
+    const street = createStreet({ renderer: world.renderer, canvas: world.renderer.domElement, isPaused, route: ROUTE,
       buildings: [...marks, ...houses()], props, halfAt, squares: SQUARES, bannerAt });
     return {
       places: PLACES, ready: street.ready,
@@ -300,7 +299,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   async function townDriver() {
     const { createTown } = await import('./town.js');
-    const town = await createTown({ renderer: world.renderer, canvas: world.renderer.domElement, reducedMotion: reduced,
+    const town = await createTown({ renderer: world.renderer, canvas: world.renderer.domElement, isPaused,
       bannerAt: (f) => (f < 1 / 3 ? [RED] : f < 2 / 3 ? [GREEN] : [BLUE]),
       fronts: [{ place: 'basilica', img: front('basilica_real'), width: 26, min: 22 }],       // the real portico is about this wide
       props: [{ id: 'bonfire', img: front('bonfire_real'), at: 24, side: 4.5, height: 3 }, { id: 'sword', img: front('sword_real'), at: -12, side: 3.6, height: 4.8 }] });

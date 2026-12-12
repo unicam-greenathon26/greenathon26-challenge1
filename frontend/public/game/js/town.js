@@ -17,7 +17,7 @@ const BAY = 3.3, FLOOR = 3.1;                  // one window every BAY metres, o
 const PLASTER = [0xf2dfbd, 0xecc793, 0xe7b9a0, 0xd9cdbb, 0xf3e9d2, 0xdfb98a];
 const ROOF = [0xc9764a, 0xb9603a, 0xd0855a];
 
-export async function createTown({ renderer, canvas, reducedMotion = false, bannerAt, fronts = [], props = [] }) {
+export async function createTown({ renderer, canvas, isPaused = () => false, bannerAt, fronts = [], props = [] }) {
   const T = await fetch('assets/town/town.json').then((r) => r.json());
   const { points: R, distances: CUM, step } = walkingLine(T);
   const LENGTH = T.length;
@@ -383,12 +383,12 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   const members = arrangeFestival({ at, indoors, length: LENGTH, streets: T.streets, line: R, spots,
     palace: nearestOnRoute(spots.palazzo.x, spots.palazzo.z) });
   let updateCrowds;
-  const crowd = welcomeCrowds(scene, members, reducedMotion)
+  const crowd = welcomeCrowds(scene, members)
     .then(update => { updateCrowds = update; })
     .catch(error => console.warn('Using the quiet street.', error));
 
   let updatePiazza;
-  const piazza = dressTown({ scene, spots, markEdges, reducedMotion, route: { at, indoors, length: LENGTH, members } })
+  const piazza = dressTown({ scene, spots, markEdges, route: { at, indoors, length: LENGTH, members } })
     .then((update) => { updatePiazza = update; })
     .catch((error) => {
       console.warn('Using illustrations for the square.', error);
@@ -414,10 +414,10 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   tintHills();
 
   // ---- the person -------------------------------------------------------------------------------
-  const { person, ready, setTint, animate } = createGuide(scene, reducedMotion);
+  const { person, ready, setTint, animate } = createGuide(scene);
 
   const flutter = bannerAt && flyColours(scene, {
-    at, length: LENGTH, edge: markEdges.basilica, bannerAt, indoors, reducedMotion,
+    at, length: LENGTH, edge: markEdges.basilica, bannerAt, indoors,
   });
 
   // ---- state and one step of time ---------------------------------------------------------------
@@ -426,6 +426,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   const diff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   function update(dt) {
+    const reducedMotion = isPaused();
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w !== st.vw || h !== st.vh) { st.vw = w; st.vh = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
     let speed = 0;
@@ -442,7 +443,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
     const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
     if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
-    animate(moving ? speed : 0, dt);
+    animate(moving ? speed : 0, dt, reducedMotion);
     person.position.set(p.x, ROUTE_HEIGHT, p.z); person.rotation.y = st.yaw;
 
     // camera: behind the direction of travel; ← → look around and it swings back when released
@@ -491,9 +492,11 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
     hills.position.set(p.x, 0, p.z);
-    updatePiazza?.(dt, st.s, p, camPos);
-    updateCrowds?.(dt, p, camPos);
-    flutter?.(dt);
+    // Let visitors keep walking while ambient motion is paused.
+    const elapsed = reducedMotion ? 0 : dt;
+    updatePiazza?.(elapsed, st.s, p, camPos);
+    updateCrowds?.(elapsed, p, camPos);
+    if (elapsed) flutter?.(elapsed);
     renderer.render(scene, camera);
   }
 
@@ -512,7 +515,7 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
       st.auto = null;
     },
     setInput(x, y, run = false) { st.input.x = x; st.input.y = y; st.input.run = run; },
-    walkTo(s) { st.auto && st.auto.done(false); if (reducedMotion) { st.s = s; st.snap = true; return Promise.resolve(true); } return new Promise((done) => { st.auto = { s, done }; }); },
+    walkTo(s) { st.auto && st.auto.done(false); if (isPaused()) { st.s = s; st.snap = true; return Promise.resolve(true); } return new Promise((done) => { st.auto = { s, done }; }); },
     setTint,
     setOffset(ox, oy) { st.ox = ox; st.oy = oy; },
     /** turn the view toward a point (a building front, the bonfire) until the visitor walks on */

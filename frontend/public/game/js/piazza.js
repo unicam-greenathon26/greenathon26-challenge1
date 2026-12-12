@@ -5,7 +5,7 @@ import { shadow } from './contact.js';
 
 // The front of the church faces along the footprint's outward normal.
 // Use the same named positions for the drawing fallback and HTML markers.
-export async function dressTown({ scene, spots, markEdges, reducedMotion, route }) {
+export async function dressTown({ scene, spots, markEdges, route }) {
   const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/piazza.glb'));
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
@@ -26,7 +26,7 @@ export async function dressTown({ scene, spots, markEdges, reducedMotion, route 
   return (dt, distance, point, camera) => {
     showFurniture(point, camera);
     root.visible = distance < 175;
-    if (root.visible && !reducedMotion) {
+    if (root.visible && dt) {
       mixer.update(dt);
       light.intensity = 18 + Math.sin(mixer.time * 17) * 2 + Math.sin(mixer.time * 23) * 3;
     }

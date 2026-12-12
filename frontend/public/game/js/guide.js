@@ -12,7 +12,7 @@ const speedAtNormalRate = {
   run: .82 * 1.75 / .326 * .58 * SCALE,
 };
 
-export function createGuide(scene, reducedMotion) {
+export function createGuide(scene) {
   const person = new THREE.Group();
   person.visible = false;
   person.scale.setScalar(SCALE);
@@ -45,7 +45,7 @@ export function createGuide(scene, reducedMotion) {
     person.visible = true;
   });
 
-  function animate(speed, dt) {
+  function animate(speed, dt, reducedMotion) {
     if (!mixer) return;
     const pace = Math.abs(speed);
     const gait = !pace ? 'idle' : pace < 2.2 ? 'walk' : 'run';

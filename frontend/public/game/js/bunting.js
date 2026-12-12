@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 
 // The cable sags in the middle. Both top corners of each flag are fixed
 // to the same cable curve, so the flags keep their grip as the wind moves.
-export function flyColours(scene, { at, length, edge, bannerAt, indoors, reducedMotion }) {
+export function flyColours(scene, { at, length, edge, bannerAt, indoors }) {
   const pos = [], rgb = [], indices = [], moving = [];
   const color = new THREE.Color();
   function point(x, y, z, tint, bend) {
@@ -91,7 +91,6 @@ export function flyColours(scene, { at, length, edge, bannerAt, indoors, reduced
   const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   mesh.receiveShadow = mesh.castShadow = true;
   scene.add(mesh);
-  if (reducedMotion) return;
   vertices.setUsage(THREE.DynamicDrawUsage);
   let time = 0;
   return (dt) => {
