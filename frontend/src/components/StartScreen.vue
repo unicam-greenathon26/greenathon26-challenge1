@@ -341,6 +341,7 @@ h1 {
   .masthead :deep(.wordmark) { font-size: 22px }
   .family { padding: 0 14px; min-height: 40px }
   .welcome { padding: 8px 0 10px; margin-left: 0 }
+  .welcome:has(.location-error) { padding-bottom: calc(var(--bottom) + 54px) }
   .region { display: none }
   h1 { font-size: min(12vw, 20svh) }
   .intro { font-size: 15px; max-width: min(37ch, 51vw); text-shadow: 0 1px 5px #061832 }
@@ -354,6 +355,11 @@ h1 {
   .question > :deep(svg) { display: none }
   .shortcuts { font-size: 12px; gap: 10px }
   .scroll-to { display: none }
+}
+
+/* On narrow landscape screens the playback buttons share the shortcuts' horizontal space. */
+@media (max-width: 550px) and (min-aspect-ratio: 6/5) and (max-height: 520px) {
+  .welcome { padding-bottom: calc(var(--bottom) + 54px) }
 }
 
 @media (prefers-reduced-motion: no-preference) {
