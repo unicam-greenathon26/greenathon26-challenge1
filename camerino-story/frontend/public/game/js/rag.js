@@ -2,6 +2,8 @@
 // The RAG is still being worked on, so this file is the ONLY place that knows its response shape,
 // and it reads every field defensively: a renamed or missing field degrades the display, it never throws.
 
+import { savedOnly, savedLabels, savedNotes } from '../../guide/edition.js';
+
 const ASK_PATH = '/api/ask';
 const STATS_PATH = '/api/stats';
 const SEARCH_PATH = '/api/search';
@@ -45,6 +47,7 @@ export const ASK_UI = {
     mentions_premodern_past: { en: 'Refers to the pre-modern past', it: 'Riguarda il passato pre-moderno' },
   },
   grey: { en: 'Not a factual claim', it: 'Non è un’affermazione di fatto' },
+  ...(savedOnly ? savedLabels : {}),
 };
 
 const STATUS = { GREEN: 'green', ORANGE: 'orange', RED: 'red', GREY: 'grey' };
@@ -91,6 +94,7 @@ export function normalize(raw) {
 }
 
 export async function ask(question, signal) {
+  if (savedOnly) return { notes: await savedNotes(question) };
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   try {
     const res = await fetch(ASK_PATH, {
@@ -109,6 +113,10 @@ export async function ask(question, signal) {
 
 /** Passages the archive holds on a subject, most relevant first. Relevance only: not a reliability check. */
 export async function search(query, lang) {
+  if (savedOnly) {
+    try { return { ok: true, hits: await savedNotes(query, lang) }; }
+    catch { return { ok: false, hits: [] }; }
+  }
   try {
     const res = await fetch(`${SEARCH_PATH}?q=${encodeURIComponent(query)}&k=10&collection=knowledge`, { signal: AbortSignal.timeout(20000) });
     if (!res.ok) return { ok: false, hits: [] };
@@ -135,6 +143,7 @@ export async function search(query, lang) {
 
 /** true when the RAG answers and reports itself ready. */
 export async function isLive() {
+  if (savedOnly) return false;
   try {
     const res = await fetch(STATS_PATH, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return false;
@@ -145,5 +154,6 @@ export async function isLive() {
 
 /** Address of the RAG's own interface, for the "open the full tool" link. */
 export async function ragBase() {
+  if (savedOnly) return null;
   try { const res = await fetch('/rag.json', { signal: AbortSignal.timeout(3000) }); return res.ok ? (await res.json()).base || null : null; } catch { return null; }
 }

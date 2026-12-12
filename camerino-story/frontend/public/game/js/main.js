@@ -7,6 +7,7 @@ import { initReadingRoom } from './reading.js';
 import { createTheatre } from './theatre.js';
 import { SECTIONS, TOOL, UI } from './content.js';
 import { ask, isLive, ragBase, ASK_UI } from './rag.js';
+import { savedOnly, notesHtml } from '../../guide/edition.js';
 import { initExplore } from './explore.js';
 
 const skies = {
@@ -242,6 +243,7 @@ const srcLine = (x) => `<li><b>${esc(x.title)}</b>${x.publisher && x.publisher !
 
 function answerHtml(q, res) {
   const head = `<p class="asked"><span>${esc(t(ASK_UI.yourQuestion))}</span>${esc(q)}</p>`;
+  if (res.notes) return head + notesHtml(res.notes, t, esc, srcLine);
   if (!res.claims.length && !res.answer) return head + `<p class="notice">${esc(t(ASK_UI.empty))}</p>`;
   const mode = `<p class="fine">${esc(t(res.quoted ? ASK_UI.quoted : ASK_UI.generated))}${!res.quoted && res.model ? ` (${esc(res.model)})` : ''}</p>`;
   const body = res.claims.length
@@ -281,8 +283,8 @@ async function runAsk(q, k = null) {
   if (!sheet.open) sheet.showModal();
   let html;
   try {
-    html = answerHtml(q, await ask(q, signal));
-    setLive('on');
+    html = savedOnly && k != null ? savedHtml(q, k) : answerHtml(q, await ask(q, signal));
+    if (!savedOnly) setLive('on');
   } catch (err) {
     if (signal.aborted) return;
     console.warn('Ask the Archive: live request failed.', err);
