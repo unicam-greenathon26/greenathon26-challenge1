@@ -45,7 +45,7 @@ export async function dressTown({ scene, spots, markEdges, town, squares, route 
 
   return (dt, distance, point, camera, sunset) => {
     showFurniture(point, camera.position);
-    showFacades?.(camera);
+    showFacades?.(camera, sunset);
     showShops?.(dt, camera);
     plant?.(camera);
     lights(sunset, camera);

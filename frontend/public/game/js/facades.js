@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { ground } from './grade.js';
+import { lightGlass } from './lanterns.js';
 import { screening } from './occlusion.js';
 import { mountScenery } from './scenery.js';
 
@@ -74,6 +75,46 @@ function lineStreet(walls, { at, length, indoors }, church, shops, place) {
   }
 }
 
+// A room keeps the same light when it leaves the frustum and comes back.
+// Split just the occupied rooms into three more instanced draws for the
+// whole street. Each soft ramp follows the same sunset as the lanterns.
+function windowLights(batches) {
+  const lamps = [];
+  for (const [name, start, tint] of [
+    ['Davanzale', .18, [2.28, .81, .1]],
+    ['Finestra', .35, [2.92, 1.08, .14]],
+    ['PalazzoWindow', .5, [2.67, .86, .062]],
+  ]) {
+    const source = batches.get(name);
+    if (!source) continue;
+    const item = source.item.clone();
+    item.name += 'Luce';
+    item.geometry = item.geometry.clone();
+    const low = name === 'Davanzale';
+    const light = lightGlass(item.geometry, ({ y, z }, paint) => {
+      // Only blue glass between the bars, never the shutter or the frame.
+      if (paint.b <= paint.g || paint.g <= paint.r) return 0;
+      if (low ? z < .129 || z > .167 : z < .114 || z > .144) return 0;
+      return THREE.MathUtils.clamp(1.05 - .46 * Math.abs(y - (low ? 1.45 : -.2)), .4, 1);
+    }, tint);
+    lamps.push(amount => light(THREE.MathUtils.smoothstep(amount, start, start + .46)));
+    const slots = [];
+    source.slots = source.slots.filter(slot => {
+      const room = Math.round(slot.x * 17 + slot.z * 11 + slot.pose.elements[13] * 5);
+      if (Math.abs(room) % 7 > 3) return true;
+      slots.push(slot);
+      return false;
+    });
+    batches.set(item.name, { item, slots });
+  }
+  let last = 0;
+  return amount => {
+    if (last === amount) return;
+    for (const lamp of lamps) lamp(amount);
+    last = amount;
+  };
+}
+
 export function mountFacades(scene, kit, route, church, shops) {
   const batches = new Map(kit.children.map(item => [item.name, { item, slots: [] }]));
   const prop = new THREE.Object3D();
@@ -84,7 +125,12 @@ export function mountFacades(scene, kit, route, church, shops) {
     prop.updateMatrix();
     batches.get(name).slots.push({ x, z, nx, nz, pose: prop.matrix.clone() });
   });
-  return mountScenery(scene, [...batches.values()], {
+  const lights = windowLights(batches);
+  const draw = mountScenery(scene, [...batches.values()], {
     reach: REACH, margin: 1.65, step: .235, angle: .021, screen: screening(route.walls),
   });
+  return (camera, sunset) => {
+    draw(camera);
+    lights(sunset);
+  };
 }
