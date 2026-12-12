@@ -3,6 +3,7 @@ import { stageSounds } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
+import { clockwork } from './dial.js';
 import { duomoPose, entrance, palaceDoor, palacePose } from './cavour.js';
 
 function onApproach(scene, id, centre, prepare) {
@@ -10,6 +11,7 @@ function onApproach(scene, id, centre, prepare) {
   async function load() {
     const asset = await new GLTFLoader().loadAsync(`assets/stage/${id}.glb`);
     set = prepare(asset);
+    set.clock?.();
     scene.add(set.building);
   }
   return (dt, point) => {
@@ -23,6 +25,7 @@ function onApproach(scene, id, centre, prepare) {
     set.building.visible = nearby;
     if (nearby && dt) {
       set.mixer?.update(dt);
+      set.clock?.();
       if (id === 'duomo' && distance < 84) {
         const gain = .78 * (1 - THREE.MathUtils.smoothstep(distance, 14, 84));
         stageSounds(id, set.mixer.time, dt, gain);
@@ -57,12 +60,15 @@ export function sanctuary(scene, edge, spot) {
   // miniature in that footprint, with the steps just inside the square.
   return onApproach(scene, 'santamaria', spot, asset => {
     const building = asset.scene.getObjectByName('Santuario');
-    building.castShadow = building.receiveShadow = true;
-    building.material.side = THREE.FrontSide;
+    building.traverse(part => {
+      if (!part.isMesh) return;
+      part.castShadow = part.receiveShadow = true;
+      part.material.side = THREE.FrontSide;
+    });
     building.position.set(edge.mx + edge.nx * .9, ground(edge.mx,edge.mz)+.044, edge.mz + edge.nz * .9);
     building.rotation.y = Math.atan2(edge.nx, edge.nz);
     building.scale.setScalar(4.32);
-    return { building };
+    return { building, clock: clockwork(building) };
   });
 }
 

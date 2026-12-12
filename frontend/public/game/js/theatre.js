@@ -6,6 +6,7 @@ import { footlights } from './contact.js';
 import { bonfire } from './bonfire.js';
 import { makePicker } from './picking.js';
 import { playSet } from './miniature.js';
+import { clockwork } from './dial.js';
 import { stageFinish } from './finishes.js';
 import { softboxes } from './softboxes.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
@@ -61,7 +62,8 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
         const { root, mixer, action } = playSet(gltf);
         glaze(root);
         if (id === 'vigilia') bonfire(root, mixer, small);
-        return { id, root, mixer, action, updateContacts: footlights(root, id) };
+        const clock = id === 'santamaria' ? clockwork(root) : undefined;
+        return { id, root, mixer, action, clock, updateContacts: footlights(root, id) };
       }).catch((error) => {
         sets.delete(id);
         console.warn('Using the rendered still for ' + file, error);
@@ -100,6 +102,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   function mount(set, id) {
     if (current) scene.remove(current.root);
     current = set;
+    current.clock?.();
     scene.add(set.root);
     const night = id === 'vigilia';
     scene.environmentIntensity = night ? .04 : .145;
@@ -161,6 +164,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       time += dt;
       elapsed += dt;
       current.mixer.update(dt);
+      current.clock?.();
       stageSounds(current.id, current.mixer.time, dt);
     }
     if (spin && !still) {
