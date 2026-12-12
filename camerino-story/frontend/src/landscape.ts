@@ -7,7 +7,8 @@ export const skies = [
 ]
 export const selected = ref(1)
 export const paused = ref(false)
-export const backdrop = computed(() => '/panorama/' + skies[selected.value]!.id + '.webp')
+export const skyImage = (id: string) => import.meta.env.BASE_URL + 'panorama/' + id + '.webp'
+export const backdrop = computed(() => skyImage(skies[selected.value]!.id))
 
 // Keep the light and motion choice for this tab, including after a cancelled
 // question. Audio is opt-in on each visit and never stored here.

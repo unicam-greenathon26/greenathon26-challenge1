@@ -11,7 +11,7 @@ export function useBookFilm(film: Ref<HTMLVideoElement | null>) {
   const revealed = ref(false)
   const progress = ref(0)
   const cover = ref(allowMotionClip())
-  const poster = computed(() => '/panorama/book-' + (cover.value ? 'closed' : 'open') + '.webp')
+  const poster = computed(() => import.meta.env.BASE_URL + 'panorama/book-' + (cover.value ? 'closed' : 'open') + '.webp')
   let intent: 'auto' | 'play' | 'pause' = 'auto'
   let inView = false
   let operation = 0
@@ -68,7 +68,7 @@ export function useBookFilm(film: Ref<HTMLVideoElement | null>) {
     const turn = ++operation
     if (!video.src) {
       const small = video.clientWidth < 570 || connection?.effectiveType === '3g'
-      video.src = '/panorama/' + (small ? 'book-small.mp4' : 'book.mp4')
+      video.src = import.meta.env.BASE_URL + 'panorama/' + (small ? 'book-small.mp4' : 'book.mp4')
       video.muted = true
     }
     if (finished.value) video.currentTime = 0

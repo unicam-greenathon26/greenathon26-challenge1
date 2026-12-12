@@ -11,6 +11,7 @@ import Wordmark from './Wordmark.vue'
 
 const props = defineProps<{ reading: Reading }>()
 const places = featuredPlaces()
+const atlas = import.meta.env.BASE_URL + 'atlas/'
 const mapURL = linkedSite() >= 0 ? location.href : null
 
 function goBack() {
@@ -41,8 +42,8 @@ function submit(question = next.value) {
   <main class="reading">
     <div class="cover">
       <picture v-if="model">
-        <source media="(max-width: 830px) and (min-aspect-ratio: 1/1)" :srcset="'/atlas/wide/' + model.id + '.webp'">
-        <img :src="'/atlas/tall/' + model.id + '.webp'" :alt="'Illustrated model of ' + model.name">
+        <source media="(max-width: 830px) and (min-aspect-ratio: 1/1)" :srcset="atlas + 'wide/' + model.id + '.webp'">
+        <img :src="atlas + 'tall/' + model.id + '.webp'" :alt="'Illustrated model of ' + model.name">
       </picture>
       <img v-else :src="photo?.img ?? backdrop" :alt="photo?.alt ?? ''" :class="photo?.pos" />
       <header>

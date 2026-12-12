@@ -15,7 +15,7 @@ const narrow = matchMedia('(max-width: 760px) and (min-height: 521px), (max-widt
 const portrait = ref(narrow.matches)
 const layout = computed(() => portrait.value ? 'tall' : 'wide')
 const labels = computed(() => plan(layout.value))
-const base = computed(() => '/atlas/' + layout.value + '/')
+const base = computed(() => import.meta.env.BASE_URL + 'atlas/' + layout.value + '/')
 const selected = ref(-1)
 const current = computed(() => sites[selected.value])
 const region = ref<HTMLElement>()
