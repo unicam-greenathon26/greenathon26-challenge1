@@ -23,7 +23,7 @@ import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
 import { flyColours } from './bunting.js';
 import { dressTown, squarePaving } from './piazza.js';
-import { createGuide, WALK, RUN } from './guide.js';
+import { createGuide, WALK, RUN, TAKEOFF } from './guide.js';
 
 const ROUTE_HEIGHT = .057;
 const BAY = 3.3; // metres between openings
@@ -450,7 +450,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
 
   // ---- state and one step of time ---------------------------------------------------------------
   const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, pan: 0, bearing: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
-  let dockHeight = 0;
+  let dockHeight = 0, direction = 0;
   const camPos = new THREE.Vector3(), camAt = new THREE.Vector3();
   let height = 0, focus = 0;
   const diff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -487,16 +487,26 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     // direction should turn the guide before the next run-up starts.
     const forward = speed < 0 ? Math.PI : 0;
     const driving = speed < 0 ? st.s > 0 : speed > 0 && st.s < LENGTH;
-    if (driving && !st.snap && !reducedMotion) {
+    const request = driving ? Math.sign(speed) : 0;
+    if (request && request !== direction && !st.snap && !reducedMotion) {
+      // Once aligned, keep travelling through the sharpest bends.
       const error = Math.abs(diff(at(st.s).yaw + forward, st.yaw));
       speed *= 1 - THREE.MathUtils.smoothstep(error, .92, 1.94);
       if (st.auto) st.auto.pace = Math.abs(speed);
-    }
+      direction = error <= .92 ? request : 0;
+    } else direction = request;
     if (speed) st.s = Math.max(0, Math.min(LENGTH, st.s + speed * dt));
     const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
     const p = at(st.s);
     if (driving || st.snap) {
-      const delta = diff(p.yaw + forward, st.yaw);
+      // In flight, sight along the next quarter second of the path so
+      // banking starts just before the bend and eases out with the road.
+      let heading = p.yaw + forward;
+      if (Math.abs(speed) > TAKEOFF) {
+        const ahead = at(st.s + speed*.25);
+        heading = Math.atan2(ahead.x-p.x, ahead.z-p.z);
+      }
+      const delta = diff(heading, st.yaw);
       st.yaw += st.snap || reducedMotion ? delta :
         THREE.MathUtils.clamp(delta * (1 - Math.exp(-dt * 9)), -dt*4.8, dt*4.8);
     }

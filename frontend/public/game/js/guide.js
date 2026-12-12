@@ -6,7 +6,7 @@ import { playSound } from './foley.js';
 import { shadow } from './contact.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
-export const WALK = 1.24, RUN = 4.65;
+export const WALK = 1.24, RUN = 4.65, TAKEOFF = 5.2;
 const SCALE = 1.15;
 // Contact distance × cycles per second / planted fraction, in world metres.
 // These are the foot paths from tools/miniatures/performance.py and walker.py.
@@ -101,7 +101,7 @@ export function createGuide(scene) {
   function animate(speed, dt, reducedMotion, turn = 0, snap = false) {
     if (!mixer) return 0;
     const pace = Math.abs(speed);
-    const glide = actions.glide && !reducedMotion && pace > 5.2;
+    const glide = actions.glide && !reducedMotion && pace > TAKEOFF;
     const gait = !pace ? 'idle' : glide ? 'glide' : pace < 2.2 ? 'walk' : 'run';
     const action = actions[gait];
     const firstStep = pace && current === actions.idle;
