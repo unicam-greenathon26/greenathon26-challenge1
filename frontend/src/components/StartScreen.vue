@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { store, start, setMode } from '../store'
+import { featuredPlaces } from '../places'
 import Icon from './Icon.vue'
 import Wordmark from './Wordmark.vue'
 import TownSky from './TownSky.vue'
@@ -19,35 +20,7 @@ const busy = computed(() => store.starting || locating.value !== null)
 const GAME_URL = '/game/index.html'
 const FESTIVAL_URL = '/festival/index.html'
 
-// Punti di partenza: un luogo vero, la sua foto e la domanda che fa partire la storia
-// (sono le stesse domande d'esempio di prima: l'archivio sa rispondere).
-const PLACES = computed(() => [
-  {
-    name: 'Rocca Borgesca',
-    img: '/demo/678383f111457f272ae6caceb79fb6da4759c7a8.jpg',
-    alt: 'Fountain under the trees in the gardens of the Rocca Borgesca',
-    q: kids.value ? 'Who lived in the Rocca Borgesca?' : 'When was the Rocca Borgesca built?',
-  },
-  {
-    name: 'Rocca Varano',
-    img: '/demo/e43c75e2232290730e30c35b352af5a1d37fd4db.jpg',
-    alt: 'The stone tower and walkway of the Rocca Varano',
-    q: 'Who were the da Varano?',
-  },
-  {
-    name: 'Corsa alla Spada',
-    img: '/game/assets/photos/corsa-mathias-zagaglia.jpg',
-    alt: 'Runners racing through Camerino in the colours of their Terzieri',
-    q: 'What is the Corsa alla Spada?',
-  },
-  {
-    name: 'Basilica of San Venanzio',
-    img: '/game/assets/photos/basilica-san-venanzio.jpg',
-    alt: 'The columned portico and bell tower of the Basilica of San Venanzio, with a crowd in costume',
-    pos: 'object-[56%_50%]',
-    q: 'Which churches can I visit in Camerino?',
-  },
-])
+const places = computed(() => featuredPlaces(kids.value))
 
 // Il browser dà la posizione solo su https o localhost (non su http://192.168.x.x)
 function locate(): Promise<Coords> {
@@ -77,7 +50,7 @@ function submit(q = question.value) {
 }
 
 function surprise() {
-  const place = PLACES.value[Math.floor(Math.random() * PLACES.value.length)]
+  const place = places.value[Math.floor(Math.random() * places.value.length)]
   if (place) submit(place.q)
 }
 
@@ -157,7 +130,7 @@ async function aroundMe() {
       <h2 id="places-title">Where to <i>begin?</i></h2>
       <p>Pick a question to hear a story from the local archive.</p>
       <ul class="windows">
-        <li v-for="(p, i) of PLACES" :key="p.name">
+        <li v-for="(p, i) of places" :key="p.name">
           <button type="button" :disabled="busy" @click="submit(p.q)">
             <span class="arch">
               <img :src="p.img" :alt="p.alt" loading="lazy" :class="p.pos"/>
