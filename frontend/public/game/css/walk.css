@@ -1,0 +1,62 @@
+/* A single row leaves the square visible, including on small phones. */
+.explore .brand, .explore .skip { display: none }
+.explore .lang { margin-left: auto; background: #fffcf2ef }
+.xp {
+  --side: var(--gutter);
+  --low: calc(env(safe-area-inset-bottom) + 22px);
+  --raised: 0 2px 3px #162a520f, 0 9px 24px -8px #2b253b50;
+}
+.xp-top {
+  position: absolute; z-index: 1;
+  left: var(--side); top: env(safe-area-inset-top);
+  height: calc(var(--header) - env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 9px;
+}
+.xp-top .btn {
+  white-space: nowrap; justify-content: center;
+  font: 800 16px var(--display); padding: 0 18px;
+  min-height: 48px; border: 0; border-radius: 999px;
+  background: #fffcf2f5; box-shadow: var(--raised);
+}
+.xp-top .xp-exit, .xp-top .btn:hover, .xp-top .btn[aria-expanded=true] { color: white; background: var(--ink) }
+.xp-top .xp-exit:hover { color: var(--ink); background: var(--orange) }
+.xp-top .xp-help { width: 48px; padding: 0 }
+.xp-help svg { width: 24px; height: 24px }
+.xp-help span { display: none }
+.xp-who .swatch {
+  width: 19px; height: 19px; border-radius: 100%; background: var(--accent);
+  box-shadow: inset 1px 2px 1px #ffffff42, inset 0 -3px 1px #162a5236;
+}
+.xp-hint, .xp-tip, .xp-about {
+  position: absolute; margin: 0; color: var(--ink);
+  background: #fffcf2ea; border-radius: 999px; line-height: 1.25;
+}
+.xp-hint {
+  z-index: 1; left: var(--side); top: calc(var(--header) - 3px);
+  max-width: min(calc(100vw - var(--side) * 2), 435px);
+  padding: 16px 21px; border-radius: 20px; font-size: 17px;
+  line-height: 1.45; box-shadow: var(--raised); background: var(--paper);
+}
+.xp-tip {
+  right: var(--side); bottom: var(--low); padding: 7px 14px;
+  font-size: 14px; font-weight: 700; white-space: pre;
+}
+.xp-about { left: var(--side); bottom: var(--low); font-size: 12px; max-width: 32ch; padding: 6px 11px }
+.xp-about a { color: inherit; text-decoration: none }
+.xp-about a:hover { text-decoration: underline }
+.xp.in-room .xp-about, .xp.in-room .xp-tip, .xp.in-room .xp-help { display: none }
+@media (pointer: coarse), (max-width: 1170px) { .xp-tip { display: none } }
+@media (max-width: 960px) {
+  .xp-about { bottom: env(safe-area-inset-bottom); left: 0; border-radius: 0 9px 0 0; padding: 3px 7px; font-size: 11px; max-width: none }
+}
+@media (max-width: 740px), (max-height: 560px) {
+  .xp-top { gap: 6px }
+  .xp-top .btn { padding: 0; width: 42px; min-height: 42px }
+  .xp-top .btn svg { width: 21px; height: 21px }
+  .xp-top .btn span { display: none }
+  .xp-hint { font-size: 16px }
+}
+@media (max-width: 345px) {
+  .xp-top { gap: 4px }
+  .xp-top .btn { width: 39px }
+}

@@ -165,8 +165,10 @@ const TXT = {
   illustratedRoom: { en: 'Illustrated room, not a reconstruction. The information below comes from the archive.', it: 'Stanza illustrata, non una ricostruzione. Le informazioni qui sotto vengono dall’archivio.' },
   pickTitle: { en: 'Choose your colours', it: 'Scegli i tuoi colori' },
   pickNote: { en: 'You can change them at any time.', it: 'Puoi cambiarli in ogni momento.' },
-  back: { en: 'Back to the story', it: 'Torna al racconto' },
-  change: { en: 'Change colours', it: 'Cambia colori' },
+  back: { en: 'Story', it: 'Racconto' },
+  controls: { en: 'How to walk', it: 'Come muoversi' },
+  tip: { en: '↑ ↓  Walk   ·   Shift  Run', it: '↑ ↓  Cammina   ·   Maiusc  Corri' },
+  change: { en: 'Colours', it: 'Colori' },
   askAny: { en: 'Ask the archive', it: 'Chiedi all’archivio' },
   prev: { en: 'Walk to the previous place', it: 'Vai al luogo precedente' },
   next: { en: 'Walk to the next place', it: 'Vai al luogo successivo' },
@@ -224,8 +226,13 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
       <button type="button" class="btn xp-exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
       <button type="button" class="btn xp-who"><i class="swatch"></i><span></span></button>
       <button type="button" class="btn xp-any"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/></svg><span></span></button>
+      <button type="button" class="btn xp-help" aria-controls="walk-hint" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.5c-1 .6-1.5 1-1.5 2M12 16.8h.01"/></svg>
+        <span></span>
+      </button>
     </div>
-    <p class="xp-hint"></p>
+    <p class="xp-hint" id="walk-hint" hidden></p>
+    <span class="xp-tip" aria-hidden="true"></span>
     <p class="xp-about" role="note"></p>
     <div class="xp-stick" role="img"><i></i></div>
     <div class="xp-hud" role="group">
@@ -296,12 +303,18 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
 
   function relabel() {
-    $('.xp-exit span').textContent = t(TXT.back);
-    $('.xp-who span').textContent = t(TXT.change);
-    $('.xp-any span').textContent = t(TXT.askAny);
+    for (const [name, text] of [['exit', TXT.back], ['who', TXT.change], ['any', TXT.askAny], ['help', TXT.controls]]) {
+      const button = $('.xp-' + name);
+      button.querySelector('span').textContent = t(text);
+      button.setAttribute('aria-label', t(text));
+      button.title = t(text);
+    }
+    $('.xp-tip').textContent = t(TXT.tip);
     const real = WALK_MODE === 'town';
     $('.xp-hint').textContent = t(touch ? (real ? TXT.hintTouchRoute : TXT.hintTouch) : (real ? TXT.hintKeysRoute : TXT.hintKeys));
-    $('.xp-about').textContent = t(real ? TXT.realTown : TXT.schematic);
+    $('.xp-about').innerHTML = real
+      ? `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t(TXT.realTown))}</a>`
+      : esc(t(TXT.schematic));
     $('.xp-prev').setAttribute('aria-label', t(TXT.prev));
     $('.xp-next').setAttribute('aria-label', t(TXT.next));
     stick.setAttribute('aria-label', t(TXT.stick));
@@ -475,6 +488,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
 
   function close() {
     if (!on) return;
+    toggleHelp(false);
     on = false; root.hidden = true; panelFor = null; panel.hidden = true; inRoom = false;
     root.classList.remove('in-room');
     world.closeRoom(); world.onFrame = null;
@@ -486,13 +500,21 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   }
 
   // ------------------------------------------------------------------ input
+  function toggleHelp(show) {
+    $('.xp-help').setAttribute('aria-expanded', String(show));
+    $('.xp-hint').hidden = !show;
+  }
   const keys = new Set();
   const KEY = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
   const pushKeys = () => drv && !inRoom && drv.setInput((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0), (keys.has('u') ? 1 : 0) - (keys.has('d') ? 1 : 0), keys.has('run'));
   document.addEventListener('keydown', (e) => {
     if (!on || document.querySelector('dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
-    if (e.key === 'Escape') { e.preventDefault(); return panelFor ? closePanel() : close(); }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (!$('.xp-hint').hidden) return toggleHelp(false);
+      return panelFor ? closePanel() : close();
+    }
     if (typing) return;
     if (e.key === 'Shift') { keys.add('run'); return pushKeys(); }
     if (KEY[e.code]) { e.preventDefault(); if (!panelFor && !busy) { keys.add(KEY[e.code]); pushKeys(); } return; }
@@ -518,8 +540,12 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
   const stickEnd = (e) => { if (e.pointerId !== stickId) return; stickId = null; stick.firstElementChild.style.transform = ''; drv?.setInput(0, 0); };
   stick.addEventListener('pointerup', stickEnd); stick.addEventListener('pointercancel', stickEnd);
 
+  document.addEventListener('pointerdown', (e) => {
+    if (on && !e.target.closest('.xp-help, .xp-hint')) toggleHelp(false);
+  });
   root.addEventListener('click', (e) => {
     const el = e.target.closest('button'); if (!el) return;
+    if (el.classList.contains('xp-help')) return toggleHelp($('.xp-hint').hidden);
     if (el.dataset.place != null) { const p = places()[Number(el.dataset.place)]; return p === near ? act() : walkTo(p); }
     if (el.dataset.xq != null) return runAsk(t(panelFor.ask[Number(el.dataset.xq)]));
     if (el.classList.contains('xp-prev')) return walkTo(prevPlace());
