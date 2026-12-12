@@ -125,6 +125,12 @@ NODE_PATH="$PWD/renders/node_modules" node folio_print.cjs
 render_project build.py --preview archivio
 ```
 
+### Following the swifts
+
+Open **Santa Maria in Via** from the walking map and choose **Look closer**. **Swift** follows one of the two birds over the ridge tiles, around the belfry and back across the clock. Select the other bird to follow its flight. **Clock** brings the dial into view. The browser sets its two Blender hands from the device clock in the `Europe/Rome` time zone. They freeze with the miniature and show the local time again when motion resumes.
+
+The tabletop is an imagined festival view before 2016. I used [the municipal description](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/santuario-di-santa-maria-in-via/), [a study from Università Politecnica delle Marche, chapter 4](https://tesi.univpm.it/retrieve/565cbbea-78a3-4e19-88d6-46b21ef61498/tesi%20.pdf#page=50) and [photographs of the façade, Roman dial and domed belfry](https://www.romeartlover.it/Camerino.html). The octagonal shaft, brick courses, pilasters and finial draw on those references. The less visible sides are freely interpreted to fit the model. The level of detail varies with the camera distance in the film, map and interactive view.
+
 ### In the palace courtyard
 
 The potted trees are an imagined extension of [Camerino’s botanical garden](https://sma.unicam.it/it/orto-botanico) into the [Palazzo Ducale](https://turismo.comune.camerino.mc.it/luogo/palazzo-ducale/). [Sweet orange blossoms and foliage](https://www.rhs.org.uk/plants/55274/citrus-sinensis/details) informed the new planting. The ivory glaze, cobalt and yellow frieze draw on [Italian maiolica](https://www.metmuseum.org/fr/essays/maiolica-in-the-renaissance).
