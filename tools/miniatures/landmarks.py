@@ -278,9 +278,10 @@ def fontana(base):
         # Uniform radial speed, vertical displacement proportional to time².
         # Sink a drop into the pool before wrapping it back into the bowl.
         for f,t in frames(1):
-            u = ((f-1+3*i)%9)/8
+            u = ((f-1+4*i)%12)/11
             radius = .404+.244*u
-            drops.key(f,at=(0,0,.964-.78*u*u),scale=(radius,radius,.717 if 0<u<1 else .0001))
+            size = (radius,radius,.617) if 0 < u < 1 else .0001
+            drops.key(f,at=(0,0,.964-.78*u*u),scale=size)
 
 
 def rocca():
@@ -304,23 +305,24 @@ def rocca():
             a = tau*j/28
             wall.box((x+.725*cos(a),.725*sin(a),2.073),(.069,.067,.129),STONE,
                      .012,(0,0,a),seg=1)
-    wall.box((.49,.632,1.695),(1.74,1.676,3.396),STONE,.047)
-    wall.box((.49,.632,3.18),(1.851,1.741,.136),mortar,.033)
-    wall.box((.49,.632,3.341),(1.876,1.768,.101),PALE,.036)
+    wall.box((.0,.632,1.695),(1.74,1.676,3.396),STONE,.047)
+    wall.box((.0,.632,3.18),(1.851,1.741,.136),mortar,.033)
+    wall.box((.0,.632,3.341),(1.876,1.768,.101),PALE,.036)
     for side in (-1,1):
-        arch(wall,.49+side*.37,-.216,2.38,.268,.46,DARK,PALE)
+        arch(wall,side*.37,-.216,2.38,.268,.46,DARK,PALE)
     arch(wall,0,-.661,.012,.981,1.358,'533528',PALE)
     arch(wall,0,-.695,.013,.748,1.202,'21383C')
     rng = Random(1977)
-    for i in range(134):
-        x = rng.uniform(-1.741,1.741)
-        z = rng.randrange(1,16)*.115
-        if abs(x) > .697 or z > 1.528:
-            wall.box((x,-.655,z),(rng.uniform(.127,.219),.021,.067),
-                     rng.choice(['D89664','B77756','D09266','F3BD80']),.009,seg=1)
+    for i in range(1,16):
+        for j in range(-7,7):
+            x = (j+.5*(i%2))*.232
+            z = i*.115
+            if (abs(x) > .697 or z > 1.528) and rng.random() < .48:
+                wall.box((x,-.655,z),(rng.uniform(.127,.219),.021,.067),
+                         rng.choice(['D89664','B77756','D09266','F3BD80']),.009,seg=1)
     for side in (-1,1):
-        tree(base,side*1.231,1.62,3.321+.324*side)
-        tree(base,side*3.017,-.378,2.262-.412*side)
+        tree(base,side*1.921,1.937,3.314-.326*side)
+        tree(base,side*3.23,-.594,1.624-.113*side)
         shrub(base,side*1.398,-.335,.826)
         shrub(base,side*2.524,-.778,.716)
         shrub(base,side*2.89,-1.181,.571)
