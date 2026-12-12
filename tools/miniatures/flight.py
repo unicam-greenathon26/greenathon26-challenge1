@@ -9,7 +9,7 @@ sys.path.insert(0,str(HERE))
 
 from actors import RED, BLUE, GREEN
 from aerial import daylight, dolly, ridges, bounce, countryside, cirrus
-from cinema import closeups, render_frames
+from cinema import render_frames
 from films import FLIGHT
 from flight_path import fly, glider
 from model import reset, Part, finish
@@ -18,6 +18,7 @@ from piazza import san_venanzio, orange, lantern, bench, bouquet
 from scenery import garland
 from silk import street_banner
 from village import Street, compass, paving, porcelain
+from workshop import dress_flight
 
 
 def departure(scene):
@@ -300,7 +301,7 @@ def shoot(name,args):
     if name == 'landing':
         from last_light import glaze
         glaze()
-    closeups(scene)
+    dress_flight(scene)
     scene.render.engine = 'CYCLES'
     scene.view_settings.look = 'AgX - Medium High Contrast'
     render_frames(scene,name,args,FLIGHT.shots)

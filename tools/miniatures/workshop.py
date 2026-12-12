@@ -146,3 +146,21 @@ def tabletop(scene, name):
         from firelight import light_hearth
         light_hearth(scene)
         scene.objects['Firelight'].data.energy = 108
+
+
+def dress_flight(scene):
+    """Use the tabletop finishes for Pip, the festival cast and their textiles.
+    Preserve the atmospheric ramps, paving shaders and garden water separately.
+    """
+    from finishes import mark_finishes
+    from model import parts
+    costume = {
+        'Pip','Owl gaze','Owl blink','Wink','Flight feather','Primary feathers','Tail fan',
+        'Smile','Grin','Brows','Blink','Ostrich plume','Doublet','Hip','Knee','Balance',
+        'Cuff','Boot','Sleeve','Drumstick','Hand','Face','Applause','Gaze','Satchel',
+        'Parchment','Bound volume','Standard','Bunting','Traguardo','Coriandoli',
+        'Sossanta','Muralto','Di Mezzo','Campana','Battaglio','Tolling bell',
+    }
+    mark_finishes(p for p in parts if p.obj.name.split('.')[0] in costume)
+    if not dress(scene):
+        raise ValueError('No material slots on the flight cast')
