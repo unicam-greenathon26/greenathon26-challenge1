@@ -3,6 +3,8 @@
 // streets (2026 rules), adjusted for space beside the walls. The houses are drawn in a simple animated style on those real footprints.
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
+import { drape } from './drape.js';
+import { ground } from './grade.js';
 import { ambience } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, sanctuary, towers } from './landmarks.js';
@@ -99,8 +101,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       grain(g, S, S, 500, ['rgba(40,70,30,0.14)', 'rgba(210,220,150,0.10)'], 1.5);
     });
     grass.repeat.set(4000 / 12, 4000 / 12);
-    const land = lay(new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), lit({ map: grass })));
-    land.rotation.x = -Math.PI / 2; land.position.y = -0.1;
+    const field = new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI/2);
+    const land = lay(new THREE.Mesh(drape(field), lit({ map: grass })));
+    land.position.y = -.1;
     const pos = [], uv = [], idx = [];
     for (const road of T.roads) {
       const p = road.p, w = road.w / 2; let run = 0; const base = pos.length / 3;
@@ -115,8 +118,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
-    geo.computeVertexNormals();          // whichever way a strip is wound, the lit side is the one seen from above
-    lay(new THREE.Mesh(geo, lit({ map: cobble, side: THREE.DoubleSide })));
+    lay(new THREE.Mesh(drape(geo), lit({ map: cobble, side: THREE.DoubleSide })));
     const slabs = paint(512, (g, S) => {          // one picture = 4 m of stone slabs laid in rows
       g.fillStyle = '#9b8f7d'; g.fillRect(0, 0, S, S);
       const cols = 8, rows = 12, cw = S / cols, rh = S / rows;
@@ -130,8 +132,9 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       const g = new THREE.ShapeGeometry(new THREE.Shape(sq.map((q) => new THREE.Vector2(q[0], -q[1]))));
       const u = g.attributes.uv, p2 = g.attributes.position;
       for (let i = 0; i < u.count; i++) u.setXY(i, p2.getX(i) / 4, p2.getY(i) / 4);
-      const m = lay(new THREE.Mesh(g, lit({ map: slabs, side: THREE.DoubleSide })));
-      m.rotation.x = -Math.PI / 2; m.position.y = 0.035;
+      g.rotateX(-Math.PI/2);
+      const m = lay(new THREE.Mesh(drape(g), lit({ map: slabs, side: THREE.DoubleSide })));
+      m.position.y = .035;
     }
   }
 
@@ -148,8 +151,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-      g.computeVertexNormals();
-      lay(new THREE.Mesh(g, mat));
+      lay(new THREE.Mesh(drape(g), mat));
     };
     const inlay = paint(128, (g, w, h) => {
       g.fillStyle = '#9b3824';
@@ -349,6 +351,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(d.u, 2));
       if (d.c) g.setAttribute('color', new THREE.Float32BufferAttribute(d.c, 3));
+      if (d === pv) drape(g);
       const m = lay(new THREE.Mesh(g, mat)); m.castShadow = casts; return m;
     };
     mesh(pv, lit({ map: cobble }), false);
