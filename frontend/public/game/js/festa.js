@@ -70,3 +70,83 @@ export function arrangeFestival({ at, indoors, length, streets, line, spots, pal
   }
   return members;
 }
+
+// Animate three staggered copies of the templates. Every visible visitor of
+// the same design shares the body, face, sleeves and hands as instanced meshes.
+export async function welcomeCrowds(scene, members, still) {
+  const gltf = await new GLTFLoader().loadAsync('assets/stage/festa.glb');
+  const { root, mixer } = playSet(gltf);
+  const casts = [{ root, mixer }];
+  for (const delay of [1.73, 3.92]) {
+    const copy = root.clone(true);
+    const action = new THREE.AnimationMixer(copy);
+    action.clipAction(gltf.animations[0]).play();
+    action.setTime(delay);
+    casts.push({ root: copy, mixer: action });
+  }
+  const sources = [...new Set(members.map(m => m.design))];
+  const transform = new THREE.Object3D();
+  const batches = sources.map(design => {
+    const actors = members.filter(m => m.design === design);
+    actors.forEach((m, i) => {
+      m.phase = i % casts.length;
+      transform.position.set(m.x, .031, m.z);
+      transform.rotation.y = m.yaw;
+      transform.scale.setScalar(m.scale);
+      transform.updateMatrix();
+      m.pose = transform.matrix.clone();
+    });
+    const samples = casts.map(c => c.root.getObjectByName(design));
+    for (const part of samples) part.position.set(0,0,0);
+    const joints = [];
+    samples[0].traverse(node => {
+      if (!node.isMesh) return;
+      const mesh = new THREE.InstancedMesh(node.geometry, node.material, actors.length);
+      mesh.name = design + ' ' + node.name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      scene.add(mesh);
+      joints.push({ mesh, poses: samples.map(sample => sample.getObjectByName(node.name).matrixWorld) });
+    });
+    return { actors, joints };
+  });
+  const patch = shadow(1.33,1.08,.72);
+  const shade = new THREE.InstancedMesh(patch.geometry.rotateX(-Math.PI/2),patch.material,members.length);
+  shade.frustumCulled = false;
+  shade.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(shade);
+  const matrix = new THREE.Matrix4();
+
+  return (dt, point, camera) => {
+    for (const cast of casts) {
+      if (!still) cast.mixer.update(dt);
+      cast.root.updateMatrixWorld(true);
+    }
+    const dx = camera.x - point.x, dz = camera.z - point.z, size = dx*dx + dz*dz || 1;
+    shade.count = 0;
+    for (const { actors, joints } of batches) {
+      let count = 0;
+      for (const actor of actors) {
+        const u = actor.x - point.x, v = actor.z - point.z;
+        if (u*u + v*v > 58**2) continue;
+        const t = THREE.MathUtils.clamp((u*dx + v*dz)/size,0,1);
+        if ((u - t*dx)**2 + (v - t*dz)**2 < (actor.radius + .41)**2) continue;
+        for (const { mesh, poses } of joints) {
+          matrix.multiplyMatrices(actor.pose, poses[actor.phase]);
+          mesh.setMatrixAt(count, matrix);
+        }
+        count++;
+        matrix.copy(actor.pose);
+        matrix.elements[13] = .05;
+        shade.setMatrixAt(shade.count++, matrix);
+      }
+      for (const { mesh } of joints) {
+        mesh.visible = count > 0;
+        mesh.count = count;
+        mesh.instanceMatrix.needsUpdate = count > 0;
+      }
+    }
+    shade.instanceMatrix.needsUpdate = true;
+  };
+}
