@@ -29,7 +29,12 @@ def along(keys, frame):
 def dolly(scene, name, lens, aperture, keys):
     """Position, point of interest, focus offset and bank angle for each lens."""
     cam = bpy.data.cameras.new(name)
-    cam.lens = lens
+    if isinstance(lens, (int,float)):
+        cam.lens = lens
+    else:
+        for frame,value in lens:
+            cam.lens = value
+            cam.keyframe_insert(data_path='lens',frame=frame)
     cam.dof.use_dof = True
     cam.dof.aperture_fstop = aperture
     cam.dof.aperture_blades = 8
