@@ -32,7 +32,7 @@ const birds = [
         :src="'/panorama/' + sky.id + '.webp'" alt="" :fetchpriority="i === 1 ? 'high' : 'low'"
         :class="{ lit: i === selected }"
       />
-      <HillsideLights />
+      <HillsideLights class="sky-pass" />
     </div>
     <div class="flocks">
       <div v-for="group of 2" :key="group" class="flock">
@@ -82,6 +82,15 @@ const birds = [
   transition: opacity 1.5s cubic-bezier(.4,0,.25,1);
 }
 .landscape .lit { opacity: 1; z-index: 1; transition-duration: 1.1s }
+.sky-pass {
+  position: absolute; z-index: 2; overflow: hidden;
+  /* Match object-fit cover and object-position at every crop. */
+  width: max(100cqw, calc(100cqh * 1672 / 941)); max-width: none; height: auto; aspect-ratio: 1672 / 941;
+  left: var(--vista-x); top: var(--vista-y);
+  transform: translate(calc(-1 * var(--vista-x)), calc(-1 * var(--vista-y)));
+}
+@supports not (width: 1cqw) { .sky-pass { display: none } }
+@media (prefers-reduced-motion: reduce) { .sky-pass { display: none } }
 .shade {
   z-index: 2;
   background:

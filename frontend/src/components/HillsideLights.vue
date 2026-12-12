@@ -50,14 +50,7 @@ const stars = [[298,50], [418,52], [496,84], [680,20], [833,54], [639,42], [176,
 </template>
 
 <style scoped>
-.hillside {
-  position: absolute; z-index: 2; overflow: hidden;
-  /* Match object-fit cover and object-position at every crop. */
-  width: max(100cqw, calc(100cqh * 1672 / 941)); max-width: none; height: auto;
-  left: var(--vista-x); top: var(--vista-y);
-  transform: translate(calc(-1 * var(--vista-x)), calc(-1 * var(--vista-y)));
-  mix-blend-mode: screen;
-}
+.hillside { mix-blend-mode: screen }
 .sun-haze, .windows, .nightfall { transition: opacity 1.12s ease; opacity: 0 }
 .sunset .windows { opacity: .73 }
 .sunset .sun-haze, .night .nightfall { opacity: 1 }
@@ -78,6 +71,4 @@ const stars = [[298,50], [418,52], [496,84], [680,20], [833,54], [639,42], [176,
   0%, 39%, 53%, 100% { opacity: 0; transform: scale(.2) }
   46% { opacity: .86; transform: scale(1) }
 }
-@supports not (width: 1cqw) { .hillside { display: none } }
-@media (prefers-reduced-motion: reduce) { .hillside { display: none } }
 </style>
