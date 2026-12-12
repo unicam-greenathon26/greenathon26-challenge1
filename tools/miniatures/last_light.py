@@ -113,7 +113,7 @@ def glaze():
         mesh = part.obj.data
         mesh.materials.append(surface('Light') if lamp else water)
         for face in mesh.polygons:
-            if name=='Spindrift' or part.colors[face.vertices[0]] in tones:
+            if name in ('Spindrift','Ripples') or part.colors[face.vertices[0]] in tones:
                 face.material_index = 1
 
 

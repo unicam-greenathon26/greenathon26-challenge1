@@ -74,7 +74,19 @@ class Ripples(Part):
                 k = i+1+(row-1)*segments
                 q = k+1 if i+1<segments else k+1-segments
                 self.faces.append((k,q,0) if row==1 else (k,q,q-segments,k-segments))
-        self.colors.extend([paint('329BA7')]*len(self.points))
+        self.glaze()
+
+    def glaze(self):
+        # The shallow rim and the aerated patches under each spout are lighter.
+        x,y,_ = np.asarray(self.points).T
+        reach = np.hypot(x,y)
+        d = np.minimum.reduce([np.hypot(x-RING*cos(tau*i/OUTLETS),y-RING*sin(tau*i/OUTLETS))
+                               for i in range(OUTLETS)])
+        flecks = np.sin(33*x+15*y)*np.cos(21*y-17*x)
+        mix = np.clip(.14+.138*flecks+.45*np.exp(-124*d*d)+.38*(reach/.845)**6,0,1)
+        deep = np.array(paint('188DA1'))
+        light = np.array(paint('87EAD9'))
+        self.colors.extend(map(tuple,deep+mix[:,None]*(light-deep)))
 
     def build(self):
         super().build()
@@ -87,7 +99,7 @@ class Ripples(Part):
             d = np.hypot(x-RING*cos(a),y-RING*sin(a))
             phase = d/.129+(FALL+stagger(i))/8
             wave += .012*np.exp(-7*d+1j*tau*phase)
-        # Taper the displacement near the foot of the statue and stone rim.
+        # Taper the displacement near the pedestal and stone rim.
         r = np.hypot(x,y)
         wave *= np.clip((.845-r)/.045,0,1)*np.clip((r-.277)/.11,0,1)
         for name,displacement,oscillator in [('Crests',wave.real,cos),('Troughs',wave.imag,sin)]:
