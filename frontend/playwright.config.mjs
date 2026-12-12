@@ -14,7 +14,8 @@ export default defineConfig({
       name: 'chromium',
       use: {
         browserName: 'chromium',
-        channel: process.env.CAMERINO_CHROME_CHANNEL,
+        // Use full Chromium so WebGL and frame timing match the interactive app.
+        channel: process.env.CAMERINO_CHROME_CHANNEL ?? 'chromium',
         launchOptions: { args: ['--enable-unsafe-swiftshader'] },
       },
     },

@@ -1,0 +1,119 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const sample = (name) => JSON.parse(readFileSync(new URL('../src/mocks/' + name + '.json', import.meta.url)))
+const submit = async (page, q) => {
+  await page.locator('#question').fill(q)
+  await page.locator('#question').press('Enter')
+}
+const fits = async (page) => {
+  await page.evaluate(() => document.fonts.ready)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width)
+}
+
+// No keys, location services or paid API calls are needed for these responses.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/**', (route) => route.abort())
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+})
+
+test('the landscape changes by request and stills when motion is reduced', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Camerino' })).toBeVisible()
+  await expect(page.locator('.panorama')).toHaveCSS('animation-name', 'none')
+  for (const [label, name] of [['Night', 'night'], ['Morning', 'day'], ['Sunset', 'sunset']]) {
+    const button = page.getByRole('button', { name: label, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.landscape img.lit')).toHaveAttribute('src', '/panorama/' + name + '.webp')
+    await expect.poll(() => page.locator('.landscape img.lit').evaluate((img) => img.naturalWidth)).toBeGreaterThan(1000)
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.getByRole('button', { name: 'Pause landscape animation' }).click()
+  await expect(page.locator('.landscape')).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Play landscape animation' }).click()
+  await expect(page.locator('.landscape')).toHaveCSS('animation-play-state', 'running')
+})
+
+test('a denied location leaves the question field usable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: (_, denied) => denied({ code: 1, PERMISSION_DENIED: 1 }) },
+    })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  await expect(page.getByText(/Location access is off/)).toBeVisible()
+  await expect(page.locator('#question')).toBeEnabled()
+})
+
+test('photo, citations and additional answers fit on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const start = sample('start')
+  const more = sample('ask')[0]
+  start.section.images = [start.section.image, more.section.image]
+  await page.route('**/api/story/start', (route) => route.fulfill({ json: start }))
+  await page.route('**/api/story/*/ask', (route) => route.fulfill({ json: more }))
+  await page.goto('/')
+  await submit(page, start.place.name)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(start.place.name)
+  await fits(page)
+  await page.getByRole('button', { name: 'Next photo' }).click()
+  await expect(page.locator('.photo-stage img.on')).toHaveAttribute('src', more.section.image.url)
+  await page.locator('.cite').first().click()
+  await expect(page.locator('.references .highlight')).toBeInViewport()
+  await page.locator('#ask-input').fill('What else is nearby?')
+  await page.locator('#ask-input').press('Enter')
+  await expect(page.locator('.spread')).toHaveCount(2)
+  await expect(page.locator('.spread').last().locator('.answer').first()).toBeVisible()
+  await fits(page)
+  await page.getByRole('button', { name: 'New question' }).click()
+  await expect(page.locator('#question')).toBeVisible()
+  await expect(page).not.toHaveURL(/story=/)
+})
+
+test('a no-answer response keeps the retry dialog accessible on short screens', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 })
+  const start = sample('start')
+  start.section.answered = false
+  start.section.question = 'When is it open?'
+  await page.route('**/api/story/start', (route) => route.fulfill({ json: start }))
+  await page.goto('/')
+  await submit(page, start.section.question)
+  await expect(page.locator('#noanswer-input')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('#question')).toBeVisible()
+  await fits(page)
+})
+
+test('story outage uses only matching archive passages and sends only the nearby name', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      value: { getCurrentPosition: (ok) => ok({ coords: { latitude: 43.137620, longitude: 13.073963 } }) },
+    })
+  })
+  await page.route('**/api/story/start', (route) => route.fulfill({ status: 502, body: 'Provider response' }))
+  const match = { source_title: 'Municipality', text: 'Example passage', scores: { rerank: .94 } }
+  await page.route('**/api/search?**', (route) => route.fulfill({ json: {
+    hits: [match, match, { ...match, text: 'Unrelated', scores: { rerank: .002 } }, { ...match, text: 'Scene', epistemic: ['scene_text'] }],
+  } }))
+  await page.goto('/')
+  const search = page.waitForRequest('**/api/search?**')
+  await page.getByRole('button', { name: 'Use my location' }).click()
+  const query = new URL((await search).url()).searchParams
+  expect(Object.fromEntries(query)).toEqual({ q: 'Basilica di San Venanzio', k: '10', collection: 'knowledge' })
+  await expect(page.locator('.passage')).toHaveText(['Example passage'])
+  await expect(page.getByText(/Story writing is unavailable/)).toBeVisible()
+  await expect(page).not.toHaveURL(/story=/)
+})
+
+test('kids story requests do not fall back to unfiltered searches', async ({ page }) => {
+  let searches = 0
+  await page.route('**/api/search?**', (route) => { searches++; return route.abort() })
+  await page.route('**/api/story/start', (route) => route.fulfill({ status: 502 }))
+  await page.goto('/?mode=kids')
+  await submit(page, 'Who lived here?')
+  await expect(page.getByRole('alert')).toContainText('unavailable')
+  expect(searches).toBe(0)
+})
