@@ -1,4 +1,5 @@
 """Export an animated set for the browser and light a copy for Cycles."""
+from contextlib import contextmanager
 import json
 import struct
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-from model import finish, paint, parts, restore_mobile_paint
+from model import curves, finish, paint, parts, restore_mobile_paint
 
 
 def light(name, pos, color, watts, size, target):
@@ -65,7 +66,35 @@ def studio(scene, focus=1.65, width=9.6, azimuth=.15, night=False, elevation=.68
         light('Firelight', (0,-2.1,1.3), 'FF730D', 155, 1.8, (0,1,1.2))
 
 
-def export(scene, name, output, ao=10):
+@contextmanager
+def sampling(scene, rate):
+    """Expose fractional film poses to the integer-frame glTF sampler.
+
+    Stretch the action and raise its rate by the same amount, preserving
+    seconds. Restore the editable 24 fps scene before saving or filming.
+    """
+    if rate == 1:
+        yield
+        return
+
+    def retime(factor):
+        for obj in scene.objects:
+            for curve in curves(obj):
+                for key in curve.keyframe_points:
+                    key.co_ui.x = 1 + (key.co.x-1)*factor
+                curve.update()
+        scene.render.fps = round(scene.render.fps*factor)
+        scene.frame_end = round(1+(scene.frame_end-1)*factor)
+        scene.frame_set(1)
+
+    retime(rate)
+    try:
+        yield
+    finally:
+        retime(1/rate)
+
+
+def export(scene, name, output, ao=10, rate=1):
     """Export all joints on the same timeline including the closing loop pose."""
     finish(ao)
     tabletop = name in ('camerino','vigilia','corteo','corsa','spada','archivio',
@@ -76,11 +105,12 @@ def export(scene, name, output, ao=10):
     output = Path(output)
     output.mkdir(exist_ok=True, parents=True)
     file = output / (name+'.glb')
-    bpy.ops.export_scene.gltf(
-        filepath=str(file), export_format='GLB', export_animation_mode='ACTIVE_ACTIONS',
-        export_nla_strips_merged_animation_name=name, export_vertex_color='ACTIVE',
-        export_frame_range=True, export_animations=True, export_texcoords=False, export_attributes=tabletop,
-        export_force_sampling=True, export_bake_animation=True)
+    with sampling(scene,rate):
+        bpy.ops.export_scene.gltf(
+            filepath=str(file), export_format='GLB', export_animation_mode='ACTIVE_ACTIONS',
+            export_nla_strips_merged_animation_name=name, export_vertex_color='ACTIVE',
+            export_frame_range=True, export_animations=True, export_texcoords=False, export_attributes=tabletop,
+            export_force_sampling=True, export_bake_animation=True)
     restore_mobile_paint()
     with file.open('rb') as f:
         f.seek(12)
