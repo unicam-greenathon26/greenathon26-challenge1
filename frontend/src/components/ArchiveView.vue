@@ -113,7 +113,7 @@ function submit(question = next.value) {
   background: var(--ink); color: var(--cream);
 }
 .cover img, .cover::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
-.cover picture { display: contents }
+.cover picture { position: absolute; inset: 0; z-index: -1 }
 .cover img { object-fit: cover; animation: pull-out 2.2s var(--ease-out-expo) both }
 .cover::after { content: ''; background: linear-gradient(#031b35af, #031b3511 31%, #061f32eb 98%) }
 header, .back, .kicker, .source, form div, .empty button { display: flex; align-items: center }
