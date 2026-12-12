@@ -243,7 +243,7 @@ h1 {
   .masthead { padding-top: max(20px,env(safe-area-inset-top)) }
   .masthead :deep(.wordmark) { font-size: clamp(18px,5.45vw,24px) }
   nav { font-size: 14px; gap: 16px }
-  .nav-link[href="#places"], .nav-link[href="#map"], .family span { display: none }
+  .family span { display: none }
   .family { padding: 0 14px; min-height: 42px }
   .family :deep(svg) { margin-right: 6px }
   .region { font-size: 11px }
@@ -256,26 +256,41 @@ h1 {
   .scroll-to { font-size: 12px; gap: 8px; height: 48px }
   .scroll-to span { width: 36px; height: 36px }
 }
-@media (max-width: 400px) {
-  .question input { font-size: 16px; letter-spacing: -.04em }
-  .question { gap: 7px; padding-left: 14px }
-  .masthead :deep(.wordmark img) { width: 28px }
-  nav :deep(button[aria-label^="My stamps"]) { padding-inline: 5px; gap: 2px; font-size: 12px }
-  nav { gap: 11px }
+/* Leave a direct map link beside Festival even on the smallest phones.
+   The stamp count takes the place of the long wordmark on narrow screens. */
+@media (max-width: 609px) {
+  .nav-link[href="#places"] { display: none }
+}
+@media (max-width: 563px) {
+  .masthead { flex-wrap: wrap }
+  .masthead :deep(.wordmark) { font-size: clamp(18px,4.7vw,20px); flex-shrink: 0 }
+  .masthead :deep(.wordmark img) { width: 1.45em }
+  .family { padding-inline: 11px }
+  nav { gap: 12px; margin-left: auto }
+  nav :deep(button[aria-label^="My stamps"]) { padding-inline: 7px; gap: 4px; font-size: 13px }
   .nav-link :deep(svg) { display: none }
+}
+@media (max-width: 478px) {
+  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display: none }
 }
 @media (max-width: 448px) {
   .scroll-to { font-size: 0; gap: 0 }
+  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark span) { display: none }
+  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display: block; width: 36px }
 }
-@media (max-width: 390px) {
-  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display:none }
+@media (max-width: 400px) {
+  .question input { font-size: 16px; letter-spacing: -.04em }
+  .question { gap: 7px; padding-left: 14px }
+}
+@media (max-width: 365px) {
+  .masthead :deep(.wordmark img) { display: none }
 }
 @media (max-width: 360px) {
-  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark span) { display: none }
-  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display:block }
-  .question > :deep(svg), .masthead :deep(.wordmark img) { display: none }
-
+  .question > :deep(svg) { display: none }
   .shortcuts { gap: 10px }
+}
+@media (max-width: 352px) {
+  .family :deep(svg) { display: none }
 }
 /* Reserve the playback row even when a short viewport also shows the mission switch. */
 @media (max-aspect-ratio: 6/5) and (max-height: 780px) {
@@ -327,7 +342,6 @@ h1 {
   .question > :deep(svg) { display: none }
   .shortcuts { font-size: 12px; gap: 10px }
   .scroll-to { display: none }
-  .nav-link[href="#places"] { display: flex }
 }
 
 @media (prefers-reduced-motion: no-preference) {
