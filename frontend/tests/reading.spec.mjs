@@ -196,3 +196,38 @@ test('a late archive can only mount in the current reading session', async ({ pa
   await expect(open).toBeFocused()
   expect(unexpected).toEqual([])
 })
+
+test('a finger can hold an actual Blender page halfway, then resume the archive at its old time', async ({ page }) => {
+  await page.goto(game)
+  await expect(page.locator('.showcase.playing')).toBeVisible()
+  await page.evaluate(async () => {
+    const { AnimationMixer } = await import('./vendor/three.module.min.js')
+    const original = AnimationMixer.prototype.setTime
+    const frames = window.turns = []
+    AnimationMixer.prototype.setTime = function(t) {
+      frames.push({ before: this.time, frame: 24*t, home: !!this.getRoot().getObjectByName('Open_book') })
+      return original.call(this, t)
+    }
+  })
+  await page.locator('.read-book').click()
+  const book = page.locator(room)
+  await expect(book).toHaveAttribute('data-render', 'live')
+  const rect = await book.locator('.book-stage').boundingBox()
+  const x = fraction => rect.x + fraction*rect.width
+  const y = rect.y + rect.height/2
+  await page.mouse.move(x(.76), y)
+  await page.mouse.down()
+  await page.mouse.move(x(.54), y, { steps: 7 })
+  await page.waitForFunction(() => Math.abs(window.turns.at(-1)?.frame - 16) < .5)
+  await expect(book.locator('.book-number')).toHaveText('Pages 1 – 2')
+  await page.mouse.up()
+  await expect(book.locator('.book-number')).toHaveText('Pages 3 – 4')
+  await page.waitForFunction(() => window.turns.at(-1)?.frame === 30)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.showcase.playing #world')).toBeVisible()
+  const samples = await page.evaluate(() => window.turns)
+  expect(samples[0].frame).toBe(2)
+  expect(samples.slice(0,-1).every(p => !p.home)).toBe(true)
+  expect(samples.at(-1).home).toBe(true)
+  expect(samples.at(-1).frame).toBeCloseTo(samples[0].before*24, 5)
+})
