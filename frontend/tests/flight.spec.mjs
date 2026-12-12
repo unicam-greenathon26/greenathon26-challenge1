@@ -136,3 +136,32 @@ test('film controls stay within reach on a tablet and a landscape phone', async 
   await film.locator('.return').click()
   await expect(film).toBeHidden()
 })
+
+for (const name of ['palio', 'flight']) {
+  test('a direct link to ' + name + ' stays quiet and preserves the story address', async ({ page }) => {
+    const requests = []
+    page.on('request', request => {
+      if (/\.(mp4|vtt)$/.test(request.url())) requests.push(request.url())
+    })
+    await page.goto('/game/?walk=street&film=' + name + '#corteo')
+    const film = page.locator('.cinema')
+    const video = film.locator('video')
+    const cover = film.locator('.reel-cover')
+    await expect(cover).toBeFocused()
+    await expect(cover).toHaveAccessibleName('Play film')
+    await expect(video).not.toHaveAttribute('src')
+    await expect(film.locator('.length')).toHaveText(name === 'flight' ? '0:30' : '0:36')
+    expect(requests).toEqual([])
+    await video.evaluate(v => { v.muted = true })
+    if (name === 'flight') await seek(page, 3)
+    else await page.keyboard.press('Enter')
+    await expect(cover).toBeHidden()
+    await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(name === 'flight' ? 18 : 0)
+    await film.locator('.film-switch').click()
+    await expect(page).toHaveURL(new RegExp('film=' + (name === 'palio' ? 'flight' : 'palio') + '#corteo$'))
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL(/\/game\/(?:index\.html)?\?walk=street#corteo$/)
+    await expect(page.locator('.film-open')).toBeFocused()
+    await expect(page.locator('[data-go="2"]')).toHaveAttribute('aria-current', 'step')
+  })
+}
