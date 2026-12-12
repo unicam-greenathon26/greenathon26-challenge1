@@ -13,6 +13,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from buffers import compact
 from model import Part, X, frames, linear, reset
 from citrus import plant
 import swifts
@@ -346,5 +347,7 @@ if __name__ == '__main__':
     for name in args.names:
         scene = reset(8)
         BUILDERS[name]()
-        export(scene, name, HERE.parents[1]/'frontend/public/game/assets/stage', 12)
+        stage_dir = HERE.parents[1]/'frontend/public/game/assets/stage'
+        export(scene, name, stage_dir, 14)
+        compact(stage_dir/(name+'.glb'))
         save(scene, name, HERE/'renders', preview=args.preview, width=9.6, focus=1.73, azimuth=.33)
