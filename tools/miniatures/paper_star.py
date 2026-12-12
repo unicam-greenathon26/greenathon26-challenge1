@@ -97,3 +97,28 @@ def wake(desk):
             pos = trace(f-lag)+lifetime*Vector((.064*cos(i*17+t*4),
                 -.032,lift+.081+.051*cos(i*9+t*5)))
             p.key(f,at=pos,rot=(-.41,.4*sin(i+t*6),0),scale=max(.00001,size))
+
+
+def motes(desk):
+    """Flecks of gilt rise over the open pages in small, irregular groups."""
+    from random import Random
+    rng = Random(53)
+    for i in range(38):
+        x,y = rng.uniform(-1.429,1.362),rng.uniform(-1.001,-.628)
+        start = rng.uniform(78,182)
+        mode = i%9==0
+        size = rng.uniform(.018,.034) if mode else rng.uniform(.005,.011)
+        life = rng.uniform(51,109)
+        drift = rng.uniform(-.258,.258)
+        p = Part('Mote',desk,finish='Honey')
+        p.obj.visible_shadow = False
+        p.obj.visible_diffuse = False
+        if mode:
+            sparkle(p)
+        else:
+            p.oval((0,0,0),1,'FFB833' if i%2 else 'FF8C16',n=8)
+        for f,t in frames(3):
+            u = (f-start)/life
+            gain = pulse(u,0,.261,.543,1)*(.758+.242*cos(8*t+i*3))
+            pos = (x+u*drift+.04*sin(t*4+i),y+.036*cos(t*3+i),.233+1.22*ease(u))
+            p.key(f,at=pos,rot=(-.41,.2*sin(t*3+i),0),scale=max(.00001,size*gain))
