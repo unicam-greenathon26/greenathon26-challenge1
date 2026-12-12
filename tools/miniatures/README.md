@@ -199,6 +199,7 @@ renders/audio/bin/python score.py renders/score.wav
 renders/audio/bin/python flight_score.py renders/flight.wav
 renders/audio/bin/python ambience.py
 renders/audio/bin/python soundbank.py
+render_project check_performance.py
 render_project cinema.py --width 1920 --samples 80 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
 render_project check_flight.py
@@ -210,6 +211,8 @@ npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs
 NODE_PATH="$PWD/renders/node_modules" node posters.cjs --verify
 ```
+
+Before rendering, `check_performance.py` tests the six Palio stages for mesh intersections with the performers. It checks the moving road at eighth frames, then samples the podium and book at quarter frames to catch clipped silk, stray ribbons, paper stretching and camera framing. You can pass one or more chapter names, for example `render_project check_performance.py corsa archivio`.
 
 The flight cover uses the saved rooftop scene. It reframes Pip and the cathedral for a single still in `renders/flight-cover.png`. It leaves the film and the Blender shot untouched.
 
