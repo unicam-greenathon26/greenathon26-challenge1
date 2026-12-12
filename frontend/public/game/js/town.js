@@ -500,7 +500,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     hills.position.set(p.x, 0, p.z);
     // Let visitors keep walking while ambient motion is paused.
     const elapsed = reducedMotion ? 0 : dt;
-    updatePiazza?.(elapsed, st.s, p, camPos);
+    updatePiazza?.(elapsed, st.s, p, camera);
     updateCrowds?.(elapsed, p, camPos);
     if (elapsed) flutter?.(elapsed);
     renderer.render(scene, camera);

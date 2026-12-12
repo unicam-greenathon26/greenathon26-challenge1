@@ -28,7 +28,7 @@ export async function dressTown({ scene, spots, markEdges, route }) {
   scene.add(root, light);
 
   return (dt, distance, point, camera) => {
-    showFurniture(point, camera);
+    showFurniture(point, camera.position);
     showFacades?.(camera);
     root.visible = distance < 175;
     if (root.visible && dt) {

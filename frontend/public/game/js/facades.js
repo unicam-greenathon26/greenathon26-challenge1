@@ -1,5 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 
+const REACH = 44;
+
 // Position the Blender components on the same bays as the painted backdrop.
 // Only build the strips facing open air within sight of the course.
 function lineStreet(walls, { at, length, indoors }, church, place) {
@@ -9,7 +11,7 @@ function lineStreet(walls, { at, length, indoors }, church, place) {
     const { a, dx, dz, nx, nz, len, bays, h, g0, floors, colour, start, upper } = wall;
     const mx = a[0]+dx/2, mz = a[1]+dz/2;
     if (len < 2.15 || Math.hypot(mx-church.mx,mz-church.mz) < .02) continue;
-    if (!way.some(p => (p.x-mx)**2+(p.z-mz)**2 < (32+len/2)**2 && (p.x-mx)*nx+(p.z-mz)*nz > 0)) continue;
+    if (!way.some(p => (p.x-mx)**2+(p.z-mz)**2 < (REACH+len/2)**2 && (p.x-mx)*nx+(p.z-mz)*nz > 0)) continue;
     const size = len/bays;
     const width = size/3.3;
     const storey = (h-g0)/floors;
@@ -70,18 +72,33 @@ export function mountFacades(scene, kit, route, church) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     batch.mesh = mesh;
     batch.extent = item.geometry.boundingBox.max.z + .18;
+    const bounds = item.geometry.boundingSphere;
+    for (const slot of slots) {
+      slot.sphere = bounds.clone().applyMatrix4(slot.pose);
+      // Include part of the neighbouring bay for off-camera shadows.
+      slot.sphere.radius += 1.65;
+    }
     scene.add(mesh);
   }
-  let cx = Infinity, cz = Infinity;
+  const view = new THREE.Frustum(), clip = new THREE.Matrix4();
+  const last = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const direction = new THREE.Quaternion(), projection = new THREE.Matrix4();
   return camera => {
-    if ((camera.x-cx)**2 + (camera.z-cz)**2 < .055) return;
-    cx = camera.x;
-    cz = camera.z;
+    if (camera.position.distanceToSquared(last) < .055 &&
+        camera.quaternion.angleTo(direction) < .021 &&
+        projection.equals(camera.projectionMatrix)) return;
+    last.copy(camera.position);
+    direction.copy(camera.quaternion);
+    projection.copy(camera.projectionMatrix);
+    camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(clip.multiplyMatrices(projection,camera.matrixWorldInverse));
+    const { x: cx, z: cz } = last;
     for (const { mesh, slots, extent } of batches.values()) {
       mesh.count = 0;
       for (const slot of slots) {
         const u = cx-slot.x, v = cz-slot.z;
-        if (u*u+v*v > 32*32 || u*slot.nx+v*slot.nz <= extent) continue;
+        if (u*u+v*v > REACH*REACH || u*slot.nx+v*slot.nz <= extent) continue;
+        if (!view.intersectsSphere(slot.sphere)) continue;
         mesh.setMatrixAt(mesh.count++, slot.pose);
       }
       mesh.visible = mesh.count > 0;
