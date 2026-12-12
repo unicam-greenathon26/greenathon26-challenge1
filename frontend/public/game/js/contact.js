@@ -71,11 +71,15 @@ export function lightFlame(flame) {
   }
   color.needsUpdate = true;
   if (flame.parent.userData.name === 'Bonfire' && flame.scale.y < 1.7) return;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: falloff(), color: 0xff912e, opacity: .46, transparent: true,
-    blending: THREE.AdditiveBlending, depthWrite: false,
-  }));
+  const sprite = halo(0xff912e, .46);
   sprite.scale.set(2.42, 1.8, 1);
   sprite.position.y = .46;
   flame.add(sprite);
+}
+
+export function halo(color, opacity) {
+  return new THREE.Sprite(new THREE.SpriteMaterial({
+    map: falloff(), color, opacity, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
 }
