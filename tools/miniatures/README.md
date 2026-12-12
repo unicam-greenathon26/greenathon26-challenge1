@@ -23,7 +23,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `corteo` | The procession | Embroidered costumes and drums |
 | `corsa` | The footrace | Three runners, foot contacts and moving paving |
 | `spada` | The finish | The podium, cheering and falling confetti |
-| `archivio` | The archive | Pip and a turning page |
+| `archivio` | The archive | Pip reads, flies up and winks over an illustrated book |
 | `medal` | I spy reward | One full turn, six stars, moving ribbons and Pip’s bow |
 | `guide` | The visitor | Four liveries, two strides, a resting pose and a folded map to ride |
 | `pip` | The flying companion | Feather strokes, gliding, landing and blinking on the guide’s satchel |
@@ -92,6 +92,22 @@ Each standard in the podium scene has a connected chain of fourteen bones. A sma
 The embroidery is an original interpretation of the festival’s descriptions. [Sossanta](https://www.corsaallaspada.it/i-terzieri/terziero-di-sossanta/) has a white dove and three hills. [Muralto](https://www.corsaallaspada.it/i-terzieri/terziero-di-muralto/) has a sheaf of wheat. [Di Mezzo](https://www.corsaallaspada.it/i-terzieri/terziero-di-mezzo/) has a log tied around the middle and a green ribbon.
 
 The confetti alternates the fluttering and tumbling patterns seen in [falling plates](https://ecommons.cornell.edu/entities/publication/06483654-e7b8-4900-8922-42bc3b6c7bfa). A vertical drag model and hand-timed lateral motion keep the paper clear of the performer.
+
+### The book in the archive
+
+The six drawings tell a new story about the festival. A [Book of Hours from the 1460s](https://www.christies.com/en/lot/lot-5210101), attributed to the Marche and possibly Camerino, suggested the curling leaves and gold discs. For further reading see the Met’s [Italian manuscript painting exhibition](https://www.metmuseum.org/exhibitions/listings/2003/italian-manuscript-painting) and the study of [handmade papers from Camerino and Fabriano](https://doi.org/10.1016/j.culher.2019.07.014).
+
+The drawing and the metallic plate are both packed into `archivio.blend`. Select **Page turn** in the Shader Editor to edit either texture. The green channel of the second plate controls roughness and blue controls the metal fraction. Gold responds to the moving light angle even when two pages share a material.
+
+Each turning sheet has twenty linked bones. One corner leads the other because the curl axis sits at a slight angle to the spine. The motion uses an animated bend with straight rulings, informed by [ETH Zurich’s work on developable surfaces](https://igl.ethz.ch/projects/book-simulation/). Both sides are painted independently. The `LEAVES` markers in `films.py` also time the rustles in the stereo master.
+
+The two PNG files are included for a normal Blender rebuild. To change the drawings, edit `prints.cjs` and `illumination.cjs`. With the frontend dependencies installed, run the following in this folder, then rebuild the archive model.
+
+```sh
+npm install --prefix renders --no-save --package-lock=false sharp@0.35.6 fontkit@2.0.4 wawoff2@2.0.1
+NODE_PATH="$PWD/renders/node_modules" node folio_print.cjs
+render_project build.py --preview archivio
+```
 
 ### The skyline
 
