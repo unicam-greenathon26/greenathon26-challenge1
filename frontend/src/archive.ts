@@ -25,9 +25,9 @@ export type Reading = {
   passages: Passage[]
 }
 
-export async function searchArchive(question: string): Promise<Passage[]> {
+export async function searchArchive(question: string, signal: AbortSignal): Promise<Passage[]> {
   const params = new URLSearchParams({ q: question, collection: 'knowledge', k: '10' })
-  const response = await fetch('/api/search?' + params, { signal: AbortSignal.timeout(20000) })
+  const response = await fetch('/api/search?' + params, { signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]) })
   if (!response.ok) throw new Error('The local archive is unavailable.')
   const { hits } = await response.json() as { hits: SearchHit[] }
   if (!Array.isArray(hits)) throw new Error('The archive returned an unreadable response.')

@@ -12,8 +12,9 @@ export class StoryUnavailable extends Error {
   }
 }
 
-async function call<T>(path: string, body?: unknown): Promise<T> {
+async function call<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, {
+    signal,
     method: body === undefined ? 'GET' : 'POST',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -75,7 +76,7 @@ export async function startStory(p: {
   lat?: number
   lon?: number
   mode?: Mode
-}): Promise<StartResponse> {
+}, signal?: AbortSignal): Promise<StartResponse> {
   if (USE_MOCK) {
     await sleep(1500)
     const r = structuredClone(startMock) as StartResponse
@@ -87,23 +88,23 @@ export async function startStory(p: {
     withMission(r.section, p.mode)
     return r
   }
-  return call('/api/story/start', p)
+  return call('/api/story/start', p, signal)
 }
 
-export async function ask(storyId: string, question: string, mode: Mode): Promise<{ section: Section }> {
+export async function ask(storyId: string, question: string, mode: Mode, signal?: AbortSignal): Promise<{ section: Section }> {
   if (USE_MOCK) {
     await sleep(1500)
     // ask.json è un array di risposte vere: a ogni domanda ne usa una diversa, in giro
     return { section: withMission(mockAnswer(question), mode) }
   }
-  return call(`/api/story/${storyId}/ask`, { question, mode })
+  return call(`/api/story/${storyId}/ask`, { question, mode }, signal)
 }
 
-export async function getStory(storyId: string): Promise<StoryResponse> {
+export async function getStory(storyId: string, signal?: AbortSignal): Promise<StoryResponse> {
   if (USE_MOCK) {
     await sleep(500)
     const s = structuredClone(startMock) as StartResponse
     return { story_id: s.story_id, place: s.place, nearby: s.nearby, sections: [s.section] }
   }
-  return call(`/api/story/${storyId}`)
+  return call(`/api/story/${storyId}`, undefined, signal)
 }

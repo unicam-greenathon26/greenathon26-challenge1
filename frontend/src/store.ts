@@ -104,7 +104,13 @@ export function dismissError() {
 type StartParams = { question?: string; lat?: number; lon?: number }
 let lastCoords: { lat?: number; lon?: number } = {}
 
+// End outstanding work when a reader leaves, even when the next search
+// returns the same story ID. Demo responses also obey this session boundary.
+let session = new AbortController()
+
 export async function start(p: StartParams) {
+  if (store.starting) return
+  const { signal } = session
   const body = { ...p, mode: store.mode }
   dismissError()
   store.noAnswer = null
@@ -112,7 +118,8 @@ export async function start(p: StartParams) {
   store.startingQuestion = p.question ?? null
   lastCoords = { lat: p.lat, lon: p.lon }
   try {
-    const r = await api.startStory(body)
+    const r = await api.startStory(body, signal)
+    if (signal.aborted) return
     if (!isAnswered(r.section)) {
       store.noAnswer = { question: p.question ?? null, suggestions: r.section.suggested_questions }
       return
@@ -125,6 +132,7 @@ export async function start(p: StartParams) {
     if (store.mode === 'kids') addStamp()
     history.replaceState(null, '', `?story=${r.story_id}`)
   } catch (e) {
+    if (signal.aborted) return
     // Preserve the story API's normal no-answer and kids-only source rules.
     if (e instanceof api.StoryUnavailable && body.mode === 'adult') {
       const nearby = p.question ? undefined : nearbyLandmark(p.lat, p.lon)
@@ -132,10 +140,12 @@ export async function start(p: StartParams) {
       if (question) {
         store.searchingArchive = true
         try {
-          const passages = await searchArchive(question)
+          const passages = await searchArchive(question, signal)
+          if (signal.aborted) return
           store.reading = { question, nearby, passages }
           return
         } catch {
+          if (signal.aborted) return
           fail(new Error('The guide and archive are unavailable. Try again in a moment.'), () => start(p))
           return
         }
@@ -145,34 +155,37 @@ export async function start(p: StartParams) {
     }
     fail(e, () => start(p))
   } finally {
-    store.searchingArchive = false
-    store.starting = false
+    if (!signal.aborted) {
+      store.searchingArchive = false
+      store.starting = false
+    }
   }
 }
 
 export async function ask(question: string) {
   if (!store.storyId || store.pendingQuestion) return
   dismissError()
+  const { signal } = session
   store.pendingQuestion = question
   try {
-    const r = await api.ask(store.storyId, question, store.mode)
+    const r = await api.ask(store.storyId, question, store.mode, signal)
+    if (signal.aborted) return
     if (isAnswered(r.section)) store.sections.push(r.section)
     else store.noAnswer = { question, suggestions: r.section.suggested_questions }
   } catch (e) {
-    fail(e, () => {
-      store.pendingQuestion = null
-      ask(question)
-    })
+    if (!signal.aborted) fail(e, () => ask(question))
   } finally {
-    store.pendingQuestion = null
+    if (!signal.aborted) store.pendingQuestion = null
   }
 }
 
 // Ricarica una storia da ?story=<id>
 export async function restore(id: string) {
+  const { signal } = session
   store.starting = true
   try {
-    const r = await api.getStory(id)
+    const r = await api.getStory(id, signal)
+    if (signal.aborted) return
     store.reading = null
     store.storyId = r.story_id
     store.place = r.place
@@ -182,9 +195,9 @@ export async function restore(id: string) {
     store.sections = answered.length ? answered : r.sections
     if (r.mode) setMode(r.mode)
   } catch {
-    history.replaceState(null, '', location.pathname) // storia non trovata: torna alla partenza
+    if (!signal.aborted) history.replaceState(null, '', location.pathname) // storia non trovata: torna alla partenza
   } finally {
-    store.starting = false
+    if (!signal.aborted) store.starting = false
   }
 }
 
@@ -196,6 +209,12 @@ export function askInstead(question: string) {
 }
 
 export function reset() {
+  session.abort()
+  session = new AbortController()
+  lastCoords = {}
+  store.starting = false
+  store.startingQuestion = null
+  store.searchingArchive = false
   store.storyId = null
   store.reading = null
   store.place = null
