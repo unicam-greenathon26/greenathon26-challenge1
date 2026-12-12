@@ -10,7 +10,7 @@ sys.path.insert(0,str(HERE))
 from films import PALIO, FLIGHT
 
 CHAPTERS = PALIO.shots
-TOWN = ('guide', 'pip', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
+INTERACTIVE = ('medal', 'guide', 'pip', 'piazza', 'navata', 'palazzo', 'duomo', 'santamaria', 'rocca', 'festa')
 
 
 def studio_view(scene):
@@ -55,7 +55,7 @@ if __name__ == '__main__':
     parser.add_argument('--with-flight', action='store_true', help='Also include the five flight scenes')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     source, dest = args.studio.resolve(), args.out.resolve()
-    for name in CHAPTERS + TOWN:
+    for name in CHAPTERS + INTERACTIVE:
         portable(source / (name + '.blend'), dest / 'Sets' / (name + '.blend'))
     for film in ((PALIO,FLIGHT) if args.with_flight else (PALIO,)):
         for i, name in enumerate(film.shots, 1):

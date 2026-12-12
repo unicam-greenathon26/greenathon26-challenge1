@@ -4,6 +4,8 @@
 
 Open **Kids mode** from the homepage. Pick **Watch film** for *Pip and the Palio* or choose **Walk the town** and a costume to follow the course. On phones, use the play triangle and gamepad. Arrow keys, a drag or **Spin** turn the tabletop. **Look closer** opens a zoomable view. Pausing also stops idle movement on the walk. The town map opens from the street name.
 
+Use **I spy** (the magnifying glass with a star) to play six untimed rounds, beginning in any chapter. Touch the object, choose **Hint** to track it as it moves, or choose **Words** for keyboard and screen-reader play. After six finds, turn Pip’s medal over to see the town’s three towers. Closing the activity returns to the chapter you opened it from.
+
 Use the speaker button for the interactive sounds. It starts off. The drum hits, page turns, running feet and wing beats follow the animation clock. Pausing motion leaves the background music and ambience available. The switch follows you into the town. Opening the film, an archive sheet or the map quiets the game mix. Closing the page releases the audio.
 
 *Pip and the Palio* follows the festival from the first bonfire to the finish, then visits the archive. Each of its six scenes links back to a live, rotatable miniature.
@@ -12,7 +14,7 @@ Use the speaker button for the interactive sounds. It starts off. The drum hits,
 
 Each film has captions for the music and sounds. The English and Italian scene guides describe the action and also work if playback fails. The player fetches each movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 15 binary glTF files contain 18 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 16 binary glTF files contain 19 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -22,6 +24,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `corsa` | The footrace | Three runners, foot contacts and moving paving |
 | `spada` | The finish | The podium, cheering and falling confetti |
 | `archivio` | The archive | Pip and a turning page |
+| `medal` | I spy reward | One full turn, six stars, moving ribbons and Pip’s bow |
 | `guide` | The visitor | Three gaits with four selectable liveries |
 | `pip` | The flying companion | Feather strokes, gliding, landing and blinking on the guide’s satchel |
 | `piazza` | San Venanzio | Church square, greenery and flickering fire |
@@ -48,6 +51,7 @@ render_project companion.py
 render_project piazza.py
 render_project navata.py
 render_project festa.py
+render_project medal.py --preview
 render_project landmarks.py --preview palazzo duomo santamaria rocca
 ```
 
