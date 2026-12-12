@@ -147,6 +147,11 @@ def render(name,args):
     backdrop(scene,name)
     dust(scene,name)
     lighting(scene,name)
+    render_frames(scene,name,args,list(SHOTS))
+
+
+def render_frames(scene,name,args,order):
+    """Render consecutive six-second reels and resume from complete PNGs."""
     device(scene,args.metal)
     scene.render.film_transparent = False
     scene.render.use_motion_blur = True
@@ -160,15 +165,19 @@ def render(name,args):
     scene.cycles.adaptive_threshold = .028
     scene.cycles.max_bounces = 4
     scene.cycles.use_denoising = True
+    scene.frame_start,scene.frame_end = 1,144
+    scene.frame_set(1)
     frames = args.frames or range(1,145)
+    if any(f < 1 or f > 144 for f in frames):
+        raise ValueError('Expected shot frames between 1 and 144')
     dest = args.out.resolve()
     dest.mkdir(exist_ok=True,parents=True)
     if args.save:
-        scene.render.filepath = str(dest/(name+'-'))
+        scene.render.filepath = '//renders/'+name+'-'
         bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=str(dest/(name+'.blend')),compress=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(dest/(name+'.blend')),relative_remap=False,compress=True)
     for frame in frames:
-        number = list(SHOTS).index(name)*144+frame
+        number = order.index(name)*144+frame
         target = dest/f'{number:04d}.png'
         if target.exists() and not args.replace:
             continue
@@ -177,7 +186,7 @@ def render(name,args):
         start = time.monotonic()
         bpy.ops.render.render(write_still=True)
         os.replace(scene.render.filepath,target)
-        print(f'{name} {number}/864 {time.monotonic()-start:.2f}s',flush=True)
+        print(f'{name} {number}/{144*len(order)} {time.monotonic()-start:.2f}s',flush=True)
 
 
 if __name__ == '__main__':
