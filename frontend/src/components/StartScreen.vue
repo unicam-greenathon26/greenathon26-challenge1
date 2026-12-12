@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { store, start, setMode } from '../store'
 import { featuredPlaces } from '../places'
+import { paused } from '../landscape'
 import Icon from './Icon.vue'
 import Wordmark from './Wordmark.vue'
 import TownSky from './TownSky.vue'
@@ -73,7 +74,7 @@ async function aroundMe() {
 </script>
 
 <template>
-  <main class="guide">
+  <main class="guide" :class="{ still: paused }">
     <section class="vista" id="home" aria-labelledby="town">
       <header class="masthead">
         <Wordmark />
@@ -348,7 +349,7 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global(html:has(.guide)) { scroll-behavior: smooth }
+  :global(html:has(.guide:not(.still))) { scroll-behavior: smooth }
   h1 { overflow: clip; padding: 0 .11em .04em .03em; margin-left: -.065em; margin-bottom: .07em }
   h1 span {
     display: inline-block;
@@ -423,11 +424,11 @@ footer > a:hover { background: var(--gold) }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .windows li {
+    .guide:not(.still) .windows li {
       animation: arch-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
     }
-    .windows li:nth-child(even) { animation-range: entry 0% entry 75% }
-    @keyframes arch-in { from { opacity: .1; transform: translateY(36px) } }
+    .guide:not(.still) .windows li:nth-child(even) { animation-range: entry 0% entry 75% }
+    @keyframes arch-in { from { transform: translateY(34px) scale(.964) } }
   }
 }
 </style>
