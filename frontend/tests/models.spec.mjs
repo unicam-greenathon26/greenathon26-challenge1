@@ -7,7 +7,7 @@ test('all Blender sets decode with synchronized joints, finite poses and the rig
   await page.goto('/game/index.html')
   const longer = ['navata', 'palazzo', 'duomo', 'santamaria', 'rocca']
   const actions = { guide: ['idle', 'walk', 'run'], pip: ['idle', 'flight'] }
-  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', 'medal', ...longer, ...Object.keys(actions)]
+  const ids = [...SECTIONS.map(section => section.id), 'piazza', 'festa', 'medal', 'mercato', ...longer, ...Object.keys(actions)]
   const rows = await page.evaluate(async names => {
     const { GLTFLoader } = await import('./vendor/three/addons/loaders/GLTFLoader.js')
     const { AnimationMixer, LoopOnce } = await import('./vendor/three.module.min.js')
@@ -196,4 +196,44 @@ test('park planting follows the survey and leaves both street and camera space',
   expect(result.types).toBe(4)
   expect(result.clear).toBe(true)
   expect(result.gaps).toBe(true)
+})
+
+test('shops fit open bays and the two hanging parts hold still while paused', async ({ page }) => {
+  await page.route('**/api/**', route => route.abort())
+  await page.goto('/game/index.html')
+  const result = await page.evaluate(async () => {
+    const { Scene, PerspectiveCamera } = await import('./vendor/three.module.min.js')
+    const { openShops, shopSites } = await import('./js/market.js')
+    const wall = { a: [33, 5], dx: 231, dz: 0, nx: 0, nz: -1,
+      len: 231, bays: 70, start: 0, g0: 3.6 }
+    const route = { walls: [wall], at: x => ({ x, z: 0 }), length: 308,
+      indoors: () => false, members: [] }
+    const sites = shopSites(route)
+    const blocked = shopSites({ ...route, indoors: () => true })
+    const occupied = shopSites({ ...route, members: [{ x: 148, z: 4, radius: 118 }] })
+    const scene = new Scene()
+    const draw = await openShops(scene, sites)
+    const camera = new PerspectiveCamera(55, 1, .05, 120)
+    const shop = scene.children[0]
+    camera.position.set(sites[0].x, 2, 0)
+    camera.lookAt(shop.position)
+    const pose = dt => {
+      draw(dt, camera)
+      return shop.children.slice(0, 2).map(child => child.quaternion.clone())
+    }
+    const start = pose(0)
+    const visible = shop.visible
+    const moving = pose(.31)
+    const held = pose(0)
+    camera.position.z = 8
+    draw(.1, camera)
+    return {
+      count: new Set(sites.map(s => s.design)).size,
+      blocked: blocked.length + occupied.length,
+      animated: moving.every((value, i) => value.angleTo(start[i]) > .0001),
+      paused: held.every((value, i) => value.equals(moving[i])),
+      visible, hidden: !shop.visible,
+    }
+  })
+  expect(result).toEqual({ count: 4, blocked: 0, animated: true, paused: true, visible: true, hidden: true })
 })
