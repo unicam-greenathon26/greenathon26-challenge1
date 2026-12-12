@@ -148,33 +148,14 @@ def spada():
 
 
 def archivio():
-    from random import Random
-    from actors import GOLD, GREEN, LEATHER, DARK
-    from scenery import WOOD, candle
-    from model import Part
-    rng = Random(31)
+    from actors import GOLD, GREEN, LEATHER
+    from library import shelves
+    from scenery import candle
     p = stage('The archive',grass=False)
     p.cylinder((0,-.339,.054),2.441,.062,RED,n=48)
     p.cylinder((0,-.339,.087),2.263,.043,GOLD,n=48)
     p.cylinder((0,-.339,.114),2.195,.044,'922C39',n=48)
-    for i in (-1,0,1):
-        shelf = Part('Shelves',p,(i*2.37,2.038-i*i*.69,.136),(0,0,-i*.53))
-        h = 4.12-i*i*.654
-        shelf.box((0,.192,h/2),(2.157,.205,h),LEATHER)
-        shelf.box((0,0,h),(2.377,.893,.194),WOOD)
-        shelf.box((0,0,h-.151),(2.248,.77,.13),GOLD)
-        for side in (-1,1):
-            shelf.box((side*1.014,0,h/2),(.155,.761,h),WOOD,.031)
-        for row in range(4):
-            z = .156+row*(h-.416)/4
-            shelf.box((0,-.033,z),(2.061,.769,.095),WOOD,.022)
-            for k in range(9):
-                x = (k-4)*.201
-                height = (h-.48)*rng.uniform(.128,.214)
-                ink = rng.choice([RED,'117264',DARK,'E4803F',BLUE,'763A3F','DB9233'])
-                shelf.box((x,-.087,z+height/2+.033),(.195,.44,height),ink,.021,seg=1)
-                for offset in (.16,.857):
-                    shelf.box((x,-.311,z+height*offset+.037),(.174,.011,.035),GOLD,0)
+    shelves(p)
     for i in (-1,1):
         height = stack(p,.05,[(i*2.652,-1.053,i*.25,BLUE if i==1 else GREEN,1.21),
                               (i*2.61,-1.077,i*-.07,RED,1)])

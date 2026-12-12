@@ -45,7 +45,9 @@ def recipe(piece, material, colour):
     if colour == paint(WOOD):
         return OAK
     if piece == 'Shelves':
-        return OAK if colour==paint(LEATHER) else HIDE
+        if colour in (paint(LEATHER),paint('76422D')):
+            return OAK
+        return PAPER if colour==paint(IVORY) else HIDE
     if piece == 'The archive' and colour in (paint(RED),paint('922C39')):
         return CLOTH
     return PAINT
