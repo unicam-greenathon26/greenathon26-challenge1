@@ -50,6 +50,15 @@ def studio(scene, focus=1.65, width=9.6, azimuth=.15, night=False):
     light('Sun', pos(-5,-6,8), 'A7BBFF' if night else 'FFE2B8', k*(370 if night else 1350), 4.5, target)
     light('Fill', pos(5,-3,4), '97C1FF', k*(220 if night else 470), 5, target)
     light('Edge', pos(2,4,5), 'C9CDFF' if night else 'FFDA94', k*(760 if night else 1080), 3, target)
+    if (fire := bpy.data.materials.get('Light')):
+        # Let the painted flame emit light without reflecting the fill lamps.
+        nodes = fire.node_tree.nodes
+        output = next(n for n in nodes if n.type == 'OUTPUT_MATERIAL')
+        colors = next(n for n in nodes if n.type == 'VERTEX_COLOR')
+        shader = nodes.new('ShaderNodeEmission')
+        shader.inputs['Strength'].default_value = 3.1
+        fire.node_tree.links.new(colors.outputs['Color'],shader.inputs['Color'])
+        fire.node_tree.links.new(shader.outputs[0],output.inputs['Surface'])
     if night:
         light('Firelight', (0,-2.1,1.3), 'FF730D', 155, 1.8, (0,1,1.2))
 

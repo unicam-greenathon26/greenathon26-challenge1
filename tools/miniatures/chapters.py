@@ -91,3 +91,20 @@ def corsa():
             y = -.731-.282*cos(t+phase)
             runner.body.key(f, at=(x,y,.224),rot=(0,0,.077*cos(t+phase)))
     return dict(focus=1.578,width=9.52,azimuth=.58)
+
+
+def vigilia():
+    from model import Part
+    from scenery import bonfire, basilica, candle
+    from performance import drummer
+    p = stage('The eve')
+    garden(p)
+    basilica(p)
+    for side in (-1,1):
+        cypress(p,side*2.545,.976,2.855)
+        for j in range(3):
+            candle(p,side*(1.18+j*.36),-2.084+j*.127,.082,.39+.152*j)
+    drummer(p,(-1.928,-.836,.086),.952,RED,0,.553,0)
+    drummer(p,(1.951,-.862,.086),.914,BLUE,1,-.556,3.14)
+    bonfire(Part('Bonfire',p,(0,-1.336,0)))
+    return dict(focus=1.575,width=9.6,azimuth=.104,night=True)

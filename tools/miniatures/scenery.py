@@ -228,3 +228,67 @@ def flowerbox(p,x,y,z):
     for i in range(5):
         p.oval((x-.245+.123*i,y-.058,z+.093),(.121,.101,.118),LEAF if i%2 else PINE,n=10)
         p.oval((x-.245+.123*i,y-.14,z+.169+.04*cos(i*2)),.062,RED if i%3 else IVORY,n=9)
+
+
+def basilica(base):
+    # The four columns and single campanile of San Venanzio.
+    p = Part('San Venanzio',base,(0,1.14,.043))
+    p.box((0,.584,1.378),(3.778,1.28,2.669),STONE,.047)
+    p.box((1.31,.751,2.143),(.914,.849,4.228),LIMESTONE,.055)
+    for z in (3.218,4.118,4.234):
+        p.box((1.31,.751,z),(1.095,1.03,.123),CREAM,.021)
+    arch(p,1.31,.307,3.346,.498,.625,INK,CREAM)
+    p.turn((1.31,.763,4.251),[(0,.47),(.19,.328),(.238,.111)],ROOF,16)
+    p.stick((1.31,.76,4.485),(1.31,.76,4.731),.023,GOLD)
+    p.stick((1.222,.76,4.652),(1.402,.76,4.652),.019,GOLD)
+    for j in range(3):
+        p.box((0,-.327,.066+j*.135),(4.34-j*.204,1.54-j*.234,.159),CREAM,.026)
+        arch(p,(j-1)*1.233,-.084,.433,.672,1.556,WOOD,CREAM)
+    for j in range(4):
+        x = (j-1.5)*1.2
+        p.turn((x,-.638,0),[(.365,.218),(.56,.211),(.594,.166),(2.423,.141),
+                             (2.47,.183),(2.511,.215)],IVORY,20)
+        p.box((x,-.638,2.575),(.459,.421,.152),CREAM,.017)
+    p.box((0,-.2,2.738),(4.369,1.656,.257),CREAM,.041)
+    p.cut([(-2.282,2.8),(2.282,2.8),(0,3.767)],0,1.99,STONE,(0,-.1,0))
+    p.box((0,-1.092,2.829),(4.617,.176,.129),IVORY)
+    for sign in (-1,1):
+        p.stick((sign*2.293,-1.094,2.836),(0,-1.094,3.793),.086,IVORY)
+    p.stick((0,-1.044,3.782),(0,-1.044,4.196),.029,GOLD)
+    p.stick((-.127,-1.044,4.064),(.127,-1.044,4.064),.029,GOLD)
+
+
+def flame(p,at,size,color,v):
+    fire = Part('Flicker',p,at,finish='Light')
+    fire.turn((0,0,0),[(0,.136),(.095,.185),(.274,.196,.183,.034,0),(.542,.144,.123,.012,0),
+                       (.705,.094,.081,-.041,0),(.867,.045,.032,-.049,0),(1,.007,.006,.014,0)],color,12)
+    for f,t in frames(2):
+        k = (.874+.112*cos(11*t+v)+.094*sin(17*t-v)+.066*cos(t*24-v))
+        fire.key(f,rot=(.057*cos(8*t+v),.154*sin(9*t+v),v+.202*cos(11*t+v)),
+                 scale=(size*(1.68-k),size*(1.68-k),size*k))
+
+
+def candle(p,x,y,z,height=1):
+    p.cylinder((x,y,z+.04),.181,.078,GOLD,n=12)
+    p.cylinder((x,y,z+height/2),.107,height,IVORY,n=14)
+    p.cylinder((x,y,z+height),.012,.133,BROWN,0,n=7)
+    flame(p,(x,y,z+height+.032),.277,'FF8A15',x*4+y)
+
+
+def bonfire(p):
+    for i in range(9):
+        a = i*tau/9
+        p.stick((.938*cos(a),.884*sin(a),.138),(.231*cos(a),.237*sin(a),.685),.108,WOOD)
+        p.oval((.947*cos(a),.896*sin(a),.149),.089,'B9763B',n=10)
+        flame(p,(.376*cos(a),.375*sin(a),.247),1.004+.27*sin(a*3),'FF5906',a)
+    flame(p,(0,0,.33),2.514,'FF6506',4.3)
+    flame(p,(.07,-.32,.42),1.494,'FFA511',2.52)
+    flame(p,(-.104,-.528,.29),.916,'FFD554',3.65)
+    for j in range(11):
+        spark = Part('Ember',p,finish='Light')
+        spark.oval((0,0,0),(.032,.032,.069),GOLD,n=8)
+        for f,t in frames(2):
+            u = (2*t/tau+j/11)%1
+            r = .271+.306*sin(t*4+j)*u
+            spark.key(f,at=(r*cos(j)+.381*sin(2*t+j),r*sin(j),.51+u*(2.62+.49*cos(j))),
+                      scale=.001 if u < .034 or u > .96 else sin(pi*u))
