@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { plan, sites } from '../atlas'
+import { linkedSite, plan, sites } from '../atlas'
 import clips from '../atlas-clips.json'
 import { paused } from '../landscape'
 import Icon from './Icon.vue'
@@ -49,7 +49,21 @@ function orient() {
   loaded.value = failed.value = false
 }
 
+function readLink() {
+  if (new URLSearchParams(location.search).has('story')) return
+  const i = linkedSite()
+  if (i >= 0) {
+    if (i !== selected.value) void choose(i, true)
+  } else {
+    stop()
+    previous.value = ''
+    selected.value = -1
+  }
+}
+
 onMounted(() => {
+  readLink()
+  window.addEventListener('hashchange', readLink)
   reduced.addEventListener('change', stop)
   narrow.addEventListener('change', orient)
   approach = new IntersectionObserver(entries => {
@@ -61,25 +75,28 @@ onMounted(() => {
   approach.observe(region.value!)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', readLink)
   reduced.removeEventListener('change', stop)
   narrow.removeEventListener('change', orient)
   approach?.disconnect()
 })
 
-async function choose(index: number) {
+async function choose(index: number, restoring = false) {
   const overview = !current.value
   if (current.value && loaded.value && !moving.value) previous.value = current.value.id
-  moving.value = overview && allowCamera() && clips.includes(layout.value + '/' + sites[index]?.id)
-  crossfade.value = !moving.value
+  moving.value = overview && !restoring && allowCamera() && clips.includes(layout.value + '/' + sites[index]?.id)
+  crossfade.value = !moving.value && !restoring
   loaded.value = failed.value = false
   selected.value = (index + sites.length) % sites.length
+  if (!restoring) history.replaceState(history.state, '', '#map/' + current.value!.id)
   await nextTick()
-  if (overview) {
+  if (!region.value) return
+  if (overview || restoring) {
     title.value?.focus({ preventScroll: true })
     const bounds = region.value!.getBoundingClientRect()
-    if (bounds.top < 0 || bounds.bottom > innerHeight) {
+    if (restoring || bounds.top < 0 || bounds.bottom > innerHeight) {
       region.value?.scrollIntoView({
-        block: 'center', behavior: paused.value || reduced.matches ? 'instant' : 'smooth',
+        block: 'center', behavior: restoring || paused.value || reduced.matches ? 'instant' : 'smooth',
       })
     }
   }
@@ -90,6 +107,7 @@ async function reset() {
   stop()
   previous.value = ''
   const place = current.value.id
+  history.replaceState(history.state, '', '#map')
   selected.value = -1
   await nextTick()
   region.value?.querySelector<HTMLButtonElement>('[data-site="' + place + '"]')?.focus({ preventScroll: true })

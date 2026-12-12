@@ -48,3 +48,7 @@ export function plan(layout: Layout) {
     return { ...site, x, y, dotX: dotX!, dotY: dotY! }
   })
 }
+
+export function linkedSite() {
+  return sites.findIndex(site => location.hash === '#map/' + site.id)
+}
