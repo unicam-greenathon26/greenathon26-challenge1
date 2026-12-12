@@ -21,8 +21,8 @@ const kids = computed(() => store.mode === 'kids')
 
 const busy = computed(() => store.starting || locating.value !== null)
 
-const GAME_URL = '/game/index.html'
-const FESTIVAL_URL = '/festival/index.html'
+const GAME_URL = import.meta.env.BASE_URL + 'game/index.html'
+const FESTIVAL_URL = import.meta.env.BASE_URL + 'festival/index.html'
 
 const places = computed(() => featuredPlaces(kids.value))
 const gallery = ref<HTMLElement>()

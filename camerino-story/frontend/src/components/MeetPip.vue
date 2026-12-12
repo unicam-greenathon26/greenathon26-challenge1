@@ -3,6 +3,7 @@ import BookFilm from './BookFilm.vue'
 import Icon from './Icon.vue'
 
 defineProps<{ game: string }>()
+const flight = import.meta.env.BASE_URL + 'game/?film=flight'
 </script>
 
 <template>
@@ -14,7 +15,7 @@ defineProps<{ game: string }>()
       <p>Walk the festival route with a little owl. Spot six hidden details to earn a rosette.</p>
       <div class="choices">
         <a :href="game" class="enter"><Icon name="gamepad" :size="22" /> Play with Pip</a>
-        <a href="/game/?film=flight" class="watch">
+        <a :href="flight" class="watch">
           <Icon name="play" :size="15" /> Watch Pip fly <span>30s</span>
         </a>
       </div>

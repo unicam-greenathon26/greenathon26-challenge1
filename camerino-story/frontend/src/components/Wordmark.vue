@@ -1,5 +1,5 @@
 <template>
-  <a class="wordmark" href="/" aria-label="Camerino Story home">
+  <a class="wordmark" href="./" aria-label="Camerino Story home">
     <img src="/camerino.svg" alt="" width="47" height="44" />
     <span>Camerino <i>Story</i></span>
   </a>
