@@ -97,3 +97,48 @@ def deck(ride):
     compass(p,0,.345,.128,.004)
     compass(p,0,-.498,.114,.004)
     return p
+
+
+def wings(p):
+    for side in (-1,1):
+        wing = Part('Wing fold',p,(side*.221,0,-.019))
+        def cut(outline,z,col,thickness=0):
+            paper(wing,[(side*x,y) for x,y in outline],z,col,thickness,INK)
+        # Each half shows a blue lining under a cream sheet, with the
+        # dashed trail and two stops printed on either side of the fold.
+        cut([(0,-.496),(.541,.369),(.462,.514),(.218,.392),(.104,.591),(0,.578)],
+            .009,BLUE,.029)
+        cut([(.013,-.452),(.514,.359),(.444,.467),(.207,.346),(.098,.553),(.013,.534)],
+            .012,FOIL)
+        cut([(.024,-.419),(.489,.355),(.441,.433),(.199,.313),(.081,.495),(.024,.489)],
+            .014,CREAM)
+        cut([(.021,-.45),(.535,.37),(.411,.297)],.019,TURQUOISE)
+        cut([(.024,-.427),(.364,.238),(.121,.063)],.021,'FFDB86')
+        cut([(.012,.403),(.223,.138),(.423,.417),(.196,.319),(.076,.501),(.012,.487)],
+            .017,'8BC681')
+        cut([(.074,.529),(.216,.355),(.467,.478),(.456,.503),(.217,.386),(.098,.564)],
+            .022,RUBY)
+        sign = side*.375
+        wing.cylinder((sign,.281,.022),.084,.005,CREAM,.002,n=16)
+        wing.cylinder((sign,.281,.025),.067,.006,INK,.002,n=16)
+        for j in range(3):
+            wing.box((sign+(j-1)*.031,.289,.03),(.021,.082-.024*abs(1-j),.006),FOIL,.001)
+        for j in range(13):
+            def dash(t):
+                return (side*(.106+.052*sin(t*.71)+.011*t),-.239+.041*t,.024)
+            # Shift the first dash off the narrow leading edge.
+            if j<3:
+                continue
+            wing.stick(dash(j),dash(j+.62),.007,RUBY,n=7)
+            if j in (5,11):
+                wing.cylinder(dash(j),.024,.008,INK,.002,n=12)
+        # The outside edge folds up into a second small plane.
+        tip = Part('Wing tip',wing,(side*.536,.367,0),(0,0,side*.553))
+        paper(tip,[(0,0),(side*.09,.079),(side*.09,.189),(0,.172)],
+              .006,INK,.012,BLUE)
+        paper(tip,[(side*.01,.029),(side*.078,.095),(side*.078,.164),(side*.015,.152)],
+              .009,FOIL,0)
+        for f,t in frames(2):
+            wave = .042*sin(3*t-.61)+.023*sin(5*t+1.123*side)
+            wing.key(f,rot=(0,-side*(.222+wave),0))
+            tip.key(f,rot=(0,-side*(.782+.084*sin(5*t+side)),side*.553))
