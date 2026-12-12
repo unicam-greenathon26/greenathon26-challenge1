@@ -1,5 +1,5 @@
 """Three costumed runners and spectators for the flight past Santa Maria."""
-from math import pi, tau
+from math import atan, pi, tau
 from random import Random
 
 from actors import RED, GREEN, BLUE, IVORY, GOLD, Player
@@ -11,6 +11,8 @@ from model import Part, linear
 LINE = -18.04
 STRIDE = .82/.326
 CARPET = .021
+SIZE = .64
+STARTS = (-4.342,-4.725,-3.995)
 
 
 def sprint(athlete, at, lane):
@@ -49,16 +51,27 @@ def course():
     for j in range(7):
         x = (j-3)*.775
         track.box((x,LINE,CARPET+.0001),(.178,.178,.0005),'AB4429',0,(0,0,pi/4))
-    for s,cloth,look,lead in [(-1,BLUE,0,.027),(0,RED,1,.41),(1,GREEN,2,-.32)]:
-        size = .64
-        at = (1.66*s,-4.315-lead,CARPET)
+    for s,cloth,look in [(-1,BLUE,0),(0,RED,1),(1,GREEN,2)]:
+        at = (1.66*s,STARTS[s+1],CARPET)
         role = ('street-left','street-centre','street-right')[s+1]
-        athlete = Player(None,at,size,cloth,look,role=role,satchel=False)
+        athlete = Player(None,at,SIZE,cloth,look,role=role,satchel=False)
         sprint(athlete,at,s)
+
+
+def watch(x,y,yaw,delay):
+    """Turn to follow the leading runner, with a different delay in each row."""
+    side = 1 if x>0 else -1
+    def pan(frame):
+        tick = max(0,frame-1-delay)
+        runner = STARTS[1]-STRIDE*STRIDES*SIZE*tick/SHOT_FRAMES
+        angle = -side*(pi/2+atan((runner-y)/abs(x)))-yaw
+        return .717*atan(angle*1.3)
+    return pan
 
 
 def audience():
     rng = Random(1584)
+    reactions = Random(642)
     for side in (-1,1):
         for i in range(15):
             style = 'court' if i in (0,6,9,13) else 'drums' if i%4==0 else 'wave'
@@ -67,11 +80,14 @@ def audience():
                 cloth,trim = rng.choice(['933845','2E507D','933C63']),GOLD
             x = side*rng.uniform(4.127,4.751)
             look = (i+side)%4
-            person = guest('Applause',x,cloth,trim,look,style)
             # Give an outstretched arm room to pass the next spectator.
             arm = (-1 if look%2 else 1) if style=='wave' else 0
-            person.obj.location.y = -4.74-i*1.407+.178*side*arm
-            person.obj.rotation_euler.z = -side*rng.uniform(1.122,1.743)
+            y = -4.74-i*1.407+.178*side*arm
+            yaw = -side*rng.uniform(1.122,1.743)
+            follow = watch(x,y,yaw,reactions.uniform(-3,6))
+            person = guest('Applause',x,cloth,trim,look,style,reactions.random()*tau,follow)
+            person.obj.location.y = y
+            person.obj.rotation_euler.z = yaw
             size = rng.uniform(.886,1.115)
             person.obj.scale = (size,)*3
             person.obj.location.z = .0011*size

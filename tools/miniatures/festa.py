@@ -17,7 +17,7 @@ from studio import save, export
 PAIRS = ((RED, IVORY), (GREEN, DARK), (BLUE, IVORY))
 
 
-def face(p, look, cloth, edge, style):
+def face(p, look, cloth, edge, style, phase=0):
     skin, hair = SKIN[look], HAIR[look]
     p.oval((0,0,0),(.342,.312,.324),skin,n=16)
     p.oval((0,.086,.093),(.361,.287,.322),hair,n=14)
@@ -53,7 +53,7 @@ def face(p, look, cloth, edge, style):
         else:
             p.oval((0,-.347,.241),.061,GOLD,n=8)
     for f,t in frames(2):
-        eyes.key(f,scale=(1,1,1-.94*max(0,cos(2*t+1.23*look))**58))
+        eyes.key(f,scale=(1,1,1-.94*max(0,cos(2*t+1.23*look+phase))**58))
 
 
 def drum(p, tone):
@@ -70,7 +70,7 @@ def drum(p, tone):
                 (.296*cos(b),y+.296*sin(b),z-z1),.012,IVORY,5)
 
 
-def guest(name, x, cloth, trim, look, style='wave'):
+def guest(name, x, cloth, trim, look, style='wave', phase=0, follow=None):
     p = Part(name, at=(x,0,0))
     skin = SKIN[look]
     for side in (-1,1):
@@ -90,7 +90,7 @@ def guest(name, x, cloth, trim, look, style='wave'):
     for j in (0,1):
         p.oval((0,-.207,.887+j*.106),.023,GOLD,n=6)
     head = Part('Face',p,(0,0,1.39))
-    face(head,look,cloth,trim,style)
+    face(head,look,cloth,trim,style,phase)
     if style == 'drums':
         drum(p, cloth)
     for side in (-1,1):
@@ -108,7 +108,7 @@ def guest(name, x, cloth, trim, look, style='wave'):
             hand.stick((.092*side,.021,-.207),tip,.019,BROWN,7)
             hand.oval(tip,.036,GOLD,n=8)
         for f,t in frames(2):
-            wave = .5+.5*cos(t*2+.938*look)
+            wave = .5+.5*cos(t*2+.938*look+phase)
             if style == 'drums':
                 # At the low pose the 36 mm tip just touches the drumhead
                 # at z=.990. At full lift it stays in front of the face.
@@ -122,7 +122,8 @@ def guest(name, x, cloth, trim, look, style='wave'):
                 a.key(f,rot=(-.124-.092*wave,-side*.328,0))
                 hand.key(f,rot=(-.672-.198*wave,side*.141,0))
     for f,t in frames(3):
-        head.key(f,rot=(-.141+.067*cos(t*4+look),.068*sin(t*2+look),.312*sin(t+look*1.63)))
+        pan = follow(f) if follow else .312*sin(t+look*1.63)
+        head.key(f,rot=(-.141+.067*cos(t*4+look+phase),.068*sin(t*2+look+phase),pan))
     return p
 
 
