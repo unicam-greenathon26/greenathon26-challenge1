@@ -1,0 +1,194 @@
+// The Blender models use Z-up in the studio. The GLB exporter has already
+// transformed their bones, normals and animation tracks to Three's Y-up frame.
+import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
+
+const clamp = THREE.MathUtils.clamp;
+const damp = THREE.MathUtils.damp;
+
+export function createTheatre(canvas, chapters, { reducedMotion, small }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setClearColor(0, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 2 : 1.65));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const stage = canvas.parentElement;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(26, 1, .1, 80);
+  const hemisphere = new THREE.HemisphereLight(0xfffaff, 0xffe6d5, 1.82);
+  const key = new THREE.DirectionalLight(0xffefd7, 2.1);
+  const edge = new THREE.DirectionalLight(0xffe7ac, 1.4);
+  const fire = new THREE.PointLight(0xff8829, 0, 6);
+  key.position.set(-5, 9, 5);
+  edge.position.set(1, 4, -5);
+  fire.position.set(0, 1.64, 1.91);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(small ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { left: -5.3, right: 5.3, bottom: -5.3, top: 5.3, near: .5, far: 22 });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias = .016;
+  key.shadow.bias = -.00032;
+  scene.add(hemisphere, key, edge, fire);
+
+  let width, height, distance, current, index = -1;
+  let time = 0, elapsed = 0, dirty = true, paused = reducedMotion;
+  let angle = .16, aim = .16, tilt = .31, targetTilt = .31, drag = null;
+  let last = performance.now(), frameId, room = null;
+  const loader = new GLTFLoader();
+  const sets = new Map();
+
+  function load(i) {
+    if (!sets.has(i)) {
+      const file = 'assets/stage/' + chapters[i].id + '.glb';
+      const request = loader.loadAsync(file).then(({ scene: root, animations }) => {
+        const glow = new THREE.MeshBasicMaterial({ vertexColors: true });
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const emissive = obj.material.name === 'Light';
+          obj.castShadow = obj.receiveShadow = !emissive;
+          if (emissive) obj.material = glow;
+          else obj.material.side = THREE.FrontSide;
+        });
+        // The studio's first keyed frame is 1. Remove the leading 1/24s hold.
+        const clip = animations[0];
+        for (const track of clip.tracks) track.shift(-1 / 24);
+        clip.resetDuration();
+        const mixer = new THREE.AnimationMixer(root);
+        mixer.clipAction(clip).play();
+        mixer.update(0);
+        return { root, mixer };
+      }).catch((error) => {
+        sets.delete(i);
+        console.warn('Using the rendered still for ' + file, error);
+        return null;
+      });
+      sets.set(i, request);
+    }
+    return sets.get(i);
+  }
+
+  async function show(i) {
+    if (i === index) return;
+    index = i;
+    stage.classList.remove('live');
+    if (current) scene.remove(current.root);
+    current = null;
+    const set = await load(i);
+    // A fast swipe can finish on a different chapter before this GLB decodes.
+    if (!set || index !== i) return;
+    current = set;
+    scene.add(set.root);
+    const night = chapters[i].id === 'vigilia';
+    hemisphere.intensity = night ? .83 : 1.91;
+    hemisphere.color.set(night ? 0x92adff : 0xf3f7ff);
+    key.color.set(night ? 0xc3cdff : 0xffe5c1);
+    key.intensity = night ? .66 : 2.29;
+    edge.color.set(night ? 0x888bff : 0xffdc98);
+    fire.visible = night;
+    elapsed = 0;
+    dirty = true;
+    aim = .16;
+    angle = paused ? aim : -.19;
+    tilt = targetTilt = .31;
+    if (i + 1 < chapters.length && !navigator.connection?.saveData) load(i + 1);
+  }
+
+  function resize() {
+    width = canvas.clientWidth || innerWidth;
+    height = canvas.clientHeight || innerHeight;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    distance = Math.max(7.37, 8.86 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
+    dirty = true;
+  }
+
+  function frame(now) {
+    frameId = requestAnimationFrame(frame);
+    const dt = Math.min(.09, (now - last) / 1000);
+    last = now;
+    if (api.override) {
+      api.override(dt);
+      api.onFrame?.();
+      dirty = true;
+      return;
+    }
+    if (!current || room) return;
+    const still = paused || document.querySelector('dialog[open]');
+    if (still && !dirty) return;
+    if (!still) {
+      time += dt;
+      elapsed += dt;
+      current.mixer.update(dt);
+    }
+    const ease = still ? Infinity : drag ? 23 : 5;
+    angle = damp(angle, aim, ease, dt);
+    tilt = damp(tilt, targetTilt, ease, dt);
+    const yaw = angle + (drag ? 0 : .129 * Math.sin(time * .57));
+    const pitch = tilt + .029 * Math.cos(time * .51);
+    const d = distance * (1 + .067 * Math.exp(-elapsed * 5));
+    const focus = 1.69;
+    camera.position.set(d * Math.sin(yaw) * Math.cos(pitch), focus + d * Math.sin(pitch),
+      d * Math.cos(yaw) * Math.cos(pitch));
+    camera.lookAt(0, focus, 0);
+    if (fire.visible) fire.intensity = 9 + 1.6 * Math.sin(14*time) + 1.14 * Math.cos(27*time);
+    renderer.render(scene, camera);
+    if (dirty) stage.classList.add('live');
+    dirty = false;
+  }
+
+  function rotate(amount) {
+    aim += amount;
+    dirty = true;
+  }
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button || api.override || room) return;
+    canvas.setPointerCapture(event.pointerId);
+    drag = { x: event.clientX, y: event.clientY, angle: aim, pitch: targetTilt, id: event.pointerId };
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== drag?.id) return;
+    aim = drag.angle - (event.clientX - drag.x) * 5.25 / width;
+    targetTilt = clamp(drag.pitch + (event.clientY - drag.y) / height, .025, .86);
+    dirty = true;
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; });
+  canvas.addEventListener('keydown', (event) => {
+    if (api.override || room) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      rotate(event.key === 'ArrowLeft' ? .34 : -.34);
+    } else if (event.key === 'Home') {
+      aim = .16; targetTilt = .31; dirty = true;
+    } else return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+
+  // Street view shares this WebGL context. A room uses its full illustrated
+  // interior as a static reference alongside the archive, outside the theatre.
+  const api = {
+    renderer, show, resize, rotate, onFrame: null, override: null,
+    setPaused(value) { paused = value; dirty = true; },
+    async showRoom(def) {
+      const image = new Image();
+      image.className = 'room-image';
+      image.alt = '';
+      image.src = small ? def.small : def.large;
+      await image.decode();
+      room = image;
+      stage.append(image);
+    },
+    closeRoom() { room?.remove(); room = null; dirty = true; },
+  };
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  frameId = requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', () => {
+    cancelAnimationFrame(frameId);
+    if (!document.hidden) {
+      last = performance.now();
+      frameId = requestAnimationFrame(frame);
+    }
+  });
+  return api;
+}
