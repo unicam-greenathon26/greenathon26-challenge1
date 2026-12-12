@@ -6,6 +6,12 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 let mockAskCount = 0
 const sleep =(ms: number) => new Promise((r) => setTimeout(r, ms))
 
+export class StoryUnavailable extends Error {
+  constructor() {
+    super('Story writing is unavailable right now. Try again in a moment.')
+  }
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
     method: body === undefined ? 'GET' : 'POST',
@@ -13,13 +19,11 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   if (!res.ok) {
-    let detail = ''
-    try {
-      detail = (await res.json()).detail ?? ''
-    } catch {
-      /* risposta non JSON */
-    }
-    throw new Error(typeof detail === 'string' && detail ? detail : `Error ${res.status}`)
+    // The upstream error body can contain provider diagnostics.
+    if ([502, 503, 504].includes(res.status)) throw new StoryUnavailable()
+    if (res.status === 429) throw new Error('The guide is busy. Please try again in a moment.')
+    if (res.status === 422) throw new Error('Please check your question and try again.')
+    throw new Error('The guide could not open this story. Please try again.')
   }
   return res.json()
 }
