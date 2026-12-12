@@ -144,7 +144,11 @@ def render(name,args):
     bpy.ops.wm.open_mainfile(filepath=str(folder/(name+'.blend')))
     scene = bpy.context.scene
     direct(scene,name)
-    closeups(scene)
+    # The tabletop and the close-up film share the same nine finishes.
+    # Older sets have a single paint slot but still need smooth silhouettes.
+    from workshop import dress
+    if not dress(scene):
+        closeups(scene)
     backdrop(scene,name)
     dust(scene,name)
     lighting(scene,name)
