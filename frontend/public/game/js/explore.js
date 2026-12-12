@@ -159,7 +159,7 @@ const TXT = {
   hintTouchRoute: { en: 'Push the round pad up to walk the route, down to go back. Tap a marker to walk there.', it: 'Spingi il cerchio in su per camminare, in giù per tornare indietro. Tocca un segnaposto per andarci.' },
   realTown: { en: 'Map data © OpenStreetMap contributors', it: 'Dati della mappa © OpenStreetMap contributors' },
   townNote: { en: 'The place is where it really is. The information below comes from the archive.', it: 'Il luogo è dov’è davvero. Le informazioni qui sotto vengono dall’archivio.' },
-  photoBasis: { en: 'Real photo this was drawn from (organizers)', it: 'Foto reale da cui è stato disegnato (organizzatori)' },
+  photoBasis: { en: 'Reference photo from the festival organizers', it: 'Foto di riferimento degli organizzatori' },
   photoReal: { en: 'Real photo (organizers)', it: 'Foto reale (organizzatori)' },
   noPhoto: { en: 'We have no real photo of this place yet, so only its real footprint is shown here, with no drawn front.', it: 'Non abbiamo ancora una foto reale di questo luogo: qui è mostrata solo la sua sagoma reale, senza facciata disegnata.' },
   illustratedRoom: { en: 'Illustrated room, not a reconstruction. The information below comes from the archive.', it: 'Stanza illustrata, non una ricostruzione. Le informazioni qui sotto vengono dall’archivio.' },
@@ -273,7 +273,7 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene }) {
     const town = await createTown({ renderer: world.renderer, canvas: world.renderer.domElement, reducedMotion: reduced,
       bannerAt: (f) => (f < 1 / 3 ? [RED] : f < 2 / 3 ? [GREEN] : [BLUE]),
       fronts: [{ place: 'basilica', img: front('basilica_real'), width: 26, min: 22 }],       // the real portico is about this wide
-      props: [{ id: 'bonfire', img: front('bonfire_real'), at: 24, side: 4.5, height: 3, flicker: true }, { id: 'sword', img: front('sword_real'), at: -12, side: 3.6, height: 4.8 }] });
+      props: [{ id: 'bonfire', img: front('bonfire_real'), at: 24, side: 4.5, height: 3 }, { id: 'sword', img: front('sword_real'), at: -12, side: 3.6, height: 4.8 }] });
     const list = TOWN_PLACES.map((m) => {
       const span = m.street && town.streets.find((x) => x.name === m.street);
       const at = m.at ?? (m.back != null ? town.length - m.back : span ? (span.from + span.to) / 2 : town.along(m.mark));

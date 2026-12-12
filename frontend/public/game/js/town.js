@@ -4,6 +4,7 @@
 // Not real: building heights (estimated unless recorded), windows, doors, roof shapes and colours,
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
+import { dressTown } from './piazza.js';
 import { createGuide, WALK, RUN } from './guide.js';
 
 const AUTO = 20;  // fast travel between distant landmarks along the route
@@ -18,11 +19,11 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 600);
   // sky light is the smaller share, so shade reads as shade: about a third as bright as sunlit ground
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a98f, 1.3));
-  const sun = new THREE.DirectionalLight(0xfff0d8, 2.8);
+  scene.add(new THREE.HemisphereLight(0xfffdff, 0xf0c6b6, 1.68));
+  const sun = new THREE.DirectionalLight(0xffebce, 2.48);
   // The sun casts real shadows. Its shadow box follows the walker in whole shadow-map pixels, so shadow edges do not crawl.
   const coarse = matchMedia('(pointer: coarse)').matches;          // phones and tablets get a smaller shadow map
-  const SUN = new THREE.Vector3(70, 95, 45).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
+  const SUN = new THREE.Vector3(-75, 110, 24).normalize();           // from the ground toward the sun: a mid-morning height, so houses throw shadows about as long as they are tall
   const SH_HALF = coarse ? 75 : 100, SH_MAP = coarse ? 1024 : 2048, SH_TEXEL = (SH_HALF * 2) / SH_MAP;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   sun.castShadow = true; sun.shadow.mapSize.set(SH_MAP, SH_MAP);
@@ -321,8 +322,8 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
   // ---- fronts redrawn from real photos, hung on the real wall that faces the route ----------------
   const spots = {};                            // where each named place is, for markers
   for (const key of Object.keys(T.places)) { const e = markEdges[key]; spots[key] = e ? { x: e.mx + e.nx * 0.5, z: e.mz + e.nz * 0.5, y: Math.min(9, e.h + 1) } : { x: T.places[key][0], z: T.places[key][1], y: 8 }; }
-  for (const f of fronts) {
-    const e = markEdges[f.place]; if (!e) continue;
+  function loadDrawing(f) {
+    const e = markEdges[f.place]; if (!e) return;
     tex(f.img).then((t) => {
       const w = Math.min(f.width, Math.max(f.min || 8, e.len * 1.05)), h = w * t.image.height / t.image.width;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true }));
@@ -330,15 +331,26 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
       scene.add(m); spots[f.place].y = Math.min(h * 0.55, 9);
     }).catch(() => {});
   }
-  const sprites = [];
+  const fallback = [];
   for (const q of props) {                     // things that stand on the route side (bonfire, the prize), drawn from real photos
     const p = at(q.at < 0 ? LENGTH + q.at : q.at), mat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.1 });
     const s = new THREE.Sprite(mat); s.center.set(0.5, 0); s.visible = false;
     s.position.set(p.x + Math.cos(p.yaw) * q.side, 0, p.z - Math.sin(p.yaw) * q.side);
     spots[q.id] = { x: s.position.x, z: s.position.z, y: q.height + 0.6 };
-    tex(q.img).then((t) => { mat.map = t; mat.needsUpdate = true; s.scale.set(q.height * t.image.width / t.image.height, q.height, 1); s.visible = true; }).catch(() => {});
-    scene.add(s); sprites.push({ q, s });
+    const show = () => tex(q.img).then((t) => { mat.map = t; mat.needsUpdate = true; s.scale.set(q.height * t.image.width / t.image.height, q.height, 1); s.visible = true; }).catch(() => {});
+    scene.add(s);
+    if (q.id === 'bonfire') fallback.push(show);
+    else show();
   }
+
+  let updatePiazza;
+  const piazza = dressTown({ scene, spots, markEdges, reducedMotion })
+    .then((update) => { updatePiazza = update; })
+    .catch((error) => {
+      console.warn('Using illustrations for the square.', error);
+      fronts.forEach(loadDrawing);
+      fallback.forEach((show) => show());
+    });
 
   // ---- banners across the route, in the colours of the Terziere whose part of town it is ----------
   if (bannerAt) {
@@ -432,14 +444,13 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
     aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
     hills.position.set(p.x, 0, p.z);
-    const t = performance.now() / 1000;
-    for (const { q, s } of sprites) if (q.flicker && !reducedMotion && s.visible) s.scale.y = q.height * (1 + Math.sin(t * 9) * 0.03 + Math.sin(t * 23) * 0.02);
+    updatePiazza?.(dt, st.s);
     renderer.render(scene, camera);
   }
 
   const v = new THREE.Vector3();
   return {
-    ready, update, length: LENGTH, streets: T.streets, credit: T.credit, spots,
+    ready: Promise.all([ready, piazza]), update, length: LENGTH, streets: T.streets, credit: T.credit, spots,
     get s() { return st.s; },
     where() { let i = T.streets.findIndex((x) => st.s <= x.to); if (i < 0) i = T.streets.length - 1; return { name: T.streets[i].name, index: i, count: T.streets.length }; },
     /** distance along the route of the point nearest to a named place */
