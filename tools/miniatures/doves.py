@@ -56,3 +56,31 @@ def plumage(feet):
                 line.append((s*x,.036+u*cos(.178)-v*sin(.178),.049+v*cos(.178)+u*sin(.178)))
             body.line(line,[.0135-.00038*(j-5)**2 for j in range(11)],INK)
     return body
+
+def face(body):
+    head = Part('Colombino',body)
+    head.oval((0,.006,.02),(.115,.114,.139),JADE,(.209,0,0),n=20)
+    # The low feathers start purple, the bib starts green. Both change hue
+    # at grazing angles under the same light when seen from the other side.
+    for row in range(2):
+        for j in range(12):
+            theta = -.143+2*pi*(j+.5*row)/12
+            at = (.103*sin(theta),.009-.104*cos(theta),-.029+.035*row)
+            head.oval(at,(.034,.010,.034),JADE if row else VIOLET,
+                      (.32-.17*row,.19,theta),n=10)
+    head.oval((0,-.006,.122),(.113,.118,.112),'485976',n=24)
+    for s in (-1,1):
+        centre = Vector((s*.092,-.069,.138))
+        gaze = Vector((s*.812,-.561,.153))
+        head.oval(centre,.03,INK,n=14)
+        head.oval(centre+.0055*gaze,.027,IRIS,n=18)
+        head.oval(centre+.015*gaze,.0203,'160B22',n=16)
+        head.oval(centre+.032*gaze+Vector((0,-.004,.008)),.0068,'FFF5DB',n=9)
+    head.turn((0,-.107,.11),
+              [(0,.039,.025),(.041,.032,.022),(.08,.021,.015),(.106,.009,.009),(.112,.004,.004)],
+              INK,14,(pi/2+.319,0,0))
+    head.turn((0,-.107,.105),
+              [(0,.032,.013),(.03,.028,.011),(.071,.018,.009),(.097,.006,.003)],
+              '493646',12,(pi/2+.377,0,0))
+    head.oval((0,-.13,.124),(.028,.03,.015),'FBEAD4',(.149,0,0),n=12)
+    return head
