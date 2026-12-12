@@ -1,0 +1,106 @@
+"""Editable Cycles materials for the tabletop projects in the workshop ZIP."""
+from math import tau
+
+import numpy as np
+
+from finishes import CLOTH, OAK
+from model import surface
+
+# Name, roughness, metallic, sheen, grain frequency, relief and dye strength.
+SWATCHES = [
+    ('Fired clay', .69, 0, 0, 96, .0019, .145),
+    ('Linen', .83, 0, .34, 16/.51, .0031, .23),
+    ('Brass', .33, .50, 0, 164, .0003, .04),
+    ('Turned oak', .52, 0, 0, 11/.96, .0034, .44),
+    ('Leather', .47, 0, 0, 66, .0028, .26),
+    ('Polished glass', .22, 0, 0, 0, 0, 0),
+    ('Down', .86, 0, .26, 137, .0027, .23),
+    ('Book paper', .81, 0, 0, 115, .0011, .13),
+    ('Enamel', .33, .05, 0, 150, .0005, .04),
+]
+
+
+def swatch(kind):
+    name,rough,metal,sheen,frequency,depth,dye = SWATCHES[kind]
+    mat = surface(name)
+    tree = mat.node_tree
+    link = tree.links.new
+    shader = tree.nodes['Principled BSDF']
+    shader.inputs['Roughness'].default_value = rough
+    shader.inputs['Metallic'].default_value = metal
+    shader.inputs['Sheen Weight'].default_value = sheen
+    shader.inputs['Sheen Roughness'].default_value = .68
+    if not depth:
+        return mat
+
+    def node(label,x,y):
+        n = tree.nodes.new('ShaderNode'+label)
+        n.location = (x,y)
+        return n
+
+    point = node('TexCoord', -1350, 0).outputs['Object']
+    if kind in (OAK, CLOTH):
+        def wave(axis,y):
+            w = node('TexWave',-986,y)
+            w.bands_direction = axis
+            w.inputs['Scale'].default_value = tau*frequency/20
+            w.inputs['Distortion'].default_value = 4.92 if kind==OAK else .39
+            w.inputs['Detail Scale'].default_value = .041 if kind==OAK else 1.27
+            link(point,w.inputs['Vector'])
+            return w.outputs['Fac']
+        texture = wave('Z',21)
+        if kind == CLOTH:
+            crossing = node('Math',-644,-107)
+            crossing.operation = 'MULTIPLY'
+            link(texture,crossing.inputs[0])
+            link(wave('X',-425),crossing.inputs[1])
+            texture = crossing.outputs[0]
+    else:
+        n = node('TexNoise',-955,-126)
+        n.inputs['Scale'].default_value = frequency
+        n.inputs['Detail'].default_value = 2.
+        link(point,n.inputs['Vector'])
+        texture = n.outputs['Fac']
+
+    bump = node('Bump',-258,-168)
+    bump.inputs['Strength'].default_value = .42
+    bump.inputs['Distance'].default_value = depth
+    link(texture,bump.inputs['Height'])
+    link(bump.outputs['Normal'],shader.inputs['Normal'])
+
+    pigment = shader.inputs['Base Color'].links[0].from_socket
+    tint = node('MixRGB',-253,295)
+    tint.blend_type = 'MULTIPLY'
+    tint.inputs[0].default_value = dye*.56
+    link(pigment,tint.inputs[1])
+    link(texture,tint.inputs[2])
+    link(tint.outputs[0],shader.inputs['Base Color'])
+    return mat
+
+
+def dress(scene):
+    """Expand the game's compact face codes into named, editable material slots."""
+    library = {}
+    for obj in scene.objects:
+        if obj.type != 'MESH' or not (layer := obj.data.attributes.get('_FINISH')):
+            continue
+        mesh = obj.data
+        codes = np.empty(len(layer.data),dtype=np.float32)
+        layer.data.foreach_get('value',codes)
+        first = np.empty(len(mesh.polygons),dtype=np.int32)
+        mesh.polygons.foreach_get('loop_start',first)
+        vertices = np.empty(len(mesh.loops),dtype=np.int32)
+        mesh.loops.foreach_get('vertex_index',vertices)
+        unique,slots = np.unique(codes[vertices[first]],return_inverse=True)
+        mesh.materials.clear()
+        for code in map(int,unique):
+            if code not in library:
+                library[code] = swatch(code)
+            mesh.materials.append(library[code])
+        mesh.polygons.foreach_set('material_index',slots.astype(np.int32))
+    if library:
+        from cinema import closeups
+        closeups(scene)
+        scene.cycles.samples = 48
+        scene.cycles.adaptive_threshold = .016
+    return library
