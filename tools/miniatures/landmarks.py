@@ -223,11 +223,12 @@ def sanctuary(p, closeup=False):
     p.box((0,-.277,2.527),(.29,.067,.441),GLASS,.012)
     p.box((0,-.313,2.527),(.038,.02,.426),SAND,.006)
     p.box((0,-.313,2.55),(.326,.02,.031),SAND,.006)
-    clock(p,-.216,3.323)
     if closeup:
+        in_via.dial(p,-.165,3.323)
         in_via.returns(p)
         in_via.belfry(p)
         return
+    clock(p,-.216,3.323)
     # The small domed belfry sits to the left behind the facade.
     x,y = -1.982,.94
     p.cylinder((x,y,1.4),.396,2.81,BRICK,.035,n=24)
