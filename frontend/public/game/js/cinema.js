@@ -39,6 +39,7 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
   const dialog = document.querySelector('.cinema')
   const get = selector => dialog.querySelector(selector)
   const video = get('video')
+  const cover = get('.reel-cover')
   const guide = get('details')
   const sceneName = get('.film-scene')
   const error = get('.film-error')
@@ -99,8 +100,19 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     }))
   }
 
+  function showCover() {
+    const focused = document.activeElement === video
+    cover.querySelector('img').src = video.poster
+    cover.querySelector('strong').textContent = t({ en: 'Watch again', it: 'Riguarda il film' })
+    video.hidden = true
+    cover.hidden = false
+    if (focused) cover.focus({ preventScroll: true })
+  }
+
   // Native controls stay available if the browser blocks script playback.
   function start(index = 0) {
+    cover.hidden = true
+    video.hidden = false
     if (index || video.currentTime) video.currentTime = index * SECONDS
     video.play().catch(() => {
       if (dialog.open && video.error) error.hidden = false
@@ -153,6 +165,19 @@ export function initCinema({ t, chapters, goTo, canWalk, walkTo }) {
     select(alternate())
     video.focus({ preventScroll: true })
   })
+  cover.addEventListener('click', () => {
+    start()
+    video.focus({ preventScroll: true })
+  })
+  // Leave native fullscreen and picture-in-picture controls alone.
+  function replay() {
+    if (!dialog.open || !video.ended || document.fullscreenElement === video ||
+        document.pictureInPictureElement === video || video.webkitDisplayingFullscreen) return
+    showCover()
+  }
+  for (const event of ['ended', 'webkitendfullscreen', 'leavepictureinpicture', 'fullscreenchange']) {
+    video.addEventListener(event, replay)
+  }
   close.addEventListener('click', () => dialog.close())
   navigation.addEventListener('click', () => { place(); visit(stop) })
   video.addEventListener('timeupdate', place)

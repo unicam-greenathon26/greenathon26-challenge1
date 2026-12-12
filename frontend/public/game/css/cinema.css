@@ -100,7 +100,7 @@ html:has(.cinema[open]) { overflow: hidden }
   .cinema:has(details[open]) { width: min(94vw, 1330px, calc((100dvh - 160px) * 16 / 9 + 340px)) }
   .cinema article:has(details[open]) { display: grid; grid-template-columns: minmax(0, 1fr) 340px }
   .cinema header { grid-column: 1 / -1 }
-  .cinema video, .cinema .film-error, .cinema footer { grid-column: 1 }
+  .cinema video, .cinema .reel-cover, .cinema .film-error, .cinema footer { grid-column: 1 }
   .cinema:has(details[open]) footer { padding-bottom: 16px }
   .cinema details[open] {
     grid-area: 2 / 2 / 5 / 3; min-height: 0; overflow-y: auto;
@@ -154,4 +154,31 @@ html:has(.cinema[open]) { overflow: hidden }
   .cinema .length { display: none }
   .film-preview img { width: 61px }
   .film-link { font-size: 15px }
+}
+
+/* Keep the cover at the exact size of the film, even on a narrow phone. */
+.reel-cover {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
+  padding: 0; border: 0; overflow: hidden; background: #061423; isolation: isolate;
+}
+.reel-cover img { display: block; width: 100%; height: auto }
+.reel-cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(24deg,#081729a8,transparent 40%);
+}
+.reel-cover span {
+  position: absolute; bottom: 8%; left: 5%; z-index: 1;
+  display: flex; align-items: center; gap: .42em;
+  font: 800 clamp(16px,2vw,22px)/1.1 var(--display);
+  border-radius: 100px; background: var(--orange); color: var(--ink);
+  padding: .65em 1.15em .65em .87em; box-shadow: 0 3px #d77909, 0 8px 18px #30180b52;
+}
+.reel-cover svg { width: 1.28em; height: 1.28em; fill: currentColor; stroke: none }
+.reel-cover strong { font-weight: inherit }
+.reel-cover:is(:hover,:focus-visible) span { background: #ffce63 }
+.cinema .reel-cover:focus-visible { outline: none }
+.reel-cover:focus-visible span { outline: 3px solid white; outline-offset: 4px }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body:not(.still) .reel-cover img { transition: transform .75s ease-out }
+  body:not(.still) .reel-cover:hover img { transform: scale(1.035) }
 }
