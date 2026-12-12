@@ -30,6 +30,10 @@
     <button class="motion" type="button"></button>
     <button class="sound" type="button"></button>
     <button class="spin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8c-3 1-5 2-5 4 0 3 4 5 10 5s10-2 10-5c0-2-2-3-5-4"/><path d="m9 14 3 3-3 3"/></svg><span></span></button>
+    <button class="spy" type="button" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 6q.4 4 4 4-3.6.4-4 4-.4-3.6-4-4 3.6 0 4-4Z" fill="currentColor" stroke="none"/></svg>
+      <span></span>
+    </button>
     <button class="expand" type="button" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
     </button>
@@ -101,6 +105,25 @@
 <dialog class="focus-view" aria-labelledby="focus-title">
   <header>
     <h2 id="focus-title"></h2>
+    <section class="riddle" hidden>
+      <div class="riddle-body">
+        <b class="riddle-count"></b>
+        <h2 id="riddle-title" tabindex="-1"></h2>
+        <p class="riddle-tip" role="status"></p>
+      </div>
+      <div class="riddle-actions">
+        <button class="hint" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4M12 17v-6m-2-2 2 2 2-2"/></svg><span></span>
+        </button>
+        <button class="word-mode" type="button" aria-controls="riddle-choices" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg><span></span>
+        </button>
+      </div>
+      <div id="riddle-choices" hidden></div>
+      <button class="riddle-next" type="button" hidden>
+        <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+      </button>
+    </section>
     <button class="return" type="button" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
 </dialog>
