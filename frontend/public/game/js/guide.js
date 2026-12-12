@@ -1,5 +1,6 @@
 // The articulated guide shares its costume and proportions with the book scenes.
 import * as THREE from '../vendor/three.module.min.js';
+import { shadow } from './contact.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
 export const WALK = 1.24, RUN = 4.65;
@@ -16,19 +17,9 @@ export function createGuide(scene, reducedMotion) {
   person.visible = false;
   person.scale.setScalar(SCALE);
   scene.add(person);
-  const shade = document.createElement('canvas');
-  shade.width = shade.height = 64;
-  const ctx = shade.getContext('2d');
-  const spot = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  spot.addColorStop(0, '#170c0c99');
-  spot.addColorStop(1, '#170c0c00');
-  ctx.fillStyle = spot;
-  ctx.fillRect(0, 0, 64, 64);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, .77),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shade), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = .04;
-  person.add(shadow);
+  const patch = shadow(1, .77, .55);
+  patch.position.y = .04;
+  person.add(patch);
 
   let mixer, current, tint = '#D2382E';
   const actions = {};

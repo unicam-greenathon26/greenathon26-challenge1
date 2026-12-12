@@ -1,6 +1,7 @@
 // The Blender models use Z-up in the studio. The GLB exporter has already
 // transformed their bones, normals and animation tracks to Three's Y-up frame.
 import * as THREE from '../vendor/three.module.min.js';
+import { footlights } from './contact.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -62,7 +63,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
         const mixer = new THREE.AnimationMixer(root);
         mixer.clipAction(clip).play();
         mixer.update(0);
-        return { root, mixer };
+        return { root, mixer, updateContacts: footlights(root, chapters[i].id) };
       }).catch((error) => {
         sets.delete(i);
         console.warn('Using the rendered still for ' + file, error);
@@ -138,6 +139,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       d * Math.cos(yaw) * Math.cos(pitch));
     camera.lookAt(0, focus, 0);
     if (fire.visible) fire.intensity = 9 + 1.6 * Math.sin(14*time) + 1.14 * Math.cos(27*time);
+    current.updateContacts();
     renderer.render(scene, camera);
     if (dirty) stage.classList.add('playing');
     dirty = false;
