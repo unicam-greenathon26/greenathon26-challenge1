@@ -184,7 +184,7 @@ def foley():
         play(start,wave*level,.022,-.25)
 
 
-def master(path):
+def master(path,gain_db=0):
     # A short stereo room response and a very gentle high-pass below the bass.
     t = seconds(1.72)
     track = mix.copy()
@@ -197,6 +197,7 @@ def master(path):
     track[:480] *= np.linspace(0,1,480)[:,None]
     track[-RATE:] *= np.cos(np.linspace(0,PI/2,RATE))[:,None]**2
     track = .59*np.tanh(track*1.39/np.max(np.abs(track)))
+    track *= 10**(gain_db/20)
     wavfile.write(str(path),RATE,(track*32767).astype('<i2'))
 
 

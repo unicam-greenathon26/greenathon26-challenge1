@@ -139,4 +139,5 @@ if __name__ == '__main__':
     score.mix = np.zeros((RATE*30,2))
     ensemble()
     location_sound()
-    score.master(Path(sys.argv[1]))
+    # Match the measured loudness of the first film when switching reels.
+    score.master(Path(sys.argv[1]),gain_db=-1.24)
