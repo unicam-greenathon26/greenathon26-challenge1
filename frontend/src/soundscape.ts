@@ -11,19 +11,18 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
   const hidden = ref(document.hidden)
   const buffers = new Map<string, Promise<AudioBuffer>>()
   let context: AudioContext | undefined
-  let voice: Voice | undefined
+  const voices = new Set<Voice>()
+  let current: Voice | undefined
   let request = 0
+  let release: ReturnType<typeof setTimeout> | undefined
 
-  function stop(fade: number) {
-    if (!voice || !context) return
-    const { source, gain } = voice
-    const now = context.currentTime
+  function stop({ source, gain }: Voice, fade: number) {
+    const now = source.context.currentTime
     const level = gain.gain.value
     gain.gain.cancelScheduledValues(now)
     gain.gain.setValueAtTime(level, now)
     gain.gain.linearRampToValueAtTime(0, now + fade)
     source.stop(now + fade)
-    voice = undefined
   }
 
   async function decode(audio: AudioContext, name: string) {
@@ -34,9 +33,19 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
 
   async function mix() {
     const id = ++request
+    clearTimeout(release)
     if (!enabled.value || !inView.value || hidden.value) {
       loading.value = false
-      stop(.18)
+      // A sky change can still be fading out when the listener presses mute.
+      for (const voice of voices) stop(voice, .18)
+      current = undefined
+      if (!enabled.value && context) {
+        release = setTimeout(() => {
+          void context?.close()
+          context = undefined
+          voices.clear()
+        }, 220)
+      }
       return
     }
     const name = sky()
@@ -53,13 +62,15 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
       source.buffer = sound
       source.loop = true
       source.connect(gain).connect(audio.destination)
-      source.onended = () => { source.disconnect(); gain.disconnect() }
-      const fade = voice ? 1.15 : .45
-      stop(fade)
+      const voice = { source, gain }
+      source.onended = () => { source.disconnect(); gain.disconnect(); voices.delete(voice) }
+      const fade = current ? 1.15 : .45
+      if (current) stop(current, fade)
       gain.gain.setValueAtTime(0, audio.currentTime)
       gain.gain.linearRampToValueAtTime(1, audio.currentTime + fade)
       source.start()
-      voice = { source, gain }
+      current = voice
+      voices.add(voice)
     } catch {
       buffers.delete(name)
       if (id !== request) return
@@ -75,6 +86,7 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
   watch([enabled, sky, inView, hidden], mix, { flush: 'sync' })
   onBeforeUnmount(() => {
     request++
+    clearTimeout(release)
     document.removeEventListener('visibilitychange', update)
     void context?.close()
     buffers.clear()
