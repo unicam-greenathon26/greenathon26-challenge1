@@ -1,7 +1,7 @@
 """Concertina cards for the imaginary miniature of Camerino inside Pip's book."""
 from math import cos, sin, tau, pi
 
-from model import Part, X, frames
+from model import Part, X, Y, frames
 from paper_fold import Fold, opening
 from binding import INK, GOLD, LIGHT, VELLUM, PALE, RUST
 
@@ -20,10 +20,13 @@ def card(pages, name, x, a, c, strips):
         seams.box((tab,folded.b+.028,-.019),(.074,.061,.005),PALE,.001)
         seams.box((tab,folded.b+.001,-.014),(.07,.004,.008),VELLUM,.0006)
         panel.box((offset,.007,c+.015),(.068,.006,.034),PALE,.001)
+        # Rolled paper on the axes keeps the joints touching at steep angles.
+        panel.cylinder((offset,folded.t,c),.0025,.068,CREAM,.0004,Y,n=10)
+        seams.cylinder((tab,folded.b,-folded.t),.0025,.07,CREAM,.0004,Y,n=10)
         stay = Part('Paper hinge',hinge,finish='Paper')
         stay.box((0,folded.length/2,0),(.066,folded.length,.004),'E6BF83',.001)
         for f,_ in frames(1):
-            lean,(y,z),pitch = folded.pose(opening(f))
+            _,(y,z),pitch = folded.pose(opening(f))
             stay.key(f,at=(tab,y,z),rot=(pitch,0,0))
     for f,_ in frames(1):
         panel.key(f,rot=(folded.pose(opening(f))[0],0,0))
@@ -153,7 +156,7 @@ def house(pages, x, a, width, eave, paint):
     p.box((half*.61,0,eave+.064),(.041,.009,.105),RUST,.0007)
     trim(p,half*.61,eave+.116,.059,.022,CORAL,.002)
     for side in (-1,1):
-        p.stick((side*(half+.014),-.007,eave),(0,-.007,eave+.095),.012,RUST,n=9)
+        p.stick((side*(half+.009),-.007,eave),(0,-.007,eave+.095),.012,RUST,n=9)
     for k in range(7):
         x0 = k*.018-.054
         p.stick((x0,-.007,.013),(x0,-.007,.133),.009,
