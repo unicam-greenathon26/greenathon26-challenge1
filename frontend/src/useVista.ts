@@ -12,11 +12,14 @@ export function useVista() {
 
   function choose(index: number) {
     failed.value = -1
-    pending.value = -1
     if (ready.has(index)) {
-      if (index === selected.value) return
-      previous.value = selected.value
-      selected.value = index
+      // Publish the picture before clearing busy. Synchronous sound watchers
+      // must never see the previous picture as a newly completed request.
+      if (index !== selected.value) {
+        previous.value = selected.value
+        selected.value = index
+      }
+      pending.value = -1
     } else {
       pending.value = index
       wanted.value.add(index)

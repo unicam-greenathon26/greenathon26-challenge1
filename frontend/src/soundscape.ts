@@ -1,11 +1,11 @@
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { showToast } from './store'
 
-type Voice = { source: AudioBufferSourceNode; gain: GainNode }
+type Voice = { name: string; source: AudioBufferSourceNode; gain: GainNode }
 
 // Each landscape owns its audio. Create the context in the click handler and
 // always discard late decodes if the sky, visibility or consent has changed.
-export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
+export function useSoundscape(sky: () => string | undefined, inView: Ref<boolean>) {
   const enabled = ref(false)
   const loading = ref(false)
   const hidden = ref(document.hidden)
@@ -49,11 +49,17 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
       return
     }
     const name = sky()
+    if (current && (!name || name === current.name)) {
+      loading.value = false
+      return
+    }
     loading.value = true
     try {
       const audio = context ??= new AudioContext()
       await audio.resume()
-      if (id !== request) return
+      // Unlock sound during the tap even when the new painting is still
+      // decoding. Wait for the selected picture before requesting audio.
+      if (id !== request || !name) return
       if (!buffers.has(name)) buffers.set(name, decode(audio, name))
       const sound = await buffers.get(name)!
       if (id !== request) return
@@ -62,7 +68,7 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
       source.buffer = sound
       source.loop = true
       source.connect(gain).connect(audio.destination)
-      const voice = { source, gain }
+      const voice = { name, source, gain }
       source.onended = () => { source.disconnect(); gain.disconnect(); voices.delete(voice) }
       const fade = current ? 1.15 : .45
       if (current) stop(current, fade)
@@ -72,12 +78,12 @@ export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
       current = voice
       voices.add(voice)
     } catch {
-      buffers.delete(name)
+      if (name) buffers.delete(name)
       if (id !== request) return
       enabled.value = false
       showToast('Sound is unavailable. Try again in a moment.')
     } finally {
-      if (id === request) loading.value = false
+      if (id === request && name) loading.value = false
     }
   }
 

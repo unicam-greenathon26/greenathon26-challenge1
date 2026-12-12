@@ -13,7 +13,9 @@ import Icon from './Icon.vue'
 const { wanted, pending, previous, failed, choose, loaded, unavailable } = useVista()
 const visible = ref(false)
 const { clouds, swifts, butterfly, moving } = useSkyMotion(visible)
-const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
+const { enabled, loading } = useSoundscape(
+  () => pending.value < 0 ? skies[selected.value]!.id : undefined, visible,
+)
 const stage = ref<HTMLElement>()
 const nearby = useApproach(stage, 320)
 // Scrolling to #places can leave a fraction of a CSS pixel at the fold.
