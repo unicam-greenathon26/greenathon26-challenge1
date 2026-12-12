@@ -184,3 +184,21 @@ def countryside():
                                (4.38*size,.34*size),(4.97*size,.044)],trees,6)
                 else:
                     grove.oval((x,y,z+.9*size),(2*size,2*size,1.657*size),trees,n=7)
+
+
+def cirrus():
+    """Wind-stretched banks fading into the blue at high altitude."""
+    rng = Random(378)
+    for x,y,z,scale in (
+        (-157,365,126,1.32), (151,327,105,1), (87,424,116,.672),
+        (-61,365,98,.714), (17,315,159,.8),
+    ):
+        cloud = Part('Cloud',at=(x,y,z),scale=scale,finish='Haze')
+        cloud.obj.visible_shadow = False
+        for j in range(9):
+            u = j/4-1
+            r = rng.uniform(.72,1.163)*(1.3-.854*abs(u))
+            cloud.oval((u*40,rng.uniform(-7,7),r*3.1),
+                       (16,8.52*r,6.12*r),'E4E5EA',n=11)
+        cloud.key(1,at=(x,y,z))
+        cloud.key(145,at=(x+4.72,y,z))
