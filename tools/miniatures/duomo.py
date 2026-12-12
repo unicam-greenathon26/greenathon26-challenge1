@@ -84,3 +84,63 @@ def portico(p):
             p.box((side*2.294,y,1.638),(.026,.193,.458),PANE,0)
         for z in (.426,2.333):
             p.box((side*2.276,.817,z),(.095,1.77,.079),CREAM,.009,seg=1)
+
+
+def clock_face(p, side):
+    # The two faces have different grounds, like the view from the square.
+    pale, dark = (LIGHT,SLATE) if side > 0 else (SLATE,LIGHT)
+    for y,r,tone in [(-.519,.333,SAND),(-.551,.302,CREAM),(-.573,.259,pale)]:
+        p.cylinder((0,y,.594),r,.035,tone,.009,X,n=36)
+    for j in range(12):
+        a=j*tau/12
+        p.box((.211*sin(a),-.596,.594+.211*cos(a)),(.02,.019,.055 if j%3==0 else .036),
+              dark,.003,(0,a,0),seg=1)
+    for angle,length in [(-1.097,.134),(1.151,.185)]:
+        p.stick((0,-.608,.594),(length*sin(angle),-.608,.594+length*cos(angle)),.014,dark,7)
+    p.oval((0,-.62,.594),.037,GOLD,n=7)
+
+
+def tower(base,side):
+    p = Part('Campanile',base,(side*1.564,.431,2.496))
+    p.box((0,0,.329),(1.017,1.017,1.329),ROSE,.026)
+    clock_face(p,side)
+    for h,w,d,c in [(.961,1.028,.116,CREAM),(1.035,1.07,.06,SAND),
+                    (1.094,1.035,.059,LIGHT),(2.093,1.029,.089,CREAM),
+                    (2.152,1.088,.059,LIGHT),(2.204,1.07,.044,BRICK)]:
+        p.box((0,0,h),(w,w,d),c,.015,seg=1)
+    for x in (-1,1):
+        for y in (-1,1):
+            p.box((.381*x,.381*y,1.583),(.255,.255,.989),ROSE,.013,seg=1)
+            p.box((.384*x,.381*y,1.769),(.266,.266,.065),CREAM,.008,seg=1)
+    for j in range(4):
+        trim = Part('Belfry arcade',p,rot=(0,0,j*pi/2))
+        edge = [(-.255*cos(t*pi/14),1.762+.255*sin(t*pi/14)) for t in range(15)]
+        trim.cut(edge+[(.255,2.094),(-.255,2.094)],-.383,.244,ROSE)
+        trim.line([(-.255,-.505,1.101), *[(x,-.505,z) for x,z in edge],
+                   (.255,-.505,1.101)],.021,CREAM,6)
+        for k in range(-2,3):
+            trim.box((k*.096,-.511,1.191),(.031,.041,.173),LIGHT,.004,seg=1)
+        trim.box((0,-.515,1.282),(.573,.1,.049),LIGHT,.01,seg=1)
+    # The clapper lags the shell slightly on each swing.
+    bell = Part('Campana',p,(0,-.197,1.936))
+    bell.turn((0,0,0),[(-.493,.19),(-.457,.216),(-.434,.209),(-.412,.172),
+                       (-.317,.136),(-.18,.114),(-.139,.083),(-.127,.034)],'F4A638',16)
+    bell.cylinder((0,0,-.086),.033,.159,'825137',.008,n=10)
+    clapper = Part('Battaglio',bell,(0,0,-.215))
+    clapper.cylinder((0,0,-.148),.015,.287,BROWN,.004,n=7)
+    clapper.oval((0,0,-.316),.059,GOLD,n=10)
+    for f,t in frames(2):
+        a = (5 if side<0 else 6)*t + side*.924
+        amplitude = .417 + .112*cos(2*t+side)
+        bell.key(f,rot=(0,amplitude*sin(a),0))
+        clapper.key(f,rot=(0,-.18*sin(a-.875),0))
+    p.turn((0,0,0),[(2.231,.565),(2.285,.547),(2.348,.455),
+            (2.427,.333),(2.467,.288)],SLATE,8,(0,0,pi/8))
+    p.turn((0,0,0),[(2.463,.308),(2.504,.315),(2.593,.242),
+            (2.642,.111),(2.708,.044)],VERDIGRIS,8,(0,0,pi/8))
+    for j in range(8):
+        a=tau*(j+.5)/8
+        p.stick((.29*sin(a),.29*cos(a),2.511),(.065*sin(a),.065*cos(a),2.692),
+                .013,SLATE,6)
+    p.oval((0,0,2.733),.057,GOLD,n=10)
+    p.cylinder((0,0,2.794),.017,.103,GOLD,.006,n=8)
