@@ -32,8 +32,9 @@ const ridges = {
     [341,288], [376,291], [407,286], [431,277], [438,267], [455,264], [455,0],
   ]),
   near: contour([
-    [0,321], [69,326], [90,335], [113,325], [172,345], [225,354], [268,347],
-    [311,325], [326,316], [357,308], [379,300], [379,0],
+    [0,306], [18,308], [41,317], [68,327], [88,332], [100,333], [112,328],
+    [119,329], [136,334], [141,330], [155,335], [164,341], [180,345], [203,352],
+    [221,350], [239,354], [252,351], [268,348], [311,337], [337,319], [337,0],
   ]),
 }
 
@@ -61,8 +62,8 @@ onBeforeUnmount(() => {
       <i class="cirrus"></i>
       <i class="silk"></i>
     </div>
-    <div v-for="(edge, name) in ridges" :key="name" class="depth fog" :style="{ clipPath: edge }">
-      <i :class="name"></i>
+    <div v-for="(edge, name) in ridges" :key="name" class="depth fog" :class="name" :style="{ clipPath: edge }">
+      <i></i>
     </div>
   </div>
 </template>
@@ -85,11 +86,13 @@ onBeforeUnmount(() => {
 .sunset .silk { background: #ffbc89; opacity: .54 }
 .night .cirrus { background: #91b5ed; opacity: .26 }
 .night .silk { background: #7e94e9; opacity: .21 }
-.fog { mask-image: linear-gradient(90deg, black 44%, transparent 64%) }
+.far { mask-image: linear-gradient(90deg, black 40%, transparent 62%) }
+.valley { mask-image: linear-gradient(90deg, black 35%, transparent 51%) }
+.near { mask-image: linear-gradient(90deg, black 15%, #000a 29%, transparent 38%) }
 .fog i { background: #d3ecff; mask-position: 0 100%; opacity: .43 }
-.fog .far { top: 41%; height: 12%; animation-duration: 213s; animation-delay: -48s }
-.fog .valley { top: 49%; height: 12.6%; animation-duration: 162s; animation-delay: -13s }
-.fog .near { top: 58%; height: 16%; animation-duration: 131s; animation-delay: -68s }
+.far i { top: 41%; height: 12%; animation-duration: 213s; animation-delay: -48s }
+.valley i { top: 49%; height: 12.6%; animation-duration: 162s; animation-delay: -13s }
+.near i { top: 58.8%; height: 16%; animation-duration: 131s; animation-delay: -68s }
 .sunset .fog i { background: #f0c1ad; opacity: .18 }
 .night .fog i { background: #7197e0; opacity: .24 }
 @supports not (mask-image: linear-gradient(black,transparent)) { .air { display: none } }
