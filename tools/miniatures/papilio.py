@@ -130,3 +130,18 @@ def flutter(wings,frame,phase,strength):
             return (Quaternion((0,0,1),side*sweep) @ Quaternion((0,1,0),-side*lift)
                     @ Quaternion((1,0,0),twist))
         wing.bend(frame,[pose(i/5) for i in range(6)])
+
+
+def proboscis(body):
+    """The drinking tube unfurls after the six legs have settled."""
+    length = .162
+    tube = Sheet('Proboscis',body,(0,-.158,-.013),(0,0,-length),14)
+    tube.turn((0,0,0),[(-length*(28-j)/28,.0028+.0016*j/28) for j in range(29)],
+              '382536',6)
+    return tube
+
+
+def drink(tube,frame,openness):
+    # The tangent turns almost a full circle in flight. Length stays constant.
+    arc = 5.67-4.07*openness
+    tube.bend(frame,[Quaternion((1,0,0),-.34+arc*i/13) for i in range(14)])
