@@ -185,3 +185,38 @@ test('the chosen landscape survives a question, a cancellation and a reload', as
   await expect(page.locator('.landscape')).toHaveCSS('animation-play-state', 'paused')
   await expect(page.getByRole('button', { name: 'Play soundscape' })).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('light stays aligned with the panorama crop and respects pause, visibility and daylight', async ({ page }) => {
+  await page.goto('/')
+  const hill = page.locator('.hillside')
+  const room = hill.locator('.windows g').first()
+  const star = hill.locator('.glint').first()
+  await expect(hill).toBeHidden()
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(room).toHaveCSS('animation-play-state', 'running')
+  await expect(star).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Pause landscape animation' }).click()
+  await expect(room).toHaveCSS('animation-play-state', 'paused')
+  await page.locator('.landscape img.lit').evaluate(img => img.decode())
+  for (const [width, height] of [[390,844],[1280,800],[1920,720]]) {
+    await page.setViewportSize({ width, height })
+    // The overlay should cover the full painting even if one edge is cropped.
+    const delta = await hill.evaluate(svg => {
+      const img = document.querySelector('.landscape img.lit')
+      const box = img.getBoundingClientRect()
+      const [x,y] = getComputedStyle(img).objectPosition.split(' ').map(value => parseFloat(value) / 100)
+      const scale = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight)
+      const w = img.naturalWidth * scale, h = img.naturalHeight * scale
+      const light = svg.getBoundingClientRect()
+      return Math.max(Math.abs(light.width-w), Math.abs(light.height-h),
+        Math.abs(box.x+(box.width-w)*x-light.x), Math.abs(box.y+(box.height-h)*y-light.y))
+    })
+    expect(delta).toBeLessThan(1)
+  }
+  await page.getByRole('button', { name: 'Night', exact: true }).click()
+  await page.getByRole('button', { name: 'Play landscape animation' }).click()
+  await expect(star).toHaveCSS('animation-play-state', 'running')
+  await expect(room).toHaveCSS('animation-play-state', 'paused')
+  await page.locator('.scroll-to').click()
+  await expect(star).toHaveCSS('animation-play-state', 'paused')
+})
