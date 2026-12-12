@@ -215,7 +215,7 @@ render_project check_performance.py
 render_project cinema.py --width 1920 --samples 80 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
 render_project check_flight.py
-render_project flight.py --width 1920 --samples 48 --save --metal
+render_project flight.py --width 1920 --samples 80 --save --metal
 render_project cover.py --metal
 render_project spreads.py --metal
 python3 encode.py --film flight --master renders/Camerino-Flight.mp4

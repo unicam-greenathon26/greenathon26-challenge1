@@ -175,7 +175,7 @@ def render_frames(scene,name,args,order):
     scene.render.image_settings.compression = 12
     scene.cycles.samples = args.samples
     # The close-ups resolve individual threads and bright moving highlights.
-    scene.cycles.adaptive_threshold = .016 if name in PALIO.shots else .028
+    scene.cycles.adaptive_threshold = .016
     scene.cycles.max_bounces = 4
     scene.cycles.use_denoising = True
     scene.frame_start,scene.frame_end = 1,SHOT_FRAMES

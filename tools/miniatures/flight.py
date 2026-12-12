@@ -320,7 +320,7 @@ if __name__ == '__main__':
     parser.add_argument('--frames',type=int,nargs='+')
     parser.add_argument('--metal',action='store_true')
     parser.add_argument('--width',type=int,default=1920)
-    parser.add_argument('--samples',type=int,default=48)
+    parser.add_argument('--samples',type=int,default=80)
     parser.add_argument('--replace',action='store_true')
     parser.add_argument('--save',action='store_true')
     parser.add_argument('--projects-only',action='store_true',
