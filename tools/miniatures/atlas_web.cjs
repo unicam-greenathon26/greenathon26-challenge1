@@ -1,5 +1,6 @@
 // Publish the stills or three-second camera moves produced by atlas.py.
 const { readFile, mkdir, writeFile, mkdtemp, rm, rename } = require('node:fs/promises')
+const { existsSync } = require('node:fs')
 const { execFileSync } = require('node:child_process')
 const { resolve } = require('node:path')
 const sharp = require('sharp')
@@ -47,9 +48,10 @@ async function motion(folder, dest, place, width, height) {
   }
 }
 
-async function publish(mode) {
+async function publish(mode, selected) {
   if (!['stills','motion'].includes(mode)) throw Error('Choose stills or motion')
   const pins = {}
+  const available = []
   for (const [layout,[w,h]] of Object.entries(layouts)) {
     const folder = resolve(renders, layout)
     const dest = resolve(root, 'public/atlas', layout)
@@ -58,15 +60,23 @@ async function publish(mode) {
     console.log(layout)
     if (mode === 'stills') await still(folder, dest, 'town', w, h)
     for (const site of Object.keys(pins[layout])) {
-      await (mode === 'stills' ? still : motion)(folder, dest, site, w, h)
+      if (mode === 'stills') await still(folder, dest, site, w, h)
+      else {
+        const key = layout + '/' + site
+        if (!selected.length || selected.includes(key)) await motion(folder, dest, site, w, h)
+        if (existsSync(resolve(dest, site + '.mp4'))) available.push(key)
+      }
     }
   }
   if (mode === 'stills') {
     await writeFile(resolve(root, 'src/atlas-pins.json'), JSON.stringify(pins, null, 2)+'\n')
+  } else {
+    if (selected.some(key => !available.includes(key))) throw Error('Unknown camera selection')
+    await writeFile(resolve(root, 'src/atlas-clips.json'), JSON.stringify(available, null, 2)+'\n')
   }
 }
 
-publish(process.argv[2]).catch(error => {
+publish(process.argv[2], process.argv.slice(3)).catch(error => {
   console.error(error)
   process.exitCode = 1
 })
