@@ -1,4 +1,5 @@
 import { ground } from './grade.js';
+import { stageSounds } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
@@ -12,14 +13,21 @@ function onApproach(scene, id, centre, prepare) {
     scene.add(set.building);
   }
   return (dt, point) => {
-    const nearby = (point.x - centre.x) ** 2 + (point.z - centre.z) ** 2 < 195 ** 2;
+    const distance = Math.hypot(point.x - centre.x, point.z - centre.z);
+    const nearby = distance < 195;
     if (nearby && !requested) {
       requested = true;
       load().catch(error => console.warn(`Using the mapped ${id} only.`, error));
     }
     if (!set) return;
     set.building.visible = nearby;
-    if (nearby && dt) set.mixer?.update(dt);
+    if (nearby && dt) {
+      set.mixer?.update(dt);
+      if (id === 'duomo' && distance < 84) {
+        const gain = .78 * (1 - THREE.MathUtils.smoothstep(distance, 14, 84));
+        stageSounds(id, set.mixer.time, dt, gain);
+      }
+    }
   };
 }
 
