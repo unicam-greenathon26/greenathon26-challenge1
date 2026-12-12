@@ -102,3 +102,24 @@ export function tracking(points, step, reach) {
     };
   };
 }
+
+const clamp = (x, bound) => Math.min(bound, Math.max(-bound, x));
+
+// A landmark may face across the street or back toward the start. Sweep
+// the arc from the current view, allowing for the guide moving under it.
+// Pull in ahead of obstructions instead of cutting as a wall reaches us.
+export function orbit({ bearing, back, s }, turn, length, dt, speed, at, reach) {
+  const corner = Math.abs(turn) > dt*2.1;
+  const rate = corner ? Math.min(1.85, 10.8/back) : 2.1;
+  const change = clamp(turn, dt*rate);
+  let desired = length;
+  if (corner) {
+    for (let i = 1; i <= 16; i++) {
+      const t = i*.05;
+      const p = at(s + speed*t);
+      const yaw = bearing + clamp(turn, t*rate);
+      desired = Math.min(desired, reach(p.x,p.z,yaw,length) + .28*(i-1));
+    }
+  }
+  return { yaw: bearing + change, back: back + clamp(desired-back, dt*10.4) };
+}

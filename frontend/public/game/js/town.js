@@ -17,7 +17,7 @@ import { celebration, finishSquare } from './finish.js';
 import { horizon } from './horizon.js';
 import { circling } from './swifts.js';
 import { townMap } from './town-map.js';
-import { tracking } from './tracking.js';
+import { orbit, tracking } from './tracking.js';
 import { streetClearance } from './clearance.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -449,7 +449,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   });
 
   // ---- state and one step of time ---------------------------------------------------------------
-  const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, pan: 0, look: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
+  const st = { s: 0, back: 7, target: null, yaw: at(0).yaw, pan: 0, bearing: 0, input: { x: 0, y: 0, run: false }, auto: null, ox: 0, oy: 0, cox: 0, coy: 0, snap: true, vw: 1, vh: 1 };
   let dockHeight = 0;
   const camPos = new THREE.Vector3(), camAt = new THREE.Vector3();
   let height = 0, focus = 0;
@@ -467,8 +467,18 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     } else if (st.auto) {
       const d = st.auto.s - st.s;
       if (reducedMotion) st.snap = true;
-      if (!reducedMotion && Math.abs(d) > 0.3) speed = Math.sign(d) * Math.min(track(st.s).speed, Math.abs(d) / Math.max(dt, 0.001), 3 + Math.abs(d) * 1.2);
-      else { const a = st.auto; st.auto = null; st.s = a.s; a.done(true); }
+      if (!reducedMotion && Math.abs(d) > .3) {
+        const view = track(st.s);
+        // Turn away from the previous landmark at a walk before picking up speed.
+        const turn = Math.abs(diff(view.yaw, st.bearing));
+        const pace = THREE.MathUtils.lerp(view.speed, WALK, THREE.MathUtils.smoothstep(turn, .04, .75));
+        speed = Math.sign(d) * Math.min(pace, Math.abs(d) / Math.max(dt, .001), 3 + Math.abs(d)*1.2);
+      } else {
+        const trip = st.auto;
+        st.auto = null;
+        st.s = trip.s;
+        trip.done(true);
+      }
     }
     if (speed) st.s = Math.max(0, Math.min(LENGTH, st.s + speed * dt));
     const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
@@ -488,11 +498,6 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const pan = input - st.pan;
     st.pan += st.snap || reducedMotion ? pan : THREE.MathUtils.clamp(pan*a, -dt*1.52, dt*1.52);
     const view = track(st.s, st.pan, portrait ? 9.6 : 7.65);
-    const want = st.target ? diff(Math.atan2(st.target.x - p.x, st.target.z - p.z), view.yaw) : 0;
-    const delta = diff(want, st.look);
-    st.look += st.snap || reducedMotion ? delta :
-      THREE.MathUtils.clamp(delta * (1-Math.exp(-dt*4)), -dt*2.35, dt*2.35);
-    const yaw = view.yaw + st.look;
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && (st.s < 1 || st.target.x === spots.santamaria.x);
     const duomo = st.target === towers;
@@ -504,12 +509,12 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const short = 1 - THREE.MathUtils.smoothstep(h, 375, 530);
     const lens = courtyard ? 60 + 10*narrow : opening ? 60 + 11*narrow + 4*short : 57;
     const far = courtyard ? 12.95 : duomo ? 12.75 : arrival ? 10 : (portrait ? 9.6 : 7.65);
-    const desired = st.target ? far : view.back;
-    if (st.target || Math.abs(st.look) > .01) st.back += (desired - st.back) * a;
-    else st.back = Math.min(desired, st.back + dt*12);
-    if (st.snap || reducedMotion) st.back = desired;
-    st.back = Math.min(st.back, reach(p.x, p.z, yaw, st.back));
-    const back = st.back;
+    const facing = st.target ? Math.atan2(st.target.x-p.x, st.target.z-p.z) : view.yaw;
+    const length = st.target ? reach(p.x,p.z,facing,far) : view.back;
+    const pose = st.snap || reducedMotion ? { yaw: facing, back: length }
+      : orbit(st, diff(facing, st.bearing), length, dt, speed, at, reach);
+    const yaw = st.bearing = pose.yaw;
+    const back = st.back = reach(p.x, p.z, yaw, pose.back);
     // Clear the guide's hat so all three performers are visible at the finish.
     const arrivalLift = THREE.MathUtils.smoothstep(st.s, LENGTH - 6, LENGTH);
     const wide = courtyard ? 3.03 : duomo ? 2.15 : arrival ? 3.08 : portrait ? 5.2 : 4.2;
