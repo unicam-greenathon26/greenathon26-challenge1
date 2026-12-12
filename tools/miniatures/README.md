@@ -14,7 +14,7 @@ Use the speaker button for the interactive sounds. It starts off. The drum hits,
 
 Each film has captions for the music and sounds. The English and Italian scene guides describe the action and also work if playback fails. The player fetches each movie only on a play request.
 
-The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 19 binary glTF files contain 22 animation clips. The guide has separate idle, walk and run actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
+The web assets live in [the stage folder](../../frontend/public/game/assets/stage/). The 19 binary glTF files contain 23 animation clips. The guide has separate idle, walk, run and glide actions. Pip has two actions for perching and flying. The other sets each have one timeline with synchronized joints. The animated cast, lenses, movement, lights, music and sound effects are built here. The homepage artwork has [separate prompts and references](../panorama-prompts.md).
 
 | File | Scene | Motion |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The web assets live in [the stage folder](../../frontend/public/game/assets/stag
 | `spada` | The finish | The podium, cheering and falling confetti |
 | `archivio` | The archive | Pip and a turning page |
 | `medal` | I spy reward | One full turn, six stars, moving ribbons and Pip’s bow |
-| `guide` | The visitor | Three gaits with four selectable liveries |
+| `guide` | The visitor | Four liveries, two strides, a resting pose and a folded map to ride |
 | `pip` | The flying companion | Feather strokes, gliding, landing and blinking on the guide’s satchel |
 | `swift` | Birds above the squares | Swept wings, folding wrists and a fanned tail in an eight-second bank |
 | `piazza` | San Venanzio | Church square, greenery and flickering fire |
@@ -168,6 +168,17 @@ Open `Pip and the Palio.blend` or `Pip over Camerino.blend` in `renders/portable
 
 `check_flight.py` projects the owl into each camera at every frame. It checks the view to the head and the intersections of the authored meshes before optional render smoothing. Only the opening contact on the rolled map and the final perch on the book are expected. View a quick sample with `render_project flight.py landing --out renders/check --width 640 --samples 4 --frames 1 73 74 117 144`.
 
+**Sets/guide.blend** opens on the idle take. To switch the whole costume to another of the four synchronized NLA takes, open the Python Console in Blender and run the following. Substitute `walk`, `run` or `idle` to change back. All four loop in four seconds.
+
+```py
+for obj in bpy.context.scene.objects:
+    if obj.animation_data:
+        for track in obj.animation_data.nla_tracks:
+            track.mute = track.name != "glide"
+
+bpy.context.scene.frame_set(9)
+```
+
 **Sets/pip.blend** has a complete eight-second takeoff and landing on the guide. The web version blends the two flight tracks as the visitor starts and stops. A separate pivot tracks the stitched satchel while perched. In flight, the owl banks clear of the hat and the guide’s footsteps no longer rock its wings. When motion is paused Pip stays on the rolled map.
 
 Every shot has a moving camera, focus distance and aperture. The camera markers switch lenses at the cut. Keys extend just beyond each cut so [Cycles motion blur](https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html) samples the intended movement. The interactive version uses [Three.js AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html) on the same poses. The audio scripts synthesize the melody, bells, percussion, wind, birds, movement and page sounds from scratch.
@@ -197,6 +208,8 @@ The festival windows are original designs. The almond nougat, honey jars and rib
 The walk uses the project's [OpenStreetMap](https://www.openstreetmap.org/copyright) snapshot. A separate path keeps the animated guide clear of the walls. Scene positions, sight lines and the indoor views are staged for the story. Use current local information when planning a visit.
 
 The [street camera](../../frontend/public/game/js/tracking.js) plans a continuous view in both directions. It considers 72 angles every half metre, balancing the view along the road with the distance to the walls. On tight turns, it approaches the guide and slows the automatic trip. Hold left or right to look across the street at a lower height.
+
+When you choose the next stop, the guide travels on foot between neighbours. For a longer trip the map folds out beneath the guide’s boots. The knees absorb the rise and fall of the paper. Each outer crease flexes on its own hinge. The upturned tips and direction of lean draw on NASA Glenn’s [wing geometry](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) and [banking turns](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/banking-turns/). The map is enchanted. The small bank and close hover are staged to fit the narrow streets. With motion paused, choosing a stop takes you there immediately.
 
 On the walk, [grade.js](../../frontend/public/game/js/grade.js) uses a gentler profile derived from the same GLO-30 samples as the map. It projects each point onto the ridge at `−0.8x + 0.6z` in scene metres. The climb is about two thirds of the sampled rise, reaching 41.56 m above the start in the model. The curves between slopes are rounded and the square and finish are level. The paving is cut at each change of slope. Stepped thresholds, planted trees and the guide’s feet follow the same surface. These elevations are for the animation only.
 
