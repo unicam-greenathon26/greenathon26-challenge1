@@ -73,7 +73,7 @@ test('all Blender sets decode with synchronized joints, finite poses and the rig
     moving: true, returns: id !== 'medal', aligned: true,
   })))
   expect(rows.clips).toEqual(expected)
-  expect(rows.finishes).toEqual([0,1,2,3,4,5,6,7,8])
+  expect(rows.finishes).toEqual([0,1,2,3,4,5,6,7,8,9])
 })
 
 test('street landmarks load on approach, preserve the stage shadows and respect pause', async ({ page }) => {
