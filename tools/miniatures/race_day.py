@@ -4,6 +4,7 @@ from random import Random
 
 from actors import RED, GREEN, BLUE, IVORY, GOLD, Player
 from festa import guest, PAIRS
+from films import stagger, STRIDES
 from model import Part, frames
 from performance import stride
 
@@ -28,10 +29,9 @@ def course():
         size = .64
         at = (1.66*s,-4.315-lead,.021)
         athlete = Player(None,at,size,cloth,look)
-        cycles = 11
-        stride(athlete,cycles=cycles,phase=.738+1.92*s)
+        stride(athlete,cycles=STRIDES,phase=tau*stagger(s))
         # Match the translation to the ankle motion in the planted interval.
-        distance = .82*cycles*size/.326
+        distance = .82*STRIDES*size/.326
         for f,t in frames(1):
             athlete.body.key(f,at=(at[0],at[1]-distance*t/tau,at[2]))
 

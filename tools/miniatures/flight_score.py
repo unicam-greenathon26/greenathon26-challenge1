@@ -5,6 +5,7 @@ import sys
 import numpy as np
 
 import score
+from films import strikes
 from score import TAU, RATE, PI, rng, seconds, hiss, play, pitch, pluck, chime, bows, drum
 
 CHORDS = {
@@ -115,8 +116,7 @@ def location_sound():
         play(at,air*np.sin(PI*t/span)**2,level,pan)
     # Match the stride phases, including the staggered outside runners.
     for side in (-1,0,1):
-        for beat in range(22):
-            p = (beat/2-(.738+side*1.92)/TAU)*6/11 % 6
+        for p in strikes(side):
             t = seconds(.219)
             step = hiss(t,108,311)*np.exp(-29*t)+.64*hiss(t,701,2346)*np.exp(-72*t)
             heard = .29+.71*np.clip(p-2.37,0,1)

@@ -1,11 +1,27 @@
 """Shared timing and chapter order for Blender, the native edits and FFmpeg."""
 from dataclasses import dataclass
+from math import tau
 
 FPS = 24
 SHOT_FRAMES = FPS*6
 
 # Zero-based start/stop pairs for turning each leaf over and bringing it back.
 LEAVES = ((2,30,106,133),(34,61,83,110))
+
+
+# Eleven cycles per runner through the Santa Maria shot. The soundtrack
+# and the leg solver both use the same stagger in fractions of a cycle.
+STRIDES = 11
+
+
+def stagger(lane):
+    return (.738+1.92*lane)/tau
+
+
+def strikes(lane):
+    duration = SHOT_FRAMES/FPS
+    for beat in range(2*STRIDES):
+        yield (beat/2-stagger(lane))*duration/STRIDES % duration
 
 
 @dataclass(frozen=True)
