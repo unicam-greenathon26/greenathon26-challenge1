@@ -1,6 +1,8 @@
 """An open book on a sloped reading cradle with two independent leaves."""
 from math import cos, sin, pi
+from pathlib import Path
 
+import bpy
 from mathutils import Quaternion
 
 from actors import GOLD, IVORY, LEATHER, RED
@@ -76,6 +78,7 @@ def leaf(book, index):
     for i,a in enumerate(rim):
         b = rim[i-1]
         faces.append((a,b,b+count,a+count))
+    page.panels = (1+2*index,2+2*index)
     page.add(vertices,faces,PAPER)
     turn(page,index,skew,span)
     return page
@@ -106,6 +109,12 @@ def boards(book):
             board.box((side*.74,0,-.177+j*.018),(width,1.426+.001*(j%3),.02),
                       IVORY if j%2 else 'F9E2B6',.007,seg=1)
         board.box((side*.73,0,-.025),(1.41,1.444,.017),PAPER,.006,seg=1)
+        # A printed endpaper just above each block of bound pages.
+        paper = Part('Frontispiece',board,at=(0,0,-.0154))
+        paper.panels = (0,) if side<0 else (5,)
+        lo,hi = sorted([side*GUTTER,side*WIDTH])
+        paper.add([(lo,-HALF,0),(hi,-HALF,0),(hi,HALF,0),(lo,HALF,0)],
+                  [(0,1,2,3)],PAPER)
         for end in (-1,1):
             board.box((side*1.422,end*.716,-.273),(.191,.18,.146),GOLD,.033)
             board.oval((side*1.422,end*.715,-.335),.037,RED)
@@ -119,3 +128,23 @@ def open_book(base):
     leaf(book,0)
     leaf(book,1)
     return book
+
+
+def coordinates(part):
+    """Keep the back readable when the sheet turns to the reader's left."""
+    mesh = part.obj.data
+    uv = mesh.uv_layers.new(name='Printing')
+    for face in mesh.polygons:
+        verso = face.normal.z < -.5
+        panel = part.panels[int(verso)]
+        for k in face.loop_indices:
+            x,y,_ = mesh.vertices[mesh.loops[k].vertex_index].co
+            u = (abs(x)-GUTTER)/(WIDTH-GUTTER)
+            v = .5*(y/HALF+1)
+            if verso or x<0:
+                u = 1-u
+            if abs(face.normal.z)<.5:
+                # The narrow cut edges show the unprinted paper stock.
+                u,v = .02,.02
+            # The blank margins isolate adjacent pages even on mip levels.
+            uv.data[k].uv = ((panel%3+.006+.988*u)/3, (1-panel//3+.006+.988*v)/2)

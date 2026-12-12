@@ -29,7 +29,7 @@ def recipe(piece, material, colour):
         return GLAZE if colour in TRIM or colour==paint('FFA727') else DOWN
     if piece == 'Drumstick':
         return BRASS if colour in TRIM else OAK
-    if piece == 'Paper ribbon':
+    if piece in ('Paper ribbon', 'Page turn', 'Frontispiece'):
         return PAPER
     if colour in TRIM:
         return BRASS
@@ -40,8 +40,8 @@ def recipe(piece, material, colour):
             return CLOTH
         if colour in SHOE:
             return HIDE
-    if piece in ('Gilt cover', 'Bound volume', 'Open book', 'Page turn'):
-        return PAPER if colour==paint(IVORY) or piece=='Page turn' else HIDE
+    if piece in ('Gilt cover', 'Bound volume', 'Open book'):
+        return PAPER if colour in (paint(IVORY),paint('FFFAEF'),paint('F9E2B6')) else HIDE
     if colour == paint(WOOD):
         return OAK
     if piece == 'Shelves':
