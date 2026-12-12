@@ -80,3 +80,21 @@ def tiles(parent, width, centre, depth, height, tint, step, rise):
         end = pitch/2+(.072 if j<count-1 else 0)
         parent.turn((x,depth/2,height+rise+.149),[(start,.149),(start+.012,.154),
                     (end-.01,.125),(end,.114)],'D97846' if j%3 else tint,12,(0,pi/2,0))
+
+
+def gutters(parent, width, centre, depth, height, step):
+    """Copper channels under both slopes, with a folded lip and short straps."""
+    angles = [i*pi/10 for i in range(11)]
+    section = [(.087*cos(t),-.088*sin(t)) for t in angles]
+    section += [(.074*cos(t),-.074*sin(t)) for t in reversed(angles)]
+    hooks = round(width/1.16)
+    for side in (-1,1):
+        y = depth/2+side*(step+.058)
+        parent.cut(section,0,width,'865644',(centre,y,height+.024),(0,0,pi/2))
+        edge = y+side*.082
+        parent.stick((centre-width/2,edge,height+.022),(centre+width/2,edge,height+.022),
+                     .014,'C58458',7)
+        for k in range(hooks):
+            x = centre+width*((k+.5)/hooks-.5)
+            parent.line([(x,y+.089*cos(t),height+.025-.09*sin(t)) for t in angles],
+                        .013,'B68053',6)

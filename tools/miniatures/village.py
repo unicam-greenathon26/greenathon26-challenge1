@@ -9,7 +9,7 @@ from random import Random
 import bpy
 from mathutils import Vector
 
-from clay_roof import tiles
+from clay_roof import gutters, tiles
 import facades
 import gardens
 from model import Part, paint, surface
@@ -46,6 +46,7 @@ def pitched_roof(p, w, d, h, shade, detail, rng, eaves):
               (s*(w*.5-.028),d*.5,h),(0,0,pi/2))
     if detail:
         tiles(p,span,centre,d,h,shade,step,rise)
+        gutters(p,span,centre,d,h,step)
     # Chimneys with open sides below their caps.
     for j in range(1+(w>12)):
         x = w*rng.uniform(-.347,.347)
