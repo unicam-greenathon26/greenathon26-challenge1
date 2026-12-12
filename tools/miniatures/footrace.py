@@ -23,9 +23,15 @@ def foot_path(boot, t, lane, size, age):
     """Plant in road coordinates, then swing to the next heel strike."""
     t0 = t - tau*age/SHOT_FRAMES
     start = position(t0, lane)
-    y = (start-position(t, lane))/size + START
+    next_step = position(t0+tau*CYCLE/SHOT_FRAMES, lane)
+    return stride_path(boot,age,SPEED/(FPS*size),(start-position(t,lane))/size,(next_step-start)/size)
+
+
+def stride_path(boot, age, advance, offset=0, next_offset=0):
+    """In local space the street moves back by advance per unit of gait time."""
+    y = offset + START
     if age <= STANCE:
-        y += SPEED*age/(FPS*size)
+        y += advance*age
         release = 0
         pitch = .633*max(0, (age-2.85)/(STANCE-2.85))**1.55
         lift = 0
@@ -33,12 +39,10 @@ def foot_path(boot, t, lane, size, age):
         release = (age-STANCE)/(CYCLE-STANCE)
         air = sin(pi*release)
         # Match the road's velocity at both ends of a cubic Hermite swing.
-        next_step = position(t0+tau*CYCLE/SHOT_FRAMES, lane)
-        travelled = SPEED*STANCE/FPS
-        span = SPEED*(CYCLE-STANCE)/FPS
+        travelled = advance*STANCE
+        span = advance*(CYCLE-STANCE)
         a = release*release*(3-2*release)
-        distance = travelled*(1-a) + (next_step-start)*a + span*(release-a)
-        y += distance/size
+        y += travelled*(1-a) + next_offset*a + span*(release-a)
         pitch = .633*(1-release) + .89*air*cos(pi*release)
         lift = .246*air*(1.344-release)
     z, roll = roll_sole(boot, pitch, release)
