@@ -41,3 +41,69 @@ export const views = {
     pip([1.56, .57, 1.26], 4.68),
   ],
 };
+
+const signs = {
+  all: 'M3 9V4h5M16 4h5v5M3 15v5h5m8 0h5v-5M8 16V9l4-3 4 3v7Z',
+  arches: 'M2 5h20M2 19h20M3 19v-8a4.5 4.5 0 0 1 9 0v8m0-8a4.5 4.5 0 0 1 9 0v8M2 12h2m7 0h2m7 0h2',
+  oranges: 'M11 8a6 6 0 1 1-3 11 6 6 0 0 1 3-11Zm1 1C13 4 16 3 21 3c-1 4-4 6-9 5ZM8 12l1-1m3-2-2-6',
+  pip: 'M4 8 3 3l5 2a12 12 0 0 1 8 0l5-2-1 5a8.8 8.8 0 1 1-16 0ZM6 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0m6 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0m0 4v1m-3-5h.1m5.9 0h.1',
+  bell: 'M5 11a7 7 0 0 1 14 0c0 3 .5 4 2 6H3c1.5-2 2-3 2-6ZM12 2v2m-3 14a3 3 0 0 0 6 0M5 14h14',
+  pigeons: 'M2 5l3 2a4 4 0 0 1 7 0c2 5 5 6 10 8l-3 2H9a6 6 0 0 1-5-9ZM8 8h.1M9 12c.5 2 2 2 4 2m-3 4-1 3m5-3v3',
+  clock: 'M3 12a9 9 0 1 1 18 0 9 9 0 1 1-18 0Zm9-5v5l-4 3m7-3h.1',
+  swift: 'M2 4Q10 6 12 12c1-3 5-6 10-7-3 4-6 6-6 9l2 6-5-3-4 3 1-6Q8 9 2 4Z',
+  fountain: 'M2 16q10 10 20 0ZM7 9h10M12 9V4m-5 5q-3 0-3 4m13-4q3 0 3 4m-9-3-1 6m3-6 1 6M8 5 6 4m10 1 2-1',
+  tower: 'M4 4h4v3h2V4h4v3h2V4h4v6H4Zm3 6L5 20h14l-2-10m-7 10v-4a2 2 0 0 1 4 0v4',
+};
+
+export function detailBar(dialog, world, t, zoom, setZoom) {
+  const normalLimit = zoom.max;
+  let bar;
+
+  function open() {
+    const details = views[world.exhibit];
+    if (!details) return false;
+    zoom.max = '6';
+    const targets = Object.fromEntries(details.flatMap(view => view.parts.map(part => [part, view])));
+    bar = document.createElement('div');
+    bar.className = 'viewpoints';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', t({ en: 'Look closer', it: 'Guarda da vicino' }));
+    function choose(view) {
+      for (const button of bar.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.view === view.key));
+      }
+      world.inspect(view, targets, choose);
+      setZoom(view.zoom);
+    }
+    for (const view of [overview, ...details]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.view = view.key;
+      button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${signs[view.key]}"/></svg>`;
+      button.append(t(view));
+      button.addEventListener('click', () => choose(view));
+      bar.append(button);
+    }
+    dialog.querySelector('header').append(bar);
+    choose(overview);
+    return true;
+  }
+
+  dialog.addEventListener('keydown', event => {
+    if (bar && event.key === 'Home' && event.target !== zoom) {
+      event.preventDefault();
+      event.stopPropagation();
+      bar.firstElementChild.click();
+    }
+  }, true);
+  return {
+    open,
+    close() {
+      if (!bar) return;
+      world.endInspection();
+      bar.remove();
+      bar = null;
+      zoom.max = normalLimit;
+    },
+  };
+}
