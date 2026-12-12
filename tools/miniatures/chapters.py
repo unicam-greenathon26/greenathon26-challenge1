@@ -40,10 +40,11 @@ def corteo():
 
 
 def corsa():
-    from math import tau, cos, sin
-    from model import Part, frames
+    from math import cos
+    from model import frames
     from actors import GOLD, IVORY, GREEN, LEATHER
     from performance import stride
+    from track import treadmill
     from scenery import shrub, flowers
     p = stage('The race',grass=False)
     for sign in (-1,1):
@@ -57,29 +58,7 @@ def corsa():
         p.oval((sign*2.675,.169,3.72),.116,GOLD,n=12)
     casa(p,0,1.77,1.82,3.456,'FFCF7F')
     garland(p,(-2.675,.169,3.656),(2.675,.169,3.656),11,.428)
-    # The road rolls inside the plinth. Four turns of a 5.84m belt
-    # cover the contact distance of nine running cycles.
-    p.box((0,-.653,.086),(5.09,2.586,.097),LEATHER,.045)
-    for side in (-1,1):
-        p.box((side*2.527,-.653,.142),(.147,2.699,.184),GOLD,.043)
-    for j in range(18):
-        row = Part('Travelling stones',p)
-        for k in range(8):
-            row.box(((k-3.5)*.604,0,0),(.598,.319,.092),('FBC692','E9AD76','F9B981')[(j+k)%3],.019,seg=1)
-        if j%3 != 0:
-            for side in (-1,1):
-                row.box((side*.816,0,.048),(.043,.292,.008),IVORY,0)
-        for f,t in frames(1):
-            d = ((t/tau*4+j/18)%1)*5.84
-            if d <= 2.45:
-                y,z = .572-d,.181
-            elif d <= 2.92:
-                y,z = -1.878,.181-(d-2.45)
-            elif d <= 5.37:
-                y,z = d-4.798,-.289
-            else:
-                y,z = .572,.181-(5.84-d)
-            row.key(f,at=(0,y,z))
+    treadmill(p)
     for i in range(-5,6):
         x = i*.356
         p.box((x,-2.36,.096),(.349,.391,.078),(RED,IVORY,BLUE,IVORY,GREEN,IVORY)[(i+5)%6],.021)
