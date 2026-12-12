@@ -5,6 +5,7 @@
 // the paving next to the houses and the hills on the horizon. The sun and its shadows are drawn too.
 import * as THREE from '../vendor/three.module.min.js';
 import { cathedral, entrance, portico, towers } from './duomo.js';
+import { countryside } from './horizon.js';
 import { townMap } from './town-map.js';
 import { walkingLine } from './route.js';
 import { arrangeFestival, welcomeCrowds } from './festa.js';
@@ -403,22 +404,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       fallback.forEach((show) => show());
     });
 
-  // ---- far hills, so the land does not end in a ruled line. A backdrop only: their shapes are made up --------
-  const hills = new THREE.Group(); scene.add(hills);
-  const hillMats = [0.3, 0.16].map((mix, k) => {
-    const pos = [], idx = [], seg = 120, r = 520 + k * 40;
-    for (let i = 0; i <= seg; i++) {
-      const a = (i / seg) * Math.PI * 2, top = (k ? 44 : 22) + (k ? 26 : 15) * Math.sin(a * 3 + 1 + k * 2) + 11 * Math.sin(a * 7 + 2.3 + k) + 6 * Math.sin(a * 13 + 0.7);
-      pos.push(Math.sin(a) * r, -3, Math.cos(a) * r, Math.sin(a) * r, Math.max(5, top), Math.cos(a) * r);
-      if (i) { const q = i * 2; idx.push(q - 2, q, q - 1, q, q + 1, q - 1); }
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const mat = new THREE.MeshBasicMaterial({ fog: false, side: THREE.DoubleSide });
-    mat.userData.mix = mix; hills.add(new THREE.Mesh(g, mat)); return mat;
-  });
-  const hillTone = new THREE.Color(0x5f7f96);
-  const tintHills = () => hillMats.forEach((m) => m.color.copy(scene.fog.color).lerp(hillTone, m.userData.mix));
-  tintHills();
+  const hills = countryside(scene);
 
   // ---- the person -------------------------------------------------------------------------------
   const { person, ready, setTint, animate } = createGuide(scene);
@@ -535,7 +521,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     lookAt(x, z) {
       st.target = x == null ? null : x === entrance.x && z === entrance.z ? towers : { x, z };
     },
-    setSky(hex) { scene.fog.color.set(hex); tintHills(); },
+    setSky(hex) { scene.fog.color.set(hex); },
     project(x, y, z) { v.set(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
     map(stops) { return townMap(T, R, at(st.s), stops.map(at)); },
     pointAt: at,
