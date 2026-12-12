@@ -16,7 +16,7 @@ WIDTH = 1.421
 HALF = .719
 RIBS = 20
 PITCH = .0095
-THICK = .004
+THICK = .003
 PAPER = 'FFFAEF'
 CUTS = ((2,30,106,133),(34,61,83,110))
 
@@ -26,30 +26,41 @@ def progress(n, leaf):
     return smooth((n-a)/(b-a))-smooth((n-c)/(d-c))
 
 
-def turn(page, leaf):
+def turn(page, leaf, skew, span):
     """The outside edge leads, then settles first on the other page block."""
+    # Bend about a slightly oblique axis in the page. Rulings parallel
+    # to this axis stay straight, as they do on a curled piece of paper.
+    along = (-sin(skew),cos(skew),0)
+    start = HALF*abs(sin(skew))+.031
     for f,t in frames(1):
         u = progress(f-1,leaf)
         bend = sin(pi*u)
+        def angle(s):
+            phase = u+(.354*s-.143)*bend
+            return SLOPE+(pi-2*SLOPE)*(.5-.5*cos(pi*phase))
+        hinge = angle(0)
+        base = Quaternion((0,1,0),-hinge)
+        middle = PITCH*(1-2*leaf)
+        page.rig.location = (-middle*sin(hinge),0,HEIGHT+middle*cos(hinge))
+        page.rig.keyframe_insert(data_path='location',frame=f)
         poses = []
         for j in range(RIBS):
-            s = (j+.5)/RIBS
-            phase = u+(.363*s-.168)*bend
-            arc = SLOPE+(pi-2*SLOPE)*(.5-.5*cos(pi*phase))
-            curl = (.171 if leaf else -.213)*bend**2*s
-            poses.append(Quaternion((0,1,0),-arc) @ Quaternion((1,0,0),curl))
+            d = (j+.5)*span/RIBS
+            s = max(0,(d-start)/(span-start))
+            poses.append(base @ Quaternion(along,hinge-angle(s)))
         page.bend(f,poses)
 
 
 def leaf(book, index):
-    page = Sheet('Page turn',book,(0,0,HEIGHT),(WIDTH,0,0),RIBS)
-    middle = PITCH*(1-2*index)
+    skew = .194 if index else -.165
+    span = WIDTH*cos(skew)+HALF*abs(sin(skew))
+    page = Sheet('Page turn',book,(0,0,HEIGHT),(span*cos(skew),span*sin(skew),0),RIBS)
     vertices,faces = [],[]
     strips = 4*RIBS
     for j in range(strips+1):
         x = GUTTER+(WIDTH-GUTTER)*j/strips
         for y,z in [(-HALF,THICK),(HALF,THICK),(HALF,-THICK),(-HALF,-THICK)]:
-            vertices.append((x,y,z+middle))
+            vertices.append((x,y,z))
         if j<strips:
             for k in range(4):
                 a,b = 4*j+k,4*j+(k+1)%4
@@ -57,7 +68,7 @@ def leaf(book, index):
     n = 4*strips
     faces.extend([(0,1,2,3),(n+3,n+2,n+1,n)])
     page.add(vertices,faces,PAPER)
-    turn(page,index)
+    turn(page,index,skew,span)
     return page
 
 
