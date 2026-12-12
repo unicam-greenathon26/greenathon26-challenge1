@@ -483,10 +483,23 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
         trip.done(true);
       }
     }
+    // Keep the new heading even while pivoting on the spot. A change of
+    // direction should turn the guide before the next run-up starts.
+    const forward = speed < 0 ? Math.PI : 0;
+    const driving = speed < 0 ? st.s > 0 : speed > 0 && st.s < LENGTH;
+    if (driving && !st.snap && !reducedMotion) {
+      const error = Math.abs(diff(at(st.s).yaw + forward, st.yaw));
+      speed *= 1 - THREE.MathUtils.smoothstep(error, .92, 1.94);
+      if (st.auto) st.auto.pace = Math.abs(speed);
+    }
     if (speed) st.s = Math.max(0, Math.min(LENGTH, st.s + speed * dt));
     const moving = speed !== 0 && st.s > 0 && st.s < LENGTH;
-    const p = at(st.s), ease = reducedMotion ? 1 : Math.min(1, dt * 8);
-    if (moving || st.snap) st.yaw += diff(speed < 0 ? p.yaw + Math.PI : p.yaw, st.yaw) * (st.snap ? 1 : ease);
+    const p = at(st.s);
+    if (driving || st.snap) {
+      const delta = diff(p.yaw + forward, st.yaw);
+      st.yaw += st.snap || reducedMotion ? delta :
+        THREE.MathUtils.clamp(delta * (1 - Math.exp(-dt * 9)), -dt*4.8, dt*4.8);
+    }
     const turn = st.snap || !dt ? 0 : diff(st.yaw, person.rotation.y) / dt;
     animate(moving ? speed : 0, dt, reducedMotion, turn, st.snap);
     const elevation = ground(p.x,p.z);
