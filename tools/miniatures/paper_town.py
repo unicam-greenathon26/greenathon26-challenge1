@@ -6,17 +6,22 @@ from paper_fold import Fold, opening
 from binding import INK, GOLD, LIGHT, VELLUM, PALE, RUST
 
 
-def card(pages, name, x, a, c, strips):
+def card(pages, name, x, a, c, strips, width):
     """Fold a rigid cut-out on the near leaf using stays on the moving cover."""
     hinge,far = pages
     folded = Fold(a,c)
     panel = Part(name,hinge,(x,-a,0),finish='Paper')
     glue = Part('Pasted joints',hinge,finish='Paper')
     seams = Part('Hinged tabs',far,finish='Paper')
+    # A long folded foot supports the full cut edge rather than a pair of
+    # isolated dots. The shallow front lip clears the trim in the flat pose.
+    glue.box((x,-a+.024,-.019),(width,.056,.005),PALE,.001)
+    glue.box((x,-a+.002,-.009),(width,.005,.021),VELLUM,.0006)
+    if width>1:
+        glue.box((x,-a-.04,-.019),(width+.018,.081,.005),'DDA865',.001)
+        glue.box((x,-a-.017,-.0155),(width+.009,.039,.003),VELLUM,.0007)
     for offset in strips:
         tab = x+offset
-        glue.box((tab,-a+.028,-.019),(.082,.069,.005),PALE,.001)
-        glue.box((tab,-a+.002,-.009),(.079,.005,.021),VELLUM,.0006)
         seams.box((tab,folded.b+.028,-.019),(.074,.061,.005),PALE,.001)
         seams.box((tab,folded.b+.001,-.014),(.07,.004,.008),VELLUM,.0006)
         panel.box((offset,.007,c+.015),(.068,.006,.034),PALE,.001)
@@ -137,7 +142,7 @@ def campanile(panel, side):
 
 
 def cathedral(pages):
-    panel = card(pages,'Piazza Cavour',-.492,.211,.316,(-.444,.444))
+    panel = card(pages,'Piazza Cavour',-.492,.211,.316,(-.444,.444),1.187)
     facade(panel)
     for s in (-1,1):
         campanile(panel,s)
@@ -145,7 +150,7 @@ def cathedral(pages):
 
 
 def house(pages, x, a, width, eave, paint):
-    p = card(pages,'Town house',x,a,eave*.58,(0,))
+    p = card(pages,'Town house',x,a,eave*.58,(0,),width)
     half = width/2
     p.box((0,0,eave/2),(width,.009,eave),paint,.001)
     p.cut([(-half,eave-.001),(half,eave-.001),(0,eave+.089)],0,.009,paint)
@@ -179,7 +184,7 @@ def house(pages, x, a, width, eave, paint):
 
 
 def cypress(pages,x,a,h):
-    p = card(pages,'Folded cypress',x,a,h*.441,(0,))
+    p = card(pages,'Folded cypress',x,a,h*.441,(0,),.069)
     trim(p,0,.105,.035,.206,'985135',0)
     for sign,col in ((1,'17856E'),(-1,'085E59')):
         edge = [(0,.106),(.029,.121),(.059,.157),(.07,h*.433),
