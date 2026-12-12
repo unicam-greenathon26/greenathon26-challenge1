@@ -25,7 +25,9 @@ const [cx, cz] = court(10.49, -7.2);
 const [px, pz] = court(14.75, -6.68);
 export const palaceDoor = { x: px, z: pz, y: 4.12 };
 export const palaceWalls = [
-  court(-.15,-.5), court(.53,-.5), court(.53,-7.2), court(21.1,-7.2),
+  court(-.15,-.5), court(.53,-.5), court(.53,-7.2),
+  // Include the stone balcony and rail projecting over the gateway.
+  court(14.69,-7.2), court(14.69,-6.09), court(20.91,-6.09), court(20.91,-7.2), court(21.1,-7.2),
   court(21.1,-9.96), court(34.15,-9.96), court(34.15,4.6),
   court(35.1,4.6), court(35.1,-19), court(-.15,-19),
 ];
