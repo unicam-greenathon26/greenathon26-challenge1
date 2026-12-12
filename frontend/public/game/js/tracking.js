@@ -1,0 +1,74 @@
+// Fit a continuous camera path along the walking line once, when the
+// street opens. The same curve can then be played at any pace, either way.
+const BINS = 72;
+const ANGLE = 2 * Math.PI / BINS;
+const ARM = 9.6;
+const CRUISE = 20;  // fast travel in metres per second
+const at = (data, i) => data[Math.max(0, Math.min(i, data.length - 1))];
+
+function bearings(points, reach) {
+  // At each half-metre, score views around the guide at five-degree
+  // intervals. Prefer a long view along the last few metres of road.
+  // Remember the best predecessor for each option. Only adjacent angles
+  // can connect, so a good view never demands an instant cut at a corner.
+  const path = new Uint8Array(points.length * BINS);
+  let cost = new Float64Array(BINS), next = new Float64Array(BINS);
+  for (let k = 0; k < points.length; k++) {
+    const [x,z] = points[k], [u,v] = at(points,k-9), [a,b] = at(points,k+1);
+    const forward = Math.atan2(a-u, b-v);
+    for (let i = 0; i < BINS; i++) {
+      const left = (i+BINS-1) % BINS, right = (i+1) % BINS;
+      const best = cost[left] < cost[right] ? left : right;
+      const turn = cost[best]+.12 < cost[i];
+      const yaw = i*ANGLE;
+      const loss = 1 - reach(x,z,yaw,ARM,.57)/ARM;
+      path[k*BINS+i] = turn ? best : i;
+      next[i] = (turn ? cost[best]+.12 : cost[i]) + 1-Math.cos(forward-yaw) + 2*loss*loss;
+    }
+    [cost, next] = [next, cost];
+  }
+  // Recover the best complete shot and unwrap angles across north.
+  let bin = cost.indexOf(Math.min(...cost));
+  let angle = bin*ANGLE;
+  const result = new Float64Array(points.length);
+  for (let k = points.length - 1; k >= 0; k--) {
+    result[k] = angle;
+    const prev = path[k*BINS + bin];
+    if (bin !== prev) angle += prev === (bin+1) % BINS ? ANGLE : -ANGLE;
+    bin = prev;
+  }
+  return result;
+}
+
+function soften(values, radius) {
+  return values.map((value, i) => {
+    for (let j = 1; j <= radius; j++) value += at(values,i-j) + at(values,i+j);
+    return value / (radius*2+1);
+  });
+}
+
+// Approach constraints progressively from both directions.
+function ramp(values, delta) {
+  for (let k = 1; k < values.length; k++) values[k] = Math.min(values[k], values[k-1]+delta);
+  for (let k = values.length - 2; k >= 0; k--) values[k] = Math.min(values[k], values[k+1]+delta);
+  return values;
+}
+
+export function tracking(points, step, reach) {
+  const yaw = soften(soften(bearings(points, reach), 3), 3);
+  const distance = yaw.map((angle, k) => reach(...points[k], angle, ARM, .5));
+  ramp(distance, .37*step);
+  // Cap the turn rate during fast travel. Limiting the change of squared
+  // speed over distance gives constant acceleration into and out of bends.
+  const pace = yaw.map((angle, k) => {
+    const turn = Math.max(.001, Math.abs(angle - at(yaw,k-1)), Math.abs(angle - at(yaw,k+1)));
+    return Math.min(CRUISE, 1.5*step/turn) ** 2;
+  });
+  ramp(pace, 2*16*step);
+  return s => {
+    const t = Math.max(0, Math.min(s/step, points.length-1));
+    const i = Math.min(Math.floor(t), points.length-2);
+    const read = data => data[i] + (t-i)*(data[i+1]-data[i]);
+    return { yaw: read(yaw), back: read(distance), speed: Math.sqrt(read(pace)) };
+  };
+}
