@@ -207,7 +207,7 @@ def finish(samples=10):
         while o and not o.animation_data:
             o = o.parent
         part.mobile = bool(o)
-        if not part.mobile:
+        if samples and not part.mobile:
             base = len(fixed_vertices)
             fixed_vertices.extend(part.obj.matrix_world @ p for p in part.points)
             fixed_faces.extend(tuple(base+i for i in f) for f in part.faces)
