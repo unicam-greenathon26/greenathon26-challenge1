@@ -98,7 +98,7 @@ def watch(book,site,scale):
     for _,arm,_ in rig[3]:
         arm.obj.location.y += .064
         arm.obj.location.z -= .028
-    speckles(bird,head)
+    speckles(bird,head,tabletop=True)
     for i,eye in enumerate(eyes):
         iris(eye,2*i-1)
     feet = [Foot(pivot,side,0) for side in (-1,1)]
