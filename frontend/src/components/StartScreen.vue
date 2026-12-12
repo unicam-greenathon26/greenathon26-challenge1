@@ -189,9 +189,10 @@ async function aroundMe() {
 }
 /* Match the measured x-height of Cormorant during the font swap. */
 .masthead :deep(.wordmark) { font-size-adjust: .386 }
+.masthead :deep(.wordmark), .nav-link { text-shadow: 0 1px 3px #081d34e6 }
 .masthead { justify-content: space-between; padding-top: max(3.9svh, 25px, env(safe-area-inset-top)); gap: 12px }
 nav { font-size: 15px; font-weight: 500; gap: clamp(24px, 2.8vw, 55px) }
-.nav-link { gap: 6px; min-height: 44px; position: relative; text-shadow: 0 1px 5px #15263e55 }
+.nav-link { gap: 6px; min-height: 44px; position: relative }
 .nav-link::after {
   content: ''; position: absolute; bottom: 4px; left: 0; width: 100%; height: 1px;
   background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .42s var(--ease-out-expo);
@@ -207,13 +208,18 @@ nav { font-size: 15px; font-weight: 500; gap: clamp(24px, 2.8vw, 55px) }
 .family:hover :deep(svg) { transform: rotate(-17deg) scale(1.13) }
 .welcome { margin: auto 0 auto 2.5vw; padding: 65px 0 128px; position: relative; width: fit-content }
 .region { gap: 14px; color: var(--gold); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .24em }
+.region span { text-shadow: 0 0 1px #041827, 0 1px 3px #001734, 0 0 9px #0f263e }
 .region::after { content: ''; width: 66px; height: 1px; background: currentColor; opacity: .8 }
 h1 {
   font: 500 clamp(90px, 12.35vw, 245px)/.98 var(--serif);
   font-size-adjust: .386;
   letter-spacing: -.051em; margin: .035em 0 .11em -.035em;
+  text-shadow: 0 .025em .09em #04182a70, 0 1px .028em #04182aa8;
 }
-.intro { font-size: clamp(18px, 1.44vw, 26px); max-width: 35ch; text-wrap: pretty; line-height: 1.48; letter-spacing: -.012em; text-shadow: 0 2px 6px #091c3188 }
+.intro, .shortcuts button, .adult, .location-error {
+  text-shadow: 0 0 1px #04182782, 0 1px 3px #021f36a1, 0 1px 7px #0618329e;
+}
+.intro { font-size: clamp(18px, 1.44vw, 26px); max-width: 35ch; text-wrap: pretty; line-height: 1.48; letter-spacing: -.012em }
 .question {
   width: clamp(440px, 39vw, 700px); margin-top: clamp(25px, 4svh, 46px);
   gap: 15px; padding: 8px 8px 8px 24px; color: var(--ink-blue); background: var(--ivory); border-radius: 100px;
@@ -229,7 +235,7 @@ h1 {
   border-radius: 50%; transition: background .3s, color .3s;
 }
 .question button:hover, .question input:not(:placeholder-shown) + button { color: var(--ivory); background: var(--ink-blue) }
-.shortcuts { gap: 22px; margin: 11px 0 0 12px; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px #081727 }
+.shortcuts { gap: 22px; margin: 11px 0 0 12px; font-size: 14px; font-weight: 500 }
 .shortcuts button { min-height: 44px; gap: 8px; position: relative; transition: color .25s }
 .shortcuts button:hover { color: var(--gold) }
 .shortcuts :deep(svg) { color: var(--gold); transition: transform .5s var(--ease-out-expo) }
@@ -344,7 +350,7 @@ h1 {
   .welcome:has(.location-error) { padding-bottom: calc(var(--bottom) + 54px) }
   .region { display: none }
   h1 { font-size: min(12vw, 20svh) }
-  .intro { font-size: 15px; max-width: min(37ch, 51vw); text-shadow: 0 1px 5px #061832 }
+  .intro { font-size: 15px; max-width: min(37ch, 51vw) }
   .question { margin-top: 12px }
   .shortcuts { font-size: 13px; gap: 16px }
   .scroll-to { font-size: 0; gap: 0; right: calc(var(--edge) + 234px); height: 46px }
