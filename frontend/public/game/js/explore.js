@@ -216,7 +216,7 @@ const TOWN_PLACES = [
   { id: 'bonfire', kind: 'look', at: 24, photo: photo('falo-2026'), drawn: true },
   { id: 'banners', kind: 'look', street: 'Piazza dei Costanti', photo: photo('palio') },
   { id: 'race', kind: 'look', street: 'Via Roma', photo: photo('corsa-mathias-zagaglia') },
-  { id: 'palazzo', kind: 'model', room: { model: 'palazzo', reference: 'palazzo-ducale' }, mark: 'palazzo' },
+  { id: 'palazzo', kind: 'model', room: { model: 'palazzo', reference: 'palazzo-ducale' }, street: 'Piazza Cavour', offset: 2.4 },
   { id: 'procession', kind: 'look', street: 'Corso Vittorio Emanuele II', photo: photo('signori-di-camerino') },
   { id: 'santamaria', kind: 'model', room: { model: 'santamaria', reference: 'santuario-di-santa-maria-in-via' }, mark: 'santamaria', back: 42 },
   { id: 'sword', kind: 'look', back: 14, photo: photo('vincitore-2026'), drawn: true },
@@ -306,7 +306,8 @@ export function initExplore({ world, t, esc, runAsk, goTo, paintScene, isPaused 
       props: [{ id: 'bonfire', img: front('bonfire_real'), at: 24, side: 4.5, height: 3 }, { id: 'sword', img: front('sword_real'), at: -12, side: 3.6, height: 4.8 }] });
     const list = TOWN_PLACES.map((m) => {
       const span = m.street && town.streets.find((x) => x.name === m.street);
-      const at = m.at ?? (m.back != null ? town.length - m.back : span ? (span.from + span.to) / 2 : town.along(m.mark));
+      const alongStreet = span && span.from + (m.offset ?? (span.to - span.from)/2);
+      const at = m.at ?? alongStreet ?? (m.back != null ? town.length - m.back : town.along(m.mark));
       // Place miniature and performance buttons just ahead of the stop,
       // including when the referenced monument is beyond the walk itself.
       const here = town.pointAt(at);
