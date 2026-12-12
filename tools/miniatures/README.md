@@ -63,6 +63,12 @@ render_project landmarks.py --preview palazzo duomo santamaria rocca
 
 The function above uses Bash or Zsh. Use `render_project build.py --preview vigilia` to rebuild a single chapter. Blender writes editable sets to `renders/` and exports the glTF files to the web folder. Preview renders provide still images for the guide picker, reduced-capability devices and loading states.
 
+### Light and materials
+
+The six chapters, four landmarks and medal use nine finishes. Select a mesh in **Sets** and open Material Properties to change the linen, clay, brass, leather, oak, paper, down, enamel or glass. These are native Cycles nodes. Solid view shows the underlying Glaze colour. Use Render Image for the surface texture, reflections and rounded silhouettes.
+
+The live stage keeps the materials on one mesh per joint. [Blender’s custom glTF attributes](https://docs.blender.org/manual/en/5.3/addons/scene_gltf2.html) carry a `_FINISH` index to the [Three.js physical material](https://threejs.org/docs/pages/MeshPhysicalMaterial.html). The thread and grain follow the moving part in its own coordinate system. The painted and metallic areas reflect a small [prefiltered lighting environment](https://threejs.org/docs/pages/MeshStandardMaterial.html) with four broad panels. A device without a renderable floating-point target uses direct light and a stronger sky fill. The cloth response follows the distinction between [sheen and specular highlights](https://google.github.io/filament/Filament.html#materialsystem/clothmodel). The tabletop key light adapts [percentage-closer soft shadows](https://developer.download.nvidia.com/shaderlibrary/docs/shadow_PCSS.pdf) to an orthographic light. The edge of a shadow softens as it falls farther from a figure.
+
 ### The skyline
 
 The same swift flies in both parts of the site. On the walk the birds circle San Venanzio, the cathedral and Santa Maria in Via. They are enlarged for readability at a distance. The homepage uses a backlit Cycles pass viewed from below. It runs without a 3D engine. The pause button and night stop the flight, and reduced motion skips the sheet.
