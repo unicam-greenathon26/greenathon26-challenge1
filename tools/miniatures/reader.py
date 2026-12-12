@@ -54,10 +54,13 @@ def read(stage, surface):
             blink = min(smooth(abs(n-b)/(2 if n<=b else 3.2)) for b in (25,62,108))
             wink = gesture(n,120,133,4) if i else 0
             contraction = 1-blink*(1-wink)
-            close = smooth((contraction-.59)/.35)
+            # Let the curved line come through the face before the last
+            # catchlight disappears, including between exported poses.
+            close = smooth((contraction-.732)/.113)
+            arch = smooth((contraction-.404)/.283)
             eye.key(f,at=(0,-.37+.166*close,.009),scale=(1,1,1-.94*contraction))
-            lashes[i].key(f,at=((2*i-1)*.212,-.37-.085*close,.009),
-                          scale=(1,1,.25+.75*close))
+            lashes[i].key(f,at=((2*i-1)*.212,-.407-.048*arch,.009),
+                          scale=(1,1,.25+.75*arch))
 
         for s,arm,wrist in wings:
             wave = gesture(n,111,143,10) if s>0 else 0
