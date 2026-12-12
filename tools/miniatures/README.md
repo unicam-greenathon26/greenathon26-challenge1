@@ -53,6 +53,30 @@ render_project landmarks.py --preview palazzo duomo santamaria rocca
 
 The function above uses Bash or Zsh. Use `render_project build.py --preview vigilia` to rebuild a single chapter. Blender writes editable sets to `renders/` and exports the glTF files to the web folder. Preview renders provide still images for the guide picker, reduced-capability devices and loading states.
 
+## Explore the hilltop
+
+On the homepage choose **Map**, or scroll past the four photographs. Each of the six labels leads to a closer view and a question. The first selection plays a three-second Blender camera move when motion and data preferences allow. **Skip** and the two arrows go straight to stills. Opening a link such as [Piazza Cavour](../../frontend/public/atlas/wide/cavour.webp) with the site fragment `#map/cavour` also goes straight to the matching view.
+
+The model has separate wide and portrait compositions. Each project has six camera tracks of 72 frames at 24 fps. The surface follows the town’s ridge. It combines [street and building outlines](../../frontend/public/game/assets/town/town.json) by [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) with an elevation grid from [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/), accessed 12 December 2026. A one-sample smoothing pass reduces the influence of trees and roofs in that surface model. The vertical scale is exaggerated by 16%. Building heights are largely estimates. The roofing, vegetation, people and architectural details are illustrative. This view gives a sense of the hill, with no claims about access or conditions on the ground.
+
+The city’s [historic centre guide](https://www.comune.camerino.mc.it/vivere-il-comune/luoghi/centro-storico/) and photographs of [San Domenico](https://turismo.comune.camerino.mc.it/segnaletica/phone/convento-di-san-domenico.html) and [San Francesco](https://turismo.comune.camerino.mc.it/segnaletica/phone/tempio-di-san-francesco.html) informed the model. The approach to [motion triggered by interaction](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) allows the operating system or the site’s pause control to suppress camera travel.
+
+Model produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. See the [product terms](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
+
+### Rebuild the map
+
+The committed [grid and its provenance](relief.json) are sufficient. To refresh that grid, run `python3 relief_data.py /path/to/tile.tif` outside Blender with rasterio installed. The source URL and SHA-256 digest are in the grid file. Run the following in this folder with the shell function defined above.
+
+```sh
+render_project atlas.py --stills --save --percent 150 --samples 48
+render_project atlas.py --metal --samples 32
+npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
+NODE_PATH="$PWD/renders/node_modules" node atlas_web.cjs stills
+NODE_PATH="$PWD/renders/node_modules" node atlas_web.cjs motion
+```
+
+Omit `--metal` for CPU rendering. The first command checks all 864 camera positions, saves the two projects and renders 14 stills. The next renders the clips. Both resume complete frames automatically. Use `--replace` to redraw, or `--layout wide --sites cavour` to target the wide shot of the cathedral. Publishing the stills also exports the pin projections. Publishing motion checks the dimensions, frame count and full decode of every clip. Pass `motion wide/cavour` to encode one move and refresh the list of available clips. The site only requests clips on this list.
+
 ## Make the films and original sound
 
 Use a separate Python environment for audio. The tested toolchain was Python 3.13, NumPy 2.5.5, SciPy 1.18.1, Node 24, sharp 0.35.6 and FFmpeg 9.0.2 with FFprobe, libx264, AAC and libmp3lame. Run these commands from this directory after building the sets.
