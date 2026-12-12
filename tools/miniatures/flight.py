@@ -169,7 +169,7 @@ def rooftops(scene):
     p.box((0,2.614,2.091),(3.706,2.01,.133),CREAM,.013)
     roof(p,0,2.609,2.197,3.698,1.993,.488)
     for s in (-1,1):
-        tower(p,s)
+        tower(p,s,concert=True)
         st.flank(s,18,-34,[(3,3,0),(4,2,4.1),(3,3,0),(3,2,3.83),(4,3,0)])
         for k in range(3):
             st.instance(spire,(s*(13.582+.4*k),13+k*4,0),s*k,1.228+.127*k)

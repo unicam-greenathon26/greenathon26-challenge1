@@ -1,8 +1,9 @@
 """Twin cathedral bells on bronze pivots for the tabletop, walk and aerial view."""
-from math import cos, sin, tau
+from math import cos, exp, sin, tau
 
 from actors import BROWN, GOLD
-from model import Part, X, frames
+from films import BELLS, FPS
+from model import Part, X, frames, linear
 
 
 def casting(tower):
@@ -40,16 +41,49 @@ def casting(tower):
     bell.cylinder((0,0,-.086),.033,.099,'C57328',.008,n=12)
     bell.cylinder((0,0,-.111),.051,.026,GOLD,.005,n=16)
     clapper = Part('Battaglio',bell,(0,0,-.166))
+    clapper.oval((0,0,0),.01197,GOLD,n=12)
     clapper.cylinder((0,0,-.148),.013,.302,BROWN,.004,n=10)
     clapper.oval((0,0,-.277),.046,'B25D2B',n=16)
     clapper.cylinder((0,0,-.333),.016,.054,GOLD,.004,n=10)
     return bell,clapper
 
 
-def chime(tower,side):
+# Relative angle at the sound bow, leaving 0.15 mm in the original casting.
+TRAVEL = .378198
+# The web player reads these three contacts at 24 fps in each eight-second loop.
+PEAL = ((21,-1),(64,1),(137,-1))
+
+
+def smooth(t):
+    x = max(0,min(1,t))
+    return x*x*(3-2*x)
+
+
+def stroke(t,side):
+    """Lag on the upswing, recoil at impact, then brake the headstock."""
+    speed = 4.77 if side<0 else 5.42
+    envelope = smooth((t+.81)/.7)*smooth((1.68-t)/.55)
+    swing = .563*cos(speed*(t-.123))*exp(-1.39*max(t-.14,0))
+    if t<0:
+        tongue = cos(speed*(t-.086))/cos(speed*.086)
+    else:
+        tongue = cos(1.36*speed*t)*exp(-2.51*t)
+    return swing*envelope,-TRAVEL*envelope*tongue
+
+
+def chime(tower,side,concert=False):
     bell,clapper = casting(tower)
-    for f,t in frames(2):
-        a = (5 if side<0 else 6)*t + side*.924
-        amplitude = .417 + .112*cos(2*t+side)
-        bell.key(f,rot=(0,amplitude*sin(a),0))
-        clapper.key(f,rot=(0,-.18*sin(a-.875),0))
+    samples = {f for f,_ in frames(1)}
+    duration = max(samples)-1
+    if concert:
+        cues = [cue.at for cue in BELLS if cue.side==side]
+        samples.update(1+t*FPS for t in cues)
+    else:
+        cues = [(k+i)/FPS for k in range(0,duration,8*FPS)
+                for i,s in PEAL if s==side]
+    for f in sorted(samples):
+        t = (f-1)/FPS
+        swing,angle = map(sum,zip(*(stroke(t-at,side) for at in cues)))
+        bell.key(f,rot=(0,-side*swing,0))
+        clapper.key(f,rot=(0,-side*angle,0))
+    linear([bell,clapper])

@@ -101,7 +101,7 @@ def clock_face(p, side):
     p.oval((0,-.62,.594),.037,GOLD,n=7)
 
 
-def tower(base,side):
+def tower(base,side,concert=False):
     p = Part('Campanile',base,(side*1.564,.431,2.496))
     p.box((0,0,.329),(1.017,1.017,1.329),ROSE,.026)
     clock_face(p,side)
@@ -122,7 +122,7 @@ def tower(base,side):
         for k in range(-2,3):
             trim.box((k*.096,-.511,1.191),(.031,.041,.173),LIGHT,.004,seg=1)
         trim.box((0,-.515,1.282),(.573,.1,.049),LIGHT,.01,seg=1)
-    chime(p,side)
+    chime(p,side,concert)
     p.turn((0,0,0),[(2.231,.565),(2.285,.547),(2.348,.455),
             (2.427,.333),(2.467,.288)],SLATE,8,(0,0,pi/8))
     p.turn((0,0,0),[(2.463,.308),(2.504,.315),(2.593,.242),
