@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 
 // Both the architecture and the trees use many copies of a few models.
 // Keep one draw per design. A generous sphere also admits nearby shadows.
-export function mountScenery(scene, batches, { reach, margin, step, angle }) {
+export function mountScenery(scene, batches, { reach, margin, step, angle, screen }) {
   for (const batch of batches) {
     const { item, slots } = batch;
     const mesh = new THREE.InstancedMesh(item.geometry, item.material, slots.length);
@@ -30,6 +30,7 @@ export function mountScenery(scene, batches, { reach, margin, step, angle }) {
     projection.copy(camera.projectionMatrix);
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(clip.multiplyMatrices(projection, camera.matrixWorldInverse));
+    const hidden = screen?.(camera.position);
     for (const { mesh, slots, extent } of batches) {
       mesh.count = 0;
       for (const slot of slots) {
@@ -39,6 +40,7 @@ export function mountScenery(scene, batches, { reach, margin, step, angle }) {
         // when they protrude between the guide and the camera on a turn.
         if (slot.nx !== undefined && u*slot.nx + v*slot.nz <= extent) continue;
         if (!view.intersectsSphere(slot.sphere)) continue;
+        if (hidden && u*u + v*v > 144 && hidden(slot.sphere)) continue;
         mesh.setMatrixAt(mesh.count++, slot.pose);
       }
       mesh.visible = mesh.count > 0;

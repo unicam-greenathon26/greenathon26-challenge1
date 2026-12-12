@@ -1,8 +1,9 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { ground } from './grade.js';
+import { screening } from './occlusion.js';
 import { mountScenery } from './scenery.js';
 
-const REACH = 44;
+const REACH = 68;
 export const FLOOR = 3.1;
 
 // Position the Blender components on the same bays as the painted backdrop.
@@ -70,5 +71,7 @@ export function mountFacades(scene, kit, route, church) {
     prop.updateMatrix();
     batches.get(name).slots.push({ x, z, nx, nz, pose: prop.matrix.clone() });
   });
-  return mountScenery(scene, [...batches.values()], { reach: REACH, margin: 1.65, step: .235, angle: .021 });
+  return mountScenery(scene, [...batches.values()], {
+    reach: REACH, margin: 1.65, step: .235, angle: .021, screen: screening(route.walls),
+  });
 }
