@@ -1,0 +1,113 @@
+"""A looping emissive volume for the Cycles shot of the bonfire."""
+from math import cos, sin, tau
+
+import bpy
+
+from model import block, paint
+
+# Value of the heat field and its radiance across the flame.
+SPECTRUM = [(0,'000000'),(.074,'AD2011'),(.29,'F9630A'),(.6,'FFA322'),(1,'FFDD76')]
+
+
+def flame_shader():
+    mat = bpy.data.materials.new('The fire within')
+    mat.use_nodes = True
+    tree = mat.node_tree
+    tree.nodes.clear()
+    link = tree.links.new
+
+    def node(kind,x,y,name):
+        n = tree.nodes.new('ShaderNode'+kind)
+        n.location = (x,y)
+        n.label = name
+        return n
+
+    def plug(value, port):
+        if isinstance(value,bpy.types.NodeSocket):
+            link(value,port)
+        else:
+            port.default_value = value
+
+    def arithmetic(op,x,y,name,*values,vector=False):
+        n = node('VectorMath' if vector else 'Math',x,y,name)
+        n.operation = op
+        for port,value in zip(n.inputs,values):
+            plug(value,port)
+        return n.outputs['Value' if op=='LENGTH' else 0]
+
+    def ramp(x,y,name,data,source):
+        n = node('ValToRGB',x,y,name)
+        elements = n.color_ramp.elements
+        elements.remove(elements[1])
+        for i,(position,colour) in enumerate(data):
+            point = elements.new(position) if i else elements[0]
+            point.color = (*paint(colour),1)
+        link(source,n.inputs[0])
+        return n.outputs['Color']
+
+    coords = node('TexCoord',-2650,254,'From the hearth').outputs['Object']
+    xyz = node('SeparateXYZ',-2448,224,'Local height')
+    link(coords,xyz.inputs[0])
+    x,y,z = xyz.outputs
+
+    # Embed height and time on a circle in four-dimensional noise. The
+    # turbulence climbs continuously, even across the last-to-first frame.
+    clock = node('Value',-2453,-61,'Updraft')
+    for f in range(0,147):
+        t = tau*(f-1)/144
+        clock.outputs[0].default_value = -2*t+.123*sin(3*t)+.07*cos(7*t)
+        clock.outputs[0].keyframe_insert('default_value',frame=f)
+    phase = arithmetic('MULTIPLY_ADD',-2238,23,'Climbing wave',z,1.063,clock.outputs[0])
+    vertical = arithmetic('SINE',-2036,13,'Along the flame',phase)
+    round_trip = arithmetic('COSINE',-2036,-186,'Across the flame',phase)
+    lookup = node('CombineXYZ',-1823,147,'Fold height')
+    for src,port in zip((x,y,vertical),lookup.inputs):
+        link(src,port)
+    noise = node('TexNoise',-1613,111,'Hot eddies')
+    noise.noise_dimensions = '4D'
+    for k,value in [('Scale',1.936),('Detail',3.246),('Roughness',.537),('Distortion',.216),
+                    ('Vector',lookup.outputs[0]),('W',round_trip)]:
+        plug(value,noise.inputs[k])
+
+    # Disturb the centre line before measuring distance to the tapered core.
+    offset = arithmetic('SUBTRACT',-1366,54,'Centre turbulence',noise.outputs['Color'],
+                        (.5,.5,.5),vector=True)
+    warp = arithmetic('MULTIPLY',-1162,62,'Sideways movement',offset,(.793,.861,0),vector=True)
+    xy = arithmetic('MULTIPLY',-1601,381,'Cross section',coords,(1,1,0),vector=True)
+    radial = arithmetic('ADD',-949,233,'Folded section',xy,warp,vector=True)
+    radius = arithmetic('LENGTH',-745,223,'Radius',radial,vector=True)
+    cut = arithmetic('MULTIPLY_ADD',-943,-128,'Taper',z,-.247,.671)
+    boundary = arithmetic('SUBTRACT',-535,174,'Cone',cut,radius)
+    coarse = arithmetic('MULTIPLY_ADD',-929,-394,'Licks of flame',noise.outputs['Fac'],.845,-.4225)
+    heat = arithmetic('ADD',-307,224,'Heat',boundary,coarse)
+    floor = arithmetic('MULTIPLY_ADD',-525,-177,'Coal bed',z,4.6,-.787)
+    above = arithmetic('MINIMUM',-83,237,'Above the grate',heat,floor)
+    power = arithmetic('MULTIPLY',143,163,'Flame profile',above,3.682)
+    power.node.use_clamp = True
+    hue = ramp(351,112,'From red edges to a golden heart',SPECTRUM,power)
+    glow = arithmetic('MULTIPLY',651,14,'Firelight',hue,(23.,23.,23.),vector=True)
+    opacity = arithmetic('MULTIPLY',649,249,'Extinction',power,(2.9,3.41,4.81),vector=True)
+    volume = node('VolumeCoefficients',899,263,'Glowing vapour')
+    plug(opacity,volume.inputs['Absorption Coefficients'])
+    plug((0,0,0),volume.inputs['Scatter Coefficients'])
+    plug(glow,volume.inputs['Emission Coefficients'])
+    link(volume.outputs[0],node('OutputMaterial',1192,137,'Radiance').inputs['Volume'])
+    return mat
+
+
+def light_hearth(scene):
+    base = scene.objects['Bonfire']
+    for child in base.children:
+        if child.name.startswith('Flicker'):
+            child.hide_render = True
+    bounds = bpy.data.meshes.new('Convection')
+    points,faces = block((2.25,2.25,3.47),0,1)
+    bounds.from_pydata([(x,y,z+1.754) for x,y,z in points],[],faces)
+    bounds.update()
+    flame = bpy.data.objects.new('Column of fire',bounds)
+    scene.collection.objects.link(flame)
+    flame.parent = base
+    flame.display_type = 'WIRE'
+    bounds.materials.append(flame_shader())
+    scene.cycles.volume_biased = True
+    scene.cycles.volume_step_rate = .563
