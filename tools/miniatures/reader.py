@@ -1,14 +1,30 @@
 """Pip reads from left to right, then spots the reader beyond the desk."""
-from math import cos, sin, tau
+from math import cos, sin, tau, sqrt
 
+from actors import INK
 from companion import anatomy, shoulder
 from expressions import gesture, smooth
-from model import frames
+from model import frames, Part
+
+
+def lid(head):
+    # The dark lash follows the round facial disk all the way to the tips.
+    arc = Part('Wink',head)
+    points,radii = [],[]
+    for k in range(-10,11):
+        u = k/10
+        x,z = .147*u,.047-.072*u*u
+        y = -.27-.175*sqrt(1-(x/.265)**2-(z/.306)**2)
+        points.append((x,y+.445,z))
+        radii.append(.007+.012*(1-u*u))
+    arc.line(points,radii,INK)
+    return arc
 
 
 def read(stage, surface):
     perch = surface+.0068
     bird,head,eyes,wings,tail = anatomy(stage,(0,0,perch),1.713,separate_eyes=True)
+    lashes = [lid(head) for _ in eyes]
     for f,t in frames(1):
         n = f-1
         # Both sets of toes stay put until the upstroke. Fold the long
@@ -37,7 +53,11 @@ def read(stage, surface):
         for i,eye in enumerate(eyes):
             blink = min(smooth(abs(n-b)/(2 if n<=b else 3.2)) for b in (25,62,108))
             wink = gesture(n,120,133,4) if i else 0
-            eye.key(f,scale=(1,1,.047+.953*blink*(1-wink)))
+            contraction = 1-blink*(1-wink)
+            close = smooth((contraction-.59)/.35)
+            eye.key(f,at=(0,-.37+.166*close,.009),scale=(1,1,1-.94*contraction))
+            lashes[i].key(f,at=((2*i-1)*.212,-.37-.085*close,.009),
+                          scale=(1,1,.25+.75*close))
 
         for s,arm,wrist in wings:
             wave = gesture(n,111,143,10) if s>0 else 0
