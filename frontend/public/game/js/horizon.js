@@ -109,14 +109,28 @@ function cloudBank(scene, count, altitude, phase) {
   return cloud;
 }
 
-export function horizon(scene) {
+export function horizon(scene, sun, fill) {
   const hills = countryside(scene);
   const high = cloudBank(scene, 8, .351, 1.12);
   const low = cloudBank(scene, 11, .219, .36);
   const layers = [hills, low, high];
-  return (dt, p) => {
+  // The route covers a whole festival day. Tint the miniature at the
+  // finish by distance, so revisiting a stop restores the same lighting.
+  const day = [sun.color, fill.color, fill.groundColor, ...layers.map(layer => layer.material.color)];
+  const noon = day.map(color => color.clone());
+  const evening = [0xffb05e, 0xcbd6ff, 0xffb693, 0xffc7ba, 0xffd5c2, 0xffe6c6].map(c => new THREE.Color(c));
+  let last = 0;
+  return (dt, p, progress) => {
+    const sunset = THREE.MathUtils.smoothstep(progress, .77, .98);
+    if (sunset !== last) {
+      day.forEach((color, i) => color.lerpColors(noon[i], evening[i], sunset));
+      sun.intensity = 2.48 + 1.36 * sunset;
+      fill.intensity = 1.68 + .375 * sunset;
+      last = sunset;
+    }
     for (const layer of layers) layer.position.set(p.x, 0, p.z);
     low.rotation.y += dt * .008;
     high.rotation.y += dt * .0045;
+    return sunset;
   };
 }

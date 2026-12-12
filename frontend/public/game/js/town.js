@@ -27,7 +27,8 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   scene.fog = new THREE.Fog(0xdcecf5, 40, 190);
   const camera = new THREE.PerspectiveCamera(57, 1, 0.3, 600);
   // sky light is the smaller share, so shade reads as shade: about a third as bright as sunlit ground
-  scene.add(new THREE.HemisphereLight(0xfffdff, 0xf0c6b6, 1.68));
+  const fill = new THREE.HemisphereLight(0xfffdff, 0xf0c6b6, 1.68);
+  scene.add(fill);
   const sun = new THREE.DirectionalLight(0xffebce, 2.48);
   // The sun casts real shadows. Its shadow box follows the walker in whole shadow-map pixels, so shadow edges do not crawl.
   const coarse = matchMedia('(pointer: coarse)').matches;          // phones and tablets get a smaller shadow map
@@ -40,7 +41,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
   const sunX = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), SUN).normalize(), sunY = new THREE.Vector3().crossVectors(SUN, sunX);
-  function aimSun(x, z) {
+  function aimSun(x, z, sunset = 0) {
+    // Let the sun sink towards the horizon without changing its bearing.
+    SUN.set(-75, 110 - 68 * sunset, 24).normalize();
+    sunY.crossVectors(SUN, sunX);
     const a = Math.round((x * sunX.x + z * sunX.z) / SH_TEXEL) * SH_TEXEL, b = Math.round((x * sunY.x + z * sunY.z) / SH_TEXEL) * SH_TEXEL, c = x * SUN.x + z * SUN.z;
     sun.target.position.set(sunX.x * a + sunY.x * b + SUN.x * c, sunY.y * b + SUN.y * c, sunX.z * a + sunY.z * b + SUN.z * c);
     sun.position.copy(sun.target.position).addScaledVector(SUN, 200);
@@ -404,7 +408,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       fallback.forEach((show) => show());
     });
 
-  const updateSky = horizon(scene);
+  const updateSky = horizon(scene, sun, fill);
 
   // ---- the person -------------------------------------------------------------------------------
   const { person, ready, setTint, animate } = createGuide(scene);
@@ -485,13 +489,13 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     st.cox += (st.ox - st.cox) * a; st.coy += (st.oy - st.coy) * a;
     camera.position.copy(camPos); camera.lookAt(camAt);
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
-    aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45);       // most of the shadow box lies ahead, where the view is
     // Let visitors keep walking while ambient motion is paused.
     const elapsed = reducedMotion ? 0 : dt;
+    const sunset = updateSky(elapsed, p, st.s / LENGTH);
+    aimSun(p.x + Math.sin(yaw) * SH_HALF * 0.45, p.z + Math.cos(yaw) * SH_HALF * 0.45, sunset);       // most of the shadow box lies ahead, where the view is
     updatePiazza?.(elapsed, st.s, p, camera);
     updateCrowds?.(elapsed, p, camPos);
     updateDuomo(elapsed, p);
-    updateSky(elapsed, p);
     if (elapsed) flutter?.(elapsed);
     renderer.render(scene, camera);
   }
