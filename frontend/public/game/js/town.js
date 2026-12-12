@@ -389,7 +389,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     tex(f.img).then((t) => {
       const w = Math.min(f.width, Math.max(f.min || 8, e.len * 1.05)), h = w * t.image.height / t.image.width;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, alphaToCoverage: true }));
-      m.position.set(e.mx + e.nx * 0.35, h / 2, e.mz + e.nz * 0.35); m.rotation.y = Math.atan2(e.nx, e.nz);
+      m.position.set(e.mx + e.nx * 0.35, ground(e.mx,e.mz) + h / 2, e.mz + e.nz * 0.35); m.rotation.y = Math.atan2(e.nx, e.nz);
       scene.add(m); spots[f.place].y = Math.min(h * 0.55, 9);
     }).catch(() => {});
   }
@@ -398,6 +398,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     const p = at(q.at < 0 ? LENGTH + q.at : q.at), mat = new THREE.SpriteMaterial({ transparent: true, alphaTest: 0.1 });
     const s = new THREE.Sprite(mat); s.center.set(0.5, 0); s.visible = false;
     s.position.set(p.x + Math.cos(p.yaw) * q.side, 0, p.z - Math.sin(p.yaw) * q.side);
+    s.position.y = ground(s.position.x, s.position.z);
     spots[q.id] = { x: s.position.x, z: s.position.z, y: q.height + 0.6 };
     const show = () => tex(q.img).then((t) => { mat.map = t; mat.needsUpdate = true; s.scale.set(q.height * t.image.width / t.image.height, q.height, 1); s.visible = true; }).catch(() => {});
     scene.add(s);
@@ -560,7 +561,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
       st.target = x == null ? null : x === entrance.x && z === entrance.z ? towers : { x, z };
     },
     setSky(hex) { scene.fog.color.set(hex); },
-    project(x, y, z) { v.set(x, y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
+    project(x, y, z) { v.set(x, ground(x,z)+y, z).project(camera); return { x: (v.x * 0.5 + 0.5) * st.vw, y: (-v.y * 0.5 + 0.5) * st.vh, visible: v.z < 1 && Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02 }; },
     map(stops) { return townMap(T, R, at(st.s), stops.map(at)); },
     pointAt: at,
   };

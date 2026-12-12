@@ -1,3 +1,4 @@
+import { ground } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 
 // The cable sags in the middle. Both top corners of each flag are fixed
@@ -75,7 +76,7 @@ export function flyColours(scene, { at, length, edge, bannerAt, indoors }) {
     const anchor = (sign) => {
       for (let k = 1.5; k < 13; k += .4) {
         const x = p.x + k * c * sign, z = p.z + k * s * sign;
-        if (indoors(x, z)) return { x, z, y: 6.21 };
+        if (indoors(x, z)) return { x, z, y: ground(x,z)+6.21 };
       }
     };
     const a = anchor(-1), b = anchor(1);

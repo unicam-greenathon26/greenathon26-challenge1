@@ -1,3 +1,4 @@
+import { ground } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 
 const TAU = Math.PI * 2;
@@ -128,7 +129,7 @@ export function horizon(scene, sun, fill) {
       fill.intensity = 1.68 + .375 * sunset;
       last = sunset;
     }
-    for (const layer of layers) layer.position.set(p.x, 0, p.z);
+    for (const layer of layers) layer.position.set(p.x, ground(p.x,p.z), p.z);
     low.rotation.y += dt * .008;
     high.rotation.y += dt * .0045;
     return sunset;

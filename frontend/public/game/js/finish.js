@@ -1,3 +1,4 @@
+import { ground } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { playSound } from './foley.js';
 
@@ -48,7 +49,7 @@ export function finishSquare(scene, paint, end) {
   const [x, z] = place(0, 2.85);
   const runner = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 10).rotateX(-Math.PI / 2),
     new THREE.MeshLambertMaterial({ map }));
-  runner.position.set(x, .061, z);
+  runner.position.set(x, ground(x,z)+.061, z);
   runner.rotation.y = end.yaw;
   runner.receiveShadow = true;
   scene.add(runner);
@@ -97,7 +98,7 @@ export function celebration(scene, end) {
   shower.name = 'Coriandoli';
   shower.visible = shower.frustumCulled = false;
   shower.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  shower.position.set(end.x, .08, end.z);
+  shower.position.set(end.x, ground(end.x,end.z)+.08, end.z);
   shower.rotation.y = end.yaw;
   scene.add(shower);
   const colors = [0xffc241, 0x39b98b, 0xff6945, 0xffe189, 0x5badff, 0xfffaf0];

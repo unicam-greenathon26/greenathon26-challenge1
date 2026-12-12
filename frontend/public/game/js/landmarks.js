@@ -1,3 +1,4 @@
+import { ground } from './grade.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
@@ -44,7 +45,7 @@ export function cathedral(scene) {
     clip.tracks = clip.tracks.filter(track => building.getObjectByName(THREE.PropertyBinding.parseTrackName(track.name).nodeName));
     const { mixer } = playSet({ scene: building, animations: [clip] });
     const [mx, mz] = local(0, -2.35);
-    building.position.set(mx, .046, mz);
+    building.position.set(mx, ground(mx,mz)+.046, mz);
     building.rotation.y = Math.atan2(nx, nz);
     building.scale.setScalar(size);
     const choir = new THREE.Mesh(new THREE.BoxGeometry(4.48, 2.366, 1.54),
@@ -63,7 +64,7 @@ export function sanctuary(scene, edge, spot) {
     const building = asset.scene.getObjectByName('Santuario');
     building.castShadow = building.receiveShadow = true;
     building.material.side = THREE.FrontSide;
-    building.position.set(edge.mx + edge.nx * .9, .044, edge.mz + edge.nz * .9);
+    building.position.set(edge.mx + edge.nx * .9, ground(edge.mx,edge.mz)+.044, edge.mz + edge.nz * .9);
     building.rotation.y = Math.atan2(edge.nx, edge.nz);
     building.scale.setScalar(4.32);
     return { building };
