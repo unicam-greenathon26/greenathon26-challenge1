@@ -45,8 +45,8 @@ const selected = ref(1)
 .shade {
   z-index: 2;
   background:
-    linear-gradient(90deg, rgb(5 26 48 / .61), rgb(6 25 44 / .29) 39%, transparent 65%),
-    linear-gradient(0deg, rgb(5 18 31 / .78), transparent 25%, transparent 75%, rgb(6 23 43 / .44));
+    linear-gradient(90deg, rgb(5 26 48 / .61), rgb(6 25 44 / .35) 39%, transparent 65%),
+    linear-gradient(0deg, rgb(5 18 31 / .78), transparent 25%, transparent 75%, rgb(6 23 43 / .58));
 }
 .day .shade { background-color: #071d3624 }
 .daylight { display: flex; align-items: center; gap: 18px; position: absolute; bottom: var(--bottom); right: var(--edge) }
@@ -68,7 +68,7 @@ const selected = ref(1)
 .times button:hover :deep(svg) { transform: scale(1.13) rotate(12deg) }
 @keyframes appear { from { transform: translateY(6px); opacity: 0 } }
 @media (max-aspect-ratio: 6/5) {
-  .landscape img { object-position: 81% 34% }
+  .landscape img { object-position: 85% 34% }
   .shade { background: linear-gradient(180deg,#071d36aa, transparent 26%, #071b31c9 62%, #071729be 100%) }
 }
 @media (max-width: 700px) {

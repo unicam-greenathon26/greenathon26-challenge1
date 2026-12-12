@@ -229,7 +229,7 @@ nav { font-size: 15px; font-weight: 500; gap: clamp(24px, 2.8vw, 55px) }
 .region::after { content: ''; width: 66px; height: 1px; background: currentColor; opacity: .8 }
 h1 {
   font: 500 clamp(90px, 12.35vw, 245px)/.98 var(--serif);
-  letter-spacing: -.071em; margin: .035em 0 .11em -.035em;
+  letter-spacing: -.051em; margin: .035em 0 .11em -.035em;
 }
 .intro { font-size: clamp(18px, 1.44vw, 26px); max-width: 35ch; text-wrap: pretty; line-height: 1.48; letter-spacing: -.012em; text-shadow: 0 2px 6px #091c3188 }
 .question {
@@ -258,7 +258,7 @@ h1 {
 .scroll-to span { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #fff8; border-radius: 50%; transition: background .3s }
 .scroll-to:hover span { background: #ffffff30 }
 @media (max-aspect-ratio: 6/5) {
-  .welcome { margin: auto auto 0; text-align: center; padding-top: 35svh; padding-bottom: max(110px, 13svh) }
+  .welcome { margin: auto auto 0; text-align: center; padding-top: 28svh; padding-bottom: max(100px, 13svh) }
   .region, .shortcuts { justify-content: center; margin-left: 0 }
   .region::after, .region svg { display: none }
   h1 { font-size: 19vw }
@@ -274,7 +274,7 @@ h1 {
   .family { padding: 0 14px; min-height: 42px }
   .family :deep(svg) { margin-right: 6px }
   .region { font-size: 11px }
-  h1 { margin: .085em 0 .14em -.04em; font-size: 21.5vw }
+  h1 { margin: .085em 0 .14em -.04em; font-size: 22vw }
   .question { width: min(90vw,540px); gap: 10px; padding: 6px 6px 6px 18px; margin-top: 24px }
   .question > :deep(svg) { width: 20px }
   .question button { width: 44px }
@@ -287,10 +287,16 @@ h1 {
   .question input { font-size: 16px; letter-spacing: -.04em }
   .question { gap: 7px; padding-left: 14px }
   .masthead :deep(.wordmark img) { width: 28px }
+  nav :deep(button[aria-label^="My stamps"]) { padding-inline: 5px; gap: 2px; font-size: 12px }
   nav { gap: 11px }
   .nav-link :deep(svg) { display: none }
 }
+@media (max-width: 390px) {
+  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display:none }
+}
 @media (max-width: 360px) {
+  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark span) { display: none }
+  .masthead:has([aria-label^="My stamps"]) :deep(.wordmark img) { display:block }
   .question > :deep(svg), .masthead :deep(.wordmark img) { display: none }
   .scroll-to { font-size: 11px }
   .shortcuts { gap: 10px }
