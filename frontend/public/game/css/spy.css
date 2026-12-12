@@ -111,3 +111,16 @@
   body > .showcase .spy { position: static }
   body > .showcase .expand { grid-column: 2 }
 }
+
+/* Narrow split views need room between the reading column and the controls. */
+@media (orientation: landscape) and (min-height: 561px) and (max-width: 760px) {
+  body > .showcase .spin, body > .showcase .spy { width: 44px; padding: 0 }
+  body > .showcase .spin span, body > .showcase .spy span { display: none }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body:not(.explore, .no-gl) > .showcase :is(#world, .poster) { width: calc(100% - 46px) }
+  body > .showcase .spy { left: calc(-48vw + 40px); right: auto }
+}
+@media (orientation: landscape) and (max-height: 304px) {
+  body:not(.explore, .no-gl) > .showcase :is(#world, .poster) { width: calc(100% - 92px) }
+}
