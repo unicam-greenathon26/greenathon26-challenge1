@@ -100,3 +100,17 @@ def celebrate():
             y = LINE+vy*run+side*.893*t
             z = max(.097,1.914+(lift+fall)*run-fall*t)
             ribbon.key(f,at=(x,y,z),rot=(t*spin,phase+t*7.62,phase+t*spin*.67),scale=1)
+
+
+def sole_edges():
+    """Keep the contact plane when rounding the leather above it."""
+    from model import paint, parts
+    sole = paint('452729')
+    for p in parts:
+        if not p.obj.name.startswith('Boot'):
+            continue
+        mesh = p.obj.data
+        creases = mesh.attributes.new('crease_edge','FLOAT','EDGE')
+        for edge,value in zip(mesh.edges,creases.data):
+            if p.colors[edge.vertices[0]]==sole:
+                value.value = 1

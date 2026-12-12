@@ -301,6 +301,9 @@ def shoot(name,args):
     SHOTS[name](scene)
     finish(0)
     porcelain(scene)
+    if name == 'race':
+        from race_day import sole_edges
+        sole_edges()
     if name == 'landing':
         from last_light import glaze
         glaze()
