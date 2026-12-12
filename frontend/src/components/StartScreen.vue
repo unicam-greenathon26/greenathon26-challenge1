@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { store, start, setMode } from '../store'
 import { featuredPlaces } from '../places'
+import { useApproach } from '../useApproach'
 import { paused } from '../landscape'
 import Icon from './Icon.vue'
 import Wordmark from './Wordmark.vue'
@@ -24,6 +25,9 @@ const GAME_URL = '/game/index.html'
 const FESTIVAL_URL = '/festival/index.html'
 
 const places = computed(() => featuredPlaces(kids.value))
+const gallery = ref<HTMLElement>()
+const nearby = useApproach(gallery, 154)
+const shown = ref(new Set<number>())
 
 // Il browser dà la posizione solo su https o localhost (non su http://192.168.x.x)
 function locate(): Promise<Coords> {
@@ -133,11 +137,12 @@ async function aroundMe() {
     <section id="places" aria-labelledby="places-title">
       <h2 id="places-title">Where to <i>begin?</i></h2>
       <p>Pick a question to hear a story from the local archive.</p>
-      <ul class="windows">
+      <ul ref="gallery" class="windows">
         <li v-for="(p, i) of places" :key="p.name">
           <button type="button" :disabled="busy" @click="submit(p.q)">
             <span class="arch">
-              <img :src="p.img" :alt="p.alt" loading="lazy" :class="p.pos"/>
+              <img v-if="nearby" :src="p.img" :alt="p.alt" decoding="async"
+                :class="[p.pos, { shown: shown.has(i) }]" @load="shown.add(i)" />
               <span class="index" aria-hidden="true">0{{ i + 1 }}</span>
               <span class="open"><Icon name="arrow-ne" :size="26" /></span>
             </span>
@@ -393,9 +398,14 @@ h1 {
 .windows strong { display: block; font: 600 clamp(25px,2.1vw,38px)/1.05 var(--serif); color: var(--ink-blue); margin: 24px auto 9px; letter-spacing: -.038em }
 .arch {
   position: relative; display: block; width: 100%; aspect-ratio: .86; border-radius: 50% 50% 3px 3px / 43% 43% 3px 3px;
-  overflow: hidden; background: #d3b68c; outline: 1px solid #bc976e99; outline-offset: 6px;
+  overflow: hidden; outline: 1px solid #bc976e99; outline-offset: 6px;
+  background: #23465d url('/camerino.svg') no-repeat center / 26% auto;
 }
-.arch img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.15s var(--ease-out-expo) }
+.arch img {
+  width: 100%; height: 100%; object-fit: cover; opacity: 0;
+  transition: transform 1.15s var(--ease-out-expo), opacity .32s;
+}
+.arch img.shown { opacity: 1 }
 .arch::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg,#06152280, transparent 40%) }
 .index, .open { position: absolute; z-index: 1; bottom: 14px }
 .index { left: 18px; font: italic 500 34px/1 var(--serif); color: var(--ivory) }
