@@ -188,7 +188,7 @@ function badge(kind, label) { return `<span class="badge ${kind}"><i aria-hidden
 // ---------------------------------------------------------------- Ask the Archive (live RAG, see rag.js)
 let live = 'checking';                 // 'checking' | 'on' | 'off'
 let toolUrl = TOOL.url;
-let askRun = 0;
+let pendingAsk;
 
 const statusLabel = (st) => (st === 'grey' ? t(ASK_UI.grey) : t(TOOL.legend.find((l) => l.status === st)?.label) || st);
 const srcLine = (x) => `<li><b>${esc(x.title)}</b>${x.publisher && x.publisher !== x.title ? ` · ${esc(x.publisher)}` : ''}${x.locator ? ` · ${esc(x.locator)}` : ''}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(t(UI.viewSource))}</a>` : ''}</li>`;
@@ -219,7 +219,9 @@ function savedHtml(q, k) {
 async function runAsk(q, k = null) {
   q = String(q || '').trim();
   if (!q) return;
-  const run = ++askRun;
+  pendingAsk?.abort();
+  pendingAsk = new AbortController();
+  const { signal } = pendingAsk;
   sheet.style.setProperty('--accent', SECTIONS[N - 1].accent);
   $('#sheet-title').textContent = t(TOOL.name);
   const body = $('.sheet-body');
@@ -228,14 +230,19 @@ async function runAsk(q, k = null) {
   if (!sheet.open) sheet.showModal();
   let html;
   try {
-    html = answerHtml(q, await ask(q));
+    html = answerHtml(q, await ask(q, signal));
     setLive('on');
   } catch (err) {
+    if (signal.aborted) return;
     console.warn('Ask the Archive: live request failed.', err);
     html = k != null ? savedHtml(q, k) : `<p class="asked"><span>${esc(t(ASK_UI.yourQuestion))}</span>${esc(q)}</p><p class="notice">${esc(t(ASK_UI[err.kind] || ASK_UI.failed))}</p>`;
     isLive().then((ok) => setLive(ok ? 'on' : 'off'));
   }
-  if (run === askRun) { body.innerHTML = html; body.scrollTop = 0; }
+  if (!signal.aborted && sheet.open) {
+    pendingAsk = undefined;
+    body.innerHTML = html;
+    body.scrollTop = 0;
+  }
 }
 
 function setLive(state) {
@@ -247,7 +254,11 @@ function setLive(state) {
 
 // ---------------------------------------------------------------- sheet (facts / photos)
 const sheet = $('.sheet');
+sheet.addEventListener('close', () => {
+  if (!sheet.open) pendingAsk?.abort();
+});
 function openSheet(kind, i) {
+  pendingAsk?.abort();
   const s = SECTIONS[i];
   sheet.style.setProperty('--accent', s.accent);
   $('#sheet-title').textContent = `${t(kind === 'facts' ? UI.sources : UI.realPhotos)} · ${t(s.label)}`;

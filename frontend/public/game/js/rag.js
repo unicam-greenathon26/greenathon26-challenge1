@@ -90,18 +90,21 @@ export function normalize(raw) {
   };
 }
 
-export async function ask(question) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+export async function ask(question, signal) {
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
   try {
-    const res = await fetch(ASK_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, mode: ASK_MODE }), signal: ctl.signal });
+    const res = await fetch(ASK_PATH, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, mode: ASK_MODE }),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
     if (!res.ok) throw Object.assign(new Error('HTTP ' + res.status), { kind: res.status === 429 ? 'busy' : res.status === 502 ? 'ragDown' : 'ragError' });
     return normalize(await res.json());
   } catch (err) {
-    // fetch itself failing means this page's own server did not answer (stopped, or moved to a new address)
-    if (!err.kind) err.kind = err.name === 'AbortError' ? 'timeout' : 'pageServer';
+    if (!err.kind) err.kind = timeout.aborted ? 'timeout' : 'pageServer';
     throw err;
-  } finally { clearTimeout(timer); }
+  }
 }
 
 /** Passages the archive holds on a subject, most relevant first. Relevance only: not a reliability check. */
