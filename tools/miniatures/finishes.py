@@ -12,7 +12,7 @@ from scenery import WOOD
 
 # In the same order as the material table in game/js/finishes.js.
 PAINT, CLOTH, BRASS, OAK, HIDE, GLASS, DOWN, PAPER, GLAZE = range(9)
-UNIFORM = {paint(c) for c in (RED, BLUE, GREEN, IVORY, DARK, '274B8D', '353350')}
+UNIFORM = {paint(c) for c in (RED, BLUE, GREEN, IVORY, DARK, '274B8D', '353350', 'F9B242')}
 TRIM = {paint(GOLD), paint(SUN)}
 SHOE = {paint(c) for c in (LEATHER, BROWN, '452729', '994D29')}
 
@@ -55,5 +55,7 @@ def mark_finishes(parts):
             continue
         name = part.obj.name.split('.')[0]
         codes = np.array([recipe(name,part.finish,c) for c in part.colors],dtype=np.float32)
+        if any(len({codes[i] for i in face}) != 1 for face in part.faces):
+            raise ValueError(f'One face spans two finishes on {part.obj.name}')
         layer = part.obj.data.attributes.new('_FINISH', type='FLOAT', domain='POINT')
         layer.data.foreach_set('value',codes)
