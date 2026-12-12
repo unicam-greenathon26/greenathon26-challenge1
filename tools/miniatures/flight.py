@@ -1,19 +1,15 @@
 """Shoot Pip's trip over Camerino on location in five Blender miniatures."""
 import argparse
 from math import pi
-import os
 from pathlib import Path
 import sys
-import time
-
-import bpy
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 
 from actors import RED, BLUE, GREEN
-from aerial import daylight, dolly, ridges, DURATION
-from cinema import closeups, device
+from aerial import daylight, dolly, ridges
+from cinema import closeups, render_frames
 from festa import standard, PAIRS
 from flight_path import fly, glider
 from model import reset, Part, finish
@@ -79,3 +75,36 @@ def departure(scene):
         noble(None,(s*2.295,-5.693,0),.68,'812E3F' if s>0 else BLUE,1 if s>0 else 2,-s*.21)
     for x1,x2 in [(-14,-7.89),(7.89,14)]:
         garland(flags,(x1,-3.552,7.29),(x2,-3.552,7.29),10,.78)
+
+
+SHOTS = {
+    'departure': departure,
+}
+
+
+def shoot(name,args):
+    scene = reset(4)
+    SHOTS[name](scene)
+    finish(0)
+    porcelain(scene)
+    closeups(scene)
+    scene.render.engine = 'CYCLES'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    render_frames(scene,name,args,list(SHOTS))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('scenes',nargs='*')
+    parser.add_argument('--out',type=Path,default=HERE/'renders'/'flight')
+    parser.add_argument('--frames',type=int,nargs='+')
+    parser.add_argument('--metal',action='store_true')
+    parser.add_argument('--width',type=int,default=1920)
+    parser.add_argument('--samples',type=int,default=48)
+    parser.add_argument('--replace',action='store_true')
+    parser.add_argument('--save',action='store_true')
+    args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
+    for chapter in args.scenes or SHOTS:
+        if chapter not in SHOTS:
+            parser.error('Unknown scene '+chapter)
+        shoot(chapter,args)
