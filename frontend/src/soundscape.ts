@@ -1,0 +1,83 @@
+import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import { showToast } from './store'
+
+type Voice = { source: AudioBufferSourceNode; gain: GainNode }
+
+// Each landscape owns its audio. Create the context in the click handler and
+// always discard late decodes if the sky, visibility or consent has changed.
+export function useSoundscape(sky: () => string, inView: Ref<boolean>) {
+  const enabled = ref(false)
+  const loading = ref(false)
+  const hidden = ref(document.hidden)
+  const buffers = new Map<string, Promise<AudioBuffer>>()
+  let context: AudioContext | undefined
+  let voice: Voice | undefined
+  let request = 0
+
+  function stop(fade: number) {
+    if (!voice || !context) return
+    const { source, gain } = voice
+    const now = context.currentTime
+    const level = gain.gain.value
+    gain.gain.cancelScheduledValues(now)
+    gain.gain.setValueAtTime(level, now)
+    gain.gain.linearRampToValueAtTime(0, now + fade)
+    source.stop(now + fade)
+    voice = undefined
+  }
+
+  async function decode(audio: AudioContext, name: string) {
+    const response = await fetch('/panorama/' + name + '.mp3')
+    if (!response.ok) throw new Error('Missing soundscape')
+    return audio.decodeAudioData(await response.arrayBuffer())
+  }
+
+  async function mix() {
+    const id = ++request
+    if (!enabled.value || !inView.value || hidden.value) {
+      loading.value = false
+      stop(.18)
+      return
+    }
+    const name = sky()
+    loading.value = true
+    try {
+      const audio = context ??= new AudioContext()
+      await audio.resume()
+      if (id !== request) return
+      if (!buffers.has(name)) buffers.set(name, decode(audio, name))
+      const sound = await buffers.get(name)!
+      if (id !== request) return
+      const gain = audio.createGain()
+      const source = audio.createBufferSource()
+      source.buffer = sound
+      source.loop = true
+      source.connect(gain).connect(audio.destination)
+      source.onended = () => { source.disconnect(); gain.disconnect() }
+      const fade = voice ? 1.15 : .45
+      stop(fade)
+      gain.gain.setValueAtTime(0, audio.currentTime)
+      gain.gain.linearRampToValueAtTime(1, audio.currentTime + fade)
+      source.start()
+      voice = { source, gain }
+    } catch {
+      buffers.delete(name)
+      if (id !== request) return
+      enabled.value = false
+      showToast('Sound is unavailable. Try again in a moment.')
+    } finally {
+      if (id === request) loading.value = false
+    }
+  }
+
+  const update = () => { hidden.value = document.hidden }
+  document.addEventListener('visibilitychange', update)
+  watch([enabled, sky, inView, hidden], mix, { flush: 'sync' })
+  onBeforeUnmount(() => {
+    request++
+    document.removeEventListener('visibilitychange', update)
+    void context?.close()
+    buffers.clear()
+  })
+  return { enabled, loading }
+}
