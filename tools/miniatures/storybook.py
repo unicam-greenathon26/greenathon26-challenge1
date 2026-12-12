@@ -14,7 +14,7 @@ from binding import binding
 from cinema import device
 from model import reset, finish
 from paper_fold import ease
-from paper_light import lamps, surfaces
+from paper_light import glow, lamps, surfaces
 from paper_pip import performer, pulse
 from paper_stage import table, lantern, rooftops
 from paper_town import town
@@ -65,6 +65,7 @@ def build():
     surfaces(scene)
     lamps(scene,SCALE)
     lens(scene)
+    glow(scene)
     scene.frame_end = LENGTH
     scene.frame_set(1)
     return scene
