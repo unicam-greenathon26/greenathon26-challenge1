@@ -131,7 +131,116 @@ def palazzo():
     owl(base,(0,-.824,.447),.658)
 
 
-BUILDERS = {'palazzo': palazzo}
+def swift(base, offset):
+    """Bank around the clock in an ellipse, with alternating glides and flaps."""
+    bird = Part('Swift',base)
+    bird.oval((0,0,0),(.062,.166,.064),DARK,n=10)
+    bird.oval((0,-.096,-.026),(.058,.093,.051),IVORY,n=10)
+    bird.oval((0,-.099,.028),.064,DARK,n=10)
+    bird.oval((0,-.161,.016),(.031,.055,.021),GOLD,n=8)
+    for side in (-1,1):
+        bird.oval((side*.038,.151,.001),(.025,.112,.017),DARK,(0,0,-side*.27),n=8)
+        wing = Part('Sickle wing',bird,(side*.039,-.041,.014))
+        wing.turn((0,0,0),[(0,.047,.08),(.127,.045,.099,0,.029),
+                  (.238,.027,.063,.017*side,.089),(.381,.007,.012,.083*side,.251)],
+                  '304A67',10,(0,side*pi/2,0))
+        for f,t in frames(2):
+            a = t+offset
+            sweep = .094+.067*sin(3*a)+.743*cos(17*a)*(.56+.44*cos(3*a))
+            wing.key(f,rot=(0,-side*sweep,0))
+    for f,t in frames(3):
+        a = t+offset
+        bird.key(f,at=(2.873*cos(a),1.953*sin(a),3.851+.611*sin(2*a+.41)+offset*.374),
+                 rot=(.11*sin(2*a),.471+.21*cos(3*a),a+pi))
+
+
+def clock(p, y, z):
+    p.cylinder((0,y,z),.295,.06,WOOD,.014,X, n=40)
+    p.cylinder((0,y-.037,z),.268,.038,IVORY,.012,X,n=40)
+    for i in range(12):
+        a = tau*i/12
+        p.box((.222*sin(a),y-.066,z+.222*cos(a)),(.017,.014,.049 if i%3 else .074),
+              DARK,.004,(0,a,0),seg=1)
+    for a,l in [(-.958,.157),(1.044,.191)]:
+        p.stick((0,y-.072,z),(l*sin(a),y-.072,z+l*cos(a)),.015,DARK,8)
+    p.oval((0,y-.084,z),.033,GOLD,n=10)
+
+
+def santamaria():
+    """Two tiers of brickwork and pilasters, a clock and a sandstone portal."""
+    base = stage('SantaMariaInVia')
+    p = Part('Santuario',base,(0,-.011,.052))
+    p.box((0,.922,1.941),(3.357,2.13,3.892),BRICK,.052)
+    p.cut([(-1.765,3.844),(1.765,3.844),(0,4.363)],.92,2.234,ROOF)
+    p.cut([(-1.778,3.84),(1.778,3.84),(0,4.389)],-.224,.116,PALE)
+    p.cut([(-.909,3.886),(.909,3.886),(0,4.317)],-.281,.061,STONE)
+    for side in (-1,1):
+        p.stick((side*.91,-.322,3.886),(0,-.322,4.317),.048,PALE)
+        for j in range(13):
+            p.stick((0,-.178+j*.174,4.378),(side*1.737,-.178+j*.174,3.875),.032,TERRACOTTA,7)
+    p.stick((0,-.172,4.374),(0,-.172,4.748),.026,WOOD)
+    p.stick((-.104,-.172,4.637),(.104,-.172,4.637),.022,WOOD)
+    rng = Random(1503)
+    for i in range(220):
+        x,z = rng.uniform(-1.59,1.59), .15+.088*rng.randrange(41)
+        if abs(x) > .73 or z > 1.65:
+            p.box((x,-.152,z),(rng.uniform(.09,.193),.026,.061),
+                  rng.choice(['CA7959','D98459','C07149','E29565']),0)
+    for z,h,d,c in [(.126,.265,.182,STONE),(.282,.054,.224,SAND),
+                       (1.977,.173,.261,STONE),(2.083,.076,.368,PALE),
+                       (2.169,.101,.243,SAND),(3.737,.124,.261,STONE),
+                       (3.825,.087,.385,PALE)]:
+        p.box((0,-.185,z),(3.278+d,d,h),c,.014,seg=1)
+    for side in (-1,1):
+        for x in (side*.762,side*1.499):
+            for bottom,top in [(.295,1.876),(2.219,3.672)]:
+                p.box((x,-.205,(bottom+top)/2),(.196,.138,top-bottom),STONE,.009,seg=1)
+                for z,w,h in [(bottom+.05,.252,.102),(bottom+.128,.215,.041),
+                              (top-.071,.262,.074),(top-.015,.298,.05)]:
+                    p.box((x,-.218,z),(w,.202,h),SAND,.01,seg=1)
+        p.box((side*.447,-.261,.754),(.124,.163,1.253),PALE,.017,seg=1)
+        p.box((side*.447,-.281,1.412),(.179,.212,.074),TRIM,.012,seg=1)
+        p.box((side*.447,-.281,.224),(.179,.212,.134),STONE,.012,seg=1)
+        p.box((side*.178,-.251,.733),(.349,.106,1.103),WOOD,.019)
+        for z in (.483,.983):
+            p.box((side*.198,-.305,z),(.249,.037,.396),BROWN,.014)
+        p.oval((side*.058,-.32,.734),.027,GOLD,n=10)
+        for z in (.859,1.466,2.79,3.246):
+            p.box((side*1.132,-.184,z),(.41,.084,.359),'D5845E',.016,seg=1)
+    p.box((0,-.259,1.481),(1.13,.221,.112),PALE,.016)
+    p.line([(x,-.28,z) for x,z in arc(0,1.001,.741,.711,pi-.711)],.055,PALE)
+    rosette(p,0,-.231,1.611,.109)
+    for step in range(3):
+        p.box((0,-.555+.146*step,.045+.061*step),(1.59-.121*step,.278,.112),TRIM,.013,seg=1)
+    p.box((0,-.197,2.546),(.436,.131,.606),PALE,.028)
+    p.box((0,-.277,2.527),(.29,.067,.441),GLASS,.012)
+    p.box((0,-.313,2.527),(.038,.02,.426),SAND,.006)
+    p.box((0,-.313,2.55),(.326,.02,.031),SAND,.006)
+    clock(p,-.216,3.323)
+    # The small domed belfry sits to the left behind the facade.
+    x,y = -1.982,.94
+    p.cylinder((x,y,1.4),.396,2.81,BRICK,.035,n=24)
+    p.cylinder((x,y,2.804),.427,.114,PALE,n=24)
+    for j in range(6):
+        a = tau*j/6
+        p.cylinder((x+.313*cos(a),y+.313*sin(a),3.223),.066,.851,STONE,n=10)
+    p.turn((x,y,3.066),[(0,.211),(.061,.21),(.166,.153),(.264,.109),(.417,.071)],WOOD,16)
+    p.cylinder((x,y,3.651),.444,.138,PALE,n=24)
+    p.oval((x,y,3.724),(.389,.389,.39),'667885',n=20)
+    p.cylinder((x,y,4.172),.039,.213,WOOD)
+    for sign in (-1,1):
+        tree(base,sign*2.813,.315,1.698+sign*.243)
+        shrub(base,sign*2.58,-.54,.875)
+        shrub(base,sign*3.052,-.65,.623)
+        flowers(base,sign*2.513,-1.052)
+        flowers(base,sign*1.22,-.627,.67)
+    for phase in (0,1.15):
+        swift(base,phase)
+    volume(base,(1.365,-1.585,.082),-.122,RED,.562)
+    owl(base,(1.364,-1.591,.22),.629,fly=False)
+
+
+BUILDERS = {'santamaria': santamaria, 'palazzo': palazzo}
 
 
 if __name__ == '__main__':
