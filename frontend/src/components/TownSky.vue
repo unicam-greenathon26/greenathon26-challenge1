@@ -196,11 +196,11 @@ const birds = [
 }
 .swallowtail.morning { opacity: 1 }
 /* Narrow the horizontal circuit above the type on compact screens. */
-@media (max-width: 430px) and (max-aspect-ratio: 6/5) {
-  .swallowtail { --arc: .55 }
+@media (max-width: 590px) and (max-aspect-ratio: 6/5) {
+  .swallowtail { --arc: .63 }
 }
-@media (max-width: 364px) and (max-aspect-ratio: 6/5) {
-  .swallowtail { --arc: .38 }
+@media (max-width: 436px) and (max-aspect-ratio: 6/5) {
+  .swallowtail { --arc: .39 }
 }
 .swallowtail:not(.moving), .swallowtail:not(.morning) { animation-play-state: paused }
 .swift {
