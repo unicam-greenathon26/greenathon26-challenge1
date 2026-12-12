@@ -10,8 +10,9 @@ export function makeDesk({ root, mixer }, renderer, environment, small) {
   const returnTime = mixer.time;
   const scene = new THREE.Scene();
   scene.environment = environment;
+  scene.environmentIntensity = .46;
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 25);
-  const lamp = new THREE.DirectionalLight(0xffefd7, 2.03);
+  const lamp = new THREE.DirectionalLight(0xffedce, environment ? 1.21 : 1.61);
   lamp.position.set(-2.2, 4, 1.8);
   lamp.castShadow = true;
   lamp.shadow.mapSize.setScalar(small ? 1024 : 2048);
@@ -20,9 +21,9 @@ export function makeDesk({ root, mixer }, renderer, environment, small) {
   lamp.shadow.radius = .17;
   lamp.shadow.normalBias = .002;
   lamp.shadow.bias = -.00012;
-  const rim = new THREE.DirectionalLight(0xffe6c6, 1.37);
+  const rim = new THREE.DirectionalLight(0xffe0b0, .48);
   rim.position.set(1, 2.3, -3.4);
-  scene.add(lamp, rim, new THREE.HemisphereLight(0xf1f6ff, 0xcbacbc, 1.55), book);
+  scene.add(lamp, rim, new THREE.HemisphereLight(0xf1f6ff, 0xcbacbc, environment ? .547 : 1.07), book);
   book.position.set(0, -.253, 0);
   book.quaternion.identity();
 
