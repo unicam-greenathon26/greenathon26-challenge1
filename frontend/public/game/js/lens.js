@@ -13,7 +13,7 @@ function pip(at, zoom) {
 
 export const views = {
   palazzo: [
-    { key: 'arches', en: 'Arches', it: 'Archi', at: [-.64, 1.38, -1.32], yaw: .4, pitch: .18,
+    { key: 'arches', en: 'Arches', it: 'Archi', at: [-.8, 1.45, -1.32], yaw: .15, pitch: .067,
       zoom: 2.64, parts: ['Loggia', 'Loggia.001', 'Loggia.002'] },
     { key: 'oranges', en: 'Oranges', it: 'Arance', at: [-1.91, .68, 1.45], yaw: -.21, pitch: .23,
       zoom: 4.12, parts: ['Citrus', 'Citrus.001', 'Citrus.002', 'Citrus.003'] },
@@ -36,7 +36,7 @@ export const views = {
   rocca: [
     { key: 'fountain', en: 'Fountain', it: 'Fontana', at: [-.071, .74, 1.23], yaw: -.36, pitch: .418,
       zoom: 3.35, parts: ['Fontana'] },
-    { key: 'tower', en: 'Tower', it: 'Torre', at: [-2.41, 1.29, -.77], yaw: -.54, pitch: .33,
+    { key: 'tower', en: 'Tower', it: 'Torre', at: [-2.41, 1.32, -.77], yaw: .29, pitch: .25,
       zoom: 2.42, parts: ['Stonework'] },
     pip([1.56, .57, 1.26], 4.68),
   ],
