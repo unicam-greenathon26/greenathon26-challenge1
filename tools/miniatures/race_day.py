@@ -52,7 +52,8 @@ def course():
     for s,cloth,look,lead in [(-1,BLUE,0,.027),(0,RED,1,.41),(1,GREEN,2,-.32)]:
         size = .64
         at = (1.66*s,-4.315-lead,CARPET)
-        athlete = Player(None,at,size,cloth,look)
+        role = ('street-left','street-centre','street-right')[s+1]
+        athlete = Player(None,at,size,cloth,look,role=role,satchel=False)
         sprint(athlete,at,s)
 
 
