@@ -46,6 +46,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   let time = 0, elapsed = 0, dirty = true, paused = reducedMotion;
   let angle = .16, aim = .16, tilt = .31, targetTilt = .31, drag = null;
   let spin = null, drift = 0, sway = 0;
+  let reader = null;
   let zoom = 1, targetZoom = 1;
   let last = performance.now(), frameId, room = null, roomId = 0, interior;
   const loader = new GLTFLoader();
@@ -107,6 +108,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   }
 
   function resize() {
+    if (reader) return reader.desk.resize();
     width = canvas.clientWidth || innerWidth;
     height = canvas.clientHeight || innerHeight;
     renderer.setSize(width, height, false);
@@ -121,6 +123,10 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     frameId = requestAnimationFrame(frame);
     const dt = clamp((now - last) / 1000, 0, .09);
     last = now;
+    if (reader) {
+      if (!document.hidden) reader.desk.draw(reader.progress(dt, paused));
+      return;
+    }
     if (api.override) {
       if (document.querySelector('dialog[open]')) return;
       api.override(dt);
@@ -191,7 +197,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
     dirty = true;
   }
   canvas.addEventListener('pointerdown', (event) => {
-    if (event.button || api.override || room) return;
+    if (event.button || reader || api.override || room) return;
     if (!event.isPrimary) { drag = null; return; }
     spin = null;
     aim = angle;
@@ -207,7 +213,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   });
   canvas.addEventListener('lostpointercapture', () => { drag = null; });
   canvas.addEventListener('keydown', (event) => {
-    if (api.override || room) return;
+    if (reader || api.override || room) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       rotate(event.key === 'ArrowLeft' ? .34 : -.34);
     } else if (event.key === 'Home') {
@@ -236,6 +242,20 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       paused = value;
       if (paused) { spin = null; aim = angle; targetTilt = tilt; }
       dirty = true;
+    },
+    async read(progress, signal) {
+      const [{ makeDesk }, archive] = await Promise.all([import('./desk.js'), load('archivio')]);
+      if (signal.aborted || !archive || reader || room || api.override) return false;
+      const desk = makeDesk(archive, renderer, scene.environment, small);
+      if (!desk) return false;
+      reader = { desk, progress };
+      drag = null;
+      signal.addEventListener('abort', () => {
+        desk.close();
+        reader = null;
+        resize();
+      }, { once: true });
+      return true;
     },
     async showMedal() {
       // Keep the last scene visible until the reward is ready. Leaving the
