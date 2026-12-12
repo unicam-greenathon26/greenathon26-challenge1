@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onBeforeUnmount, onMounted } from 'vue'
+import { useApproach } from '../useApproach'
 import { useSkyMotion } from '../useSkyMotion'
 import { useVista } from '../useVista'
 import { useSoundscape } from '../soundscape'
@@ -13,6 +14,7 @@ const visible = ref(false)
 const { clouds, swifts, moving } = useSkyMotion(visible)
 const { enabled, loading } = useSoundscape(() => skies[selected.value]!.id, visible)
 const stage = ref<HTMLElement>()
+const nearby = useApproach(stage, 320)
 // Scrolling to #places can leave a fraction of a CSS pixel at the fold.
 // Treat that as out of view for both the soundscape and the moving details.
 const threshold = .01
@@ -33,7 +35,7 @@ const birds = [
   <div ref="stage" class="panorama" :class="[skies[selected]?.id, { paused, offscreen: !visible }]" aria-hidden="true">
     <div class="landscape">
       <template v-for="(sky, i) of skies" :key="sky.id">
-        <img v-if="wanted.has(i)" :src="'/panorama/' + sky.id + '.webp'" alt="" fetchpriority="high"
+        <img v-if="nearby && wanted.has(i)" :src="'/panorama/' + sky.id + '.webp'" alt="" fetchpriority="high"
           :class="{ lit: i === selected, previous: i === previous }"
           @load="loaded($event, i)" @error="unavailable(i)" />
       </template>
