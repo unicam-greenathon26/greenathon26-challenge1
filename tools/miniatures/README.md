@@ -248,8 +248,9 @@ render_project check_performance.py
 render_project cinema.py --width 1920 --samples 80 --save --metal
 python3 encode.py --master renders/Camerino-Kids.mp4
 render_project check_flight.py
-render_project flight.py --width 1920 --samples 80 --save --metal
-render_project cover.py --metal
+render_project flight.py departure courtyard rooftops --width 1920 --samples 80 --save --metal
+render_project flight.py race landing --width 1920 --samples 56 --save --metal
+render_project cover.py
 render_project spreads.py --metal
 python3 encode.py --film flight --master renders/Camerino-Flight.mp4
 npm install --prefix renders --no-save --package-lock=false sharp@0.35.6
