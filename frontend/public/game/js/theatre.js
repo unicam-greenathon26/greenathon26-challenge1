@@ -261,12 +261,12 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   const api = {
     setZoom(value) { targetZoom = value; dirty = true; },
     get exhibit() { return stage.classList.contains('exhibit') ? current?.id : null; },
-    inspect(view, options, onPick) {
+    inspect(view, names, onPick) {
       if (!api.exhibit) return;
       if (!inspection) {
         inspection = { angle, tilt };
-        picker.listen(current.root, Object.keys(options), part => {
-          if (part && inspection) onPick(options[part]);
+        picker.listen(current.root, names, (part, point) => {
+          if (part && inspection) onPick(part, point);
         });
       }
       spin = drag = null;

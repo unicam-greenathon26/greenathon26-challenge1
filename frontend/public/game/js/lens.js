@@ -56,8 +56,9 @@ const signs = {
 };
 
 // A tap on the far side of the courtyard should take you to that very tree.
-function tapped(view, part) {
+function tapped(view, part, point) {
   switch (part) {
+    case 'Stonework': return point.x > 0 ? { ...view, at: [2.41, 1.32, -.77], yaw: -.29 } : view;
     case 'Campanile.001': return { ...view, at: [1.36, 3.62, .05], yaw: .058 };
     case 'Swift.001': return { ...view, track: 'Swift001' };
     case 'Citrus': return { ...view, at: [-1.91, .68, -.63], yaw: .65 };
@@ -78,7 +79,7 @@ export function detailBar(dialog, world, t, zoom, setZoom) {
     if (!details) return false;
     zoom.max = '6';
     const targets = Object.fromEntries(details.flatMap(view =>
-      view.parts.map(part => [part, tapped(view, part)])));
+      view.parts.map(part => [part, view])));
     bar = document.createElement('div');
     bar.className = 'viewpoints';
     bar.setAttribute('role', 'group');
@@ -87,7 +88,7 @@ export function detailBar(dialog, world, t, zoom, setZoom) {
       for (const button of bar.children) {
         button.setAttribute('aria-pressed', String(button.dataset.view === view.key));
       }
-      world.inspect(view, targets, choose);
+      world.inspect(view, Object.keys(targets), (part, point) => choose(tapped(targets[part], part, point)));
       setZoom(view.zoom);
     }
     for (const view of [overview, ...details]) {

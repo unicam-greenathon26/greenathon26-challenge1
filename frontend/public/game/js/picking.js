@@ -54,9 +54,9 @@ export function makePicker(canvas, camera) {
   function hit(x, y, rect) {
     point.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2);
     ray.setFromCamera(point, camera);
-    const closest = ray.intersectObjects(meshes, false)[0]?.object;
+    const closest = ray.intersectObjects(meshes, false)[0];
     for (const [name, parts] of subjects) {
-      if (parts.includes(closest)) return name;
+      if (parts.includes(closest?.object)) return { name, point: closest.point };
     }
   }
 
@@ -98,7 +98,7 @@ export function makePicker(canvas, camera) {
     if (!selection) return;
     const { match } = selection;
     selection = null;
-    respond(match);
+    respond(match?.name, match?.point);
   });
 
   return { listen, mark, follow, clear };
