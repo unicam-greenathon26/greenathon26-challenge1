@@ -3,6 +3,7 @@
 import { ambience, stageSounds } from './foley.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { footlights } from './contact.js';
+import { bonfire } from './bonfire.js';
 import { makePicker } from './picking.js';
 import { playSet } from './miniature.js';
 import { stageFinish } from './finishes.js';
@@ -56,6 +57,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       const request = loader.loadAsync(file).then((gltf) => {
         const { root, mixer, action } = playSet(gltf);
         glaze(root);
+        if (id === 'vigilia') bonfire(root, mixer, small);
         return { id, root, mixer, action, updateContacts: footlights(root, id) };
       }).catch((error) => {
         sets.delete(id);
