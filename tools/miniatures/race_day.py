@@ -10,6 +10,7 @@ from model import Part, linear
 
 LINE = -18.04
 STRIDE = .82/.326
+CARPET = .021
 
 
 def sprint(athlete, at, lane):
@@ -34,21 +35,23 @@ def sprint(athlete, at, lane):
 
 def course():
     track = Part('Traguardo')
-    track.box((0,-17.214,.007),(6.37,27.398,.028),'BC392F',.006)
+    track.box((0,-17.214,CARPET-.014),(6.37,27.398,.028),'BC392F',.006)
     for s in (-1,1):
         for x,w in [(2.857,.043),(3.031,.153),(3.136,.01)]:
             track.box((s*x,-17.214,.019),(w,27.398,.017),GOLD,.003)
         for k in range(75):
             y = -3.706-.3639*k
             track.box((s*2.694,y,.024),(.079,.079,.011),IVORY,.002,(0,0,pi/4),seg=1)
+    # The stripe and diamonds are woven into the carpet. Keep both
+    # threads below the 0.5 mm contact tolerance of the planted soles.
     for dy,w,c in [(-.351,.063,GOLD),(0,.386,IVORY),(.351,.063,GOLD)]:
-        track.box((0,LINE+dy,.024),(5.76,w,.014),c,.002,seg=1)
+        track.box((0,LINE+dy,CARPET-.0001),(5.76,w,.0005),c,0)
     for j in range(7):
         x = (j-3)*.775
-        track.box((x,LINE,.031),(.178,.178,.009),'AB4429',.002,(0,0,pi/4),seg=1)
+        track.box((x,LINE,CARPET+.0001),(.178,.178,.0005),'AB4429',0,(0,0,pi/4))
     for s,cloth,look,lead in [(-1,BLUE,0,.027),(0,RED,1,.41),(1,GREEN,2,-.32)]:
         size = .64
-        at = (1.66*s,-4.315-lead,.021)
+        at = (1.66*s,-4.315-lead,CARPET)
         athlete = Player(None,at,size,cloth,look)
         sprint(athlete,at,s)
 
