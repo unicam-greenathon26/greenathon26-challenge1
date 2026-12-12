@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onBeforeUnmount, onMounted } from 'vue'
 import Icon from './Icon.vue'
 
 const skies = [
@@ -8,10 +8,19 @@ const skies = [
   { id: 'night', name: 'Night', icon: 'moon' },
 ]
 const selected = ref(1)
+const paused = ref(false)
+const visible = ref(true)
+const stage = ref<HTMLElement>()
+const observer = new IntersectionObserver(([entry]) => { visible.value = !!entry?.isIntersecting })
+onMounted(() => { if (stage.value) observer.observe(stage.value) })
+onBeforeUnmount(() => observer.disconnect())
+
+// Vary the size, phase and formation of the swifts in the two flocks.
+const birds = [[0, 0, 17], [3, -1.6, 14], [6.8, .75, 22], [8, -3, 13], [11, -.45, 16], [15.5, -2.3, 10]]
 </script>
 
 <template>
-  <div class="panorama" :class="skies[selected]?.id" aria-hidden="true">
+  <div ref="stage" class="panorama" :class="[skies[selected]?.id, { quiet: paused || !visible }]" aria-hidden="true">
     <div class="landscape">
       <img
         v-for="(sky, i) of skies" :key="sky.id"
@@ -19,8 +28,28 @@ const selected = ref(1)
         :class="{ lit: i === selected }"
       />
     </div>
+    <div class="flocks">
+      <div v-for="group of 2" :key="group" class="flock">
+        <svg v-for="([x, y, w], i) of birds" :key="i" viewBox="0 0 42 21"
+          :style="{ left: x + 'vmax', top: y + 'vmax', width: w + 'px', '--bird': i }">
+          <path d="M1 3Q13 3 21 13Q28 0 41 1Q29 5 24 16L26 20L20 17L16 20L18 15Q13 8 1 3Z"/>
+        </svg>
+      </div>
+    </div>
+    <div class="falling-star"></div>
     <div class="shade"></div>
+    <div class="lights">
+      <i v-for="n of 38" :key="n" :style="{
+        left: (n * 31.7 % 100) + '%', bottom: ((n ** 2 * 3.8) % 31) + '%',
+        animationDuration: (6 + n % 8) + 's', animationDelay: -(n * 3.57) + 's',
+        '--drift': (n % 2 ? 1 : -1) * (n % 5 + 2) + 'vw',
+      }"></i>
+    </div>
   </div>
+  <button type="button" class="motion" :aria-label="paused ? 'Play landscape animation' : 'Pause landscape animation'"
+    :title="paused ? 'Play animation' : 'Pause animation'" @click="paused = !paused">
+    <Icon :name="paused ? 'play' : 'pause'" :size="16" />
+  </button>
   <div class="daylight" role="group" aria-label="Change the time of day">
     <span aria-live="polite"><span :key="selected">{{ skies[selected]?.name }}</span></span>
     <div class="times" :style="{ '--current': selected }">
@@ -75,5 +104,84 @@ const selected = ref(1)
   .daylight > span { display: none }
   .times { --side: 40px; padding: 3px }
   .times::before { inset: 3px auto auto 3px }
+}
+
+.motion {
+  position: absolute; bottom: calc(var(--bottom) + 6px); left: 50%; transform: translateX(-50%);
+  display: grid; place-items: center; border: 1px solid #fff6; border-radius: 50%; width: 42px; height: 42px;
+  transition: background .3s;
+}
+.motion:hover { background: #ffffff30 }
+.landscape { transform-origin: 70% 40%; animation: approach 18s ease-in-out infinite alternate }
+@keyframes approach {
+  from { transform: scale(1.002) }
+  to { transform: scale(1.055) }
+}
+.flocks, .lights { position: absolute; inset: 0; z-index: 3; transition: opacity 1s }
+.night .flocks, .day .lights { opacity: 0 }
+.flock {
+  position: absolute; top: 26%; left: 0;
+  animation: over-hills 36s linear infinite -11s;
+}
+.flock:nth-child(2) { animation-delay: -29s; top: 22%; scale: .68 }
+.flock svg {
+  position: absolute; fill: #102032;
+  animation: wings 2.45s ease-in-out infinite;
+  animation-delay: calc(var(--bird) * -.23s); transform-origin: 50% 70%;
+}
+@keyframes wings {
+  0%, 38%, 75%, 100% { transform: rotate(12deg) scaleY(.78) }
+  8%, 22% { transform: rotate(3deg) scaleY(-.46) }
+  15%, 29% { transform: rotate(-4deg) scaleY(1.05) }
+  56% { transform: rotate(-8deg) scaleY(.56) }
+}
+@keyframes over-hills {
+  0% { transform: translate(92vw, -9vh) scale(.5); opacity: 0 }
+  12% { transform: translate(75vw, 1vh) scale(.85); opacity: .9 }
+  29% { transform: translate(55vw, 2vh) rotate(-8deg) }
+  48% { transform: translate(32vw, -10vh) rotate(12deg) scale(.65); opacity: .3 }
+  70%, 100% { transform: translate(5vw, -8vh) scale(.5); opacity: 0 }
+}
+.falling-star {
+  position: absolute; top: 8%; left: 60%; opacity: 0; width: 112px; height: 2px; z-index: 2;
+  background: linear-gradient(90deg,#fffc,transparent); border-radius: 100%; rotate: -25deg;
+}
+.night .falling-star { animation: star 9s 1.1s linear infinite }
+@keyframes star {
+  0% { transform: translateX(0) scaleX(.05) }
+  2% { opacity: 1 }
+  6% { transform: translateX(-16vw); opacity: .8 }
+  10%,100% { transform: translateX(-27vw) scaleX(.05); opacity: 0 }
+}
+.lights i {
+  position: absolute; border-radius: 50%; width: 3px; height: 3px;
+  background: #ffeda3; box-shadow: 0 0 5px 1px #ffce5c, 0 0 13px 3px #f3922680;
+  animation: float-up ease-in-out infinite;
+}
+.lights i:nth-child(3n) { width: 2px; height: 2px }
+@keyframes float-up {
+  0%, 100% { transform: scale(.2); opacity: 0 }
+  28% { transform: translate(1vw,-4vh); opacity: .88 }
+  45% { opacity: .08 }
+  56% { transform: translate(var(--drift),-10vh) scale(.8); opacity: .8 }
+  85% { transform: translate(0,-14vh) scale(.3); opacity: 0 }
+}
+@supports (animation-timeline: scroll()) {
+  .panorama:not(.quiet) { animation: horizon linear both; animation-timeline: scroll(); animation-range: 0 100vh }
+  @keyframes horizon { to { transform: translateY(28%) scale(1.12) } }
+}
+.quiet * { animation-play-state: paused }
+@media (max-width: 700px) {
+  .daylight { gap: 6px }
+  .motion { height: 36px; width: 36px }
+}
+@media (max-width: 372px) {
+  .times { --side: 34px }
+  .motion { left: 49%; bottom: calc(var(--bottom) + 3px) }
+  .daylight { bottom: calc(var(--bottom) + 3px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion, .flocks, .lights, .falling-star { display: none }
+  .panorama, .landscape { animation: none !important }
 }
 </style>
