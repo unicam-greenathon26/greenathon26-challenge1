@@ -35,7 +35,8 @@ export function footlights(root, chapter) {
   // since its animated children include the entire owl.
   const cover = root.getObjectByName('Perch')?.parent;
   const bound = cover?.userData.name?.startsWith('Bound volume');
-  let book = { camerino: .63, archivio: 1.017 }[chapter] ?? 1.015;
+  // Older cached models have no separate perch.
+  let book = { camerino: .63, archivio: 1.017, palazzo: .447, duomo: .213, rocca: .213, santamaria: .22 }[chapter] ?? 1.015;
   if (bound) {
     if (!cover.geometry.boundingBox) cover.geometry.computeBoundingBox();
     const top = new THREE.Vector3(0, cover.geometry.boundingBox.max.y, 0);
