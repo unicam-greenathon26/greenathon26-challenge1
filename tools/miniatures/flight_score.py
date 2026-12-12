@@ -74,3 +74,69 @@ def ensemble():
     chime(22.686,93,.028,-.24)
     chime(28.64,74,.069,-.08)
     chime(28.78,81,.033,.31)
+
+
+def wings(start,duration,pan,gain):
+    # The glides and downstrokes follow companion.animate()'s four-second cycle.
+    t = seconds(duration)
+    a = TAU*t/4
+    stroke = np.sin(12*a+.46*np.sin(2*a))
+    effort = 1-(.5+.5*np.cos(2*a-1.621))**6
+    motion = effort*(np.maximum(0,stroke)**3+.264*np.maximum(0,-stroke)**3)
+    pulse = np.clip(t*4,0,1)*np.clip((duration-t)*2.1,0,1)
+    sound = hiss(t,105,647)+.46*hiss(t,1007,6116)
+    play(start,sound*motion*pulse,gain,pan)
+
+
+def location_sound():
+    from ambience import Air
+
+    landscape = Air(978)
+    landscape.breeze()
+    landscape.reply(.315,1948,-.52,.022,2)
+    landscape.reply(4.529,1539,.65,.017,3)
+    landscape.bell(12.481,62,.031,-.47)
+    landscape.bell(13.594,67,.023,.47)
+    landscape.bell(15.026,62,.03,-.369)
+    landscape.crickets(24.314,5.044,.654,.008)
+    landscape.crickets(25.735,3.376,-.653,.0064)
+    score.mix += landscape.audio*.789
+    wings(37/24,6-37/24,.174,.017)
+    for start,length,pan,level in [(6,6,-.135,.018),(12,6,.067,.012),
+                                   (18,6,.24,.013),(24,116/24,-.047,.017)]:
+        wings(start,length,pan,level)
+    # Light air movement underneath the glide. The sound opens up through
+    # the courtyard, then gets louder again when the camera passes the roofs.
+    for at,span,pan,level in [(2.076,1.71,-.07,.0085),(6.681,2.035,-.44,.012),
+                               (10.3,1.724,.482,.007),(12.093,5.87,-.133,.013),
+                               (18.152,2.517,.271,.0084),(23.73,2.478,-.177,.01)]:
+        t = seconds(span)
+        air = hiss(t,97,473)+.465*hiss(t,575,2090)
+        play(at,air*np.sin(PI*t/span)**2,level,pan)
+    # Match the stride phases, including the staggered outside runners.
+    for side in (-1,0,1):
+        for beat in range(22):
+            p = (beat/2-(.738+side*1.92)/TAU)*6/11 % 6
+            t = seconds(.219)
+            step = hiss(t,108,311)*np.exp(-29*t)+.64*hiss(t,701,2346)*np.exp(-72*t)
+            heard = .29+.71*np.clip(p-2.37,0,1)
+            play(18+p,step*(1-np.exp(-926*t)),.044*heard,.456*side)
+    # Water droplets, and two soft contacts with the book cover.
+    t = seconds(6.118)
+    water = hiss(t,412,1054)+hiss(t,2685,6791)
+    play(23.862,water*np.sin(PI*t/6.118)**1.39,.00384,-.426)
+    for _ in range(101):
+        t = seconds(.118)
+        bubble = TAU*rng.uniform(690,2540)*(t+1.236*t*t)
+        wave = np.sin(bubble)*np.exp(-61*t)*(1-np.exp(-1236*t))
+        play(rng.uniform(24.461,29.4),wave,rng.uniform(.005,.017),rng.uniform(-.7,.1))
+    for delay,pan in [(0,-.061),(.035,.117)]:
+        t = seconds(.114)
+        play(24+116/24+delay,hiss(t,420,2033)*np.exp(-52*t),.046,pan)
+
+
+if __name__ == '__main__':
+    score.mix = np.zeros((RATE*30,2))
+    ensemble()
+    location_sound()
+    score.master(Path(sys.argv[1]))
