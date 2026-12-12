@@ -445,11 +445,21 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     // Leave room for the bell tower above and the street controls below.
     const arrival = st.target && st.s < 1;
     const far = arrival ? 10 : (portrait ? 9.6 : 7.65);
-    let back = 2.8;                                                // step back from the person until a wall would be in the way
-    const sx = Math.cos(yaw) * 0.5, sz = -Math.sin(yaw) * 0.5;     // also keep a little room on both sides of the camera
-    const blocked = (d) => { const x = p.x - Math.sin(yaw) * d, z = p.z - Math.cos(yaw) * d; return indoors(x, z) || indoors(x + sx, z + sz) || indoors(x - sx, z - sz); };
-    while (back < far && !blocked(back + 0.9)) back += 0.4;
-    st.back += (back - st.back) * (st.snap || reducedMotion ? 1 : Math.min(1, dt * 4)); back = st.back;
+    // Start the clearance check at the guide. At a tight turn even the
+    // first metre behind the guide can fall inside an adjoining building.
+    function clearDistance(tx, tz, limit) {
+      const sx = tz * .36, sz = -tx * .36;
+      for (let d = .66; d < limit + .35; d += .32) {
+        const x = p.x + tx * d, z = p.z + tz * d;
+        if (indoors(x, z) || indoors(x + sx, z + sz) || indoors(x - sx, z - sz)) {
+          return Math.max(.46, d - .48);
+        }
+      }
+      return limit;
+    }
+    const available = clearDistance(-Math.sin(yaw), -Math.cos(yaw), far);
+    st.back = st.snap || reducedMotion ? available : Math.min(available, st.back + dt * 5);
+    const back = st.back;
     const up = (arrival ? 3.08 : portrait ? 5.2 : 4.2) + (far - back) * 0.45;      // closer in means looking down more, so the person stays in view
     const lead = 3 * (back / far);
     desAt.set(p.x + Math.sin(yaw) * lead, arrival ? 3.05 : 1.8, p.z + Math.cos(yaw) * lead);
@@ -457,6 +467,16 @@ export async function createTown({ renderer, canvas, reducedMotion = false, bann
     const a = st.snap || reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
     st.snap = false;
     camPos.lerp(desPos, a); camAt.lerp(desAt, a);
+    if (a < 1) {
+      // The eased camera may take a shortcut through a corner between two
+      // valid poses. Clip that last leg too, especially during fast travel.
+      const dx = camPos.x - p.x, dz = camPos.z - p.z, d = Math.hypot(dx, dz) || .01;
+      const visible = clearDistance(dx / d, dz / d, d);
+      if (visible < d) {
+        camPos.x = p.x + dx * visible / d;
+        camPos.z = p.z + dz * visible / d;
+      }
+    }
     st.cox += (st.ox - st.cox) * a; st.coy += (st.oy - st.coy) * a;
     camera.position.copy(camPos); camera.lookAt(camAt);
     camera.setViewOffset(w, h, st.cox * w, st.coy * h, w, h);
