@@ -6,7 +6,7 @@ import bpy
 from model import block, paint
 
 # Value of the heat field and its radiance across the flame.
-SPECTRUM = [(0,'000000'),(.074,'AD2011'),(.29,'F9630A'),(.6,'FFA322'),(1,'FFDD76')]
+SPECTRUM = [(0,'000000'),(.117,'CA1B05'),(.41,'FF5E0A'),(.74,'FF9515'),(1,'FFDD57')]
 
 
 def flame_shader():
@@ -65,7 +65,7 @@ def flame_shader():
         link(src,port)
     noise = node('TexNoise',-1613,111,'Hot eddies')
     noise.noise_dimensions = '4D'
-    for k,value in [('Scale',1.936),('Detail',3.246),('Roughness',.537),('Distortion',.216),
+    for k,value in [('Scale',2.693),('Detail',2.427),('Roughness',.513),('Distortion',.407),
                     ('Vector',lookup.outputs[0]),('W',round_trip)]:
         plug(value,noise.inputs[k])
 
@@ -76,17 +76,17 @@ def flame_shader():
     xy = arithmetic('MULTIPLY',-1601,381,'Cross section',coords,(1,1,0),vector=True)
     radial = arithmetic('ADD',-949,233,'Folded section',xy,warp,vector=True)
     radius = arithmetic('LENGTH',-745,223,'Radius',radial,vector=True)
-    cut = arithmetic('MULTIPLY_ADD',-943,-128,'Taper',z,-.247,.671)
+    cut = arithmetic('MULTIPLY_ADD',-943,-128,'Taper',z,-.217,.566)
     boundary = arithmetic('SUBTRACT',-535,174,'Cone',cut,radius)
-    coarse = arithmetic('MULTIPLY_ADD',-929,-394,'Licks of flame',noise.outputs['Fac'],.845,-.4225)
+    coarse = arithmetic('MULTIPLY_ADD',-929,-394,'Licks of flame',noise.outputs['Fac'],1.206,-.603)
     heat = arithmetic('ADD',-307,224,'Heat',boundary,coarse)
     floor = arithmetic('MULTIPLY_ADD',-525,-177,'Coal bed',z,4.6,-.787)
     above = arithmetic('MINIMUM',-83,237,'Above the grate',heat,floor)
-    power = arithmetic('MULTIPLY',143,163,'Flame profile',above,3.682)
+    power = arithmetic('MULTIPLY',143,163,'Flame profile',above,3.91)
     power.node.use_clamp = True
     hue = ramp(351,112,'From red edges to a golden heart',SPECTRUM,power)
-    glow = arithmetic('MULTIPLY',651,14,'Firelight',hue,(23.,23.,23.),vector=True)
-    opacity = arithmetic('MULTIPLY',649,249,'Extinction',power,(2.9,3.41,4.81),vector=True)
+    glow = arithmetic('MULTIPLY',651,14,'Firelight',hue,(17.,13.,8.),vector=True)
+    opacity = arithmetic('MULTIPLY',649,249,'Extinction',power,(3.12,3.61,4.33),vector=True)
     volume = node('VolumeCoefficients',899,263,'Glowing vapour')
     plug(opacity,volume.inputs['Absorption Coefficients'])
     plug((0,0,0),volume.inputs['Scatter Coefficients'])
