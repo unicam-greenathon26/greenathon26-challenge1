@@ -5,7 +5,7 @@ small details such as pots and books are original, with the city's inventory
 and architectural photographs as visual references. See README for sources.
 """
 import argparse
-from math import cos, sin, tau, pi
+from math import atan2, cos, sin, tau, pi, hypot
 from pathlib import Path
 from random import Random
 import sys
@@ -13,8 +13,9 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from model import Part, X, frames, reset
+from model import Part, X, frames, linear, reset
 from citrus import plant
+import swifts
 from actors import DARK, GOLD, IVORY, BROWN, RED, BLUE, owl
 from scenery import stage, arch, flowers, shrub, volume, tree, PINE, WOOD, STONE, ROOF, TERRACOTTA
 from studio import save, export
@@ -141,26 +142,21 @@ def palazzo():
 
 
 def swift(base, offset):
-    """Bank around the clock in an ellipse, with alternating glides and flaps."""
-    bird = Part('Swift',base)
-    bird.oval((0,0,0),(.062,.166,.064),DARK,n=10)
-    bird.oval((0,-.096,-.026),(.058,.093,.051),IVORY,n=10)
-    bird.oval((0,-.099,.028),.064,DARK,n=10)
-    bird.oval((0,-.161,.016),(.031,.055,.021),GOLD,n=8)
-    for side in (-1,1):
-        bird.oval((side*.038,.151,.001),(.025,.112,.017),DARK,(0,0,-side*.27),n=8)
-        wing = Part('Sickle wing',bird,(side*.039,-.041,.014))
-        wing.turn((0,0,0),[(0,.047,.08),(.127,.045,.099,0,.029),
-                  (.238,.027,.063,.017*side,.089),(.381,.007,.012,.083*side,.251)],
-                  '304A67',10,(0,side*pi/2,0))
-        for f,t in frames(2):
-            a = t+offset
-            sweep = .094+.067*sin(3*a)+.743*cos(17*a)*(.56+.44*cos(3*a))
-            wing.key(f,rot=(0,-side*sweep,0))
-    for f,t in frames(3):
-        a = t+offset
-        bird.key(f,at=(3.034*cos(a),3.004*sin(a),3.872+.611*sin(2*a+.41)+offset*.374),
-                 rot=(.11*sin(2*a),.471+.21*cos(3*a),a+pi))
+    """Descend past the clock, then climb at the tangent to the ellipse."""
+    def orbit(a,beat,turn):
+        x,y = 3.219,3.098
+        at = (x*cos(a),y*sin(a),3.872+.611*sin(2*a+.41)+offset*.374-.0032*beat)
+        dx,dy,dz = -x*sin(a),y*cos(a),1.222*cos(2*a+.41)
+        # Keep the heading continuous at the back of the ellipse.
+        heading = pi+a+atan2((x-y)*cos(a)*sin(a),x*sin(a)**2+y*cos(a)**2)
+        return at,(-atan2(dz,hypot(dx,dy)),.478+.28*turn+.136*cos(3*a),heading)
+
+    bird,rig = swifts.anatomy(base,'Swift',2.22)
+    # Roll about the long axis before aiming the beak up or down.
+    bird.obj.rotation_mode = 'YXZ'
+    swifts.animate(bird,rig,phase=offset,path=orbit)
+    linear([bird])
+    return bird
 
 
 def clock(p, y, z):
