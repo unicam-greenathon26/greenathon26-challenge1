@@ -168,16 +168,7 @@ Open `Pip and the Palio.blend` or `Pip over Camerino.blend` in `renders/portable
 
 `check_flight.py` projects the owl into each camera at every frame. It checks the view to the head and the intersections of the authored meshes before optional render smoothing. Only the opening contact on the rolled map and the final perch on the book are expected. View a quick sample with `render_project flight.py landing --out renders/check --width 640 --samples 4 --frames 1 73 74 117 144`.
 
-**Sets/guide.blend** opens on the idle take. To switch the whole costume to another of the four synchronized NLA takes, open the Python Console in Blender and run the following. Substitute `walk`, `run` or `idle` to change back. All four loop in four seconds.
-
-```py
-for obj in bpy.context.scene.objects:
-    if obj.animation_data:
-        for track in obj.animation_data.nla_tracks:
-            track.mute = track.name != "glide"
-
-bpy.context.scene.frame_set(9)
-```
+**Sets/guide.blend** has four scenes. Use the scene selector to switch between **01 Idle**, **02 Walk**, **03 Run** and **04 Glide**. Each has a different costume colour and a continuous four-second loop. The NLA editor shows the synchronized take for each joint. Each scene has its own Livery material.
 
 **Sets/pip.blend** has a complete eight-second takeoff and landing on the guide. The web version blends the two flight tracks as the visitor starts and stops. A separate pivot tracks the stitched satchel while perched. In flight, the owl banks clear of the hat and the guide’s footsteps no longer rock its wings. When motion is paused Pip stays on the rolled map.
 
