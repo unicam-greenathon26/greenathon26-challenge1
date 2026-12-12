@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { playSet } from './miniature.js';
+import { mountFacades } from './facades.js';
 import { shadow } from './contact.js';
 
 // The front of the church faces along the footprint's outward normal.
@@ -11,6 +12,7 @@ export async function dressTown({ scene, spots, markEdges, route }) {
   templates?.removeFromParent();
   const church = root.getObjectByName('SanVenanzio');
   const edge = markEdges.basilica;
+  const showFacades = templates && mountFacades(scene, templates, route, edge);
   church.position.set(edge.mx, 0, edge.mz);
   church.rotation.y = Math.atan2(edge.nx, edge.nz);
   const fire = root.getObjectByName('Bonfire');
@@ -27,6 +29,7 @@ export async function dressTown({ scene, spots, markEdges, route }) {
 
   return (dt, distance, point, camera) => {
     showFurniture(point, camera);
+    showFacades?.(camera);
     root.visible = distance < 175;
     if (root.visible && dt) {
       mixer.update(dt);

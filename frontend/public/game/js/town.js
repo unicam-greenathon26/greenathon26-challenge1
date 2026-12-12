@@ -166,6 +166,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
   }
 
   // ---- houses on the real footprints ---------------------------------------------------------------
+  const walls = [];
   const markEdges = {};                       // for each named place: the wall that faces the route
   {
     const plaster = (g, w, h) => {               // white wall with faint streaks and blotches; the house colour is multiplied in
@@ -290,6 +291,10 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
         if (len < 0.3) continue;
         const bays = Math.max(1, Math.round(len / BAY)), nx = out * dz / len, nz = -out * dx / len;
         const u0 = Math.floor(rnd() * 4) / 4, w0 = Math.floor(rnd() * 2) / 2;                  // start on a different bay of the picture each time
+        if (b.mark !== 'basilica') walls.push({
+          a, dx, dz, nx, nz, len, bays, h, g0, floors, colour: b.k,
+          start: u0*4, upper: w0*2, palace: b.mark === 'palazzo',
+        });
         panel(lo, a, c, -0.2, g0, nx, nz, out > 0, u0, u0 + bays / 4, 1, 0.8, 1);     // starts just below the paving, so no gap shows under the wall
         if (h > g0) panel(hi, a, c, g0, h, nx, nz, out > 0, w0, w0 + bays / 2, floors, 1, 1);
         // paving beside the wall and around its corner, so houses stand on stone, not on grass
@@ -388,7 +393,7 @@ export async function createTown({ renderer, canvas, isPaused = () => false, ban
     .catch(error => console.warn('Using the quiet street.', error));
 
   let updatePiazza;
-  const piazza = dressTown({ scene, spots, markEdges, route: { at, indoors, length: LENGTH, members } })
+  const piazza = dressTown({ scene, spots, markEdges, route: { at, indoors, length: LENGTH, members, walls } })
     .then((update) => { updatePiazza = update; })
     .catch((error) => {
       console.warn('Using illustrations for the square.', error);
