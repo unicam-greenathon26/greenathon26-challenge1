@@ -36,6 +36,7 @@ export function initCinema({ t, chapters, goTo }) {
   let stop = -1
 
   function place() {
+    if (!dialog.open) return
     const index = Math.min(chapters.length - 1, Math.floor(video.currentTime / SECONDS))
     if (stop === index) return
     stop = index
@@ -96,6 +97,7 @@ export function initCinema({ t, chapters, goTo }) {
     dialog.showModal()
     dialog.scrollTop = 0
     const compact = matchMedia('(max-width: 700px)').matches || navigator.connection?.saveData
+    video.poster = 'assets/stage/film.webp'
     video.src = 'assets/stage/camerino-kids' + (compact ? '-small' : '') + '.mp4'
     for (const track of video.querySelectorAll('track')) {
       track.src = 'assets/stage/' + track.srclang + '.vtt'
@@ -104,6 +106,9 @@ export function initCinema({ t, chapters, goTo }) {
     start()
   }
 
+  guide.addEventListener('toggle', () => {
+    if (guide.open) get('li button[aria-current="step"]')?.scrollIntoView({ block: 'nearest' })
+  })
   button.addEventListener('click', open)
   close.addEventListener('click', () => dialog.close())
   navigation.addEventListener('click', () => { place(); visit(stop) })
@@ -116,6 +121,8 @@ export function initCinema({ t, chapters, goTo }) {
   window.addEventListener('pagehide', () => video.pause())
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
   dialog.addEventListener('close', () => {
+    // A close event can arrive after the next click has reopened the film.
+    if (dialog.open) return
     video.pause()
     video.removeAttribute('src')
     video.load()
