@@ -92,9 +92,11 @@ def roses(p):
             blossom = (x+.213*cos(a),.33*sin(a),h+.064+.026*cos(3*a))
             rot = (.88*-sin(a),.68*cos(a),a)
             colour = ('C82035','FF4655') if i%2 else ('E95263','FFA595')
-            p.turn(blossom, [(-.88*r,.41*r),(-.18*r,r),(.34*r,.95*r),
-                             (.52*r,.87*r)], colour[0], 7, rot)
-            p.oval(blossom, (.82*r,.81*r,.91*r), colour[1], rot, n=6)
+            # A furled bud inside a scalloped skirt of petals.
+            p.turn(blossom, [(-.86*r,.41*r),(.12*r,1.08*r),(.48*r,.95*r)],
+                   colour[0], 15, rot, pleat=.15)
+            p.turn(blossom, [(.37*r,.51*r),(.71*r,.697*r),(.92*r,.523*r)],
+                   colour[1], 7, rot)
         p.oval((x,0,h+.164),.101,'FFDDD0', n=7)
 
 
@@ -120,9 +122,11 @@ def poppies(p):
         crown(p, (x,y,.041), (.216,.162,.183), '3C6D33','A9C34D', a, 5)
         p.stick((x*.8,y*.8,0), (x,y,h), .015, '568539', n=4)
         bud = (x,y,h)
+        rot = (.37*sin(a),.36*cos(a),a)
         p.turn(bud, [(-.037,.044),(.023,.116),(.059,.122)],
-               'FF5635' if i%3 else 'FFDA6E', 7, (.37*sin(a),.36*cos(a),a))
-        p.oval(bud,.067, '642839' if i%3 else 'F89E17', n=5)
+               'FF5635' if i%3 else 'FFDA6E', 8, rot, pleat=.12)
+        p.turn(bud, [(.049,.05),(.083,.043),(.091,.022)],
+               '642839' if i%3 else 'F89E17', 6, rot)
 
 
 def garden():
