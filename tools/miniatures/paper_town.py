@@ -139,3 +139,60 @@ def cathedral(pages):
     for s in (-1,1):
         campanile(panel,s)
     return panel
+
+
+def house(pages, x, a, width, eave, paint):
+    p = card(pages,'Town house',x,a,eave*.58,(0,))
+    half = width/2
+    p.box((0,0,eave/2),(width,.009,eave),paint,.001)
+    p.cut([(-half,eave-.001),(half,eave-.001),(0,eave+.089)],0,.009,paint)
+    trim(p,0,.013,width,.025,RUST,.005)
+    trim(p,0,.186,width,.012,CREAM,.005)
+    trim(p,0,eave,width,.013,CREAM,.005)
+    p.cylinder((0,-.006,eave+.032),.019,.008,RUST,.001,X,20)
+    p.box((half*.61,0,eave+.064),(.041,.009,.105),RUST,.0007)
+    trim(p,half*.61,eave+.116,.059,.022,CORAL,.002)
+    for side in (-1,1):
+        p.stick((side*(half+.014),-.007,eave),(0,-.007,eave+.095),.012,RUST,n=9)
+    for k in range(7):
+        x0 = k*.018-.054
+        p.stick((x0,-.007,.013),(x0,-.007,.133),.009,
+                ('855135','A25537')[k%2])
+    p.cylinder((0,-.006,.124),.059,.008,INK,.001,X,24)
+    p.cylinder((0,-.009,.124),.048,.008,'9D4B35',.001,X,24)
+    p.cylinder((.026,-.016,.071),.009,.005,LIGHT,.001,X,12)
+    light = Part('Windows',p,finish='Lamplight')
+    for s in (-1,1):
+        u,z = s*.066,(eave+.18)/2
+        trim(p,u,z,.083,.101,CREAM,.006)
+        trim(p,u,z,.064,.091,INK,.0077)
+        trim(light,u,z,.048,.077,'FFC16C',.0097)
+        trim(p,u,z,.006,.089,RUST,.013)
+        trim(p,u,z+.01,.06,.007,RUST,.013)
+        trim(p,u,z-.046,.096,.012,VELLUM,.012)
+        for t in (-1,1):
+            trim(p,u+.043*t,z,.017,.089,TEAL,.011)
+    return p
+
+
+def cypress(pages,x,a,h):
+    p = card(pages,'Folded cypress',x,a,h*.441,(0,))
+    trim(p,0,.105,.035,.206,'985135',0)
+    for sign,col in ((1,'17856E'),(-1,'085E59')):
+        edge = [(0,.106),(.029,.121),(.059,.157),(.07,h*.433),
+                (.052,h*.722),(.023,h*.91),(0,h)]
+        p.cut([(sign*u,z) for u,z in edge[::sign]],0,.009,col)
+        for i in range(5):
+            z = .17+i*(h-.17)/6
+            p.stick((sign*.012,-.006,z),(sign*.038,-.006,z+.036),.0032,
+                    'A9D98B' if sign==1 else '47AD83')
+    return p
+
+
+def town(pages):
+    """Use distinct folds for a staggered skyline, with room along X to close."""
+    return [cathedral(pages),cypress(pages,-1.205,.327,.521),
+            house(pages,.305,.352,.27,.325,'E99856'),
+            house(pages,.633,.175,.312,.401,'CA6743'),
+            house(pages,.961,.287,.265,.331,'FFC361'),
+            cypress(pages,1.203,.239,.558)]
