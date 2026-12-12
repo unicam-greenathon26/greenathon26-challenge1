@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { footlights } from './contact.js';
 import { makePicker } from './picking.js';
 import { playSet } from './miniature.js';
+import { stageFinish } from './finishes.js';
 import { softboxes } from './softboxes.js';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 
@@ -20,6 +21,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
   const stage = canvas.parentElement;
   const scene = new THREE.Scene();
   scene.environment = softboxes(renderer);
+  const glaze = stageFinish(scene.environment);
   const camera = new THREE.PerspectiveCamera(26, 1, .1, 80);
   const picker = makePicker(canvas, camera);
   const hemisphere = new THREE.HemisphereLight(0xfffaff, 0xc8abba, 1.82);
@@ -51,6 +53,7 @@ export function createTheatre(canvas, chapters, { reducedMotion, small }) {
       const file = 'assets/stage/' + id + '.glb';
       const request = loader.loadAsync(file).then((gltf) => {
         const { root, mixer, action } = playSet(gltf);
+        glaze(root);
         return { id, root, mixer, action, updateContacts: footlights(root, id) };
       }).catch((error) => {
         sets.delete(id);
