@@ -148,6 +148,27 @@ def tabletop(scene, name):
         scene.objects['Firelight'].data.energy = 108
 
 
+def carpet(scene):
+    """Turn the weft onto the paving. Dyed wool reflects a coloured grazing light."""
+    runner = scene.objects['Traguardo']
+    slot = next(s for s in runner.material_slots if s.material.name=='Linen')
+    mat = slot.material.copy()
+    slot.material = mat
+    mat.name = 'Woven carpet'
+    tree = mat.node_tree
+    shader = tree.nodes['Principled BSDF']
+    shader.inputs['Sheen Weight'].default_value = .18
+    shader.inputs['Roughness'].default_value = .89
+    tree.links.new(shader.inputs['Base Color'].links[0].from_socket,shader.inputs['Sheen Tint'])
+    for node in tree.nodes:
+        if node.type == 'TEX_WAVE':
+            node.inputs['Scale'].default_value *= 2.67
+            if node.bands_direction == 'Z':
+                node.bands_direction = 'Y'
+        if node.type == 'BUMP':
+            node.inputs['Distance'].default_value = .00135
+
+
 def dress_flight(scene):
     """Use the tabletop finishes for Pip, the festival cast and their textiles.
     Preserve the atmospheric ramps, paving shaders and garden water separately.
@@ -164,3 +185,5 @@ def dress_flight(scene):
     mark_finishes(p for p in parts if p.obj.name.split('.')[0] in costume)
     if not dress(scene):
         raise ValueError('No material slots on the flight cast')
+    if 'Traguardo' in scene.objects:
+        carpet(scene)
