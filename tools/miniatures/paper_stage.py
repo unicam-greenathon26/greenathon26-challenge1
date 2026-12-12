@@ -41,3 +41,56 @@ def table(scale):
         desk.box((0,j*.776,-.099),(17,.775,.198),color,.009,seg=3)
     ribbon(desk)
     return desk
+
+
+LAMP = (-2.016,.711,0)
+
+
+def lantern(desk):
+    frame = Part('Reading lamp',desk,LAMP,(0,0,.273),finish='Enamel')
+    gilt = Part('Filigree',frame,finish='Gilding')
+    bronze = '774A27'
+    patina = '1C5E5D'
+    frame.turn((0,0,0),[(0,.314),(.032,.341),(.074,.332),(.086,.311),
+                        (.124,.292),(.143,.311),(.165,.291)],INK,48)
+    for h,r in ((.04,.344),(.121,.304),(.149,.315),(.933,.369),(1.127,.211)):
+        gilt.cylinder((0,0,h),r,.019,GOLD,.004,n=48)
+    for j in range(6):
+        a,b = tau*j/6,tau*(j+1)/6
+        x,y = .286*sin(a),.286*cos(a)
+        frame.cylinder((x,y,.54),.019,.771,CLOTH,.006,n=12)
+        for h in (.18,.874):
+            gilt.cylinder((x,y,h),.027,.058,GOLD,.004,n=12)
+        edge = []
+        for i in range(19):
+            u = .5-.493*cos(i*pi/18)
+            edge.append((x*(1-u)+.286*sin(b)*u,y*(1-u)+.286*cos(b)*u,
+                         .734+.132*sin(i*pi/18)))
+        gilt.line(edge,.0088,GOLD)
+    frame.turn((0,0,0),[(.891,.298),(.913,.376),(.945,.372),(1.046,.241),
+                        (1.072,.22),(1.102,.209),(1.14,.186),(1.176,.214),
+                        (1.199,.186),(1.233,.098),(1.25,.04)],patina,36)
+    for j in range(12):
+        a = tau*j/12
+        gilt.stick((.366*sin(a),.366*cos(a),.946),(.213*sin(a),.213*cos(a),1.079),
+                   .0057,GOLD)
+        frame.oval((.211*sin(a),.211*cos(a),1.093),(.024,.009,.023),
+                   INK,(0,0,-a),n=10)
+    gilt.oval((0,0,1.255),(.051,.051,.035),bronze,n=18)
+    gilt.line([(.131*sin(i*tau/42),0,1.417-.139*cos(i*tau/42)) for i in range(43)],
+              .014,GOLD)
+    wax = Part('Beeswax',frame,finish='Wax')
+    wax.cylinder((0,0,.319),.144,.332,'FFE4B5',.022,n=36)
+    wax.turn((0,0,.467),[(-.013,.145),(.016,.143),(.032,.136),
+                         (.023,.112),(.015,.096)],VELLUM,34)
+    for i in range(9):
+        a = i*tau/9
+        wax.oval((.133*cos(a),.133*sin(a),.451),(.02,.021,.054+.036*cos(a*7)),
+                 VELLUM,n=12)
+    frame.stick((0,0,.48),(0,0,.562),.008,bronze)
+    fire = Part('Candle',frame,(0,0,.532),finish='Glow')
+    fire.turn((0,0,0),[(-.015,.009),(.025,.047),(.067,.039),(.12,.022),
+                       (.148,.012),(.181,.001)],'FFA743',24)
+    for f,t in frames(2):
+        fire.key(f,rot=(.057*cos(17*t),.105*sin(6*t)+.059*cos(21*t),0),
+                 scale=(1,1,1+.132*sin(17*t)+.087*cos(11*t)))
