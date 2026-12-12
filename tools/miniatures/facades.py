@@ -102,10 +102,46 @@ def brick_portal(p):
     p.box((0,-.143,-.04),(2.18,.356,.332),STONE,.016,seg=1)
 
 
+def stone_portal(p):
+    """Rusticated sandstone, a bowed grille and a pair of brass drop rings."""
+    r, spring = .925,2.127
+    sand = ('D7AF82','E7C59D','EBCBA7','DFC095','F2D1A8')
+    masonry(p,spring,r,.299,11,sand,.267)
+    arch(p,0,-.045,0,r*2,r+spring,'476069')
+    p.box((0,-.095,1.109),(1.85,.109,2.066),'46271D',.024,seg=1)
+    for side in (-1,1):
+        for i in range(6):
+            w = .345 if i%2 else .292
+            p.box((side*(r+w*.5),-.106,(i+.5)*spring/6),(w,.254,spring/6-.014),
+                  sand[(i+side)%5],.018,seg=1)
+        p.box((side*(r+.166),-.127,spring-.015),(.416,.31,.117),EDGE,.014,seg=1)
+        x = side*.454
+        p.box((x,-.133,1.117),(.874,.052,1.924),'784332',.009,seg=1)
+        for z,h in ((.484,.509),(1.264,.917),(1.923,.277)):
+            p.box((x,-.158,z),(.732,.036,h),'421F1D',.009,seg=1)
+            p.box((x,-.177,z),(.645,.058,h-.077),'935638',.022,seg=1)
+        p.oval((x,-.213,1.291),(.121,.034,.121),'703B23',n=8)
+        p.oval((x,-.263,1.318),.057,HONEY,n=7)
+        p.line([(x+.097*cos(i*pi/6),-.276,1.226+.097*sin(i*pi/6))
+                for i in range(13)],.018,'E8AD48',n=5)
+    p.box((0,-.119,spring),(2*r,.132,.122),'46271D',.017,seg=1)
+    for d in (.31,.772):
+        p.line([(d*cos(j*pi/18),-.102,spring+d*sin(j*pi/18))
+                for j in range(19)],.019,IRON,n=5)
+    for j in range(1,8):
+        t = pi*j/8
+        p.stick((.29*cos(t),-.109,spring+.29*sin(t)),
+                (r*cos(t),-.109,spring+r*sin(t)),.02,IRON,n=5)
+        p.oval((.775*cos(t),-.129,spring+.775*sin(t)),.031,HONEY,n=5)
+    p.cut([(-.11,2.953),(.11,2.953),(.181,3.407),(-.181,3.407)],-.149,.287,EDGE)
+    p.box((0,-.143,-.04),(2.493,.356,.332),STONE,.016,seg=1)
+
+
 def workshops():
     wall = Part('Prospetti')
     opening(Part('Portone', wall, at=(-20,8,0)), True)
     brick_portal(Part('PortaVerde', wall, at=(-12,8,0)))
+    stone_portal(Part('PortaNobile', wall, at=(17,12,0)))
     opening(Part('Bottega', wall, at=(-16,8,0)), False)
 
     upstairs(Part('Finestra', wall, at=(-20,8,5.08)), '416D59', closed=False)
