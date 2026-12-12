@@ -49,3 +49,33 @@ def hearth(p):
         tone = rng.choice(['67211B','DE4013','FF9C0B','DF2913','A3290D'])
         coals.oval((x,y,z),(width,.91*width,h),tone,(0,.226,a),n=10)
         p.oval((x,y,z+.016),(.88*width,.885*width,h),'432329',(0,.112,a),n=9)
+
+
+def sparks(p):
+    from expressions import smooth
+    from model import linear
+    rng = Random(829)
+    for i in range(32):
+        spark = Part('Ember',p,finish='Light')
+        size = rng.uniform(.009,.023)
+        colour = rng.choice([GOLD,'F5550E','FFCF39','FF9E15','FED46A'])
+        spark.oval((0,0,0),(size,size,size*rng.uniform(1.22,2.38)),colour,n=8)
+        lifetime = rng.choice([48,48,72,36])
+        release = rng.randrange(lifetime)
+        angle = rng.uniform(0,tau)
+        reach = rng.uniform(1.347,2.855)
+        drift = rng.uniform(.118,.394)
+        for f,t in frames(1):
+            tick = (f-1+release)%lifetime
+            u = tick/lifetime
+            w = angle+u*5.77+.398*sin(u*9)
+            # Initially entrained in the plume, cooling and slowing above it.
+            height = .518+reach*u*(1.585-.585*u)
+            radius = .283+drift*u
+            x = radius*cos(w)+.169*sin(t*3+angle)*u
+            y = radius*sin(w)-.164
+            flicker = .833+.178*sin(t*17+angle)+.223*cos(t*25)
+            visible = smooth((tick-1)/5)*smooth((lifetime-2-tick)/13)
+            spark.key(f,at=(x,y,height),rot=(.749*cos(w),-.817*sin(w),0),
+                      scale=max(.0001,flicker*visible))
+        linear([spark])

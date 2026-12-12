@@ -291,6 +291,10 @@ def bonfire(p, detail=False):
     flame(p,(0,0,.33),2.514,'FF6506',4.3)
     flame(p,(.07,-.32,.42),1.494,'FFA511',2.52)
     flame(p,(-.104,-.528,.29),.916,'FFD554',3.65)
+    if detail:
+        from kindling import sparks
+        sparks(p)
+        return
     for j in range(11):
         spark = Part('Ember',p,finish='Light')
         spark.oval((0,0,0),(.032,.032,.069),GOLD,n=8)
