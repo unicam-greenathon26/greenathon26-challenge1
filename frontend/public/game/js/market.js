@@ -54,3 +54,40 @@ export function shopSites({ walls, at, length, indoors, members }) {
   sites.forEach((site, i) => { site.design = designs[i % designs.length]; });
   return sites;
 }
+
+export async function openShops(scene, sites) {
+  if (!sites.length) return;
+  const { root, mixer } = playSet(await new GLTFLoader().loadAsync('assets/stage/mercato.glb'));
+  const cream = shadow(3.54, 2.36, .51);
+  const stores = sites.map(site => {
+    const { x, z, nx, nz, sx, sy, design } = site;
+    const source = root.getObjectByName(design);
+    const shop = source.clone(true);
+    shop.position.set(x, .01, z);
+    shop.rotation.y = Math.atan2(nx, nz);
+    shop.scale.set(sx, sy, 1);
+    const contact = cream.clone();
+    contact.position.set(0, .04, .54);
+    shop.add(contact);
+    shop.visible = false;
+    scene.add(shop);
+    const centre = new THREE.Vector3(x + nx*.65, 1.77, z + nz*.65);
+    return { shop, source, site, sphere: new THREE.Sphere(centre, 2.85) };
+  });
+  const view = new THREE.Frustum(), clip = new THREE.Matrix4();
+
+  return (dt, camera) => {
+    if (dt) mixer.update(dt);
+    camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    for (const { shop, source, site, sphere } of stores) {
+      const dx = camera.position.x - site.x, dz = camera.position.z - site.z;
+      shop.visible = dx*dx + dz*dz < 52**2 && dx*site.nx + dz*site.nz > 1.76
+        && view.intersectsSphere(sphere);
+      if (shop.visible) {
+        // Copies reuse the baked materials, geometry and four timelines.
+        source.children.forEach((joint, i) => shop.children[i].quaternion.copy(joint.quaternion));
+      }
+    }
+  };
+}
