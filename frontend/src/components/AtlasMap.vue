@@ -117,3 +117,100 @@ async function reset() {
     </div>
   </section>
 </template>
+
+<style scoped>
+#map {
+  border-top: 1px solid #bfaf91; padding-block: clamp(32px, 4.8vw, 82px) clamp(28px, 3.8vw, 62px);
+  text-align: left; scroll-margin-top: 16px;
+}
+header, .ask-map, .hint, .place, .back, .arrows, .attribution { display: flex; align-items: center }
+header { gap: 20px; justify-content: space-between; margin-bottom: clamp(24px, 2.6vw, 46px); min-height: 65px }
+h2 { font: 500 clamp(43px, 4.25vw, 76px)/1 var(--serif); letter-spacing: -.05em; text-wrap: balance }
+i { color: #985328 }
+.hint { color: #445563; font-size: clamp(14px, 1.1vw, 19px); gap: 9px }
+.hint :deep(svg) { color: #985328 }
+.ask-map {
+  gap: 18px; border-radius: 40px; padding: 8px 9px 8px 24px; color: var(--ivory); background: var(--ink-blue);
+  min-height: 54px; text-align: left; max-width: 48%; font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.33; text-wrap: balance; justify-content: space-between;
+}
+.ask-map :deep(svg) {
+  box-sizing: content-box; padding: 10px; background: var(--gold); border-radius: 50%; color: var(--ink-blue);
+  transition: transform .42s var(--ease-out-expo); flex: none;
+}
+.ask-map:hover :deep(svg) { transform: rotate(45deg) }
+.relief {
+  position: relative; container-type: size; isolation: isolate; overflow: hidden;
+  border-radius: 5px; width: 100%; aspect-ratio: 11 / 5; background: #d7cdaf;
+  outline: 1px solid #bc976e99; outline-offset: 6px;
+}
+.relief.portrait { aspect-ratio: 22 / 27 }
+img, .threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.threads { stroke: var(--ivory); stroke-width: 1.75; filter: drop-shadow(0 1px 2px #2c2018b3) }
+.relief button { cursor: pointer; font-weight: 570; min-height: 44px }
+[data-site] {
+  position: absolute; translate: -50% -50%; border-radius: 32px; white-space: nowrap;
+  font-size: clamp(13px, 1.02vw, 18px); letter-spacing: -.014em;
+}
+.place, .back, .arrows button, .problem {
+  box-shadow: 0 2px 6px #2517041c, 0 9px 20px #21150738;
+  border-radius: 44px; background: var(--ivory); color: var(--ink-blue);
+}
+.place { padding: .76em 1em .76em 1.25em; gap: .57em; line-height: 1.3 }
+.spot {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid;
+  place-items: center; width: 32px; height: 32px;
+}
+.spot::before {
+  content: ''; width: 15px; height: 15px; border-radius: 50%; background: #ae4c24;
+  border: 3px solid var(--ivory); box-shadow: 0 1px 4px #27110580;
+}
+.place, .back, .arrows button, .spot::before { transition: background .25s, color .25s, transform .38s var(--ease-out-expo) }
+:is([data-site]:focus-visible, [data-site]:hover) .place, .back:hover, .arrows button:hover {
+  background: var(--ink-blue); color: var(--ivory);
+}
+:is([data-site]:focus-visible, [data-site]:hover) .spot::before { transform: scale(1.34); background: var(--ink-blue) }
+#map button:focus-visible { outline: 3px solid #0c2536; outline-offset: 3px; box-shadow: 0 0 0 6px white }
+.detail { opacity: 0 }
+.detail.loaded { opacity: 1 }
+.back, .arrows { position: absolute; top: clamp(13px, 2vw, 36px) }
+.back { left: clamp(13px, 2vw, 36px); gap: 9px; font-size: 15px; padding: 0 20px 0 16px }
+.arrows { right: clamp(13px, 2vw, 36px); gap: 8px }
+.arrows button { display: grid; place-items: center; width: 44px }
+.problem { position: absolute; bottom: 14px; left: 50%; translate: -50%; padding: 10px 16px; white-space: nowrap }
+.attribution { margin: 20px 0 0; justify-content: space-between; gap: 10px; font-size: 12px; color: #4a5b65; align-items: baseline }
+.attribution :is(a, summary) { text-decoration: underline; text-underline-offset: .15em; cursor: pointer }
+details { text-align: right }
+details[open] { max-width: 51% }
+summary { white-space: nowrap; padding: 8px 0 }
+@media (min-width: 761px) and (max-width: 1020px) {
+  .place { padding-inline: .85em; font-size: 12px }
+  .ask-map { font-size: 14px; gap: 6px }
+  h2 { font-size: 41px }
+}
+@media (max-width: 760px) {
+  #map { max-width: 515px; margin: auto }
+  header { flex-direction: column; gap: 13px; text-align: center; justify-content: center; min-height: 96px }
+  h2 { font-size: clamp(30px, 9.5vw, 52px) }
+  .hint { gap: 5px; font-size: 14px }
+  .ask-map { max-width: 100%; width: fit-content; font-size: 14px; min-height: 48px; padding: 7px 7px 7px 20px; gap: 11px }
+  .ask-map :deep(svg) { padding: 9px }
+  .relief { outline-offset: 3px }
+  [data-site] { font-size: clamp(12px, 3.32vw, 15px) }
+  .place { padding: .71em 1em; gap: .37em }
+  .back { font-size: 14px; gap: 6px; padding: 0 15px 0 12px }
+  .attribution { flex-direction: column; align-items: center; text-align: center; text-wrap: balance; gap: 2px; margin-top: 17px }
+  details { text-align: center }
+  details[open] { max-width: 100% }
+}
+@media (max-width: 381px) {
+  .place :deep(svg) { display: none }
+  .hint { gap: 4px; font-size: 13px }
+  .hint :deep(svg) { display: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #map:not(.still) .detail.loaded { transition: opacity .32s ease }
+  #map:not(.still) [data-site] .place { animation: stamp .59s var(--ease-out-expo) }
+}
+@keyframes stamp { from { opacity: 0; transform: scale(.89) translateY(7px) } }
+</style>
