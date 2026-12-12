@@ -89,6 +89,18 @@ def dust(scene, name):
             obj.keyframe_insert(data_path='scale',frame=f)
 
 
+def closeups(scene):
+    # Round only the soft silhouettes. Buildings, books and drums keep their
+    # hard edges. The interactive GLBs stay at the original mesh resolution.
+    soft = ('Smile','Blink','Ostrich plume','Owl gaze','Owl blink','Flight feather',
+            'Pip','Sleeve','Flicker','Cuff','Boot')
+    for obj in scene.objects:
+        if obj.type == 'MESH' and obj.name.split('.')[0] in soft:
+            smooth = obj.modifiers.new('Close-up finish','SUBSURF')
+            smooth.levels = 0
+            smooth.render_levels = 1
+
+
 def lighting(scene, name):
     # A subtle grain in the moulded paint catches grazing light in close-ups.
     paint_layer = bpy.data.materials['Paint'].node_tree
@@ -131,6 +143,7 @@ def render(name,args):
     bpy.ops.wm.open_mainfile(filepath=str(folder/(name+'.blend')))
     scene = bpy.context.scene
     direct(scene,name)
+    closeups(scene)
     backdrop(scene,name)
     dust(scene,name)
     lighting(scene,name)
